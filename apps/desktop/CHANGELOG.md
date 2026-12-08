@@ -1,5 +1,22 @@
 # @stadion-engine/desktop
 
+## 0.3.0
+
+### Minor Changes
+
+- [#21](https://github.com/stadion-engine/stadion-engine/pull/21) [`2bec04e`](https://github.com/stadion-engine/stadion-engine/commit/2bec04e2f9334bcf660007e215b325bacabade42ab12f4dcb2d0432aa8311ff6) Thanks [@adrianoanschau](https://github.com/adrianoanschau)! - Add manual buy/sell transfers for the focused club during open windows.
+
+### Patch Changes
+
+- [#24](https://github.com/stadion-engine/stadion-engine/pull/24) [`589889c`](https://github.com/stadion-engine/stadion-engine/commit/589889ccd95a9fd1da9c38ad9df8fc15e612dc47b3dc59233235b914dcb66bf1) Thanks [@adrianoanschau](https://github.com/adrianoanschau)! - Align football market fees with club transfer budgets so AI and manual deals share one price scale.
+
+- [#27](https://github.com/stadion-engine/stadion-engine/pull/27) [`5d1a24b`](https://github.com/stadion-engine/stadion-engine/commit/5d1a24b5e488355a401f166cc3a0d1a4e85d5db023da4e8df9488a54a076bd85) Thanks [@adrianoanschau](https://github.com/adrianoanschau)! - Rework level-3 ticks with phased progressive play and a chance→shot→goal ladder.
+- Updated dependencies [[`589889c`](https://github.com/stadion-engine/stadion-engine/commit/589889ccd95a9fd1da9c38ad9df8fc15e612dc47b3dc59233235b914dcb66bf1), [`cfeb4f0`](https://github.com/stadion-engine/stadion-engine/commit/cfeb4f0b16fd554e386f9dafaca3649f90cf33c9dffb39bdcb93ab4bf3f94825), [`d56edce`](https://github.com/stadion-engine/stadion-engine/commit/d56edce6a2ec274d9d04deea4b7079d0f1a714c627440f6fbdabba8941ac9d38), [`5d1a24b`](https://github.com/stadion-engine/stadion-engine/commit/5d1a24b5e488355a401f166cc3a0d1a4e85d5db023da4e8df9488a54a076bd85), [`2bec04e`](https://github.com/stadion-engine/stadion-engine/commit/2bec04e2f9334bcf660007e215b325bacabade42ab12f4dcb2d0432aa8311ff6)]:
+  - @stadion-engine/football@0.3.0
+  - @stadion-engine/kernel@0.3.0
+  - @stadion-engine/i18n@0.3.0
+  - @stadion-engine/data@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes
