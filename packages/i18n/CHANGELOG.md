@@ -1,5 +1,11 @@
 # @stadion-engine/i18n
 
+## 0.3.0
+
+### Patch Changes
+
+- [#21](https://github.com/stadion-engine/stadion-engine/pull/21) [`2bec04e`](https://github.com/stadion-engine/stadion-engine/commit/2bec04e2f9334bcf660007e215b325bacabade42ab12f4dcb2d0432aa8311ff6) Thanks [@adrianoanschau](https://github.com/adrianoanschau)! - Add manual buy/sell transfers for the focused club during open windows.
+
 ## 0.2.0
 
 No changes in this release.

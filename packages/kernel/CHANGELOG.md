@@ -1,5 +1,11 @@
 # @stadion-engine/kernel
 
+## 0.3.0
+
+### Minor Changes
+
+- [#26](https://github.com/stadion-engine/stadion-engine/pull/26) [`cfeb4f0`](https://github.com/stadion-engine/stadion-engine/commit/cfeb4f0b16fd554e386f9dafaca3649f90cf33c9dffb39bdcb93ab4bf3f94825) Thanks [@adrianoanschau](https://github.com/adrianoanschau)! - Add optional consistency and bigGame athlete traits that affect football readiness and form drift.
+
 ## 0.2.0
 
 ### Minor Changes
