@@ -34,10 +34,28 @@
   },
   "desktop": {
     "brand": "Stadion Engine",
-    "lobbyTagline": "Gerencie um clube ou assista a liga no modo observador.",
+    "lobbyTagline": "Gerencie um clube. Clubes fictícios na base padrão, ou carregue um datapack.",
+    "lobbyMenuAria": "Menu principal",
+    "splash": {
+      "loading": "Carregando…",
+      "userData": "Preparando pasta do usuário…",
+      "lines": [
+        "Aquecendo o vestiário…",
+        "Conferindo se o juiz trouxe o apito…",
+        "Inflando a bola (de verdade desta vez)…",
+        "Lendo a cláusula de rescisão em letra miúda…",
+        "Alinhando os cones no gramado…",
+        "Negociando com o agente do zagueiro…",
+        "Polindo os escudos dos clubes…",
+        "Preparando a pasta do técnico…",
+        "Calibrando o VAR (só a parte que erra)…",
+        "Contando os bancos do estádio…"
+      ]
+    },
     "seed": "Seed",
     "teams": "Times",
     "loadDataPack": "Carregar data pack…",
+    "loadDataPackFiles": "Selecionar arquivos do pack…",
     "clearPack": "Limpar pack",
     "packReady": "Pack: {{name}} · {{teams}} clubes · {{license}}",
     "noPack": "Sem pack — Nova campanha gera clubes fictícios.",
@@ -46,7 +64,23 @@
     "skinApplied": "Skin: {{name}}",
     "defaultSkin": "Skin padrão — carregue uma pasta de tokens (ver ADR 0007).",
     "newCampaign": "Nova campanha",
+    "newCampaignHint": "Base padrão com clubes gerados aleatoriamente.",
     "newCampaignFromPack": "Nova campanha do pack",
+    "startCampaign": "Iniciar",
+    "back": "Voltar",
+    "customDatabase": "Base de dados personalizada",
+    "customDatabaseHint": "Edite packs na pasta do usuário ou carregue uma pasta de datapack.",
+    "userDataPath": "Pasta do usuário",
+    "userDataReadme": "Stadion Engine — pasta do usuário\n\nData Packs/: coloque ou edite pastas de datapack (cada uma com manifest.json).\nSkins/: skins personalizadas (em breve).\n\nO modelo sample-fictional é criado na primeira execução. Não apague pastas que você editou se quiser manter o trabalho.",
+    "openUserDataFolder": "Abrir pasta",
+    "refreshPacks": "Atualizar lista",
+    "noUserPacks": "Nenhum pack encontrado em Data Packs.",
+    "usePack": "Usar pack",
+    "userDataBrowserOnly": "A pasta em Documentos só é criada no app desktop. Aqui você pode selecionar os arquivos do pack manualmente.",
+    "advancedOptions": "Opções avançadas",
+    "advancedOptionsHint": "Modo observador, importar save e skin.",
+    "devOptions": "Modo desenvolvimento",
+    "devOptionsHint": "Seed e quantidade de times — só no build de desenvolvimento.",
     "starting": "Iniciando…",
     "importStadion": "Importar .stadion",
     "continueSaves": "Continuar",
@@ -61,7 +95,14 @@
     "export": "Exportar",
     "settings": {
       "title": "Configurações",
-      "short": "Cfg"
+      "short": "Cfg",
+      "displayMode": {
+        "label": "Modo de tela",
+        "fullscreen": "Tela cheia",
+        "borderless": "Tela cheia em janela",
+        "windowed": "Janela",
+        "desktopOnly": "Disponível apenas no app desktop."
+      }
     },
     "controlBar": {
       "aria": "Barra de controle",

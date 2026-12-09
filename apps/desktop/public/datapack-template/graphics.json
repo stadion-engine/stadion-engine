@@ -1,0 +1,45 @@
+[
+  {
+    "teamId": "north-fc",
+    "colors": {
+      "primary": "#0B3D91",
+      "secondary": "#F4F4F4",
+      "accent": "#E8B923"
+    },
+    "crest": {
+      "kind": "image",
+      "path": "logos/north-fc.png"
+    },
+    "kits": {
+      "home": {
+        "style": "stripes",
+        "shirt": "#0B3D91",
+        "shorts": "#F4F4F4",
+        "socks": "#0B3D91",
+        "trim": "#E8B923"
+      },
+      "away": {
+        "style": "solid",
+        "shirt": "#F4F4F4",
+        "shorts": "#0B3D91",
+        "socks": "#E8B923"
+      }
+    }
+  },
+  {
+    "teamId": "south-united",
+    "colors": {
+      "primary": "#8B1E3F",
+      "secondary": "#F7E7CE",
+      "accent": "#2F2F2F"
+    },
+    "kits": {
+      "home": {
+        "style": "hoops",
+        "shirt": "#8B1E3F",
+        "shorts": "#2F2F2F",
+        "socks": "#8B1E3F"
+      }
+    }
+  }
+]

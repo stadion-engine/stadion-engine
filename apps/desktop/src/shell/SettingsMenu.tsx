@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useEffect, useId, useRef, useState } from "react";
 import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
+import { DisplayModeSelect } from "../window/DisplayModeSelect";
 
 interface SettingsMenuProps {
   busy: boolean;
@@ -58,6 +59,7 @@ export function SettingsMenu({ busy, onSave, onExport, onLobby }: SettingsMenuPr
           aria-label={t("desktop.settings.title")}
         >
           <LanguageSelect id="settings-language" />
+          <DisplayModeSelect id="settings-display-mode" />
           <div className="settings-menu-actions">
             <button
               type="button"

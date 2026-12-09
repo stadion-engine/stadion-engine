@@ -54,6 +54,17 @@ function packFromFileMap(map: Map<string, string>): DataPackV1 {
   return result.pack;
 }
 
+/** Load and validate a football data pack from an absolute directory (Tauri). */
+export async function loadDataPackFromDirectory(directory: string): Promise<DataPackV1> {
+  if (!isTauriRuntime()) {
+    throw new Error(
+      "Loading a pack folder needs the Tauri app. Run with `pnpm desktop:tauri dev`, or select the pack files manually.",
+    );
+  }
+  const map = await readDirectoryAsFileMap(directory);
+  return packFromFileMap(map);
+}
+
 /** Native folder picker (Tauri). Returns null if the user cancels. */
 export async function pickDataPackFolder(): Promise<DataPackV1 | null> {
   if (!isTauriRuntime()) {
@@ -73,8 +84,7 @@ export async function pickDataPackFolder(): Promise<DataPackV1 | null> {
   const directory = Array.isArray(selected) ? selected[0] : selected;
   if (!directory) return null;
 
-  const map = await readDirectoryAsFileMap(directory);
-  return packFromFileMap(map);
+  return loadDataPackFromDirectory(directory);
 }
 
 /** Browser fallback: build a pack from a multi-file selection (flat or webkitRelativePath). */

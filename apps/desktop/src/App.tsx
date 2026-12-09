@@ -1,32 +1,39 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { DataPackV1 } from "@stadion-engine/data";
-import {
-  createFootballSaveGame,
-  generateFootballUniverse,
-  type FootballSavePayload,
-} from "@stadion-engine/football";
-import { createRng, type SaveMeta } from "@stadion-engine/kernel";
+import { createFootballSaveGame, type FootballSavePayload } from "@stadion-engine/football";
+import { type SaveMeta } from "@stadion-engine/kernel";
+import { isDevBuild } from "./dev/isDevBuild";
+import { randomCampaignSeed } from "./dev/randomCampaignSeed";
 import { useLocale } from "./i18n/LocaleProvider";
+import { clubOptionsFromDataPack, clubOptionsFromGenerated } from "./lobby/clubOptions";
 import { isTauriRuntime, packFromFileList, pickDataPackFolder } from "./pack/loadPackFolder";
 import { LocalSaveGameRepository } from "./save/localRepository";
 import { decodeStadionSave, encodeStadionSave, stadionDownloadName } from "./save/stadionFile";
 import { LobbyScreen, type LobbyCampaignMode } from "./screens/LobbyScreen";
+import { SplashScreen, SPLASH_MIN_MS } from "./screens/SplashScreen";
 import { GameShell } from "./shell/GameShell";
 import { applySkinPack, clearPersistedSkin, restorePersistedSkin } from "./skin/applySkin";
 import { pickSkinFolder, skinPackFromFileList } from "./skin/loadSkinFolder";
-import { seasonMetaParams, type AppScreenId } from "./state/types";
+import { seasonMetaParams, type AppScreenId, type LobbyStepId } from "./state/types";
+import { ensureUserDataFolder, type UserDataFolderInfo } from "./userData/ensureUserDataFolder";
+import { listUserDataPacks, type UserDataPackEntry } from "./userData/listDataPacks";
+import { loadUserDataPack } from "./userData/loadPackFromPath";
+import { openUserDataFolder } from "./userData/openUserDataFolder";
+import { applyDisplayMode, readStoredDisplayMode } from "./window/displayMode";
 import type { LineupSlotView, SeasonView, WorkerResponse } from "./worker/messages";
 import SeasonWorker from "./worker/seasonWorker?worker";
 
 export function App() {
-  const { t } = useLocale();
+  const { t, ready: localeReady } = useLocale();
   const workerRef = useRef<Worker | null>(null);
   const saveRepoRef = useRef(new LocalSaveGameRepository());
   const pendingEnterGame = useRef(false);
   const pendingMarketStatus = useRef<string | null>(null);
-  const [screen, setScreen] = useState<AppScreenId>("lobby");
-  const [seed, setSeed] = useState(42);
+  const [screen, setScreen] = useState<AppScreenId>("splash");
+  const [splashBootReady, setSplashBootReady] = useState(false);
+  const [lobbyStep, setLobbyStep] = useState<LobbyStepId>("menu");
+  const [seed, setSeed] = useState(() => randomCampaignSeed());
   const [teams, setTeams] = useState(12);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,14 +46,25 @@ export function App() {
   const [saves, setSaves] = useState<SaveMeta[]>([]);
   const [dataPack, setDataPack] = useState<DataPackV1 | null>(null);
   const [skinName, setSkinName] = useState<string | null>(null);
-  const [campaignMode, setCampaignMode] = useState<LobbyCampaignMode>("observer");
+  const [campaignMode, setCampaignMode] = useState<LobbyCampaignMode>("manager");
   const [managedClubId, setManagedClubId] = useState<string | null>(null);
+  const [userData, setUserData] = useState<UserDataFolderInfo | null>(null);
+  const [userDataPacks, setUserDataPacks] = useState<UserDataPackEntry[]>([]);
   const importInputRef = useRef<HTMLInputElement | null>(null);
   const packInputRef = useRef<HTMLInputElement | null>(null);
   const skinInputRef = useRef<HTMLInputElement | null>(null);
 
   function refreshSaves() {
     setSaves(saveRepoRef.current.list());
+  }
+
+  async function refreshUserDataPacks() {
+    try {
+      const packs = await listUserDataPacks();
+      setUserDataPacks(packs);
+    } catch {
+      setUserDataPacks([]);
+    }
   }
 
   function currentSaveGame() {
@@ -109,17 +127,10 @@ export function App() {
 
   const clubOptions = useMemo(() => {
     if (dataPack) {
-      return dataPack.teams.map((team) => ({ id: team.id, name: team.name }));
+      return clubOptionsFromDataPack(dataPack);
     }
     try {
-      const universe = generateFootballUniverse(createRng(seed), {
-        teamCount: teams,
-        seasonYear: 2026,
-      });
-      return universe.participants.map((participant) => ({
-        id: participant.id,
-        name: participant.name,
-      }));
+      return clubOptionsFromGenerated(seed, teams);
     } catch {
       return [];
     }
@@ -149,7 +160,10 @@ export function App() {
       pendingMarketStatus.current = null;
       applyWorkerOk(data, { resetSelection: entering });
       if (marketStatus) setStatus(marketStatus);
-      if (entering) setScreen("game");
+      if (entering) {
+        setLobbyStep("menu");
+        setScreen("game");
+      }
     };
     worker.onerror = (event) => {
       pendingEnterGame.current = false;
@@ -160,12 +174,84 @@ export function App() {
     refreshSaves();
     const restored = restorePersistedSkin();
     if (restored) setSkinName(restored.manifest.name);
+    void applyDisplayMode(readStoredDisplayMode());
 
     return () => {
       worker.terminate();
       workerRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (!localeReady) return;
+    let cancelled = false;
+
+    async function boot() {
+      // Keep splash visible at least SPLASH_MIN_MS (owned by SplashScreen).
+      void SPLASH_MIN_MS;
+      try {
+        const folder = await ensureUserDataFolder(t("desktop.userDataReadme"));
+        if (!cancelled && folder) {
+          setUserData(folder);
+          const packs = await listUserDataPacks();
+          if (!cancelled) setUserDataPacks(packs);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : String(err));
+        }
+      }
+      if (!cancelled) setSplashBootReady(true);
+    }
+
+    void boot();
+    return () => {
+      cancelled = true;
+    };
+    // Run once when i18n is ready (t is already bound in that render).
+  }, [localeReady]);
+
+  const finishSplash = useCallback(() => {
+    setScreen((current) => (current === "splash" ? "lobby" : current));
+  }, []);
+
+  function beginManagerSetup(options?: { keepPack?: boolean; randomizeSeed?: boolean }) {
+    if (!options?.keepPack) setDataPack(null);
+    if (options?.randomizeSeed) {
+      setSeed(randomCampaignSeed());
+    }
+    setCampaignMode("manager");
+    setError(null);
+    setStatus(null);
+    setLobbyStep("club-select");
+  }
+
+  function startNewCampaignFromMenu() {
+    beginManagerSetup({ keepPack: false, randomizeSeed: true });
+  }
+
+  function startNewCampaignKeepingDevSeed() {
+    beginManagerSetup({ keepPack: Boolean(dataPack), randomizeSeed: false });
+  }
+
+  function startObserverCampaign() {
+    if (!workerRef.current || busy) return;
+    const nextSeed = isDevBuild ? seed : randomCampaignSeed();
+    if (!isDevBuild) setSeed(nextSeed);
+    setCampaignMode("observer");
+    setManagedClubId(null);
+    pendingEnterGame.current = true;
+    setBusy(true);
+    setError(null);
+    setStatus(null);
+    workerRef.current.postMessage({
+      type: "startCampaign",
+      seed: nextSeed,
+      teams: dataPack?.teams.length ?? teams,
+      strategyByClubId,
+      ...(dataPack ? { pack: dataPack } : {}),
+    });
+  }
 
   function startCampaign() {
     if (!workerRef.current || busy) return;
@@ -187,6 +273,21 @@ export function App() {
     });
   }
 
+  async function applyLoadedPack(pack: DataPackV1) {
+    setDataPack(pack);
+    setTeams(pack.teams.length);
+    setCampaignMode("manager");
+    setError(null);
+    setStatus(
+      t("desktop.status.dataPackReady", {
+        name: pack.manifest.name,
+        teams: pack.teams.length,
+      }),
+    );
+    if (!isDevBuild) setSeed(randomCampaignSeed());
+    setLobbyStep("club-select");
+  }
+
   async function handlePickDataPack() {
     if (busy) return;
     if (!isTauriRuntime()) {
@@ -196,15 +297,7 @@ export function App() {
     try {
       const pack = await pickDataPackFolder();
       if (!pack) return;
-      setDataPack(pack);
-      setTeams(pack.teams.length);
-      setError(null);
-      setStatus(
-        t("desktop.status.dataPackReady", {
-          name: pack.manifest.name,
-          teams: pack.teams.length,
-        }),
-      );
+      await applyLoadedPack(pack);
     } catch (err) {
       setDataPack(null);
       setError(err instanceof Error ? err.message : String(err));
@@ -215,24 +308,25 @@ export function App() {
     if (!fileList || fileList.length === 0) return;
     try {
       const pack = await packFromFileList(fileList);
-      setDataPack(pack);
-      setTeams(pack.teams.length);
-      setError(null);
-      setStatus(
-        t("desktop.status.dataPackReady", {
-          name: pack.manifest.name,
-          teams: pack.teams.length,
-        }),
-      );
+      await applyLoadedPack(pack);
     } catch (err) {
       setDataPack(null);
       setError(err instanceof Error ? err.message : String(err));
     }
   }
 
+  async function handleUseUserDataPack(path: string) {
+    if (busy) return;
+    try {
+      const pack = await loadUserDataPack(path);
+      await applyLoadedPack(pack);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
   function clearDataPack() {
     setDataPack(null);
-    setStatus(t("desktop.status.usingGenerated"));
   }
 
   async function handlePickSkin() {
@@ -410,13 +504,18 @@ export function App() {
 
   function returnToLobby() {
     setScreen("lobby");
+    setLobbyStep("menu");
     setSeason(null);
     setSavePayload(null);
     setStatus(null);
     setError(null);
     setBusy(false);
+    setDataPack(null);
+    setCampaignMode("manager");
+    if (!isDevBuild) setSeed(randomCampaignSeed());
     pendingEnterGame.current = false;
     refreshSaves();
+    void refreshUserDataPacks();
   }
 
   function setClubTactics(clubId: string, strategyId: string) {
@@ -427,9 +526,14 @@ export function App() {
     workerRef.current.postMessage({ type: "setClubTactics", clubId, strategyId });
   }
 
+  if (screen === "splash") {
+    return <SplashScreen bootReady={splashBootReady} onFinished={finishSplash} />;
+  }
+
   if (screen === "lobby") {
     return (
       <LobbyScreen
+        step={lobbyStep}
         seed={seed}
         teams={teams}
         dataPack={dataPack}
@@ -441,18 +545,26 @@ export function App() {
         campaignMode={campaignMode}
         managedClubId={managedClubId}
         clubOptions={clubOptions}
+        userDataRoot={userData?.root ?? null}
+        userDataPacks={userDataPacks}
         packInputRef={packInputRef}
         importInputRef={importInputRef}
         skinInputRef={skinInputRef}
+        onStepChange={setLobbyStep}
         onSeedChange={setSeed}
         onTeamsChange={setTeams}
-        onCampaignModeChange={setCampaignMode}
         onManagedClubChange={setManagedClubId}
+        onStartNewCampaign={startNewCampaignFromMenu}
+        onStartDevCampaign={startNewCampaignKeepingDevSeed}
+        onStartObserver={startObserverCampaign}
+        onConfirmClubStart={startCampaign}
+        onOpenUserDataFolder={() => void openUserDataFolder("dataPacks")}
+        onRefreshUserDataPacks={() => void refreshUserDataPacks()}
+        onUseUserDataPack={(path) => void handleUseUserDataPack(path)}
         onPickDataPack={() => void handlePickDataPack()}
         onClearDataPack={clearDataPack}
         onPickSkin={() => void handlePickSkin()}
         onClearSkin={clearSkin}
-        onStartCampaign={startCampaign}
         onLoad={handleLoad}
         onDelete={handleDelete}
         onPackFiles={(files) => void handlePackFiles(files)}
