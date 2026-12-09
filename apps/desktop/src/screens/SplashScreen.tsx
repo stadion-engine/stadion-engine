@@ -12,17 +12,15 @@ export interface SplashScreenProps {
   onFinished: () => void;
 }
 
-function readSplashLines(t: (key: string, options?: object) => string): string[] {
-  const raw = t("desktop.splash.lines", { returnObjects: true }) as unknown;
-  if (Array.isArray(raw) && raw.every((line) => typeof line === "string")) {
-    return raw.length > 0 ? raw : [t("desktop.splash.loading")];
-  }
-  return [t("desktop.splash.loading")];
-}
-
 export function SplashScreen({ bootReady, onFinished }: SplashScreenProps) {
   const { t } = useLocale();
-  const lines = useMemo(() => readSplashLines(t), [t]);
+  const lines = useMemo(() => {
+    const raw = t("desktop.splash.lines", { returnObjects: true }) as unknown;
+    if (Array.isArray(raw) && raw.every((line) => typeof line === "string") && raw.length > 0) {
+      return raw as string[];
+    }
+    return [t("desktop.splash.loading")];
+  }, [t]);
   const [lineIndex, setLineIndex] = useState(0);
   const [lineKey, setLineKey] = useState(0);
   const [minElapsed, setMinElapsed] = useState(false);
