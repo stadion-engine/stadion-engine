@@ -20,6 +20,7 @@ import {
   type TFunction,
 } from "@stadion-engine/i18n";
 import { Select } from "../components/Select";
+import { dateLocaleTag } from "./dateLocaleTag";
 
 const STORAGE_KEY = "stadion.locale";
 
@@ -57,7 +58,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
       setI18n(instance);
       setLocaleState(resolveLocale(instance.language));
       if (typeof document !== "undefined") {
-        document.documentElement.lang = resolveLocale(instance.language) === "pt" ? "pt-BR" : "en";
+        document.documentElement.lang = dateLocaleTag(resolveLocale(instance.language));
       }
     });
     return () => {
@@ -71,7 +72,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
       const lng = await changeI18nLocale(i18n, next);
       setLocaleState(lng);
       localStorage.setItem(STORAGE_KEY, lng);
-      document.documentElement.lang = lng === "pt" ? "pt-BR" : "en";
+      document.documentElement.lang = dateLocaleTag(lng);
       setTick((value) => value + 1);
     },
     [i18n],

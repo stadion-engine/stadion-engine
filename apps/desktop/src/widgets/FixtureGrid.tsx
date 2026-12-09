@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useMemo } from "react";
 import { ClubNameCell } from "../components/ClubNameCell";
+import { dateLocaleTag } from "../i18n/dateLocaleTag";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatFixtureDate } from "../state/types";
 import type { ClubView, FixtureView } from "../worker/messages";
@@ -28,7 +29,7 @@ function DayStack({ iso, locale }: { iso: string | undefined; locale: string }) 
       </span>
     );
   }
-  const tag = locale === "pt" ? "pt-BR" : "en-US";
+  const tag = dateLocaleTag(locale);
   const date = new Date(`${iso}T12:00:00.000Z`);
   const day = date.toLocaleDateString(tag, { day: "2-digit" });
   const month = date.toLocaleDateString(tag, { month: "short" }).replace(/\./g, "").slice(0, 3);

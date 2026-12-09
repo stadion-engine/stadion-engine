@@ -161,9 +161,10 @@ Other distros: follow the Linux section of the Tauri prerequisites page above.
 
 ## Internationalization (i18n)
 
-- Package: `@stadion-engine/i18n` (i18next), default locale `en`, also `pt`.
+- Package: `@stadion-engine/i18n` (i18next), default locale `en`; also `pt`, `ja` (and more via GFI).
 - Add keys under `packages/i18n/src/locales/<locale>/`.
-- Presentation layers (CLI, future UI) call `createI18n()` / `t(...)`.
+- Language picker labels (`locale.<code>` / `localeDisplayNames`) stay as **endonyms** (e.g. `English`, `Português (Brasil)`, `日本語`) in every locale file — do not translate language names into the active UI language.
+- Presentation layers (CLI, desktop) call `createI18n()` / `t(...)`. Desktop date/`lang` tags go through `dateLocaleTag()`.
 - Kernel and sport packs remain string-free regarding UI copy.
 
 ## Creating or extending a sport pack

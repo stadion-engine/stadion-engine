@@ -22,7 +22,8 @@
   },
   "locale": {
     "en": "English",
-    "pt": "Portuguese (Brazil)",
+    "pt": "Português (Brasil)",
+    "ja": "日本語",
     "label": "Language"
   },
   "market": {

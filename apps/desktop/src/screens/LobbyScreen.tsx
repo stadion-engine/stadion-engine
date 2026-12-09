@@ -3,6 +3,7 @@ import type { RefObject } from "react";
 import type { DataPackV1 } from "@stadion-engine/data";
 import type { SaveMeta } from "@stadion-engine/kernel";
 import { Select } from "../components/Select";
+import { dateLocaleTag } from "../i18n/dateLocaleTag";
 import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
 
 export type LobbyCampaignMode = "observer" | "manager";
@@ -74,7 +75,7 @@ export function LobbyScreen({
   onImportFile,
 }: LobbyScreenProps) {
   const { t, locale } = useLocale();
-  const dateLocale = locale === "pt" ? "pt-BR" : "en-US";
+  const dateLocale = dateLocaleTag(locale);
   const canStart =
     !busy && (campaignMode === "observer" || Boolean(managedClubId && clubOptions.length > 0));
 
