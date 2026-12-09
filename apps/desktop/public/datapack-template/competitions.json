@@ -1,0 +1,10 @@
+[
+  {
+    "id": "sample-league",
+    "name": "Sample League",
+    "format": "roundRobin",
+    "legs": 2,
+    "teamIds": ["north-fc", "south-united", "east-rovers", "west-athletic"],
+    "tieBreakers": ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"]
+  }
+]

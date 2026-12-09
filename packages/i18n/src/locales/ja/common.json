@@ -34,10 +34,28 @@
   },
   "desktop": {
     "brand": "Stadion Engine",
-    "lobbyTagline": "クラブを運営するか、オブザーバーとしてリーグを観戦できます。",
+    "lobbyTagline": "クラブを運営します。標準データはランダム生成、またはデータパックを読み込めます。",
+    "lobbyMenuAria": "メインメニュー",
+    "splash": {
+      "loading": "読み込み中…",
+      "userData": "ユーザーフォルダを準備中…",
+      "lines": [
+        "ロッカールームを温めています…",
+        "審判がホイッスルを持ってきたか確認中…",
+        "ボールに空気を入れています（今度こそ）…",
+        "違約金条項の細かい文字を読んでいます…",
+        "ピッチにコーンを並べています…",
+        "センターバックの代理人と交渉中…",
+        "クラブのエンブレムを磨いています…",
+        "監督のクリップボードを準備中…",
+        "VARを調整中（間違える部分だけ）…",
+        "スタジアムの座席を数えています…"
+      ]
+    },
     "seed": "シード",
     "teams": "チーム数",
     "loadDataPack": "データパックを読み込む…",
+    "loadDataPackFiles": "パックファイルを選択…",
     "clearPack": "パックを解除",
     "packReady": "パック: {{name}} · {{teams}} クラブ · {{license}}",
     "noPack": "パックなし — 新規キャンペーンでは架空のクラブが生成されます。",
@@ -46,7 +64,23 @@
     "skinApplied": "スキン: {{name}}",
     "defaultSkin": "デフォルトスキン — トークンパックフォルダを読み込んでください (ADR 0007 参照)。",
     "newCampaign": "新規キャンペーン",
+    "newCampaignHint": "ランダム生成クラブの標準データ。",
     "newCampaignFromPack": "パックから新規キャンペーン",
+    "startCampaign": "開始",
+    "back": "戻る",
+    "customDatabase": "カスタムデータベース",
+    "customDatabaseHint": "ユーザーフォルダでパックを編集するか、データパックを読み込みます。",
+    "userDataPath": "ユーザーフォルダ",
+    "userDataReadme": "Stadion Engine — ユーザーフォルダ\n\nData Packs/: データパックフォルダを配置・編集 (各フォルダに manifest.json)。\nSkins/: カスタムスキン (近日対応)。\n\nsample-fictional テンプレートは初回起動時に作成されます。編集したフォルダは削除しないでください。",
+    "openUserDataFolder": "フォルダを開く",
+    "refreshPacks": "一覧を更新",
+    "noUserPacks": "Data Packs にパックがありません。",
+    "usePack": "このパックを使う",
+    "userDataBrowserOnly": "ドキュメントフォルダはデスクトップアプリでのみ作成されます。ここではパックファイルを手動選択できます。",
+    "advancedOptions": "詳細オプション",
+    "advancedOptionsHint": "オブザーバーモード、セーブのインポート、スキン。",
+    "devOptions": "開発モード",
+    "devOptionsHint": "シードとチーム数 — 開発ビルドのみ。",
     "starting": "開始中…",
     "importStadion": ".stadion をインポート",
     "continueSaves": "続ける",
@@ -61,7 +95,14 @@
     "export": "エクスポート",
     "settings": {
       "title": "設定",
-      "short": "設定"
+      "short": "設定",
+      "displayMode": {
+        "label": "表示モード",
+        "fullscreen": "フルスクリーン",
+        "borderless": "ボーダレスウィンドウ",
+        "windowed": "ウィンドウ",
+        "desktopOnly": "デスクトップアプリでのみ利用できます。"
+      }
     },
     "controlBar": {
       "aria": "コントロールバー",

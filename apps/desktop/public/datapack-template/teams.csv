@@ -1,0 +1,5 @@
+id,name,reputation,balance,transferBudget,wageBudget,strategyId
+north-fc,North FC,6200,1200000,250000,90000,balanced
+south-united,South United,5800,980000,210000,82000,attacking
+east-rovers,East Rovers,5100,760000,180000,70000,defensive
+west-athletic,West Athletic,6400,1350000,300000,95000,balanced

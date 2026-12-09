@@ -3,7 +3,10 @@ import { dateLocaleTag } from "../i18n/dateLocaleTag";
 import type { SeasonView } from "../worker/messages";
 
 /** Top-level app flow. */
-export type AppScreenId = "lobby" | "game";
+export type AppScreenId = "splash" | "lobby" | "game";
+
+/** Lobby sub-views (clean menu + intermediate steps). */
+export type LobbyStepId = "menu" | "club-select" | "custom-pack" | "advanced" | "dev";
 
 /**
  * Stable in-game navigation ids (manager-ready).

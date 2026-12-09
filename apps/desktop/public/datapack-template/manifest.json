@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "sample-fictional",
+  "name": "Sample Fictional League",
+  "sport": "football",
+  "license": "CC-BY-SA-4.0",
+  "author": "Stadion Engine",
+  "description": "Tiny official-style example pack for schema v1 (fictional clubs only).",
+  "files": {
+    "teams": "teams.csv",
+    "athletes": "athletes.csv",
+    "competitions": "competitions.json",
+    "graphics": "graphics.json"
+  }
+}

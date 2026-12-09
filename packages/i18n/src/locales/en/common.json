@@ -34,10 +34,28 @@
   },
   "desktop": {
     "brand": "Stadion Engine",
-    "lobbyTagline": "Manage a club or watch the league as an observer.",
+    "lobbyTagline": "Manage a club. Default base uses randomly generated clubs, or load a datapack.",
+    "lobbyMenuAria": "Main menu",
+    "splash": {
+      "loading": "Loading…",
+      "userData": "Preparing user folder…",
+      "lines": [
+        "Warming up the dressing room…",
+        "Checking the referee packed a whistle…",
+        "Inflating the ball (for real this time)…",
+        "Reading the release clause in tiny print…",
+        "Lining up cones on the pitch…",
+        "Negotiating with the centre-back’s agent…",
+        "Polishing the club crests…",
+        "Prepping the manager’s clipboard…",
+        "Calibrating VAR (the bit that gets it wrong)…",
+        "Counting the stadium seats…"
+      ]
+    },
     "seed": "Seed",
     "teams": "Teams",
     "loadDataPack": "Load data pack…",
+    "loadDataPackFiles": "Select pack files…",
     "clearPack": "Clear pack",
     "packReady": "Pack: {{name}} · {{teams}} clubs · {{license}}",
     "noPack": "No pack — New campaign generates fictional clubs.",
@@ -46,7 +64,23 @@
     "skinApplied": "Skin: {{name}}",
     "defaultSkin": "Default skin — load a token pack folder (see ADR 0007).",
     "newCampaign": "New campaign",
+    "newCampaignHint": "Default base with randomly generated clubs.",
     "newCampaignFromPack": "New campaign from pack",
+    "startCampaign": "Start",
+    "back": "Back",
+    "customDatabase": "Custom database",
+    "customDatabaseHint": "Edit packs in your user folder or load a datapack folder.",
+    "userDataPath": "User folder",
+    "userDataReadme": "Stadion Engine — user folder\n\nData Packs/: put or edit datapack folders (each with manifest.json).\nSkins/: custom skins (coming soon).\n\nThe sample-fictional template is created on first run. Do not delete folders you edited if you want to keep your work.",
+    "openUserDataFolder": "Open folder",
+    "refreshPacks": "Refresh list",
+    "noUserPacks": "No packs found in Data Packs.",
+    "usePack": "Use pack",
+    "userDataBrowserOnly": "The Documents folder is only created in the desktop app. Here you can select pack files manually.",
+    "advancedOptions": "Advanced options",
+    "advancedOptionsHint": "Observer mode, import save, and skin.",
+    "devOptions": "Development mode",
+    "devOptionsHint": "Seed and team count — development builds only.",
     "starting": "Starting…",
     "importStadion": "Import .stadion",
     "continueSaves": "Continue",
@@ -61,7 +95,14 @@
     "export": "Export",
     "settings": {
       "title": "Settings",
-      "short": "Cfg"
+      "short": "Cfg",
+      "displayMode": {
+        "label": "Display mode",
+        "fullscreen": "Fullscreen",
+        "borderless": "Borderless window",
+        "windowed": "Windowed",
+        "desktopOnly": "Available only in the desktop app."
+      }
     },
     "controlBar": {
       "aria": "Control bar",
