@@ -1,5 +1,14 @@
 # @stadion-engine/football
 
+## 0.6.0
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @stadion-engine/data@0.6.0
+  - @stadion-engine/kernel@0.6.0
+  - @stadion-engine/persist@0.6.0
+
 ## 0.5.0
 
 ### Patch Changes
