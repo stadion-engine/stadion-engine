@@ -1,5 +1,12 @@
 # @stadion-engine/persist
 
+## 0.6.0
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @stadion-engine/kernel@0.6.0
+
 ## 0.5.0
 
 ### Patch Changes
