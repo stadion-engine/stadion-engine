@@ -27,6 +27,7 @@ import {
   resolveStartingEleven,
   sellFootballAthlete,
   resolveClubTactics,
+  seedOpeningFinanceLedger,
   setFootballClubBench,
   setFootballClubLineup,
   setFootballClubTactics,
@@ -161,7 +162,17 @@ function lastPlayedRound(fixtures: FootballCampaign["fixtures"]): number {
   return max;
 }
 
+function ensureFinanceLedger(campaign: FootballCampaign): void {
+  if (campaign.financeLedger && campaign.financeLedger.length > 0) return;
+  // Older saves: seed a single opening point so Finances still charts the current balance.
+  campaign.financeLedger = seedOpeningFinanceLedger(
+    campaign.universe.participants,
+    campaign.currentDate ?? campaign.seasonStartDate,
+  );
+}
+
 function seasonViewFromCampaign(campaign: FootballCampaign): SeasonView {
+  ensureFinanceLedger(campaign);
   const snapshot = footballCampaignSnapshot(campaign);
   const nameById: Record<string, string> = {};
   for (const participant of campaign.universe.participants) {
@@ -258,6 +269,8 @@ function seasonViewFromCampaign(campaign: FootballCampaign): SeasonView {
       balance: participant.finances.balance,
       transferBudget: participant.finances.transferBudget,
       wageBudget: participant.finances.wageBudget,
+      wageBill: squad.reduce((sum, player) => sum + player.wage, 0),
+      squadValue: squad.reduce((sum, player) => sum + player.marketValue, 0),
       graphics: clubGraphicsView(participant.id, participant.name),
     } satisfies ClubView;
   });
@@ -290,6 +303,15 @@ function seasonViewFromCampaign(campaign: FootballCampaign): SeasonView {
     clubs,
     fixtures,
     marketEvents: toMarketEventViews(snapshot.marketEvents),
+    financeLedger: (campaign.financeLedger ?? []).map((entry) => ({
+      id: entry.id,
+      date: entry.date,
+      clubId: entry.clubId,
+      kind: entry.kind,
+      amount: entry.amount,
+      balanceAfter: entry.balanceAfter,
+      label: entry.label,
+    })),
     phase: campaign.phase,
     nextRound: campaign.nextRound,
     totalRounds: campaign.totalRounds,
@@ -437,6 +459,8 @@ function seasonViewFromEndedPayload(
       balance: participant.finances.balance,
       transferBudget: participant.finances.transferBudget,
       wageBudget: participant.finances.wageBudget,
+      wageBill: squad.reduce((sum, player) => sum + player.wage, 0),
+      squadValue: squad.reduce((sum, player) => sum + player.marketValue, 0),
       graphics: clubGraphicsView(participant.id, participant.name),
     } satisfies ClubView;
   });
@@ -504,6 +528,15 @@ function seasonViewFromEndedPayload(
       clubs,
       fixtures,
       marketEvents: toMarketEventViews(hydrated.marketEvents),
+      financeLedger: (hydrated.financeLedger ?? []).map((entry) => ({
+        id: entry.id,
+        date: entry.date,
+        clubId: entry.clubId,
+        kind: entry.kind,
+        amount: entry.amount,
+        balanceAfter: entry.balanceAfter,
+        label: entry.label,
+      })),
       phase: "ended",
       nextRound: totalRounds + 1,
       totalRounds,

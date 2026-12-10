@@ -25,6 +25,13 @@ import {
   validateFootballBench,
   validateFootballLineup,
 } from "./lineup.js";
+import {
+  recordMarketTransferEvents,
+  recordMatchdayRevenue,
+  recordWagePayment,
+  seedOpeningFinanceLedger,
+  type FinanceLedgerEntry,
+} from "./finance-ledger.js";
 import { runFootballTransferWindow, type MarketEvent } from "./market-ai.js";
 import { applyMatchFatigue, developAthlete, recoverDaily } from "./progression.js";
 import { buildSeasonSchedule, scheduleNewFixtures } from "./schedule.js";
@@ -60,6 +67,8 @@ export interface FootballCampaign {
   fixtures: Fixture[];
   standingsByCompetitionId: Record<string, StandingRow[]>;
   marketEvents: MarketEvent[];
+  /** Club cash movements (matchday, wages, transfers) with running balance. */
+  financeLedger: FinanceLedgerEntry[];
   /** User-facing campaign seed (options.seed). */
   seed: number;
   /** Internal season RNG seed (options.seed + 17). */
@@ -164,6 +173,7 @@ function standingsForFixture(
 
 function simulateFixture(campaign: FootballCampaign, fixture: Fixture): void {
   if (fixture.result) return;
+  if (!campaign.financeLedger) campaign.financeLedger = [];
 
   const pack = createFootballSportPack();
   const { universe, seasonSeed } = campaign;
@@ -232,9 +242,18 @@ function simulateFixture(campaign: FootballCampaign, fixture: Fixture): void {
     applyFixtureResult(standings, fixture, outcome, pack.competitionRules.points);
   }
 
-  applyMatchdayRevenue(home, away);
-  paySquadWages(home, universe.athletes);
-  paySquadWages(away, universe.athletes);
+  const date = fixture.scheduledOn ?? campaign.currentDate;
+  const revenue = applyMatchdayRevenue(home, away);
+  recordMatchdayRevenue(campaign.financeLedger, {
+    date,
+    home,
+    awayName: away.name,
+    amount: revenue,
+  });
+  const homeWages = paySquadWages(home, universe.athletes);
+  recordWagePayment(campaign.financeLedger, { date, club: home, amount: homeWages });
+  const awayWages = paySquadWages(away, universe.athletes);
+  recordWagePayment(campaign.financeLedger, { date, club: away, amount: awayWages });
 
   const homeStarters = new Set(sheet.home.map((p) => p.athleteId));
   const awayStarters = new Set(sheet.away.map((p) => p.athleteId));
@@ -423,6 +442,7 @@ export function createFootballCampaignFromUniverse(
     fixtures: schedule.fixtures,
     standingsByCompetitionId,
     marketEvents,
+    financeLedger: seedOpeningFinanceLedger(universe.participants, schedule.seasonStartDate),
     seed: options.seed,
     seasonSeed,
     teams: options.teams,
@@ -612,8 +632,15 @@ export function advanceFootballDay(campaign: FootballCampaign): FootballCampaign
   const seasonRng = createRng(campaign.rngState);
 
   if (!campaign.winterDone && campaign.currentDate === campaign.winterDate) {
-    campaign.marketEvents.push(
-      ...runFootballTransferWindow(campaign.universe, seasonRng, { maxTransfers: 6 }),
+    const winterEvents = runFootballTransferWindow(campaign.universe, seasonRng, {
+      maxTransfers: 6,
+    });
+    campaign.marketEvents.push(...winterEvents);
+    recordMarketTransferEvents(
+      campaign.financeLedger,
+      campaign.universe.participants,
+      winterEvents,
+      campaign.currentDate,
     );
     campaign.winterDone = true;
   }
@@ -676,8 +703,15 @@ export function advanceFootballMatchday(campaign: FootballCampaign): FootballCam
     applyDailyRecovery(campaign);
     const seasonRng = createRng(campaign.rngState);
     if (!campaign.winterDone && campaign.currentDate === campaign.winterDate) {
-      campaign.marketEvents.push(
-        ...runFootballTransferWindow(campaign.universe, seasonRng, { maxTransfers: 6 }),
+      const winterEvents = runFootballTransferWindow(campaign.universe, seasonRng, {
+        maxTransfers: 6,
+      });
+      campaign.marketEvents.push(...winterEvents);
+      recordMarketTransferEvents(
+        campaign.financeLedger,
+        campaign.universe.participants,
+        winterEvents,
+        campaign.currentDate,
       );
       campaign.winterDone = true;
     }
@@ -815,6 +849,16 @@ export function startNextFootballSeason(campaign: FootballCampaign): FootballCam
   campaign.fixtures = schedule.fixtures;
   campaign.standingsByCompetitionId = emptyStandingsMap(campaign.universe.competitions);
   campaign.marketEvents = [...campaign.marketEvents, ...summerEvents];
+  if (!campaign.financeLedger) campaign.financeLedger = [];
+  recordMarketTransferEvents(
+    campaign.financeLedger,
+    campaign.universe.participants,
+    summerEvents,
+    schedule.seasonStartDate,
+  );
+  campaign.financeLedger.push(
+    ...seedOpeningFinanceLedger(campaign.universe.participants, schedule.seasonStartDate),
+  );
   campaign.seasonSeed = seasonSeed;
   campaign.rounds = schedule.leagueRounds;
   campaign.nextRound = schedule.leagueRounds[0] ?? 1;

@@ -55,6 +55,17 @@ export {
   type ValidateFootballLineupResult,
 } from "./lineup.js";
 export {
+  appendFinanceEntry,
+  financeEntriesForClub,
+  recordMarketTransferEvents,
+  recordMatchdayRevenue,
+  recordTransferFees,
+  recordWagePayment,
+  seedOpeningFinanceLedger,
+  type FinanceEntryKind,
+  type FinanceLedgerEntry,
+} from "./finance-ledger.js";
+export {
   estimateFootballMarketValue,
   MARKET_VALUE_PER_CA,
   MARKET_VALUE_PER_UPSIDE,

@@ -1944,6 +1944,12 @@ button.match-side.club-name-cell--link:focus-visible {
   gap: var(--space-4);
 }
 
+.finance-panel {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
 .finance-strip {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
@@ -1956,12 +1962,212 @@ button.match-side.club-name-cell--link:focus-visible {
   padding: var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--bg-surface) 70%, transparent);
 }
 
 .finance-value {
   font-variant-numeric: tabular-nums;
   font-size: 1.15rem;
   color: var(--accent);
+}
+
+.finance-value.is-positive {
+  color: color-mix(in oklab, var(--accent) 55%, #2f9e44);
+}
+
+.finance-value.is-negative {
+  color: color-mix(in oklab, var(--danger, #c92a2a) 80%, var(--fg));
+}
+
+.finance-summary-row {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.finance-summary-line {
+  margin: 0;
+}
+
+.finance-reputation-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.reputation-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.08rem;
+  line-height: 1;
+  color: color-mix(in oklab, var(--club-accent, var(--accent)) 70%, #e8b84a);
+}
+
+.reputation-stars--sm {
+  font-size: 0.85rem;
+}
+
+.reputation-stars--md {
+  font-size: 1.05rem;
+}
+
+.reputation-star.is-empty {
+  color: color-mix(in oklab, var(--mute) 55%, transparent);
+}
+
+.reputation-star.is-half {
+  position: relative;
+  color: color-mix(in oklab, var(--mute) 55%, transparent);
+}
+
+.reputation-star.is-half::before {
+  content: "★";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 50%;
+  overflow: hidden;
+  color: color-mix(in oklab, var(--club-accent, var(--accent)) 70%, #e8b84a);
+}
+
+.reputation-star.is-full {
+  color: inherit;
+}
+
+.finance-section {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.finance-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.finance-section-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.finance-chart {
+  display: grid;
+  gap: 0.35rem;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--bg-app) 55%, transparent);
+}
+
+.finance-chart--empty {
+  min-height: 8rem;
+  place-items: center;
+}
+
+.finance-chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 12rem;
+}
+
+.finance-chart-area {
+  fill: color-mix(in oklab, var(--accent) 16%, transparent);
+}
+
+.finance-chart-line {
+  stroke: var(--accent);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.finance-chart-dot {
+  fill: var(--accent);
+}
+
+.finance-chart-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--mute);
+}
+
+.finance-ledger-count {
+  font-size: 0.8rem;
+}
+
+.finance-ledger-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  max-height: 22rem;
+  overflow: auto;
+}
+
+.finance-ledger-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid color-mix(in oklab, var(--line) 80%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--bg-surface) 65%, transparent);
+}
+
+.finance-ledger-main {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.finance-ledger-kind {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.finance-ledger-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+
+.finance-ledger-date {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.finance-ledger-amounts {
+  display: grid;
+  justify-items: end;
+  gap: 0.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.finance-ledger-amount {
+  font-size: 0.95rem;
+}
+
+.finance-ledger-amount.is-positive {
+  color: color-mix(in oklab, var(--accent) 55%, #2f9e44);
+}
+
+.finance-ledger-amount.is-negative {
+  color: color-mix(in oklab, var(--danger, #c92a2a) 80%, var(--fg));
+}
+
+.finance-ledger-balance {
+  font-size: 0.75rem;
 }
 
 .market-list {
@@ -2294,6 +2500,10 @@ button.club-name-cell--link:focus-visible {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   line-height: 1.05;
+}
+
+.club-hero-meta .reputation-stars {
+  margin-top: 0.1rem;
 }
 
 .club-hero-picker {

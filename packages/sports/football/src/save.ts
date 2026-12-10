@@ -14,6 +14,7 @@ import {
 } from "@stadion-engine/kernel";
 import type { FootballAttributes } from "./attributes.js";
 import type { FootballUniverse } from "./generate.js";
+import type { FinanceLedgerEntry } from "./finance-ledger.js";
 import type { MarketEvent } from "./market-ai.js";
 import type { FootballLineupSlot } from "./lineup.js";
 import {
@@ -117,6 +118,8 @@ export interface FootballSavePayload {
   fixtures: Fixture[];
   /** Transfer window log from the season that produced this save. */
   marketEvents?: MarketEvent[];
+  /** Club cash ledger (matchday / wages / transfers). */
+  financeLedger?: FinanceLedgerEntry[];
   /** Observer/manager campaign progress. Absent or `ended` = completed snapshot. */
   seasonSeed?: number;
   teams?: number;
@@ -372,6 +375,9 @@ export function rehydrateFootballPayload(payload: FootballSavePayload): Football
             ...(event.toName === undefined ? {} : { toName: event.toName }),
           })),
         }),
+    ...(payload.financeLedger === undefined
+      ? {}
+      : { financeLedger: payload.financeLedger.map((entry) => ({ ...entry })) }),
     ...(payload.packId === undefined ? {} : { packId: payload.packId }),
     ...(payload.packName === undefined ? {} : { packName: payload.packName }),
     ...(payload.graphicsOverrides === undefined
@@ -438,6 +444,7 @@ export function footballSavePayloadFromCampaign(campaign: FootballCampaign): Foo
     ),
     fixtures: campaign.fixtures,
     marketEvents: campaign.marketEvents.map((event) => ({ ...event })),
+    financeLedger: campaign.financeLedger.map((entry) => ({ ...entry })),
     seasonSeed: campaign.seasonSeed,
     teams: campaign.teams,
     nextRound: campaign.nextRound,
@@ -501,6 +508,7 @@ export function footballCampaignFromSavePayload(
       [hydrated.universe.competitions[0]?.id ?? "league"]: hydrated.standings,
     },
     marketEvents: hydrated.marketEvents ?? [],
+    financeLedger: hydrated.financeLedger?.map((entry) => ({ ...entry })) ?? [],
     seed,
     seasonSeed: fields.seasonSeed,
     teams: fields.teams,

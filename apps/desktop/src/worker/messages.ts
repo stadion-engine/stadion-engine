@@ -174,7 +174,24 @@ export interface ClubView {
   balance: number;
   transferBudget: number;
   wageBudget: number;
+  /** Sum of current contract wages. */
+  wageBill: number;
+  /** Sum of estimated squad market values. */
+  squadValue: number;
   graphics: ClubGraphicsView;
+}
+
+export type FinanceEntryKindView =
+  "opening" | "projected" | "matchday" | "wages" | "transfer_in" | "transfer_out";
+
+export interface FinanceLedgerEntryView {
+  id: string;
+  date: string;
+  clubId: string;
+  kind: FinanceEntryKindView;
+  amount: number;
+  balanceAfter: number;
+  label: string;
 }
 
 export interface FixtureView {
@@ -227,6 +244,8 @@ export interface SeasonView {
   clubs: ClubView[];
   fixtures: FixtureView[];
   marketEvents: MarketEventView[];
+  /** Club cash movements for the finances panel. */
+  financeLedger: FinanceLedgerEntryView[];
   phase: CampaignPhase;
   nextRound: number;
   totalRounds: number;

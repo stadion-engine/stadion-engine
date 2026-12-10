@@ -62,6 +62,7 @@ function stubSeason(overrides: Partial<SeasonView> = {}): SeasonView {
         fee: 1000,
       },
     ],
+    financeLedger: [],
     phase: "playing",
     nextRound: 2,
     totalRounds: 2,

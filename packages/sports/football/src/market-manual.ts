@@ -6,6 +6,7 @@ import {
   type ParticipantId,
   type TransferDeal,
 } from "@stadion-engine/kernel";
+import { recordTransferFees, type FinanceLedgerEntry } from "./finance-ledger.js";
 import type { FootballUniverse } from "./generate.js";
 import { estimateFootballMarketValue, type MarketEvent } from "./market-ai.js";
 
@@ -32,9 +33,11 @@ export interface ManualTransferCampaign {
   winterDone: boolean;
   /** Present on calendar-day campaigns. */
   currentDate?: string;
+  seasonStartDate?: string;
   winterDate?: string;
   universe: FootballUniverse;
   marketEvents: MarketEvent[];
+  financeLedger?: FinanceLedgerEntry[];
 }
 
 export type ManualTransferResult = { ok: true; event: MarketEvent } | { ok: false; reason: string };
@@ -148,6 +151,16 @@ export function buyFootballAthlete(
     detail: `${buyer.name} signed ${athlete.name} from ${seller.name} for ${fee}`,
   };
   campaign.marketEvents.push(event);
+  if (campaign.financeLedger) {
+    recordTransferFees(campaign.financeLedger, {
+      date: campaign.currentDate ?? campaign.seasonStartDate ?? `${universe.seasonYear}-07-01`,
+      buyer,
+      seller,
+      fee,
+      athleteId: athlete.id,
+      athleteName: athlete.name,
+    });
+  }
   return { ok: true, event };
 }
 
@@ -224,5 +237,15 @@ export function sellFootballAthlete(
     detail: `${buyer.name} signed ${athlete.name} from ${seller.name} for ${fee}`,
   };
   campaign.marketEvents.push(event);
+  if (campaign.financeLedger) {
+    recordTransferFees(campaign.financeLedger, {
+      date: campaign.currentDate ?? campaign.seasonStartDate ?? `${universe.seasonYear}-07-01`,
+      buyer,
+      seller,
+      fee,
+      athleteId: athlete.id,
+      athleteName: athlete.name,
+    });
+  }
   return { ok: true, event };
 }

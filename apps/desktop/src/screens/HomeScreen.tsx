@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { ClubNameCell } from "../components/ClubNameCell";
+import { ReputationStars } from "../components/ReputationStars";
 import { useLocale } from "../i18n/LocaleProvider";
 import { CalendarStrip } from "../widgets/CalendarStrip";
 import { FixtureGrid } from "../widgets/FixtureGrid";
@@ -87,6 +88,7 @@ export function HomeScreen({
                   onOpenClub={onOpenClub}
                 />
               </p>
+              <ReputationStars reputation={focusedClub.reputation} size="sm" />
               <p className="muted">
                 {t("desktop.table.p")} {standing.played} · {t("desktop.table.w")} {standing.won} ·{" "}
                 {t("desktop.table.d")} {standing.drawn} · {t("desktop.table.l")} {standing.lost} ·{" "}

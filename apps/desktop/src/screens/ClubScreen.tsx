@@ -2,6 +2,7 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import { FOOTBALL_BENCH_SIZE } from "@stadion-engine/football";
 import { ClubColorChips, ClubCrest } from "../components/ClubCrest";
+import { ReputationStars } from "../components/ReputationStars";
 import { Select } from "../components/Select";
 import {
   SquadRoleDialog,
@@ -9,10 +10,11 @@ import {
   type SquadRoleEditTarget,
 } from "../components/SquadRoleDialog";
 import { PlayerStatChips } from "../components/PlayerStatChips";
+import { ClubFinancesPanel } from "../components/ClubFinancesPanel";
 import { ScreenHelp } from "../components/ScreenHelp";
 import { TacticsBoard } from "../components/TacticsBoard";
 import { useLocale } from "../i18n/LocaleProvider";
-import { formatMoney, type ClubSubId } from "../state/types";
+import { type ClubSubId } from "../state/types";
 import type { ClubView, LineupSlotView, SeasonView, SquadPlayerView } from "../worker/messages";
 
 function clubsSortedByName(clubs: ClubView[]) {
@@ -71,7 +73,7 @@ export function ClubScreen({
   onSetMatchdaySquad,
   busy,
 }: ClubScreenProps) {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
   const [roleEdit, setRoleEdit] = useState<SquadRoleEditTarget | null>(null);
   const standing = focusedClub
     ? season.standings.find((row) => row.participantId === focusedClub.id)
@@ -300,6 +302,7 @@ export function ClubScreen({
                   : t("desktop.club.title")}
               </p>
               <h2 className="club-hero-name">{focusedClub.name}</h2>
+              <ReputationStars reputation={focusedClub.reputation} />
               <div className="club-hero-extras">
                 <ClubColorChips
                   primary={focusedClub.graphics.primary}
@@ -419,37 +422,11 @@ export function ClubScreen({
           ) : null}
 
           {sub === "finances" ? (
-            <>
-              <div className="finance-strip" aria-label="Club finances">
-                <div>
-                  <span className="muted">{t("desktop.club.balance")}</span>
-                  <strong className="finance-value">
-                    {formatMoney(focusedClub.balance, locale)}
-                  </strong>
-                </div>
-                <div>
-                  <span className="muted">{t("desktop.club.transferBudget")}</span>
-                  <strong className="finance-value">
-                    {formatMoney(focusedClub.transferBudget, locale)}
-                  </strong>
-                </div>
-                <div>
-                  <span className="muted">{t("desktop.club.wageBudget")}</span>
-                  <strong className="finance-value">
-                    {formatMoney(focusedClub.wageBudget, locale)}
-                  </strong>
-                </div>
-              </div>
-              {standing ? (
-                <p className="meta">
-                  {t("desktop.club.financeMeta", {
-                    points: standing.points,
-                    gd: standing.scoreFor - standing.scoreAgainst,
-                    reputation: focusedClub.reputation,
-                  })}
-                </p>
-              ) : null}
-            </>
+            <ClubFinancesPanel
+              club={focusedClub}
+              ledger={season.financeLedger ?? []}
+              standing={standing}
+            />
           ) : null}
         </div>
       )}
