@@ -636,11 +636,12 @@ select {
 .select-panel--portal {
   position: fixed;
   z-index: 60;
-  /* Kill absolute-panel offsets — coordinates come only from inline styles. */
-  top: unset;
-  left: unset;
+  /* Inline top/left only — avoid unset/auto which paints at the viewport origin. */
+  top: 0;
+  left: 0;
   right: auto;
   margin: 0;
+  transition: none;
 }
 
 .select-option {
