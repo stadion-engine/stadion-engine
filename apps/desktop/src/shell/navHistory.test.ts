@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import { describe, expect, it } from "vitest";
+import {
+  createNavHistory,
+  navHistoryLocation,
+  navHistoryReducer,
+  type NavLocation,
+} from "./navHistory";
+
+const base: NavLocation = {
+  screen: "home",
+  focusedClubId: "a",
+  competitionId: "league-1",
+  leagueSub: "table",
+  clubSub: "squad",
+};
+
+describe("navHistoryReducer", () => {
+  it("pushes and walks back/forward", () => {
+    let state = createNavHistory(base);
+    state = navHistoryReducer(state, {
+      type: "push",
+      location: { ...base, screen: "league" },
+    });
+    state = navHistoryReducer(state, {
+      type: "push",
+      location: { ...base, screen: "club", focusedClubId: "b" },
+    });
+    expect(state.stack).toHaveLength(3);
+    expect(navHistoryLocation(state).screen).toBe("club");
+
+    state = navHistoryReducer(state, { type: "back" });
+    expect(navHistoryLocation(state).screen).toBe("league");
+    state = navHistoryReducer(state, { type: "back" });
+    expect(navHistoryLocation(state).screen).toBe("home");
+    state = navHistoryReducer(state, { type: "forward" });
+    expect(navHistoryLocation(state).screen).toBe("league");
+  });
+
+  it("clears forward stack on push after back", () => {
+    let state = createNavHistory(base);
+    state = navHistoryReducer(state, {
+      type: "push",
+      location: { ...base, screen: "league" },
+    });
+    state = navHistoryReducer(state, {
+      type: "push",
+      location: { ...base, screen: "club" },
+    });
+    state = navHistoryReducer(state, { type: "back" });
+    state = navHistoryReducer(state, {
+      type: "push",
+      location: { ...base, screen: "market" },
+    });
+    expect(state.stack.map((entry) => entry.screen)).toEqual(["home", "league", "market"]);
+    expect(navHistoryLocation(state).screen).toBe("market");
+  });
+
+  it("ignores duplicate push", () => {
+    let state = createNavHistory(base);
+    state = navHistoryReducer(state, { type: "push", location: base });
+    expect(state.stack).toHaveLength(1);
+  });
+});

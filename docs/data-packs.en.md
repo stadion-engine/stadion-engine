@@ -52,7 +52,17 @@ Fixed columns: `id,teamId,name,birthDate,positions,currentAbility,potentialAbili
 
 ### `competitions.json`
 
-Array of objects with `id`, `name`, `format` (`roundRobin`), `legs` (`1` or `2`), `teamIds`, `tieBreakers`.
+Array of objects. Common fields: `id`, `name`, `format` (`roundRobin` | `knockout`), `legs` (`1` or `2`), `teamIds`, `tieBreakers`.
+
+Optional fields for multi-competition / multi-season:
+
+| Field             | Notes                                                                                                      |
+| :---------------- | :--------------------------------------------------------------------------------------------------------- |
+| `tier`            | Division (1 = top). Required on every `roundRobin` when the pack has 2+ leagues.                           |
+| `promotionSlots`  | Clubs promoted **into** this league from the lower division (`tier + 1`).                                  |
+| `relegationSlots` | Clubs relegated **from** this league into the lower division. Must match the neighbour’s `promotionSlots`. |
+
+The engine imports **all** competitions: leagues get a full round-robin calendar; cups (`knockout`) get an opening bracket that advances as ties complete. The `sample-fictional` pack includes tier-1, tier-2, and a cup.
 
 ### `graphics.json` (optional)
 

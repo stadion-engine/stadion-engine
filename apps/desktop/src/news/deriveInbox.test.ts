@@ -9,6 +9,16 @@ function stubSeason(overrides: Partial<SeasonView> = {}): SeasonView {
     seed: 1,
     teams: 2,
     seasonYear: 2026,
+    competitions: [
+      {
+        id: "league-1",
+        name: "League",
+        kind: "roundRobin",
+        tier: 1,
+        reputation: 6000,
+        participantIds: ["a", "b"],
+      },
+    ],
     standings: [
       {
         participantId: "a",
@@ -22,10 +32,27 @@ function stubSeason(overrides: Partial<SeasonView> = {}): SeasonView {
         points: 3,
       },
     ],
+    standingsByCompetitionId: {
+      "league-1": [
+        {
+          participantId: "a",
+          name: "Alpha",
+          played: 1,
+          won: 1,
+          drawn: 0,
+          lost: 0,
+          scoreFor: 2,
+          scoreAgainst: 0,
+          points: 3,
+        },
+      ],
+    },
     clubs: [],
     fixtures: [
       {
         id: "f1",
+        competitionId: "league-1",
+        competitionName: "League",
         round: 1,
         homeId: "a",
         awayId: "b",
@@ -44,6 +71,7 @@ function stubSeason(overrides: Partial<SeasonView> = {}): SeasonView {
         fee: 1000,
       },
     ],
+    financeLedger: [],
     phase: "playing",
     nextRound: 2,
     totalRounds: 2,

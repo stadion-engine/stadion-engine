@@ -93,10 +93,16 @@ export interface DataPackAthleteRow {
 export interface DataPackCompetitionV1 {
   id: string;
   name: string;
-  format: "roundRobin";
+  format: "roundRobin" | "knockout";
   legs: 1 | 2;
   teamIds: string[];
   tieBreakers: string[];
+  /** Division tier (1 = top). Required on roundRobin when the pack has 2+ leagues. */
+  tier?: number;
+  /** Clubs promoted into this competition from the lower tier (roundRobin only). */
+  promotionSlots?: number;
+  /** Clubs relegated from this competition into the lower tier (roundRobin only). */
+  relegationSlots?: number;
 }
 
 export interface DataPackV1 {

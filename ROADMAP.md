@@ -75,6 +75,14 @@ Estimativas assumem desenvolvimento solo em tempo parcial e servem como referên
 - [x] Loop de matchday: preparar → jogar o dia do seu jogo → pausar
 - [ ] Depois: carreira/board, UI de contratos, treino
 
+## Multi-torneio e multi-temporada
+
+- [x] N ligas round-robin (divisões com `tier`) + copa knockout no mesmo calendário
+- [x] Scheduler sem conflito de clube/dia; avanço de fases da copa
+- [x] `startNextFootballSeason` com promoção/rebaixamento
+- [x] Desktop: seletor de competição + CTA “Nova temporada”
+- [ ] Depois: continentais, playoffs de liga, pênaltis ricos, schema freeze
+
 ## Sustentabilidade
 
 - [ ] Após o Marco 2/3: GitHub Sponsors / Open Collective com transparência de gastos

@@ -4,6 +4,26 @@
     "name": "Sample League",
     "format": "roundRobin",
     "legs": 2,
+    "tier": 1,
+    "relegationSlots": 1,
+    "teamIds": ["north-fc", "west-athletic"],
+    "tieBreakers": ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"]
+  },
+  {
+    "id": "sample-league-2",
+    "name": "Sample League Two",
+    "format": "roundRobin",
+    "legs": 2,
+    "tier": 2,
+    "promotionSlots": 1,
+    "teamIds": ["south-united", "east-rovers"],
+    "tieBreakers": ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"]
+  },
+  {
+    "id": "sample-cup",
+    "name": "Sample Cup",
+    "format": "knockout",
+    "legs": 1,
     "teamIds": ["north-fc", "south-united", "east-rovers", "west-athletic"],
     "tieBreakers": ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"]
   }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import type { DataPackV1 } from "@stadion-engine/data";
+import type { DataPackCompetitionV1, DataPackV1 } from "@stadion-engine/data";
 import {
   athleteId,
   competitionId,
@@ -25,7 +25,38 @@ function attributesFromRow(row: Record<string, number>): FootballAttributes {
   };
 }
 
-/** Converts a validated football Data Pack into a playable universe. */
+const ALLOWED_TIE_BREAKERS = new Set<TieBreakCriterion>([
+  "points",
+  "scoreDifference",
+  "scoreFor",
+  "headToHead",
+  "participantName",
+]);
+
+function competitionFromPack(source: DataPackCompetitionV1): Competition {
+  const tieBreakers = source.tieBreakers.filter((value): value is TieBreakCriterion =>
+    ALLOWED_TIE_BREAKERS.has(value as TieBreakCriterion),
+  );
+
+  return {
+    id: competitionId(source.id),
+    name: source.name,
+    format:
+      source.format === "knockout"
+        ? { kind: "knockout", legs: source.legs }
+        : { kind: "roundRobin", legs: source.legs },
+    participantIds: source.teamIds.map((id) => participantId(id)),
+    tieBreakers:
+      tieBreakers.length > 0
+        ? tieBreakers
+        : ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"],
+    ...(source.tier === undefined ? {} : { tier: source.tier }),
+    ...(source.promotionSlots === undefined ? {} : { promotionSlots: source.promotionSlots }),
+    ...(source.relegationSlots === undefined ? {} : { relegationSlots: source.relegationSlots }),
+  };
+}
+
+/** Converts a validated football Data Pack into a playable universe (all competitions). */
 export function footballUniverseFromDataPack(
   pack: DataPackV1,
   options?: { seasonYear?: number; competitionId?: string },
@@ -35,10 +66,7 @@ export function footballUniverseFromDataPack(
   }
 
   const seasonYear = options?.seasonYear ?? 2026;
-  const competitionSource =
-    pack.competitions.find((competition) => competition.id === options?.competitionId) ??
-    pack.competitions[0];
-  if (!competitionSource) {
+  if (pack.competitions.length === 0) {
     throw new Error("Data Pack has no competitions");
   }
 
@@ -84,34 +112,20 @@ export function footballUniverseFromDataPack(
     };
   }
 
-  const allowedTieBreakers = new Set<TieBreakCriterion>([
-    "points",
-    "scoreDifference",
-    "scoreFor",
-    "headToHead",
-    "participantName",
-  ]);
-  const tieBreakers = competitionSource.tieBreakers.filter((value): value is TieBreakCriterion =>
-    allowedTieBreakers.has(value as TieBreakCriterion),
-  );
-
-  const competition: Competition = {
-    id: competitionId(competitionSource.id),
-    name: competitionSource.name,
-    format: { kind: "roundRobin", legs: competitionSource.legs },
-    participantIds: competitionSource.teamIds.map((id) => participantId(id)),
-    tieBreakers:
-      tieBreakers.length > 0
-        ? tieBreakers
-        : ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"],
-  };
+  let competitions = pack.competitions.map(competitionFromPack);
+  // Optional filter: keep only the named competition (legacy single-league import).
+  if (options?.competitionId) {
+    const selected = competitions.find((competition) => competition.id === options.competitionId);
+    if (!selected) {
+      throw new Error(`Data Pack has no competition "${options.competitionId}"`);
+    }
+    competitions = [selected];
+  }
 
   return {
     seasonYear,
-    participants: participants.filter((participant) =>
-      competition.participantIds.includes(participant.id),
-    ),
+    participants,
     athletes,
-    competition,
+    competitions,
   };
 }

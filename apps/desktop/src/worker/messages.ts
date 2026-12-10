@@ -62,10 +62,19 @@ export interface LoadRequest {
   payload: FootballSavePayload;
 }
 
+export interface ClubTacticsAxesView {
+  mentality: number;
+  pressing: number;
+  defensiveLine: number;
+  width: number;
+  verticalSpread: number;
+}
+
 export interface SetClubTacticsRequest {
   type: "setClubTactics";
   clubId: string;
   strategyId: string;
+  tactics: ClubTacticsAxesView;
 }
 
 export interface SetClubLineupRequest {
@@ -74,8 +83,36 @@ export interface SetClubLineupRequest {
   slots: { athleteId: string; position: string }[];
 }
 
+export interface SetClubBenchRequest {
+  type: "setClubBench";
+  clubId: string;
+  athleteIds: string[];
+}
+
+export interface SetClubMatchdaySquadRequest {
+  type: "setClubMatchdaySquad";
+  clubId: string;
+  slots: { athleteId: string; position: string }[];
+  benchAthleteIds: string[];
+}
+
 export interface AdvanceToManagedMatchdayRequest {
   type: "advanceToManagedMatchday";
+}
+
+export interface StartNextSeasonRequest {
+  type: "startNextSeason";
+}
+
+export interface CompetitionView {
+  id: string;
+  name: string;
+  kind: "roundRobin" | "knockout" | "custom";
+  tier?: number;
+  /** Derived prestige (avg club reputation, or tier fallback). */
+  reputation: number;
+  /** Clubs entered in this competition (includes cup byes with no fixtures yet). */
+  participantIds: string[];
 }
 
 export interface LineupPlayerView {
@@ -92,7 +129,14 @@ export interface SquadPlayerView {
   name: string;
   position: string;
   currentAbility: number;
+  potentialAbility: number;
+  age: number;
+  /** Form multiplier (~0.7–1.2). */
+  form: number;
+  /** Fatigue 0–100. */
+  fatigue: number;
   marketValue: number;
+  wage: number;
 }
 
 /** Crest rendered as inline SVG or an image URL / data URL from the pack. */
@@ -118,21 +162,46 @@ export interface ClubView {
   name: string;
   reputation: number;
   strategyId: string;
+  /** Effective tactic axes (preset merged with overrides). */
+  tacticsAxes: ClubTacticsAxesView;
   lineup: LineupPlayerView[];
   /** Preferred XI slots when set by the manager (else mirrors auto lineup). */
   preferredLineup: LineupSlotView[];
   /** True when preferredLineup came from a saved override (not pure auto). */
   hasCustomLineup: boolean;
+  /** Named matchday bench (athlete ids); derived from CA when not saved. */
+  preferredBench: string[];
+  /** True when preferredBench came from a saved override. */
+  hasCustomBench: boolean;
   /** Full squad for market actions (may be larger than lineup). */
   squad: SquadPlayerView[];
   balance: number;
   transferBudget: number;
   wageBudget: number;
+  /** Sum of current contract wages. */
+  wageBill: number;
+  /** Sum of estimated squad market values. */
+  squadValue: number;
   graphics: ClubGraphicsView;
+}
+
+export type FinanceEntryKindView =
+  "opening" | "projected" | "matchday" | "wages" | "transfer_in" | "transfer_out";
+
+export interface FinanceLedgerEntryView {
+  id: string;
+  date: string;
+  clubId: string;
+  kind: FinanceEntryKindView;
+  amount: number;
+  balanceAfter: number;
+  label: string;
 }
 
 export interface FixtureView {
   id: string;
+  competitionId: string;
+  competitionName: string;
   round: number;
   homeId: string;
   awayId: string;
@@ -172,10 +241,15 @@ export interface SeasonView {
   seed: number;
   teams: number;
   seasonYear: number;
+  competitions: CompetitionView[];
+  /** Primary (top-tier) league standings — backward compatible. */
   standings: StandingView[];
+  standingsByCompetitionId: Record<string, StandingView[]>;
   clubs: ClubView[];
   fixtures: FixtureView[];
   marketEvents: MarketEventView[];
+  /** Club cash movements for the finances panel. */
+  financeLedger: FinanceLedgerEntryView[];
   phase: CampaignPhase;
   nextRound: number;
   totalRounds: number;
@@ -200,12 +274,15 @@ export type WorkerRequest =
   | AdvanceMatchdayRequest
   | AdvanceMatchdaysRequest
   | AdvanceToManagedMatchdayRequest
+  | StartNextSeasonRequest
   | BuyAthleteRequest
   | SellAthleteRequest
   | SimulateRequest
   | LoadRequest
   | SetClubTacticsRequest
-  | SetClubLineupRequest;
+  | SetClubLineupRequest
+  | SetClubBenchRequest
+  | SetClubMatchdaySquadRequest;
 
 export type WorkerResponse =
   | { type: "ok"; season: SeasonView; savePayload: FootballSavePayload }

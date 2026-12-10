@@ -1,25 +1,54 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import type { CSSProperties } from "react";
-import { FOOTBALL_STRATEGY_PRESETS, tacticsFromStrategyId } from "@stadion-engine/football";
+import { useMemo, useState, type CSSProperties } from "react";
+import { FOOTBALL_BENCH_SIZE } from "@stadion-engine/football";
 import { ClubColorChips, ClubCrest } from "../components/ClubCrest";
-import { LineupEditor } from "../components/LineupEditor";
+import { ReputationStars } from "../components/ReputationStars";
 import { Select } from "../components/Select";
+import {
+  SquadRoleDialog,
+  type SquadRole,
+  type SquadRoleEditTarget,
+} from "../components/SquadRoleDialog";
+import { PlayerStatChips } from "../components/PlayerStatChips";
+import { ClubFinancesPanel } from "../components/ClubFinancesPanel";
+import { ScreenHelp } from "../components/ScreenHelp";
+import { TacticsBoard } from "../components/TacticsBoard";
 import { useLocale } from "../i18n/LocaleProvider";
-import { formatMoney, type ClubSubId } from "../state/types";
-import type { ClubView, LineupSlotView, SeasonView } from "../worker/messages";
+import { type ClubSubId } from "../state/types";
+import type { ClubView, LineupSlotView, SeasonView, SquadPlayerView } from "../worker/messages";
+
+function clubsSortedByName(clubs: ClubView[]) {
+  return [...clubs].sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
+  );
+}
+
+function clubSelectOptions(clubs: ClubView[]) {
+  return clubsSortedByName(clubs).map((club) => ({ value: club.id, label: club.name }));
+}
 
 interface ClubScreenProps {
   season: SeasonView;
   focusedClub: ClubView | null;
   focusedClubId: string | null;
   onFocusClub: (id: string) => void;
-  /** When set, club picker is hidden (manager ownership). */
+  /** When set, only this club can be edited; picker still allows browsing others. */
   managedClubId?: string | null;
   sub: ClubSubId;
   onSub: (id: ClubSubId) => void;
   strategyId: string;
-  onSetTactics: (clubId: string, strategyId: string) => void;
-  onSetLineup: (clubId: string, slots: LineupSlotView[]) => void;
+  onSetTactics: (
+    clubId: string,
+    strategyId: string,
+    tactics: {
+      mentality: number;
+      pressing: number;
+      defensiveLine: number;
+      width: number;
+      verticalSpread: number;
+    },
+  ) => void;
+  onSetMatchdaySquad: (clubId: string, slots: LineupSlotView[], benchAthleteIds: string[]) => void;
   busy: boolean;
 }
 
@@ -29,7 +58,7 @@ const SUB_KEYS: { id: ClubSubId; key: string }[] = [
   { id: "finances", key: "desktop.club.finances" },
 ];
 
-const PRESET_IDS = Object.keys(FOOTBALL_STRATEGY_PRESETS);
+type SquadRow = SquadPlayerView & { role: SquadRole; slotPosition?: string };
 
 export function ClubScreen({
   season,
@@ -41,15 +70,164 @@ export function ClubScreen({
   onSub,
   strategyId,
   onSetTactics,
-  onSetLineup,
+  onSetMatchdaySquad,
   busy,
 }: ClubScreenProps) {
-  const { t, locale } = useLocale();
-  const tactics = tacticsFromStrategyId(strategyId);
+  const { t } = useLocale();
+  const [roleEdit, setRoleEdit] = useState<SquadRoleEditTarget | null>(null);
   const standing = focusedClub
     ? season.standings.find((row) => row.participantId === focusedClub.id)
     : undefined;
   const canEdit = Boolean(focusedClubId && (!managedClubId || managedClubId === focusedClubId));
+  const orderedClubs = clubsSortedByName(season.clubs);
+
+  const squadRows = useMemo((): SquadRow[] => {
+    if (!focusedClub) return [];
+    const byId = new Map(focusedClub.squad.map((player) => [player.athleteId, player]));
+    const startingIds = new Set(
+      focusedClub.preferredLineup.map((slot) => slot.athleteId).filter((id) => Boolean(id)),
+    );
+    const benchIds = new Set(focusedClub.preferredBench);
+    const starters: SquadRow[] = focusedClub.preferredLineup.flatMap((slot) => {
+      const player = byId.get(slot.athleteId);
+      if (!player) return [];
+      return [{ ...player, role: "starter" as const, slotPosition: slot.position }];
+    });
+    const bench: SquadRow[] = focusedClub.preferredBench.flatMap((athleteId) => {
+      if (startingIds.has(athleteId)) return [];
+      const player = byId.get(athleteId);
+      if (!player) return [];
+      return [{ ...player, role: "bench" as const }];
+    });
+    const reserves: SquadRow[] = focusedClub.squad
+      .filter((player) => !startingIds.has(player.athleteId) && !benchIds.has(player.athleteId))
+      .sort(
+        (a, b) =>
+          b.currentAbility - a.currentAbility ||
+          a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
+      )
+      .map((player) => ({ ...player, role: "reserve" as const }));
+    return [...starters, ...bench, ...reserves];
+  }, [focusedClub]);
+
+  const starterPlayers = useMemo(
+    () => squadRows.filter((row) => row.role === "starter"),
+    [squadRows],
+  );
+  const benchPlayers = useMemo(() => squadRows.filter((row) => row.role === "bench"), [squadRows]);
+  const fillXiCandidates = useMemo(
+    () => squadRows.filter((row) => row.role !== "starter"),
+    [squadRows],
+  );
+
+  function roleLabel(role: SquadRole): string {
+    if (role === "starter") return t("desktop.club.starters");
+    if (role === "bench") return t("desktop.club.bench");
+    return t("desktop.club.reserves");
+  }
+
+  function roleShort(role: SquadRole): string {
+    if (role === "starter") return t("desktop.club.starterShort");
+    if (role === "bench") return t("desktop.club.benchShort");
+    return t("desktop.club.reserveShort");
+  }
+
+  const helpTips =
+    sub === "squad"
+      ? [t("desktop.help.squadRole"), t("desktop.lineupAutoWarning")]
+      : sub === "tactics"
+        ? [
+            canEdit ? t("desktop.club.tacticsEditable") : t("desktop.club.tacticsReadonly"),
+            t("desktop.club.tacticsPickHint"),
+            t("desktop.club.tacticsFreeDrop"),
+          ]
+        : [t("desktop.help.finances")];
+
+  const helpTitle =
+    sub === "squad"
+      ? t("desktop.club.squad")
+      : sub === "tactics"
+        ? t("desktop.club.tactics")
+        : t("desktop.club.finances");
+
+  function applyRoleChange(result: { role: SquadRole; replaceAthleteId?: string }) {
+    if (!focusedClub || !focusedClubId || !roleEdit) return;
+
+    const playerId = roleEdit.athleteId;
+    const fromRole = roleEdit.role;
+    const toRole = result.role;
+    if (fromRole === toRole) {
+      setRoleEdit(null);
+      return;
+    }
+
+    const lineup: LineupSlotView[] = focusedClub.preferredLineup.map((slot) => ({ ...slot }));
+    let bench = focusedClub.preferredBench.filter(
+      (id) => !lineup.some((slot) => slot.athleteId === id),
+    );
+
+    const removeFromBench = (id: string) => {
+      bench = bench.filter((athleteId) => athleteId !== id);
+    };
+
+    if (toRole === "starter") {
+      const outId = result.replaceAthleteId;
+      if (!outId) return;
+      const slotIndex = lineup.findIndex((slot) => slot.athleteId === outId);
+      if (slotIndex < 0) return;
+      const slot = lineup[slotIndex]!;
+      lineup[slotIndex] = { athleteId: playerId, position: slot.position };
+      removeFromBench(playerId);
+      if (fromRole === "bench") {
+        removeFromBench(outId);
+        bench.push(outId);
+      }
+    } else if (toRole === "bench") {
+      if (fromRole === "starter") {
+        const promoteId = result.replaceAthleteId;
+        if (!promoteId) return;
+        const slotIndex = lineup.findIndex((slot) => slot.athleteId === playerId);
+        if (slotIndex < 0) return;
+        const slot = lineup[slotIndex]!;
+        lineup[slotIndex] = { athleteId: promoteId, position: slot.position };
+        removeFromBench(promoteId);
+      } else if (bench.length >= FOOTBALL_BENCH_SIZE) {
+        const outBench = result.replaceAthleteId;
+        if (!outBench) return;
+        removeFromBench(outBench);
+      }
+      removeFromBench(playerId);
+      if (bench.length < FOOTBALL_BENCH_SIZE) bench.push(playerId);
+    } else {
+      // reserve
+      if (fromRole === "starter") {
+        const promoteId = result.replaceAthleteId;
+        if (!promoteId) return;
+        const slotIndex = lineup.findIndex((slot) => slot.athleteId === playerId);
+        if (slotIndex < 0) return;
+        const slot = lineup[slotIndex]!;
+        lineup[slotIndex] = { athleteId: promoteId, position: slot.position };
+        removeFromBench(promoteId);
+      }
+      removeFromBench(playerId);
+    }
+
+    const startingIds = new Set(lineup.map((slot) => slot.athleteId).filter((id) => Boolean(id)));
+    bench = bench.filter((id) => !startingIds.has(id)).slice(0, FOOTBALL_BENCH_SIZE);
+
+    setRoleEdit(null);
+    onSetMatchdaySquad(focusedClubId, lineup, bench);
+  }
+
+  const clubIndex = focusedClubId
+    ? orderedClubs.findIndex((club) => club.id === focusedClubId)
+    : -1;
+
+  function stepClub(delta: number) {
+    if (orderedClubs.length < 2 || clubIndex < 0) return;
+    const next = orderedClubs[clubIndex + delta];
+    if (next) onFocusClub(next.id);
+  }
 
   const themeStyle = focusedClub
     ? ({
@@ -59,6 +237,55 @@ export function ClubScreen({
       } as CSSProperties)
     : undefined;
 
+  const clubSwitcher =
+    orderedClubs.length > 1 ? (
+      <div className="club-picker club-hero-picker">
+        <span className="club-hero-picker-label muted">{t("desktop.club.club")}</span>
+        <div className="club-switcher">
+          <div className="club-step" role="group" aria-label={t("desktop.club.club")}>
+            <button
+              type="button"
+              className="club-step-btn"
+              disabled={clubIndex <= 0}
+              onClick={() => stepClub(-1)}
+              title={t("desktop.club.prevClub")}
+              aria-label={t("desktop.club.prevClub")}
+            >
+              ▲
+            </button>
+            <button
+              type="button"
+              className="club-step-btn"
+              disabled={clubIndex < 0 || clubIndex >= orderedClubs.length - 1}
+              onClick={() => stepClub(1)}
+              title={t("desktop.club.nextClub")}
+              aria-label={t("desktop.club.nextClub")}
+            >
+              ▼
+            </button>
+          </div>
+          <Select
+            id="club-focus"
+            className="club-switcher-select"
+            value={focusedClubId ?? ""}
+            options={clubSelectOptions(season.clubs)}
+            onChange={onFocusClub}
+            aria-label={t("desktop.club.club")}
+          />
+        </div>
+      </div>
+    ) : (
+      <div className="field club-picker club-hero-picker">
+        <label htmlFor="club-focus">{t("desktop.club.club")}</label>
+        <Select
+          id="club-focus"
+          value={focusedClubId ?? ""}
+          options={clubSelectOptions(season.clubs)}
+          onChange={onFocusClub}
+        />
+      </div>
+    );
+
   return (
     <div
       className={`screen club-screen${focusedClub ? " club-screen--themed" : ""}`}
@@ -66,75 +293,90 @@ export function ClubScreen({
     >
       {focusedClub ? (
         <header className="club-hero">
-          <div className="club-hero-main">
-            <ClubCrest crest={focusedClub.graphics.crest} name={focusedClub.name} size="lg" />
-            <div className="club-hero-meta">
-              <p className="club-hero-eyebrow muted">
-                {managedClubId ? t("desktop.managedClub") : t("desktop.club.title")}
-              </p>
-              <h2 className="club-hero-name">{focusedClub.name}</h2>
-              <div className="club-hero-extras">
-                <ClubColorChips
-                  primary={focusedClub.graphics.primary}
-                  secondary={focusedClub.graphics.secondary}
-                  accent={focusedClub.graphics.accent}
-                />
-                <div className="club-kit-preview" aria-hidden="true">
-                  <span
-                    className="club-kit-thumb"
-                    dangerouslySetInnerHTML={{ __html: focusedClub.graphics.homeKitMarkup }}
-                    title="Home"
+          <ScreenHelp className="hero-help-btn" title={helpTitle} tips={helpTips} />
+          <div className="club-hero-top">
+            <div className="club-hero-main">
+              <ClubCrest crest={focusedClub.graphics.crest} name={focusedClub.name} size="lg" />
+              <div className="club-hero-meta">
+                <p className="club-hero-eyebrow muted">
+                  {managedClubId && focusedClubId === managedClubId
+                    ? t("desktop.managedClub")
+                    : t("desktop.club.title")}
+                </p>
+                <h2 className="club-hero-name">{focusedClub.name}</h2>
+                <ReputationStars reputation={focusedClub.reputation} />
+                <div className="club-hero-extras">
+                  <ClubColorChips
+                    primary={focusedClub.graphics.primary}
+                    secondary={focusedClub.graphics.secondary}
+                    accent={focusedClub.graphics.accent}
                   />
-                  <span
-                    className="club-kit-thumb"
-                    dangerouslySetInnerHTML={{ __html: focusedClub.graphics.awayKitMarkup }}
-                    title="Away"
-                  />
+                  <div className="club-kit-preview" aria-hidden="true">
+                    <span
+                      className="club-kit-thumb"
+                      dangerouslySetInnerHTML={{ __html: focusedClub.graphics.homeKitMarkup }}
+                      title="Home"
+                    />
+                    <span
+                      className="club-kit-thumb"
+                      dangerouslySetInnerHTML={{ __html: focusedClub.graphics.awayKitMarkup }}
+                      title="Away"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-          {managedClubId ? null : (
-            <div className="field club-picker club-hero-picker">
-              <label htmlFor="club-focus">{t("desktop.club.club")}</label>
-              <Select
-                id="club-focus"
-                value={focusedClubId ?? ""}
-                options={season.clubs.map((club) => ({ value: club.id, label: club.name }))}
-                onChange={onFocusClub}
-              />
+          <div className="club-hero-bottom">
+            <div
+              className="sub-nav hero-sub-nav club-sub-nav"
+              role="tablist"
+              aria-label={t("desktop.club.title")}
+            >
+              {SUB_KEYS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="tab"
+                  role="tab"
+                  aria-selected={sub === item.id}
+                  onClick={() => onSub(item.id)}
+                >
+                  {t(item.key)}
+                </button>
+              ))}
             </div>
-          )}
+            {clubSwitcher}
+          </div>
         </header>
       ) : (
-        <div className="screen-head-row">
-          <h2 className="screen-title">{t("desktop.club.title")}</h2>
-          <div className="field club-picker">
-            <label htmlFor="club-focus">{t("desktop.club.club")}</label>
-            <Select
-              id="club-focus"
-              value={focusedClubId ?? ""}
-              options={season.clubs.map((club) => ({ value: club.id, label: club.name }))}
-              onChange={onFocusClub}
-            />
+        <>
+          <div className="screen-head-row">
+            <h2 className="screen-title">{t("desktop.club.title")}</h2>
+            {clubSwitcher}
           </div>
-        </div>
+          <div className="sub-nav-with-help">
+            <div
+              className="sub-nav club-sub-nav"
+              role="tablist"
+              aria-label={t("desktop.club.title")}
+            >
+              {SUB_KEYS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="tab"
+                  role="tab"
+                  aria-selected={sub === item.id}
+                  onClick={() => onSub(item.id)}
+                >
+                  {t(item.key)}
+                </button>
+              ))}
+            </div>
+          </div>
+        </>
       )}
-
-      <div className="sub-nav club-sub-nav" role="tablist" aria-label="Club views">
-        {SUB_KEYS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className="tab"
-            role="tab"
-            aria-selected={sub === item.id}
-            onClick={() => onSub(item.id)}
-          >
-            {t(item.key)}
-          </button>
-        ))}
-      </div>
 
       {!focusedClub ? (
         <p className="empty">{t("desktop.club.selectClub")}</p>
@@ -142,103 +384,89 @@ export function ClubScreen({
         <div className="view-body club-view-body" key={sub}>
           {sub === "squad" ? (
             <>
-              <LineupEditor
-                slots={focusedClub.preferredLineup}
-                squad={focusedClub.squad}
-                editable={canEdit}
-                busy={busy}
-                hasCustomLineup={focusedClub.hasCustomLineup}
-                onSave={(slots) => {
-                  if (focusedClubId) onSetLineup(focusedClubId, slots);
-                }}
-              />
-              <h3 className="home-panel-title">{t("desktop.lineupBench")}</h3>
               <div className="lineup-grid">
-                {focusedClub.squad.map((player) => (
-                  <div className="lineup-row" key={player.athleteId}>
-                    <span className="pos">{player.position}</span>
+                {squadRows.map((player) => (
+                  <div
+                    className={`lineup-row lineup-row--${player.role}`}
+                    key={`${player.role}-${player.athleteId}`}
+                  >
+                    <button
+                      type="button"
+                      className={`lineup-role-flag lineup-role-flag--${player.role}`}
+                      title={roleLabel(player.role)}
+                      disabled={!canEdit || busy}
+                      onClick={(event) => {
+                        const rect = event.currentTarget.getBoundingClientRect();
+                        setRoleEdit({
+                          athleteId: player.athleteId,
+                          name: player.name,
+                          role: player.role,
+                          anchor: {
+                            top: rect.top,
+                            left: rect.left,
+                            bottom: rect.bottom,
+                            right: rect.right,
+                          },
+                        });
+                      }}
+                    >
+                      {roleShort(player.role)}
+                    </button>
+                    <span className="pos">
+                      {(player.slotPosition ?? player.position).toUpperCase()}
+                    </span>
                     <span>{player.name}</span>
-                    <span className="muted">CA {player.currentAbility}</span>
+                    <PlayerStatChips
+                      age={player.age}
+                      currentAbility={player.currentAbility}
+                      potentialAbility={player.potentialAbility}
+                      form={player.form}
+                      fatigue={player.fatigue}
+                    />
                   </div>
                 ))}
               </div>
             </>
           ) : null}
 
-          {sub === "tactics" ? (
-            <div className="tactics-card">
-              <p className="status">{t("desktop.club.tacticsEditable")}</p>
-              <div className="field">
-                <label htmlFor="club-tactic-preset">{t("desktop.club.preset")}</label>
-                <Select
-                  id="club-tactic-preset"
-                  value={strategyId}
-                  disabled={busy || !focusedClubId}
-                  options={PRESET_IDS.map((id) => ({ value: id, label: id }))}
-                  onChange={(value) => {
-                    if (focusedClubId) onSetTactics(focusedClubId, value);
-                  }}
-                />
-              </div>
-              <div className="tactics-meters">
-                {(
-                  [
-                    ["desktop.tactics.mentality", tactics.mentality],
-                    ["desktop.tactics.pressing", tactics.pressing],
-                    ["desktop.tactics.defensiveLine", tactics.defensiveLine],
-                    ["desktop.tactics.width", tactics.width],
-                  ] as const
-                ).map(([labelKey, value]) => (
-                  <div className="tactic-meter" key={labelKey}>
-                    <div className="tactic-meter-label">
-                      <span>{t(labelKey)}</span>
-                      <span>{value}</span>
-                    </div>
-                    <div className="tactic-meter-track" aria-hidden="true">
-                      <div className="tactic-meter-fill" style={{ width: `${value}%` }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <p className="muted">{t("desktop.club.activePreset", { id: strategyId })}</p>
-            </div>
+          {sub === "tactics" && focusedClub && focusedClubId ? (
+            <TacticsBoard
+              lineup={focusedClub.preferredLineup}
+              squad={focusedClub.squad}
+              benchIds={focusedClub.preferredBench}
+              strategyId={strategyId}
+              editable={canEdit}
+              busy={busy}
+              onSetTactics={(nextStrategy, tactics) =>
+                onSetTactics(focusedClubId, nextStrategy, tactics)
+              }
+              tacticsAxes={focusedClub.tacticsAxes}
+              onSetMatchdaySquad={(slots, nextBench) =>
+                onSetMatchdaySquad(focusedClubId, slots, nextBench)
+              }
+              onOpenRole={setRoleEdit}
+            />
           ) : null}
 
           {sub === "finances" ? (
-            <>
-              <div className="finance-strip" aria-label="Club finances">
-                <div>
-                  <span className="muted">{t("desktop.club.balance")}</span>
-                  <strong className="finance-value">
-                    {formatMoney(focusedClub.balance, locale)}
-                  </strong>
-                </div>
-                <div>
-                  <span className="muted">{t("desktop.club.transferBudget")}</span>
-                  <strong className="finance-value">
-                    {formatMoney(focusedClub.transferBudget, locale)}
-                  </strong>
-                </div>
-                <div>
-                  <span className="muted">{t("desktop.club.wageBudget")}</span>
-                  <strong className="finance-value">
-                    {formatMoney(focusedClub.wageBudget, locale)}
-                  </strong>
-                </div>
-              </div>
-              {standing ? (
-                <p className="meta">
-                  {t("desktop.club.financeMeta", {
-                    points: standing.points,
-                    gd: standing.scoreFor - standing.scoreAgainst,
-                    reputation: focusedClub.reputation,
-                  })}
-                </p>
-              ) : null}
-            </>
+            <ClubFinancesPanel
+              club={focusedClub}
+              ledger={season.financeLedger ?? []}
+              standing={standing}
+            />
           ) : null}
         </div>
       )}
+
+      <SquadRoleDialog
+        open={Boolean(roleEdit)}
+        player={roleEdit}
+        starters={starterPlayers}
+        bench={benchPlayers}
+        fillXiCandidates={fillXiCandidates}
+        onClose={() => setRoleEdit(null)}
+        onApply={applyRoleChange}
+      />
     </div>
   );
 }

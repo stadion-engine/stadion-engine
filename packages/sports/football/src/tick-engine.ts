@@ -122,10 +122,12 @@ export function createFootballLevel3Engine(
       const homeStrength = applyTacticsToStrength(
         computeTeamStrength(input.sheet.home, { occasion }),
         homeTactics,
+        input.sheet.homePreparation ?? 0,
       );
       const awayStrength = applyTacticsToStrength(
         computeTeamStrength(input.sheet.away, { occasion }),
         awayTactics,
+        input.sheet.awayPreparation ?? 0,
       );
       const homeReady = averageLineupReadiness(input.sheet.home, { occasion });
       const awayReady = averageLineupReadiness(input.sheet.away, { occasion });
@@ -178,15 +180,16 @@ export function createFootballLevel3Engine(
           const attackDir = possession === "home" ? 1 : -1;
           const mentality = axisOffset(onBallTactics.mentality);
           const width = axisOffset(onBallTactics.width);
+          const vertical = axisOffset(onBallTactics.verticalSpread);
           const line = axisOffset(onBallTactics.defensiveLine);
 
           const baseAdvance =
             phase === "buildup"
-              ? 2.2 + rng.next() * 3.5 + mentality * 0.8
+              ? 2.2 + rng.next() * 3.5 + mentality * 0.8 + vertical * 0.35
               : phase === "progress"
-                ? 3.5 + rng.next() * 5.5 + mentality * 1.4 + width * 0.6
+                ? 3.5 + rng.next() * 5.5 + mentality * 1.4 + width * 0.6 + vertical * 0.5
                 : // Final third: slower carry, more lateral, set up a chance.
-                  1.2 + rng.next() * 2.8 + mentality * 0.5;
+                  1.2 + rng.next() * 2.8 + mentality * 0.5 + vertical * 0.25;
 
           // High defensive line from the attacker pushes higher; opponent low block slows.
           const advance = baseAdvance + line * 0.5 - axisOffset(offBallTactics.defensiveLine) * 0.4;
@@ -201,7 +204,7 @@ export function createFootballLevel3Engine(
           const nowPhase = possessionPhase(possession, ballX);
           if (nowPhase === "final") {
             // Chance ladder: chance → shot → goal.
-            const attemptBoost = 1.4 + mentality * 0.25 + width * 0.1;
+            const attemptBoost = 1.4 + mentality * 0.25 + width * 0.12 + vertical * 0.14;
             if (rng.next() < chanceRate * attemptBoost) {
               events.push({ minute, kind: "chance", participantId: onBallId });
               const shotProb = 0.55 + mentality * 0.08;

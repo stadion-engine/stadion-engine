@@ -212,6 +212,20 @@ select {
   flex-shrink: 0;
 }
 
+.title-bar-nav {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.title-bar-nav-btn {
+  min-width: 2.4rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
 .title-bar-meta {
   flex: 1 1 12rem;
   min-width: 0;
@@ -359,12 +373,26 @@ select {
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
-  overflow: auto;
+  overflow: hidden;
   padding: var(--space-3) var(--space-4);
   animation: view-fade 180ms ease;
   border: none;
   border-radius: 0;
   background: transparent;
+}
+
+.shell-content > .screen {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.shell-content > .league-screen,
+.shell-content > .club-screen,
+.shell-content > .match-screen,
+.shell-content > .market-screen,
+.shell-content > .home-screen {
+  overflow: hidden;
 }
 
 .shell-content.panel {
@@ -417,7 +445,7 @@ select {
   flex-wrap: wrap;
   gap: var(--space-2);
   list-style: none;
-  margin: 0;
+  margin: 0 0 var(--space-4);
   padding: 0;
 }
 
@@ -459,6 +487,50 @@ select {
 .calendar-strip-count {
   font-variant-numeric: tabular-nums;
   font-size: 0.85rem;
+}
+
+.calendar-strip-day.has-competitions {
+  min-width: 5.5rem;
+}
+
+.calendar-strip-day.is-provisional {
+  border-style: dashed;
+  opacity: 0.85;
+}
+
+.calendar-strip-comps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin-top: 0.1rem;
+}
+
+.calendar-strip-comp {
+  font-size: 0.65rem;
+  line-height: 1.2;
+  color: var(--mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 7rem;
+}
+
+.match-calendars {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.match-calendar-block {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.match-calendar-title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--fg);
 }
 
 .fixture-grid {
@@ -504,7 +576,39 @@ select {
 }
 
 .fixture-grid-row.has-date {
-  grid-template-columns: 2.35rem minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: 2.85rem minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: var(--space-3);
+}
+
+.fixture-grid-row.has-divisions {
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  padding-inline: 0.4rem;
+}
+
+.fixture-grid-row.has-date.has-divisions {
+  grid-template-columns: 2.85rem auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  column-gap: var(--space-3);
+}
+
+.fixture-division {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.65rem;
+  padding: 0.2rem 0.35rem;
+  font-size: 0.65rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--mute);
+  background: color-mix(in oklab, var(--bg-surface) 75%, transparent);
+  border: 1px solid color-mix(in oklab, var(--line) 80%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.fixture-division.is-empty {
+  visibility: hidden;
 }
 
 .select {
@@ -578,6 +682,17 @@ select {
   box-shadow: 0 12px 28px color-mix(in oklab, black 40%, transparent);
 }
 
+.select-panel--portal {
+  position: fixed;
+  z-index: 60;
+  /* Inline top/left only — avoid unset/auto which paints at the viewport origin. */
+  top: 0;
+  left: 0;
+  right: auto;
+  margin: 0;
+  transition: none;
+}
+
 .select-option {
   width: 100%;
   display: block;
@@ -638,8 +753,11 @@ select {
 .fixture-date-stack {
   display: grid;
   justify-items: center;
-  line-height: 1;
-  min-width: 2rem;
+  align-content: center;
+  line-height: 1.05;
+  min-width: 2.5rem;
+  padding-inline: 0.15rem;
+  margin-right: 0.15rem;
 }
 
 .fixture-date-day {
@@ -655,15 +773,32 @@ select {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--mute);
-  margin-top: 0.12rem;
+  margin-top: 0.2rem;
 }
 
-button.fixture-grid-row {
+.fixture-grid-row[role="button"] {
   cursor: pointer;
 }
 
-button.fixture-grid-row:hover {
+.fixture-grid-row[role="button"]:hover {
   border-color: color-mix(in oklab, var(--line) 60%, var(--accent));
+}
+
+button.match-side.club-name-cell--link {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button.match-side.club-name-cell--link:hover,
+button.match-side.club-name-cell--link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
 }
 
 .fixture-grid-row.is-selected {
@@ -766,6 +901,714 @@ button.fixture-grid-row:hover {
   margin-bottom: var(--space-2);
 }
 
+.screen-help-btn {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid color-mix(in oklab, var(--line) 80%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--bg-surface) 70%, transparent);
+  color: var(--mute);
+  font: inherit;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.screen-help-btn:hover {
+  color: var(--fg);
+  border-color: color-mix(in oklab, var(--accent) 45%, var(--line));
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+}
+
+.screen-help-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.screen-help-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: color-mix(in oklab, black 45%, transparent);
+}
+
+.match-day-backdrop {
+  --club-primary: var(--accent);
+  --club-secondary: var(--bg-surface);
+  --club-accent: var(--accent);
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: var(--space-3);
+  background: color-mix(in oklab, black 55%, transparent);
+}
+
+.match-day-modal {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  width: min(98vw, 92rem);
+  height: min(94vh, 62rem);
+  max-height: 94vh;
+  padding: var(--space-4);
+  border: 1px solid color-mix(in oklab, var(--club-primary) 35%, var(--line));
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in oklab, var(--club-primary) 22%, var(--bg-surface)) 0%,
+      color-mix(in oklab, var(--club-secondary) 14%, var(--bg-surface)) 40%,
+      var(--bg-surface) 100%
+    );
+  box-shadow: 0 22px 48px color-mix(in oklab, black 45%, transparent);
+  overflow: hidden;
+}
+
+.match-day-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.match-day-header-text {
+  min-width: 0;
+}
+
+.match-day-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2vw, 1.6rem);
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+.match-day-subtitle {
+  margin: 0.35rem 0 0;
+}
+
+.match-day-fixture-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid color-mix(in oklab, var(--club-primary) 28%, var(--line));
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--bg-app) 55%, transparent);
+}
+
+.match-day-side {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.match-day-side--away {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.match-day-side-name {
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.6vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.match-day-vs {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+}
+
+.match-day-score {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.35rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 6vw, 3.6rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--fg);
+}
+
+.match-day-score-sep {
+  opacity: 0.55;
+  font-weight: 500;
+}
+
+.match-day-body {
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.match-day-prep-tabs {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.match-day-prep-board {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.match-day-prep-board > .tactics-board,
+.match-day-prep-board > .opponent-scout {
+  flex: 1 1 auto;
+  min-height: 18rem;
+}
+
+.match-day-prep-board > .opponent-scout > .tactics-board {
+  flex: 1 1 auto;
+  min-height: 18rem;
+}
+
+.match-day-playing {
+  margin: auto;
+  text-align: center;
+  font-size: 1.05rem;
+}
+
+.match-day-other {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.match-day-other-title {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mute);
+}
+
+.match-day-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+@media (max-width: 40rem) {
+  .match-day-fixture-banner {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .match-day-side,
+  .match-day-side--away {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .match-day-side--away {
+    flex-direction: row-reverse;
+  }
+}
+
+.screen-help-dialog {
+  width: min(28rem, 100%);
+  max-height: min(70vh, 32rem);
+  overflow: auto;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-raised);
+  box-shadow: 0 18px 40px color-mix(in oklab, black 40%, transparent);
+}
+
+.screen-help-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.screen-help-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.screen-help-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.65rem;
+  color: var(--fg);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.sub-nav-with-help {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.sub-nav-with-help .sub-nav {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-bottom: 0;
+  padding-bottom: var(--space-2);
+}
+
+.competition-picker {
+  margin-bottom: var(--space-4);
+}
+
+.league-screen {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.league-screen .screen-title,
+.league-screen .competition-picker,
+.league-screen .league-hero {
+  flex: 0 0 auto;
+}
+
+.league-screen--themed {
+  --league-primary: var(--accent);
+  --league-secondary: var(--bg-surface);
+  --league-accent: var(--accent);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in oklab, var(--league-primary) 28%, var(--bg-app)) 0%,
+      color-mix(in oklab, var(--league-secondary) 18%, var(--bg-app)) 42%,
+      var(--bg-app) 100%
+    );
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--league-primary) 28%, var(--line));
+}
+
+.league-hero,
+.club-hero,
+.match-hero,
+.market-hero,
+.home-hero {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-content: space-between;
+  margin-bottom: var(--space-3);
+  padding: var(--space-4);
+  /* Shared height: crest + title/stars/kits + tabs/combo row. */
+  min-height: 13.5rem;
+  box-sizing: border-box;
+  border-radius: var(--radius-md);
+}
+
+.hero-help-btn {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 2;
+}
+
+.league-hero-top,
+.club-hero-top,
+.match-hero-top,
+.market-hero-top,
+.home-hero-top {
+  min-width: 0;
+}
+
+.league-hero-bottom,
+.club-hero-bottom,
+.match-hero-bottom,
+.market-hero-bottom,
+.home-hero-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  min-width: 0;
+}
+
+.league-hero {
+  border: 1px solid color-mix(in oklab, var(--league-primary) 35%, var(--line));
+  background:
+    linear-gradient(
+      120deg,
+      color-mix(in oklab, var(--league-primary) 42%, transparent),
+      color-mix(in oklab, var(--league-secondary) 28%, transparent) 55%,
+      color-mix(in oklab, var(--bg-surface) 70%, transparent)
+    );
+}
+
+.league-hero-main {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.league-hero-mark,
+.club-hero-main > .club-crest,
+.match-hero-main > .club-crest,
+.match-hero-main > .match-hero-tactics-mark,
+.market-hero-main > .club-crest,
+.home-hero-main > .club-crest {
+  flex-shrink: 0;
+  /* Align crest with the title row under the eyebrow. */
+  margin-top: calc(0.75rem * 1.25 + 0.35rem);
+}
+
+.match-hero-tactics-mark {
+  /* Same footprint as club-crest--lg so hero layout matches Club/Market. */
+  display: inline-flex;
+  width: 4rem;
+  height: 6.1rem;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1px color-mix(in oklab, black 22%, transparent));
+}
+
+.match-hero-tactics-pitch {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.match-hero-tactics-board {
+  fill: #c4a574;
+  stroke: #8a6a3d;
+  stroke-width: 0.55;
+}
+
+.match-hero-tactics-clip {
+  fill: #9a9a9a;
+  stroke: #5c5c5c;
+  stroke-width: 0.45;
+}
+
+.match-hero-tactics-clip-metal {
+  fill: #e8e8e8;
+  stroke: #6e6e6e;
+  stroke-width: 0.35;
+}
+
+.match-hero-tactics-sheet {
+  fill: #fafafa;
+  stroke: #d0d0d0;
+  stroke-width: 0.4;
+}
+
+.match-hero-tactics-lines {
+  fill: none;
+  stroke: #111;
+  stroke-width: 0.75;
+}
+
+.match-hero-tactics-magnet {
+  stroke: #1a1a1a;
+  stroke-width: 0.45;
+  filter: drop-shadow(0 0.35px 0.25px color-mix(in oklab, black 35%, transparent));
+}
+
+.match-hero-tactics-magnet--red {
+  fill: #d62828;
+}
+
+.match-hero-tactics-magnet--blue {
+  fill: #1d4ed8;
+}
+
+.match-hero-tactics-magnet.is-empty {
+  fill: #f3f3f3;
+  stroke: #888;
+  stroke-dasharray: 1.1 0.7;
+  filter: none;
+}
+
+.league-hero-meta {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.league-hero-eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.league-hero-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+}
+
+.league-hero-extras,
+.club-hero-extras,
+.match-hero-extras,
+.market-hero-extras,
+.home-hero-extras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.25rem;
+}
+
+.league-hero-meta,
+.club-hero-meta,
+.match-hero-meta,
+.market-hero-meta,
+.home-hero-meta {
+  /* Eyebrow + title + reputation row + extras — same stack on both heroes. */
+  grid-template-rows: auto auto 1.2rem auto;
+}
+
+.league-hero-meta .reputation-stars,
+.club-hero-meta .reputation-stars,
+.match-hero-meta .reputation-stars,
+.market-hero-meta .reputation-stars,
+.home-hero-meta .reputation-stars {
+  grid-row: 3;
+  align-self: center;
+}
+
+.league-hero-meta .league-hero-extras,
+.club-hero-meta .club-hero-extras,
+.match-hero-meta .match-hero-extras,
+.market-hero-meta .market-hero-extras,
+.home-hero-meta .home-hero-extras {
+  grid-row: 4;
+}
+
+.sub-nav.hero-sub-nav {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 0;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-self: end;
+}
+
+.league-hero-picker {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0;
+  min-width: 14rem;
+  justify-items: stretch;
+}
+
+.league-hero-picker-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.league-competition-switcher {
+  display: flex;
+  align-items: stretch;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.league-competition-step {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  flex: 0 0 auto;
+}
+
+.league-competition-step-btn {
+  appearance: none;
+  margin: 0;
+  min-width: 1.85rem;
+  padding: 0.15rem 0.35rem;
+  border: 1px solid color-mix(in oklab, var(--league-primary) 30%, transparent);
+  background: color-mix(in oklab, var(--league-primary) 14%, transparent);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.55rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.league-competition-step-btn:first-child {
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  border-bottom-width: 0;
+}
+
+.league-competition-step-btn:last-child {
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+
+.league-competition-step-btn:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--league-accent) 22%, transparent);
+  border-color: color-mix(in oklab, var(--league-accent) 45%, transparent);
+}
+
+.league-competition-step-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.league-competition-step-btn:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--league-accent) 55%, transparent);
+  outline-offset: 1px;
+  z-index: 1;
+}
+
+.league-competition-select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.league-hero-picker .select-trigger {
+  background: color-mix(in oklab, var(--league-primary) 14%, transparent);
+  border-color: color-mix(in oklab, var(--league-primary) 30%, transparent);
+  box-shadow: none;
+}
+
+.league-hero-picker .select-trigger:hover {
+  background: color-mix(in oklab, var(--league-primary) 22%, transparent);
+  border-color: color-mix(in oklab, var(--league-accent) 40%, transparent);
+}
+
+.league-hero-picker .select-trigger:focus-visible {
+  border-color: var(--league-accent);
+  outline-color: color-mix(in oklab, var(--league-accent) 55%, transparent);
+}
+
+.league-hero-picker .select-panel {
+  background: color-mix(in oklab, var(--bg-surface) 78%, var(--league-secondary));
+  border-color: color-mix(in oklab, var(--league-primary) 35%, var(--line));
+  box-shadow: 0 10px 24px color-mix(in oklab, black 28%, transparent);
+}
+
+.league-hero-picker .select-option.is-selected {
+  color: var(--league-accent);
+}
+
+.league-hero-picker .select-option:hover,
+.league-hero-picker .select-option.is-active {
+  background: color-mix(in oklab, var(--league-accent) 14%, transparent);
+}
+
+.league-sub-nav:not(.hero-sub-nav) {
+  margin-bottom: var(--space-3);
+}
+
+.league-screen--themed .tab[aria-selected="true"] {
+  border-color: var(--league-accent);
+  background: color-mix(in oklab, var(--league-accent) 16%, transparent);
+}
+
+.league-screen--themed .calendar-strip-day.is-selected {
+  border-color: var(--league-accent);
+  background: color-mix(in oklab, var(--league-accent) 14%, transparent);
+}
+
+.league-screen--themed .table .pts {
+  color: var(--league-accent);
+}
+
+.league-screen .view-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.league-matches-widget {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-content: stretch;
+}
+
+.league-matches-widget .widget-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.league-matches-widget .calendar-strip {
+  margin-bottom: var(--space-2);
+}
+
+.league-matches-widget .meta,
+.league-matches-widget .calendar-strip {
+  flex: 0 0 auto;
+}
+
+.league-matches-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: var(--space-1);
+  /* Filled by JS: list viewport − last date group, so the last day can sit flush at the top. */
+  padding-bottom: var(--league-matches-end-pad, 0px);
+}
+
+.league-matches-list .fixture-grid {
+  max-width: 72rem;
+}
+
+.league-matches-list .fixture-grid-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-2);
+}
+
+@media (max-width: 720px) {
+  .league-matches-list .fixture-grid-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .sub-nav {
   display: flex;
   gap: var(--space-2);
@@ -773,6 +1616,7 @@ button.fixture-grid-row:hover {
   margin-bottom: var(--space-3);
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--line);
+  flex: 0 0 auto;
 }
 
 .home-grid {
@@ -1493,6 +2337,12 @@ button.fixture-grid-row:hover {
   gap: var(--space-4);
 }
 
+.finance-panel {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
 .finance-strip {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
@@ -1505,12 +2355,212 @@ button.fixture-grid-row:hover {
   padding: var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--bg-surface) 70%, transparent);
 }
 
 .finance-value {
   font-variant-numeric: tabular-nums;
   font-size: 1.15rem;
   color: var(--accent);
+}
+
+.finance-value.is-positive {
+  color: color-mix(in oklab, var(--accent) 55%, #2f9e44);
+}
+
+.finance-value.is-negative {
+  color: color-mix(in oklab, var(--danger, #c92a2a) 80%, var(--fg));
+}
+
+.finance-summary-row {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.finance-summary-line {
+  margin: 0;
+}
+
+.finance-reputation-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.reputation-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.08rem;
+  line-height: 1;
+  color: color-mix(in oklab, var(--club-accent, var(--accent)) 70%, #e8b84a);
+}
+
+.reputation-stars--sm {
+  font-size: 0.85rem;
+}
+
+.reputation-stars--md {
+  font-size: 1.05rem;
+}
+
+.reputation-star.is-empty {
+  color: color-mix(in oklab, var(--mute) 55%, transparent);
+}
+
+.reputation-star.is-half {
+  position: relative;
+  color: color-mix(in oklab, var(--mute) 55%, transparent);
+}
+
+.reputation-star.is-half::before {
+  content: "★";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 50%;
+  overflow: hidden;
+  color: color-mix(in oklab, var(--club-accent, var(--accent)) 70%, #e8b84a);
+}
+
+.reputation-star.is-full {
+  color: inherit;
+}
+
+.finance-section {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.finance-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.finance-section-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.finance-chart {
+  display: grid;
+  gap: 0.35rem;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--bg-app) 55%, transparent);
+}
+
+.finance-chart--empty {
+  min-height: 8rem;
+  place-items: center;
+}
+
+.finance-chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 12rem;
+}
+
+.finance-chart-area {
+  fill: color-mix(in oklab, var(--accent) 16%, transparent);
+}
+
+.finance-chart-line {
+  stroke: var(--accent);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.finance-chart-dot {
+  fill: var(--accent);
+}
+
+.finance-chart-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--mute);
+}
+
+.finance-ledger-count {
+  font-size: 0.8rem;
+}
+
+.finance-ledger-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  max-height: 22rem;
+  overflow: auto;
+}
+
+.finance-ledger-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid color-mix(in oklab, var(--line) 80%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--bg-surface) 65%, transparent);
+}
+
+.finance-ledger-main {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.finance-ledger-kind {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.finance-ledger-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+
+.finance-ledger-date {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.finance-ledger-amounts {
+  display: grid;
+  justify-items: end;
+  gap: 0.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.finance-ledger-amount {
+  font-size: 0.95rem;
+}
+
+.finance-ledger-amount.is-positive {
+  color: color-mix(in oklab, var(--accent) 55%, #2f9e44);
+}
+
+.finance-ledger-amount.is-negative {
+  color: color-mix(in oklab, var(--danger, #c92a2a) 80%, var(--fg));
+}
+
+.finance-ledger-balance {
+  font-size: 0.75rem;
 }
 
 .market-list {
@@ -1708,7 +2758,31 @@ button.fixture-grid-row:hover {
   max-width: 100%;
 }
 
-.club-name-cell > span:last-child {
+button.club-name-cell--link {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+button.club-name-cell--link:hover .club-name-cell-label,
+button.club-name-cell--link:focus-visible .club-name-cell-label {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+button.club-name-cell--link:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.club-name-cell-label {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1727,7 +2801,125 @@ button.fixture-grid-row:hover {
   border: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
 }
 
-.club-screen--themed {
+.club-screen,
+.match-screen,
+.market-screen,
+.home-screen {
+  --club-primary: var(--accent);
+  --club-secondary: var(--bg-surface);
+  --club-accent: var(--accent);
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.match-screen,
+.market-screen,
+.home-screen {
+  overflow: hidden;
+}
+
+.club-screen .club-hero,
+.club-screen .screen-head-row,
+.club-screen .club-sub-nav,
+.club-screen .sub-nav-with-help {
+  flex: 0 0 auto;
+}
+
+.club-screen--themed .screen-help-btn,
+.match-screen--themed .screen-help-btn,
+.market-screen--themed .screen-help-btn,
+.home-screen--themed .screen-help-btn {
+  border-color: color-mix(in oklab, var(--club-primary) 30%, transparent);
+  background: color-mix(in oklab, var(--club-primary) 14%, transparent);
+}
+
+.club-screen--themed .screen-help-btn:hover,
+.match-screen--themed .screen-help-btn:hover,
+.market-screen--themed .screen-help-btn:hover,
+.home-screen--themed .screen-help-btn:hover {
+  border-color: color-mix(in oklab, var(--club-accent) 40%, transparent);
+  background: color-mix(in oklab, var(--club-accent) 16%, transparent);
+  color: var(--fg);
+}
+
+.club-view-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.club-view-body:has(.tactics-board),
+.match-view-body:has(.tactics-board),
+.match-view-body:has(.opponent-scout) {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.match-prep-panel:has(.tactics-board),
+.match-prep-panel:has(.opponent-scout) {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.match-prep-board,
+.match-prep-panel > .opponent-scout {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.match-prep-board > .tactics-board {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.match-prep-tabs-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin: 0;
+  max-width: min(32rem, 100%);
+  text-align: right;
+  align-self: end;
+  line-height: 1.35;
+}
+
+.match-prep-tabs-meta-text {
+  margin: 0;
+  min-width: 0;
+}
+
+.match-prep-tabs-meta .linkish {
+  font: inherit;
+}
+
+.opponent-scout {
+  min-height: 0;
+}
+
+.opponent-scout > .tactics-board {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+@media (max-width: 56rem) {
+  .match-prep-tabs-meta {
+    text-align: left;
+    max-width: none;
+  }
+}
+
+.club-screen--themed,
+.match-screen--themed,
+.market-screen--themed,
+.home-screen--themed {
   --club-primary: var(--accent);
   --club-secondary: var(--bg-surface);
   --club-accent: var(--accent);
@@ -1743,16 +2935,11 @@ button.fixture-grid-row:hover {
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--club-primary) 28%, var(--line));
 }
 
-.club-hero {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3) var(--space-4);
-  align-items: end;
-  justify-content: space-between;
-  margin-bottom: var(--space-3);
-  padding: var(--space-4);
+.club-hero,
+.match-hero,
+.market-hero,
+.home-hero {
   border: 1px solid color-mix(in oklab, var(--club-primary) 35%, var(--line));
-  border-radius: var(--radius-md);
   background:
     linear-gradient(
       120deg,
@@ -1762,27 +2949,39 @@ button.fixture-grid-row:hover {
     );
 }
 
-.club-hero-main {
+.club-hero-main,
+.match-hero-main,
+.market-hero-main,
+.home-hero-main {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-3);
   min-width: 0;
 }
 
-.club-hero-meta {
+.club-hero-meta,
+.match-hero-meta,
+.market-hero-meta,
+.home-hero-meta {
   display: grid;
   gap: 0.35rem;
   min-width: 0;
 }
 
-.club-hero-eyebrow {
+.club-hero-eyebrow,
+.match-hero-eyebrow,
+.market-hero-eyebrow,
+.home-hero-eyebrow {
   margin: 0;
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 
-.club-hero-name {
+.club-hero-name,
+.match-hero-name,
+.market-hero-name,
+.home-hero-name {
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(1.35rem, 2.4vw, 1.85rem);
@@ -1792,19 +2991,217 @@ button.fixture-grid-row:hover {
   line-height: 1.05;
 }
 
-.club-hero-extras {
+.match-hero-status,
+.market-hero-status,
+.home-hero-status {
+  margin: 0;
+}
+
+.match-screen .match-hero,
+.market-screen .market-hero,
+.home-screen .home-hero {
+  flex: 0 0 auto;
+}
+
+.match-screen .match-hero,
+.market-screen .market-hero,
+.home-screen .home-hero {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  /* Opaque base so list content cannot show through while sticky. */
+  background:
+    linear-gradient(
+      120deg,
+      color-mix(in oklab, var(--club-primary) 42%, var(--bg-surface)),
+      color-mix(in oklab, var(--club-secondary) 28%, var(--bg-surface)) 55%,
+      var(--bg-surface)
+    );
+}
+
+.home-view-body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.match-screen--themed .tab[aria-selected="true"],
+.market-screen--themed .tab[aria-selected="true"] {
+  border-color: var(--club-accent);
+  background: color-mix(in oklab, var(--club-accent) 16%, transparent);
+}
+
+.market-hero-picker {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0;
+  min-width: 14rem;
+  justify-items: stretch;
+}
+
+.market-hero-picker-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.market-hero-picker .select-trigger {
+  background: color-mix(in oklab, var(--club-primary) 14%, transparent);
+  border-color: color-mix(in oklab, var(--club-primary) 30%, transparent);
+  box-shadow: none;
+}
+
+.market-hero-picker .select-trigger:hover {
+  background: color-mix(in oklab, var(--club-primary) 22%, transparent);
+  border-color: color-mix(in oklab, var(--club-accent) 40%, transparent);
+}
+
+.market-hero-picker .select-trigger:focus-visible {
+  border-color: var(--club-accent);
+  outline-color: color-mix(in oklab, var(--club-accent) 55%, transparent);
+}
+
+.match-view-body,
+.market-view-body {
+  /* flex-basis 0 so long lists shrink into the remaining viewport instead of
+     growing the screen and scrolling the hero away. */
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.match-fixtures-panel {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.match-fixtures-panel .calendar-strip {
+  margin-bottom: 0;
+}
+
+.match-fixtures-panel .match-calendars {
+  margin-bottom: 0;
+}
+
+.match-fixtures-panel .results-layout {
+  margin-top: 0;
+}
+
+.match-prep-panel {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-3);
+  min-height: 0;
+}
+
+.market-screen .finance-strip {
+  flex: 0 0 auto;
 }
 
 .club-hero-picker {
+  display: grid;
+  gap: 0.35rem;
   margin-bottom: 0;
-  min-width: 12rem;
+  min-width: 14rem;
+  justify-items: stretch;
 }
 
-.club-sub-nav {
+.club-hero-picker-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.club-switcher {
+  display: flex;
+  align-items: stretch;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.club-step {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  flex: 0 0 auto;
+}
+
+.club-step-btn {
+  appearance: none;
+  margin: 0;
+  min-width: 1.85rem;
+  padding: 0.15rem 0.35rem;
+  border: 1px solid color-mix(in oklab, var(--club-primary) 30%, transparent);
+  background: color-mix(in oklab, var(--club-primary) 14%, transparent);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.55rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.club-step-btn:first-child {
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  border-bottom-width: 0;
+}
+
+.club-step-btn:last-child {
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+
+.club-step-btn:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--club-accent) 22%, transparent);
+  border-color: color-mix(in oklab, var(--club-accent) 45%, transparent);
+}
+
+.club-step-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.club-step-btn:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--club-accent) 55%, transparent);
+  outline-offset: 1px;
+  z-index: 1;
+}
+
+.club-switcher-select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.club-hero-picker .select-trigger {
+  background: color-mix(in oklab, var(--club-primary) 14%, transparent);
+  border-color: color-mix(in oklab, var(--club-primary) 30%, transparent);
+  box-shadow: none;
+}
+
+.club-hero-picker .select-trigger:hover {
+  background: color-mix(in oklab, var(--club-primary) 22%, transparent);
+  border-color: color-mix(in oklab, var(--club-accent) 40%, transparent);
+}
+
+.club-hero-picker .select-trigger:focus-visible {
+  border-color: var(--club-accent);
+  outline-color: color-mix(in oklab, var(--club-accent) 55%, transparent);
+}
+
+.club-hero-picker .select-panel {
+  background: color-mix(in oklab, var(--bg-surface) 78%, var(--club-secondary));
+  border-color: color-mix(in oklab, var(--club-primary) 35%, var(--line));
+  box-shadow: 0 10px 24px color-mix(in oklab, black 28%, transparent);
+}
+
+.club-hero-picker .select-option.is-selected {
+  color: var(--club-accent);
+}
+
+.club-hero-picker .select-option:hover,
+.club-hero-picker .select-option.is-active {
+  background: color-mix(in oklab, var(--club-accent) 14%, transparent);
+}
+
+.club-sub-nav:not(.hero-sub-nav) {
   margin-bottom: var(--space-3);
 }
 
@@ -1898,12 +3295,177 @@ button.fixture-grid-row:hover {
 
 .lineup-row {
   display: grid;
-  grid-template-columns: 3rem 1fr auto auto;
+  grid-template-columns: 2.1rem 3rem minmax(0, 1fr) minmax(10rem, auto);
   gap: var(--space-3);
   align-items: center;
-  padding: 0.55rem 0.65rem;
+  padding: 0.55rem 0.65rem 0.55rem 0.45rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
+}
+
+.player-stat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.35rem 0.55rem;
+  color: var(--mute);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.player-stat-chips--compact {
+  justify-content: flex-start;
+  font-size: 0.72rem;
+  gap: 0.25rem 0.4rem;
+}
+
+.lineup-role-flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-height: 1.6rem;
+  padding: 0.15rem 0.2rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.lineup-role-flag--starter {
+  color: color-mix(in oklab, var(--club-accent, var(--accent)) 18%, white);
+  background: color-mix(in oklab, var(--club-accent, var(--accent)) 78%, transparent);
+  border: 1px solid color-mix(in oklab, var(--club-accent, var(--accent)) 55%, transparent);
+}
+
+.lineup-role-flag--bench {
+  color: color-mix(in oklab, var(--club-primary, var(--fg)) 20%, white);
+  background: color-mix(in oklab, var(--club-primary, var(--accent)) 55%, transparent);
+  border: 1px solid color-mix(in oklab, var(--club-primary, var(--accent)) 40%, transparent);
+}
+
+.lineup-role-flag--reserve {
+  color: var(--mute);
+  background: color-mix(in oklab, var(--club-secondary, var(--bg-surface)) 55%, transparent);
+  border: 1px solid color-mix(in oklab, var(--line) 80%, transparent);
+}
+
+.lineup-row--starter {
+  border-color: color-mix(in oklab, var(--club-accent, var(--accent)) 28%, var(--line));
+}
+
+.lineup-row--bench {
+  border-color: color-mix(in oklab, var(--club-primary, var(--accent)) 22%, var(--line));
+}
+
+.lineup-row--reserve {
+  border-color: color-mix(in oklab, var(--line) 90%, transparent);
+}
+
+button.lineup-role-flag {
+  appearance: none;
+  margin: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+button.lineup-role-flag:disabled {
+  cursor: default;
+}
+
+button.lineup-role-flag:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+button.lineup-role-flag:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--club-accent, var(--accent)) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.squad-role-backdrop--popover {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: transparent;
+}
+
+.squad-role-popover {
+  position: fixed;
+  z-index: 41;
+  min-width: 7.5rem;
+  max-width: 14rem;
+  padding: 0.35rem;
+  background: var(--bg-surface-raised);
+  border: 1px solid color-mix(in oklab, var(--club-primary, var(--line)) 35%, var(--line));
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 24px color-mix(in oklab, black 35%, transparent);
+}
+
+.squad-role-flag-row {
+  display: flex;
+  gap: 0.3rem;
+  align-items: stretch;
+}
+
+.squad-role-quick {
+  flex: 1 1 0;
+  min-width: 1.85rem;
+  min-height: 1.85rem;
+}
+
+.squad-role-quick.is-current {
+  outline: 2px solid color-mix(in oklab, var(--club-accent, var(--accent)) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.squad-role-hint {
+  margin: 0 0 0.35rem;
+  padding: 0 0.15rem;
+  font-size: 0.7rem;
+  line-height: 1.25;
+}
+
+.squad-role-pick-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.2rem;
+  max-height: 12rem;
+  overflow: auto;
+}
+
+.squad-role-pick-row {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr);
+  gap: 0.2rem 0.45rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.35rem 0.4rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.squad-role-pick-row .player-stat-chips {
+  grid-column: 2;
+}
+
+.squad-role-pick-row:hover {
+  background: color-mix(in oklab, var(--club-accent, var(--accent)) 12%, transparent);
+}
+
+.squad-role-popover .empty {
+  margin: 0;
+  padding: 0.4rem;
+  font-size: 0.8rem;
 }
 
 .pos {
@@ -1923,9 +3485,596 @@ button.fixture-grid-row:hover {
   max-width: 32rem;
 }
 
+.tactics-board {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-2);
+  width: 100%;
+  max-width: none;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.tactics-board > .status {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.tactics-board-controls {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tactics-board-controls-col {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  align-self: stretch;
+  justify-self: stretch;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.tactics-board-layout {
+  display: grid;
+  gap: var(--space-4);
+  align-items: stretch;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+}
+
+@media (min-width: 960px) {
+  .tactics-board-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.tactics-pitch-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(11rem, 15rem);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+  justify-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in oklab, var(--club-primary, var(--line)) 28%, var(--line));
+  background: color-mix(in oklab, var(--bg-surface) 72%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--club-primary, var(--line)) 10%, transparent);
+}
+
+@media (max-width: 959px) {
+  .tactics-pitch-panel {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    height: auto;
+    gap: var(--space-3);
+  }
+}
+
+.tactics-mini-pitch-wrap {
+  container-type: size;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  width: 100%;
+}
+
+.tactics-mini-pitch-frame {
+  /* Largest 73:110 box that fits the pitch column */
+  position: relative;
+  box-sizing: border-box;
+  width: min(100cqw, calc(100cqh * 73 / 110));
+  height: min(100cqh, calc(100cqw * 110 / 73));
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  background: var(--pitch-grass);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, white 15%, transparent);
+  overflow: hidden;
+}
+
+.tactics-mini-pitch {
+  /* viewBox includes equal edge margin: (68+5) / (105+5) */
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tactics-slot-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.tactics-slot-handle {
+  position: absolute;
+  width: 1.85rem;
+  height: 1.85rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  cursor: default;
+}
+
+.tactics-slot-handle.is-draggable {
+  cursor: grab;
+}
+
+.tactics-slot-handle.is-dragging,
+.tactics-assign-row.is-dragging {
+  opacity: 0.45;
+  cursor: grabbing;
+}
+
+.tactics-board[data-drag-over-pool="bench"] .tactics-pool[data-pool-role="bench"],
+.tactics-board[data-drag-over-pool="reserve"] .tactics-pool[data-pool-role="reserve"] {
+  outline: 1px dashed color-mix(in oklab, var(--club-accent, var(--accent)) 40%, transparent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.tactics-board[data-drag-over-pool="bench"]:not([data-drag-over-athlete])
+  .tactics-pool[data-pool-role="bench"],
+.tactics-board[data-drag-over-pool="reserve"]:not([data-drag-over-athlete])
+  .tactics-pool[data-pool-role="reserve"] {
+  background: color-mix(in oklab, var(--club-accent, var(--accent)) 8%, transparent);
+}
+
+.tactics-board[data-drag-over-pool="bench"]:not([data-drag-over-athlete])
+  .tactics-pool[data-pool-role="bench"]
+  .tactics-pool-free-drop,
+.tactics-board[data-drag-over-pool="reserve"]:not([data-drag-over-athlete])
+  .tactics-pool[data-pool-role="reserve"]
+  .tactics-pool-free-drop {
+  border-color: color-mix(in oklab, var(--club-accent, var(--accent)) 55%, transparent);
+  color: var(--fg);
+  background: color-mix(in oklab, var(--club-accent, var(--accent)) 14%, transparent);
+}
+
+.tactics-slot-handle.is-drop-target,
+.tactics-slot.is-drop-target .tactics-slot-dot {
+  box-shadow: 0 0 0 2px var(--club-accent, var(--accent));
+}
+
+.tactics-slot-handle.is-selected {
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--club-accent, var(--accent)) 80%, white);
+}
+
+.tactics-slot-handle:disabled {
+  cursor: default;
+}
+
+.tactics-pool-free-drop {
+  /* Absolute overlays — never reflow the player list (that cancels HTML5 DnD). */
+  display: none;
+  place-items: center;
+  position: absolute;
+  left: 0.15rem;
+  right: 0.15rem;
+  z-index: 4;
+  min-height: 2.4rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px dashed color-mix(in oklab, var(--line) 70%, transparent);
+  border-radius: var(--radius-sm);
+  color: var(--mute);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  text-align: center;
+  background: color-mix(in oklab, var(--bg-app) 72%, transparent);
+  backdrop-filter: blur(2px);
+  pointer-events: none;
+}
+
+.tactics-pool-free-drop--start {
+  top: 0.15rem;
+}
+
+.tactics-pool-free-drop--end {
+  bottom: 0.15rem;
+  min-height: 3.25rem;
+}
+
+.tactics-board.is-dragging-player .tactics-pool-free-drop {
+  display: grid;
+  pointer-events: auto;
+}
+
+.tactics-assign-row.is-draggable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.tactics-assign-row.is-drop-target {
+  border-color: color-mix(in oklab, var(--club-accent, var(--accent)) 55%, transparent);
+  background: color-mix(in oklab, var(--club-accent, var(--accent)) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--club-accent, var(--accent)) 35%, transparent);
+}
+
+.tactics-drag-ghost {
+  position: fixed;
+  top: -200px;
+  left: -200px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  pointer-events: none;
+}
+
+.tactics-drag-ghost-ball {
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: color-mix(in oklab, black 70%, transparent);
+  background: color-mix(in oklab, var(--club-primary, var(--pitch-home)) 82%, white);
+  border: 1.5px solid color-mix(in oklab, black 35%, transparent);
+  box-shadow:
+    0 6px 16px color-mix(in oklab, black 35%, transparent),
+    inset 0 1px 0 color-mix(in oklab, white 35%, transparent);
+}
+
+.tactics-drag-ghost-name {
+  max-width: 6.5rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: color-mix(in oklab, white 92%, transparent);
+  background: color-mix(in oklab, black 45%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tactics-pitch-panel .tactics-board-side {
+  padding: 0.35rem 0.45rem 0.35rem 0.55rem;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: color-mix(in oklab, var(--bg-app) 55%, transparent);
+}
+
+.tactics-slot {
+  cursor: default;
+}
+
+.tactics-slot.is-interactive {
+  cursor: pointer;
+}
+
+.tactics-slot-dot,
+.tactics-slot-pos,
+.tactics-slot-name {
+  transition:
+    cx 240ms ease,
+    cy 240ms ease,
+    x 240ms ease,
+    y 240ms ease;
+}
+
+.tactics-slot-dot {
+  fill: color-mix(in oklab, var(--club-primary, var(--pitch-home)) 82%, white);
+  stroke: color-mix(in oklab, black 35%, transparent);
+  stroke-width: 0.35;
+}
+
+.tactics-slot.is-selected .tactics-slot-dot,
+.tactics-slot.is-drop-target .tactics-slot-dot {
+  fill: var(--club-accent, var(--accent));
+  stroke: white;
+  stroke-width: 0.55;
+}
+
+.tactics-slot.is-empty .tactics-slot-dot {
+  fill: color-mix(in oklab, var(--pitch-home, #2d6a4f) 35%, transparent);
+  stroke: color-mix(in oklab, white 55%, transparent);
+  stroke-width: 0.55;
+  stroke-dasharray: 1.2 0.9;
+}
+
+.tactics-slot.is-empty .tactics-slot-name {
+  fill: color-mix(in oklab, white 55%, transparent);
+}
+
+.tactics-slot-handle.is-empty {
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, white 40%, transparent);
+}
+
+.tactics-slot-pos {
+  fill: color-mix(in oklab, black 70%, transparent);
+  font-size: 2.4px;
+  font-weight: 700;
+  font-family: var(--font-display);
+  pointer-events: none;
+}
+
+.tactics-slot-name {
+  fill: color-mix(in oklab, white 92%, transparent);
+  font-size: 2.8px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: color-mix(in oklab, black 55%, transparent);
+  stroke-width: 0.45px;
+  pointer-events: none;
+}
+
+.tactics-board-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0.2rem 0.35rem;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  pointer-events: none;
+  color: color-mix(in oklab, white 88%, transparent);
+  text-shadow: 0 1px 2px color-mix(in oklab, black 55%, transparent);
+  background: linear-gradient(
+    to top,
+    color-mix(in oklab, black 45%, transparent),
+    transparent
+  );
+  border-radius: 0 0 0 var(--radius-sm);
+}
+
+.tactics-board-side {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 0;
+  grid-template-columns: 1fr;
+  align-content: start;
+  align-self: stretch;
+  overflow: auto;
+}
+
+.tactics-pool {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.45rem;
+  min-width: 0;
+  min-height: 0;
+  align-content: start;
+}
+
+.tactics-pool-body {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+
+.tactics-assign-title {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mute);
+}
+
+.tactics-pool-count {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.tactics-pool-empty {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.tactics-assign-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+  min-height: 0;
+  overflow: auto;
+}
+
+.tactics-assign-row,
+.tactics-assign-row *,
+.tactics-slot-handle,
+.tactics-slot-handle *,
+.tactics-slot-pos,
+.tactics-slot-name {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.tactics-assign-row {
+  display: grid;
+  grid-template-columns: 2.1rem minmax(0, 1fr);
+  gap: 0.25rem 0.55rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.35rem 0.4rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  -webkit-user-drag: element;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Children must not become their own drag/select targets. */
+.tactics-assign-row *,
+.tactics-assign-row *::before,
+.tactics-assign-row *::after {
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Ball stays a drop target for swaps; row remains the drag source. */
+.tactics-assign-row .tactics-player-ball {
+  pointer-events: auto;
+}
+
+.tactics-slot-handle {
+  -webkit-user-drag: element;
+}
+
+.tactics-player-ball {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: color-mix(in oklab, black 70%, transparent);
+  background: color-mix(in oklab, var(--club-primary, var(--pitch-home)) 82%, white);
+  border: 1.5px solid color-mix(in oklab, black 35%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 30%, transparent);
+  flex: 0 0 auto;
+}
+
+.tactics-assign-row.is-drop-target .tactics-player-ball {
+  background: var(--club-accent, var(--accent));
+  color: color-mix(in oklab, black 55%, white);
+  border-color: white;
+}
+
+.tactics-assign-meta {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.tactics-assign-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tactics-assign-row.is-static {
+  cursor: default;
+  opacity: 0.92;
+}
+
+.tactics-assign-row .player-stat-chips {
+  justify-content: flex-start;
+}
+
+.tactics-assign-row.is-draggable:hover {
+  background: color-mix(in oklab, var(--club-accent, var(--accent)) 12%, transparent);
+}
+
+.tactics-assign-row.is-static {
+  color: var(--fg);
+}
+
 .tactics-meters {
   display: grid;
   gap: var(--space-3);
+}
+
+.tactics-meters--compact {
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-2) var(--space-3);
+}
+
+.tactics-amplitude-controls {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tactics-amplitude-field label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.tactics-amplitude-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--mute);
+  font-size: 0.85rem;
+}
+
+.tactics-amplitude-field input[type="range"] {
+  width: 100%;
+  margin: 0.35rem 0 0;
+}
+
+.tactics-scout-axes-hint {
+  margin: 0 0 var(--space-2);
+}
+
+.tactics-board--scout .tactics-amplitude-value {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.tactics-scout-meter {
+  margin-top: 0.4rem;
+}
+
+.tactics-scout-meter-track {
+  position: relative;
+  height: 0.65rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--line) 60%, transparent);
+  overflow: hidden;
+}
+
+.tactics-scout-meter-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--club-accent, var(--accent)) 42%, transparent);
+}
+
+.tactics-scout-meter-mid {
+  position: absolute;
+  top: -0.12rem;
+  bottom: -0.12rem;
+  width: 0.18rem;
+  margin-left: -0.09rem;
+  border-radius: 1px;
+  background: color-mix(in oklab, var(--club-accent, var(--accent)) 75%, var(--fg));
+  opacity: 0.85;
 }
 
 .tactic-meter-label {

@@ -96,11 +96,14 @@ export const DEFAULT_LEVEL1_PARAMS: Level1Params = {
 export function applyTacticsToStrength(
   strength: TeamStrength,
   tactics: FootballTactics = DEFAULT_FOOTBALL_TACTICS,
+  preparation = 0,
 ): TeamStrength {
   const modifiers = computeTacticalModifiers(normalizeTactics(tactics));
+  // Matches preparation.preparationFactor (1 + 0.08 * score) — positive-only.
+  const prep = 1 + 0.08 * Math.max(0, Math.min(1, preparation));
   return {
-    atk: strength.atk * modifiers.attackFactor,
-    def: strength.def * modifiers.defenseFactor,
+    atk: strength.atk * modifiers.attackFactor * prep,
+    def: strength.def * modifiers.defenseFactor * prep,
   };
 }
 

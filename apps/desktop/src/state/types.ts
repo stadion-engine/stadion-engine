@@ -14,7 +14,7 @@ export type LobbyStepId = "menu" | "club-select" | "custom-pack" | "advanced" | 
  */
 export type GameScreenId = "home" | "league" | "club" | "match" | "market" | "inbox";
 
-export type LeagueSubId = "table" | "fixtures" | "results";
+export type LeagueSubId = "table" | "matches";
 export type ClubSubId = "squad" | "tactics" | "finances";
 
 /** Nav ids only — labels come from i18n (`desktop.nav.*`). */
@@ -70,7 +70,7 @@ export function seasonMetaLabel(season: SeasonView): string {
 
 /**
  * Club context for observer / manager UI.
- * In manager mode `managedClubId` is set and focus is locked to that club.
+ * In manager mode `managedClubId` is set; focus can still browse other clubs (read-only).
  */
 export interface ClubFocus {
   focusedClubId: string | null;

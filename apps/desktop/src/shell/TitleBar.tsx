@@ -11,6 +11,11 @@ interface TitleBarProps {
   focusedClubId: string | null;
   clubs: ClubView[];
   onFocusClub: (id: string) => void;
+  onOpenClub?: (clubId: string) => void;
+  canGoBack: boolean;
+  canGoForward: boolean;
+  onGoBack: () => void;
+  onGoForward: () => void;
   busy: boolean;
   onOpenPalette: () => void;
   onSave: () => void;
@@ -23,6 +28,11 @@ export function TitleBar({
   focusedClubId,
   clubs,
   onFocusClub,
+  onOpenClub,
+  canGoBack,
+  canGoForward,
+  onGoBack,
+  onGoForward,
   busy,
   onOpenPalette,
   onSave,
@@ -33,10 +43,32 @@ export function TitleBar({
   const leagueName = season.packName ?? "Generated League";
   const managed = Boolean(season.managedClubId);
   const managedClub = clubs.find((club) => club.id === season.managedClubId);
-  const focusedClub = clubs.find((club) => club.id === focusedClubId) ?? managedClub;
 
   return (
     <header className="title-bar" aria-label="Season context">
+      <div className="title-bar-nav" role="group" aria-label={t("desktop.controlBar.navAria")}>
+        <button
+          type="button"
+          className="btn btn-secondary btn-compact title-bar-nav-btn"
+          disabled={!canGoBack}
+          onClick={onGoBack}
+          title={t("desktop.controlBar.backHint")}
+          aria-label={t("desktop.controlBar.back")}
+        >
+          ←
+        </button>
+        <button
+          type="button"
+          className="btn btn-secondary btn-compact title-bar-nav-btn"
+          disabled={!canGoForward}
+          onClick={onGoForward}
+          title={t("desktop.controlBar.forwardHint")}
+          aria-label={t("desktop.controlBar.forward")}
+        >
+          →
+        </button>
+      </div>
+
       <div className="title-bar-meta">
         <p className="title-bar-league">{leagueName}</p>
         <p className="title-bar-season muted">
@@ -46,14 +78,17 @@ export function TitleBar({
 
       {managed ? (
         <p className="title-bar-managed">
-          {focusedClub?.graphics.crest ? (
-            <ClubCrest
-              crest={focusedClub.graphics.crest}
-              name={managedClub?.name ?? season.managedClubId ?? ""}
-              size="sm"
-            />
+          {managedClub?.graphics.crest ? (
+            <ClubCrest crest={managedClub.graphics.crest} name={managedClub.name} size="sm" />
           ) : null}{" "}
-          {t("desktop.managedClub")}: <strong>{managedClub?.name ?? season.managedClubId}</strong>
+          {t("desktop.managedClub")}:{" "}
+          {managedClub && onOpenClub ? (
+            <button type="button" className="linkish" onClick={() => onOpenClub(managedClub.id)}>
+              {managedClub.name}
+            </button>
+          ) : (
+            <strong>{managedClub?.name ?? season.managedClubId}</strong>
+          )}
         </p>
       ) : (
         <div className="field title-bar-club">
@@ -62,7 +97,9 @@ export function TitleBar({
             id="focus-club"
             value={focusedClubId ?? ""}
             disabled={busy}
-            options={clubs.map((club) => ({ value: club.id, label: club.name }))}
+            options={[...clubs]
+              .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }))
+              .map((club) => ({ value: club.id, label: club.name }))}
             onChange={onFocusClub}
           />
         </div>

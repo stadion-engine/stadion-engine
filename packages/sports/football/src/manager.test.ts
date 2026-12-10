@@ -11,6 +11,7 @@ import {
   advanceToManagedMatchday,
   createFootballCampaign,
   setFootballClubLineup,
+  setFootballClubTactics,
 } from "./season.js";
 
 describe("manager lineup", () => {
@@ -33,6 +34,19 @@ describe("manager lineup", () => {
     const result = validateFootballLineup(club, campaign.universe.athletes, slots);
     expect(result.ok).toBe(false);
   });
+
+  it("allows vacant preferred slots and fills them at kickoff", () => {
+    const campaign = createFootballCampaign({ seed: 7, teams: 4 });
+    const club = campaign.universe.participants[0]!;
+    const slots = preferredSlotsFromAutoXi(club, campaign.universe.athletes).map((slot, index) =>
+      index === 3 ? { ...slot, athleteId: "" } : slot,
+    );
+    expect(validateFootballLineup(club, campaign.universe.athletes, slots).ok).toBe(true);
+
+    const resolved = resolveStartingEleven(club, campaign.universe.athletes, slots);
+    expect(resolved).toHaveLength(11);
+    expect(new Set(resolved.map((player) => player.athleteId)).size).toBe(11);
+  });
 });
 
 describe("manager campaign", () => {
@@ -51,13 +65,37 @@ describe("manager campaign", () => {
     }
     expect(setFootballClubLineup(campaign, clubId, slots).ok).toBe(true);
 
+    expect(
+      setFootballClubTactics(campaign, clubId, "attacking", {
+        mentality: 80,
+        pressing: 70,
+        defensiveLine: 65,
+        width: 88,
+        verticalSpread: 77,
+      }).ok,
+    ).toBe(true);
+
     const payload = footballSavePayloadFromCampaign(campaign);
     expect(payload.managedClubId).toBe(clubId);
     expect(payload.lineupByClubId?.[clubId]).toHaveLength(11);
+    expect(payload.tacticsAxesByClubId?.[clubId]).toEqual({
+      mentality: 80,
+      pressing: 70,
+      defensiveLine: 65,
+      width: 88,
+      verticalSpread: 77,
+    });
 
     const resumed = footballCampaignFromSavePayload(payload, 11);
     expect(resumed?.managedClubId).toBe(clubId);
     expect(resumed?.lineupByClubId?.[clubId]?.[0]?.athleteId).toBe(slots[0]?.athleteId);
+    expect(resumed?.tacticsAxesByClubId?.[clubId]).toEqual({
+      mentality: 80,
+      pressing: 70,
+      defensiveLine: 65,
+      width: 88,
+      verticalSpread: 77,
+    });
   });
 
   it("advances to the managed club matchday", () => {

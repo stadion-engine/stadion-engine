@@ -26,13 +26,15 @@ function sampleGame(): SaveGame<FootballSavePayload> {
         seasonYear: 2027,
         participants: [],
         athletes: {},
-        competition: {
-          id: "comp-1" as never,
-          name: "League",
-          participantIds: [],
-          format: { kind: "roundRobin", legs: 2 },
-          tieBreakers: ["points", "scoreDifference", "scoreFor"],
-        },
+        competitions: [
+          {
+            id: "comp-1" as never,
+            name: "League",
+            participantIds: [],
+            format: { kind: "roundRobin", legs: 2 },
+            tieBreakers: ["points", "scoreDifference", "scoreFor"],
+          },
+        ],
       },
       standings: [],
       fixtures: [],

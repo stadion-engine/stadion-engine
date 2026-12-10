@@ -1,71 +1,366 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { ClubColorChips } from "../components/ClubCrest";
 import { ClubNameCell } from "../components/ClubNameCell";
+import { ReputationStars } from "../components/ReputationStars";
+import { Select } from "../components/Select";
 import { useLocale } from "../i18n/LocaleProvider";
-import { PitchView } from "../PitchView";
+import { clubDivisionById } from "../league/clubDivision";
+import { competitionIdentity } from "../league/competitionIdentity";
 import type { LeagueSubId } from "../state/types";
 import { formatFixtureDate, seasonMetaParams } from "../state/types";
 import { CalendarStrip } from "../widgets/CalendarStrip";
 import { FixtureGrid } from "../widgets/FixtureGrid";
 import { Widget } from "../widgets/Widget";
-import type { ClubView, FixtureView, SeasonView } from "../worker/messages";
+import type { CompetitionView, FixtureView, SeasonView } from "../worker/messages";
 
 interface LeagueScreenProps {
   season: SeasonView;
   sub: LeagueSubId;
   onSub: (id: LeagueSubId) => void;
-  nextFixtures: FixtureView[];
-  latestFixtures: FixtureView[];
-  selectedFixture: FixtureView | null;
-  onSelectFixture: (id: string) => void;
-  pitchClubs: { home: ClubView; away: ClubView } | null;
-  strategyByClubId: Record<string, string>;
-  seed: number;
+  selectedCompetitionId: string | null;
+  onSelectCompetition: (id: string) => void;
+  /** All fixtures for the active competition (played + upcoming). */
+  competitionFixtures: FixtureView[];
   campaignEnded: boolean;
+  onOpenClub: (clubId: string) => void;
 }
 
-const SUB_KEYS: { id: LeagueSubId; key: string }[] = [
+const ALL_SUB_KEYS: { id: LeagueSubId; key: string }[] = [
   { id: "table", key: "desktop.league.table" },
-  { id: "fixtures", key: "desktop.league.fixtures" },
-  { id: "results", key: "desktop.league.results" },
+  { id: "matches", key: "desktop.league.matches" },
 ];
 
 export function LeagueScreen({
   season,
   sub,
   onSub,
-  nextFixtures,
-  latestFixtures,
-  selectedFixture,
-  onSelectFixture,
-  pitchClubs,
-  strategyByClubId,
-  seed,
+  selectedCompetitionId,
+  onSelectCompetition,
+  competitionFixtures,
   campaignEnded,
+  onOpenClub,
 }: LeagueScreenProps) {
   const { t, locale } = useLocale();
+  const matchesListRef = useRef<HTMLDivElement | null>(null);
+  const [selectedMatchDate, setSelectedMatchDate] = useState<string | null>(null);
+  /** Last tab the user explicitly chose — survives forced switches on cups without a table. */
+  const preferredSubRef = useRef<LeagueSubId>(sub);
+
+  const activeCompetition =
+    season.competitions.find((competition) => competition.id === selectedCompetitionId) ??
+    season.competitions[0] ??
+    null;
+  const tableRows =
+    (activeCompetition && season.standingsByCompetitionId[activeCompetition.id]) ||
+    season.standings;
+  const showTable = activeCompetition?.kind === "roundRobin";
+  const subKeys = showTable ? ALL_SUB_KEYS : ALL_SUB_KEYS.filter((item) => item.id !== "table");
+  const identity = useMemo(
+    () => (activeCompetition ? competitionIdentity(activeCompetition) : null),
+    [activeCompetition],
+  );
+  const divisionByClubId = useMemo(() => clubDivisionById(season), [season]);
+  const showDivisionBadges = activeCompetition?.kind === "knockout";
+  const competitionIndex = activeCompetition
+    ? season.competitions.findIndex((competition) => competition.id === activeCompetition.id)
+    : -1;
+
+  function stepCompetition(delta: number) {
+    if (season.competitions.length < 2 || competitionIndex < 0) return;
+    const next = season.competitions[competitionIndex + delta];
+    if (next) onSelectCompetition(next.id);
+  }
+  const themeStyle = identity
+    ? ({
+        "--league-primary": identity.primary,
+        "--league-secondary": identity.secondary,
+        "--league-accent": identity.accent,
+      } as CSSProperties)
+    : undefined;
+
+  const sortedFixtures = useMemo(
+    () =>
+      [...competitionFixtures].sort(
+        (a, b) =>
+          (a.scheduledOn ?? "").localeCompare(b.scheduledOn ?? "") ||
+          a.round - b.round ||
+          a.id.localeCompare(b.id),
+      ),
+    [competitionFixtures],
+  );
+
   const nextMatchDate =
-    nextFixtures.find((fixture) => fixture.scheduledOn)?.scheduledOn ?? season.currentDate;
+    sortedFixtures.find(
+      (fixture) =>
+        fixture.homeScore === null &&
+        fixture.scheduledOn !== undefined &&
+        fixture.scheduledOn >= season.currentDate,
+    )?.scheduledOn ?? season.currentDate;
+
+  function selectSub(id: LeagueSubId) {
+    preferredSubRef.current = id;
+    onSub(id);
+  }
+
+  // On competition change: restore the user's preferred tab when possible.
+  // Auto-switching away from "table" on a cup does not overwrite that preference.
+  useEffect(() => {
+    setSelectedMatchDate(null);
+    if (!showTable) {
+      if (sub === "table") onSub("matches");
+      return;
+    }
+    const preferred = preferredSubRef.current;
+    if (preferred !== sub) onSub(preferred);
+  }, [activeCompetition?.id]);
+
+  function scrollMatchesToDate(iso: string, behavior: ScrollBehavior = "smooth") {
+    setSelectedMatchDate(iso);
+    const root = matchesListRef.current;
+    if (!root) return;
+    const target = root.querySelector<HTMLElement>(`[data-fixture-date="${iso}"]`);
+    if (!target) return;
+    const top =
+      target.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop;
+    root.scrollTo({ top, behavior });
+  }
+
+  /** Last played round's matchday; if none yet, today or the next scheduled date. */
+  function focusDateForMatches(): string | null {
+    let lastPlayedRound = 0;
+    for (const fixture of sortedFixtures) {
+      if (fixture.homeScore !== null && fixture.round > lastPlayedRound) {
+        lastPlayedRound = fixture.round;
+      }
+    }
+
+    if (lastPlayedRound > 0) {
+      const roundDates = [
+        ...new Set(
+          sortedFixtures
+            .filter(
+              (fixture) =>
+                fixture.round === lastPlayedRound &&
+                fixture.homeScore !== null &&
+                typeof fixture.scheduledOn === "string",
+            )
+            .map((fixture) => fixture.scheduledOn!),
+        ),
+      ].sort();
+      if (roundDates.length > 0) return roundDates[roundDates.length - 1]!;
+    }
+
+    const today = season.currentDate;
+    if (sortedFixtures.some((fixture) => fixture.scheduledOn === today)) return today;
+
+    const nextDates = [
+      ...new Set(
+        sortedFixtures
+          .map((fixture) => fixture.scheduledOn)
+          .filter((iso): iso is string => typeof iso === "string" && iso >= today),
+      ),
+    ].sort();
+    return nextDates[0] ?? null;
+  }
+
+  // On matches open / competition switch, jump to the last completed round.
+  useEffect(() => {
+    if (sub !== "matches") return;
+    const focus = focusDateForMatches();
+    if (!focus) return;
+    const frame = requestAnimationFrame(() => {
+      scrollMatchesToDate(focus, "auto");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [sub, activeCompetition?.id, sortedFixtures]);
+
+  // Keep the calendar active day in sync with whichever date group is at the top of the list.
+  useEffect(() => {
+    if (sub !== "matches") return;
+    const listEl = matchesListRef.current;
+    if (!listEl) return;
+
+    function syncActiveFromScroll() {
+      const el = matchesListRef.current;
+      if (!el) return;
+      const groups = [...el.querySelectorAll<HTMLElement>("[data-fixture-date]")];
+      if (groups.length === 0) return;
+      const rootTop = el.getBoundingClientRect().top;
+      let active = groups[0]!.dataset.fixtureDate ?? null;
+      for (const group of groups) {
+        const top = group.getBoundingClientRect().top - rootTop;
+        if (top <= 12) {
+          active = group.dataset.fixtureDate ?? active;
+        } else {
+          break;
+        }
+      }
+      if (!active) return;
+      setSelectedMatchDate((prev) => (prev === active ? prev : active));
+    }
+
+    listEl.addEventListener("scroll", syncActiveFromScroll, { passive: true });
+    syncActiveFromScroll();
+    return () => listEl.removeEventListener("scroll", syncActiveFromScroll);
+  }, [sub, activeCompetition?.id, sortedFixtures]);
+
+  // Pad the list so the last date can reach the top without overshooting into empty space.
+  useEffect(() => {
+    if (sub !== "matches") return;
+    const listEl = matchesListRef.current;
+    if (!listEl) return;
+
+    function updateEndPad() {
+      const el = matchesListRef.current;
+      if (!el) return;
+      const groups = el.querySelectorAll<HTMLElement>("[data-fixture-date]");
+      const last = groups[groups.length - 1];
+      if (!last) {
+        el.style.setProperty("--league-matches-end-pad", "0px");
+        return;
+      }
+      const pad = Math.max(0, el.clientHeight - last.offsetHeight);
+      el.style.setProperty("--league-matches-end-pad", `${pad}px`);
+    }
+
+    updateEndPad();
+    const observer = new ResizeObserver(updateEndPad);
+    observer.observe(listEl);
+    const grid = listEl.querySelector(".fixture-grid");
+    if (grid) observer.observe(grid);
+    return () => {
+      observer.disconnect();
+      listEl.style.removeProperty("--league-matches-end-pad");
+    };
+  }, [sub, activeCompetition?.id, sortedFixtures]);
 
   return (
-    <div className="screen league-screen">
-      <h2 className="screen-title">{t("desktop.league.title")}</h2>
-      <div className="sub-nav" role="tablist" aria-label="League views">
-        {SUB_KEYS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className="tab"
-            role="tab"
-            aria-selected={sub === item.id}
-            onClick={() => onSub(item.id)}
+    <div
+      className={`screen league-screen${identity ? " league-screen--themed" : ""}`}
+      style={themeStyle}
+    >
+      {activeCompetition && identity ? (
+        <header className="league-hero">
+          <div className="league-hero-top">
+            <div className="league-hero-main">
+              <span
+                className="club-crest club-crest--lg league-hero-mark"
+                role="img"
+                aria-label={activeCompetition.name}
+                dangerouslySetInnerHTML={{ __html: identity.crestMarkup }}
+              />
+              <div className="league-hero-meta">
+                <p className="league-hero-eyebrow muted">
+                  {competitionEyebrow(activeCompetition, t)}
+                </p>
+                <h2 className="league-hero-name">{activeCompetition.name}</h2>
+                <ReputationStars reputation={activeCompetition.reputation} />
+                <div className="league-hero-extras">
+                  <ClubColorChips
+                    primary={identity.primary}
+                    secondary={identity.secondary}
+                    accent={identity.accent}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="league-hero-bottom">
+            <div
+              className="sub-nav hero-sub-nav league-sub-nav"
+              role="tablist"
+              aria-label={t("desktop.league.title")}
+            >
+              {subKeys.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="tab"
+                  role="tab"
+                  aria-selected={sub === item.id}
+                  onClick={() => selectSub(item.id)}
+                >
+                  {t(item.key)}
+                </button>
+              ))}
+            </div>
+            {season.competitions.length > 1 ? (
+              <div className="competition-picker league-hero-picker">
+                <span className="league-hero-picker-label muted">
+                  {t("desktop.league.competition")}
+                </span>
+                <div className="league-competition-switcher">
+                  <div
+                    className="league-competition-step"
+                    role="group"
+                    aria-label={t("desktop.league.competition")}
+                  >
+                    <button
+                      type="button"
+                      className="league-competition-step-btn"
+                      disabled={competitionIndex <= 0}
+                      onClick={() => stepCompetition(-1)}
+                      title={t("desktop.league.prevCompetition")}
+                      aria-label={t("desktop.league.prevCompetition")}
+                    >
+                      ▲
+                    </button>
+                    <button
+                      type="button"
+                      className="league-competition-step-btn"
+                      disabled={
+                        competitionIndex < 0 || competitionIndex >= season.competitions.length - 1
+                      }
+                      onClick={() => stepCompetition(1)}
+                      title={t("desktop.league.nextCompetition")}
+                      aria-label={t("desktop.league.nextCompetition")}
+                    >
+                      ▼
+                    </button>
+                  </div>
+                  <Select
+                    id="league-competition"
+                    className="league-competition-select"
+                    value={activeCompetition.id}
+                    onChange={onSelectCompetition}
+                    aria-label={t("desktop.league.competition")}
+                    options={season.competitions.map((competition) => ({
+                      value: competition.id,
+                      label: competition.name,
+                    }))}
+                  />
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </header>
+      ) : (
+        <>
+          <h2 className="screen-title">{t("desktop.league.title")}</h2>
+          <div
+            className="sub-nav league-sub-nav"
+            role="tablist"
+            aria-label={t("desktop.league.title")}
           >
-            {t(item.key)}
-          </button>
-        ))}
-      </div>
+            {subKeys.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="tab"
+                role="tab"
+                aria-selected={sub === item.id}
+                onClick={() => selectSub(item.id)}
+              >
+                {t(item.key)}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
 
-      <div className="view-body" key={sub}>
-        {sub === "table" ? (
+      <div className="view-body" key={`${sub}-${activeCompetition?.id ?? "all"}`}>
+        {sub === "table" && showTable ? (
           <>
             <p className="meta">{t("desktop.seasonMeta", seasonMetaParams(season))}</p>
             <table className="table">
@@ -84,14 +379,19 @@ export function LeagueScreen({
                 </tr>
               </thead>
               <tbody>
-                {season.standings.map((row, index) => {
+                {tableRows.map((row, index) => {
                   const gd = row.scoreFor - row.scoreAgainst;
                   const club = season.clubs.find((item) => item.id === row.participantId);
                   return (
                     <tr key={row.participantId}>
                       <td>{index + 1}</td>
                       <td>
-                        <ClubNameCell name={row.name} crest={club?.graphics.crest} />
+                        <ClubNameCell
+                          name={row.name}
+                          crest={club?.graphics.crest}
+                          clubId={row.participantId}
+                          onOpenClub={onOpenClub}
+                        />
                       </td>
                       <td>{row.played}</td>
                       <td>{row.won}</td>
@@ -109,12 +409,17 @@ export function LeagueScreen({
           </>
         ) : null}
 
-        {sub === "fixtures" ? (
+        {sub === "matches" ? (
           <Widget
-            id="league.fixtures"
-            title={t("desktop.league.fixtures")}
-            state={campaignEnded ? "empty" : nextFixtures.length === 0 ? "empty" : "normal"}
-            emptyMessage={t("desktop.league.seasonFinishedFixtures")}
+            id="league.matches"
+            className="league-matches-widget"
+            title={t("desktop.league.matches")}
+            state={sortedFixtures.length === 0 ? "empty" : "normal"}
+            emptyMessage={
+              campaignEnded
+                ? t("desktop.league.seasonFinishedFixtures")
+                : t("desktop.fixtureGrid.empty")
+            }
           >
             <p className="meta">
               {t("desktop.todayFixtures", { date: season.currentDate })}
@@ -122,63 +427,46 @@ export function LeagueScreen({
               {t("desktop.upcomingFixtures", {
                 date: formatFixtureDate(nextMatchDate, locale),
               })}
-              {" · "}
-              {t("desktop.league.nextMatchday", {
-                round: season.nextRound,
-                total: season.totalRounds,
-              })}
             </p>
-            <CalendarStrip fixtures={nextFixtures} currentDate={season.currentDate} maxDays={8} />
-            <FixtureGrid fixtures={nextFixtures} clubs={season.clubs} groupBy="round" />
-          </Widget>
-        ) : null}
-
-        {sub === "results" ? (
-          <div className="results-layout">
-            <div className="results-side">
-              <p className="meta">
-                {season.lastPlayedRound <= 0
-                  ? t("desktop.league.noResultsYet")
-                  : t("desktop.league.roundPick", {
-                      round: season.lastPlayedRound,
-                      final: campaignEnded ? t("desktop.league.final") : "",
-                    })}
-              </p>
-              <div className="results-list">
-                {latestFixtures.map((fixture) => (
-                  <button
-                    type="button"
-                    className={`result-row result-button${selectedFixture?.id === fixture.id ? " selected" : ""}`}
-                    key={fixture.id}
-                    onClick={() => onSelectFixture(fixture.id)}
-                  >
-                    <span className="muted fixture-date">
-                      {formatFixtureDate(fixture.scheduledOn, locale)}
-                    </span>
-                    <span className="muted">R{fixture.round}</span>
-                    <span>{fixture.homeName}</span>
-                    <strong>
-                      {fixture.homeScore ?? "-"}–{fixture.awayScore ?? "-"}
-                    </strong>
-                    <span>{fixture.awayName}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-            {selectedFixture && pitchClubs ? (
-              <PitchView
-                homeName={selectedFixture.homeName}
-                awayName={selectedFixture.awayName}
-                homeStrategy={strategyByClubId[pitchClubs.home.id] ?? pitchClubs.home.strategyId}
-                awayStrategy={strategyByClubId[pitchClubs.away.id] ?? pitchClubs.away.strategyId}
-                homeLineup={pitchClubs.home.lineup}
-                awayLineup={pitchClubs.away.lineup}
-                seed={seed + selectedFixture.round * 97}
+            <CalendarStrip
+              fixtures={sortedFixtures}
+              currentDate={season.currentDate}
+              selectedDate={selectedMatchDate}
+              onSelectDate={scrollMatchesToDate}
+              maxDays={12}
+            />
+            <div className="league-matches-list" ref={matchesListRef}>
+              <FixtureGrid
+                fixtures={sortedFixtures}
+                clubs={season.clubs}
+                groupBy="date"
+                showScores
+                showRoundWithDate
+                competitionKindById={
+                  activeCompetition
+                    ? { [activeCompetition.id]: activeCompetition.kind }
+                    : Object.fromEntries(season.competitions.map((c) => [c.id, c.kind]))
+                }
+                onOpenClub={onOpenClub}
+                {...(showDivisionBadges ? { divisionByClubId } : {})}
               />
-            ) : null}
-          </div>
+            </div>
+          </Widget>
         ) : null}
       </div>
     </div>
   );
+}
+
+function competitionEyebrow(
+  competition: CompetitionView,
+  t: (key: string, params?: Record<string, string | number>) => string,
+): string {
+  if (competition.kind === "knockout") return t("desktop.league.kindCup");
+  if (competition.tier !== undefined) {
+    return `${t("desktop.league.kindLeague")} · ${t("desktop.league.tierLabel", {
+      tier: competition.tier,
+    })}`;
+  }
+  return t("desktop.league.kindLeague");
 }

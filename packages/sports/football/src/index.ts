@@ -41,15 +41,30 @@ export {
   hiddenReadinessFactor,
 } from "./hidden.js";
 export {
+  defaultBenchAthleteIds,
+  FOOTBALL_BENCH_SIZE,
   FOOTBALL_STARTING_SHAPE,
   lineupPlayersFromSlots,
   preferredSlotsFromAutoXi,
   resolveStartingEleven,
   selectStartingEleven,
+  validateFootballBench,
   validateFootballLineup,
   type FootballLineupSlot,
+  type ValidateFootballBenchResult,
   type ValidateFootballLineupResult,
 } from "./lineup.js";
+export {
+  appendFinanceEntry,
+  financeEntriesForClub,
+  recordMarketTransferEvents,
+  recordMatchdayRevenue,
+  recordTransferFees,
+  recordWagePayment,
+  seedOpeningFinanceLedger,
+  type FinanceEntryKind,
+  type FinanceLedgerEntry,
+} from "./finance-ledger.js";
 export {
   estimateFootballMarketValue,
   MARKET_VALUE_PER_CA,
@@ -82,10 +97,25 @@ export {
 } from "./match-engine.js";
 export { generateClubName, generatePersonName } from "./names.js";
 export {
+  DEFAULT_FOOTBALL_FORMATION_ID,
+  FOOTBALL_FORMATIONS,
+  FOOTBALL_FORMATION_IDS,
+  getFootballFormation,
+  inferFormationId,
+  isFootballFormationId,
+  remapLineupToFormation,
+  type FootballFormation,
+  type FootballFormationId,
+} from "./formations.js";
+export {
   placeLineupOnPitch,
   PITCH_LENGTH,
   PITCH_WIDTH,
+  separatePitchPoints,
+  shapeFormationSlotForTactics,
+  shapeFormationSlotsForTactics,
   shapePlayersForBall,
+  verticalAmplitudePivot,
   type PitchPlayer,
   type PitchPoint,
 } from "./pitch.js";
@@ -101,11 +131,18 @@ export {
 } from "./progression.js";
 export { addDaysIso, assignRoundRobinDates, compareIsoDates, lastScheduledDate } from "./dates.js";
 export {
+  buildSeasonSchedule,
+  findFreeMatchDate,
+  scheduleNewFixtures,
+  type BuiltSeasonSchedule,
+} from "./schedule.js";
+export {
   advanceFootballDay,
   advanceFootballDays,
   advanceFootballMatchday,
   advanceFootballMatchdays,
   advanceToManagedMatchday,
+  applyPromotionRelegation,
   createFootballCampaign,
   createFootballCampaignFromDataPack,
   createFootballCampaignFromUniverse,
@@ -114,10 +151,15 @@ export {
   formatStandingsTable,
   playFootballCampaignToEnd,
   playFootballCampaignToEndByDay,
+  primaryLeague,
+  primaryStandings,
   runFootballSeason,
   runFootballSeasons,
+  setFootballClubBench,
   setFootballClubLineup,
+  setFootballClubTactics,
   simulateFootballSeason,
+  startNextFootballSeason,
   type CampaignPhase,
   type FootballCampaign,
   type MultiSeasonReport,
@@ -148,13 +190,24 @@ export {
   type TeamStrength,
 } from "./strength.js";
 export {
+  computeIdealTactics,
+  preparationFactor,
+  preparationFactorFromTactics,
+  preparationScore,
+  tacticsAxisDistance,
+  type IdealTacticsContext,
+} from "./preparation.js";
+export {
   computeTacticalModifiers,
   DEFAULT_FOOTBALL_TACTICS,
   FOOTBALL_STRATEGY_PRESETS,
   normalizeTactics,
+  resolveClubTactics,
+  tacticsAxesSnapshot,
   tacticsFromStrategyId,
   type FootballStrategyId,
   type FootballTactics,
+  type FootballTacticsAxesOverride,
   type TacticalStrengthModifiers,
 } from "./tactics.js";
 export {
