@@ -104,6 +104,13 @@
         "desktopOnly": "デスクトップアプリでのみ利用できます。"
       }
     },
+    "help": {
+      "title": "ヒント",
+      "open": "ヒント · {{title}}",
+      "close": "閉じる",
+      "squadRole": "T / B / R フラグで試合当日の役割を変更します。",
+      "finances": "残高・移籍予算・給与予算は市場と試合日で更新されます。"
+    },
     "controlBar": {
       "aria": "コントロールバー",
       "phase": "第 {{round}} 節 / 全 {{total}} 節 · {{phase}}",
@@ -213,8 +220,10 @@
       "preset": "戦術プリセット",
       "formation": "フォーメーション",
       "tacticsPitch": "戦術ボード · {{formation}}",
-      "tacticsPickHint": "ピッチ上のスタメンを2人クリックで入れ替え。ベンチ／リザーブをクリックで役割（T/B/R）を変更。",
-      "tacticsSwapHint": "{{name}} を選択中 — 別のピッチスロットをクリックで入れ替え。",
+      "tacticsPickHint": "ドラッグで移動（入れ替えなし＝元スロットは空き）。ボールにドロップで入れ替え。リストクリックで役割（T/B/R）。",
+      "tacticsSwapHint": "{{name}} を選択中 — 別スロットをクリック／ドロップで入れ替え。",
+      "tacticsFreeDrop": "ここにドロップして移動（ピッチは空き）",
+      "tacticsEmptySlot": "空きスロット {{position}}",
       "tacticsAssign": "交代選手",
       "activePreset": "適用中のプリセット: {{id}}",
       "balance": "残高",

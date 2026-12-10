@@ -509,7 +509,9 @@ export function setFootballClubLineup(
   campaign.lineupByClubId = map;
 
   // Drop any bench players who just entered the XI.
-  const startingIds = new Set(validated.slots.map((slot) => slot.athleteId));
+  const startingIds = new Set(
+    validated.slots.map((slot) => slot.athleteId).filter((id) => Boolean(id)),
+  );
   const bench = campaign.benchByClubId?.[clubId];
   if (bench && bench.length > 0) {
     const nextBench = bench.filter((id) => !startingIds.has(id));
@@ -553,7 +555,7 @@ export function setFootballClubBench(
   }
   const starting =
     campaign.lineupByClubId?.[clubId] ?? preferredSlotsFromAutoXi(club, campaign.universe.athletes);
-  const startingIds = new Set(starting.map((slot) => slot.athleteId));
+  const startingIds = new Set(starting.map((slot) => slot.athleteId).filter((id) => Boolean(id)));
   const validated = validateFootballBench(
     club,
     campaign.universe.athletes,

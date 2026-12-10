@@ -43,8 +43,9 @@ function toLineupPlayer(
 }
 
 /**
- * Validates a preferred XI: exactly 11 unique squad members who are available.
- * Soft preference: at least one GK when possible (warn via reason only if zero GK and still ok? Plan says warn — keep ok:true with note not needed; require 11 available).
+ * Validates a preferred XI: exactly 11 slots. Filled slots must be unique,
+ * available squad members. Empty `athleteId` marks a vacant tactics slot
+ * (filled automatically at match kickoff).
  */
 export function validateFootballLineup(
   participant: Participant,
@@ -52,7 +53,7 @@ export function validateFootballLineup(
   slots: readonly FootballLineupSlot[],
 ): ValidateFootballLineupResult {
   if (slots.length !== 11) {
-    return { ok: false, reason: "lineup must have exactly 11 players" };
+    return { ok: false, reason: "lineup must have exactly 11 slots" };
   }
 
   const squad = new Set(participant.squad.map(String));
@@ -61,7 +62,12 @@ export function validateFootballLineup(
 
   for (let i = 0; i < slots.length; i += 1) {
     const slot = slots[i]!;
-    const id = String(slot.athleteId);
+    const id = String(slot.athleteId ?? "");
+    const position = slot.position || FOOTBALL_STARTING_SHAPE[i] || "mf";
+    if (!id) {
+      normalized.push({ athleteId: "", position });
+      continue;
+    }
     if (!squad.has(id)) {
       return { ok: false, reason: `athlete ${id} is not in the squad` };
     }
@@ -73,7 +79,6 @@ export function validateFootballLineup(
       return { ok: false, reason: `athlete ${id} is unavailable` };
     }
     seen.add(id);
-    const position = slot.position || FOOTBALL_STARTING_SHAPE[i] || "mf";
     normalized.push({ athleteId: id, position });
   }
 
@@ -95,7 +100,8 @@ export function lineupPlayersFromSlots(
 }
 
 /**
- * Prefer campaign slots when valid; otherwise auto-select.
+ * Prefer campaign slots when valid; vacant preferred slots are auto-filled
+ * from the remaining available squad. Falls back to a full auto XI otherwise.
  */
 export function resolveStartingEleven(
   participant: Participant,
@@ -105,7 +111,30 @@ export function resolveStartingEleven(
   if (preferred && preferred.length > 0) {
     const validated = validateFootballLineup(participant, athletes, preferred);
     if (validated.ok) {
-      return lineupPlayersFromSlots(athletes, validated.slots);
+      const used = new Set(
+        validated.slots.map((slot) => slot.athleteId).filter((id) => Boolean(id)),
+      );
+      const available = participant.squad
+        .map((id) => athletes[String(id)])
+        .filter((athlete): athlete is Athlete<FootballAttributes> =>
+          Boolean(athlete && isAvailable(athlete) && !used.has(athlete.id)),
+        )
+        .sort((a, b) => abilityScore(b) - abilityScore(a));
+
+      const filled: FootballLineupSlot[] = validated.slots.map((slot) => {
+        if (slot.athleteId) return slot;
+        const byPosition = available.find(
+          (athlete) => !used.has(athlete.id) && athlete.positions.includes(slot.position),
+        );
+        const filler = byPosition ?? available.find((athlete) => !used.has(athlete.id));
+        if (!filler) return slot;
+        used.add(filler.id);
+        return { athleteId: filler.id, position: slot.position };
+      });
+
+      if (filled.every((slot) => Boolean(slot.athleteId))) {
+        return lineupPlayersFromSlots(athletes, filled);
+      }
     }
   }
   return selectStartingEleven(participant, athletes);

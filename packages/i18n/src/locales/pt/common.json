@@ -104,6 +104,13 @@
         "desktopOnly": "Disponível apenas no app desktop."
       }
     },
+    "help": {
+      "title": "Dicas",
+      "open": "Dicas · {{title}}",
+      "close": "Fechar",
+      "squadRole": "Toque nas flags T / B / R para mudar o papel do jogador no dia de jogo.",
+      "finances": "Saldo, orçamento de transferências e de salários mudam com o mercado e as rodadas."
+    },
     "controlBar": {
       "aria": "Barra de controle",
       "phase": "Rodada {{round}} / {{total}} · {{phase}}",
@@ -213,8 +220,10 @@
       "preset": "Preset tático",
       "formation": "Formação",
       "tacticsPitch": "Quadro tático · {{formation}}",
-      "tacticsPickHint": "Clique em dois titulares no campo para trocar. Clique no banco/reservas para mudar o papel (T/B/R).",
-      "tacticsSwapHint": "{{name}} selecionado — clique em outro slot no campo para trocar.",
+      "tacticsPickHint": "Arraste para mover sem troca (a origem fica vazia) ou solte na bolinha de alguém para trocar. Clique na lista para T/B/R.",
+      "tacticsSwapHint": "{{name}} selecionado — clique ou solte em outro slot no campo para trocar.",
+      "tacticsFreeDrop": "Soltar aqui para mover (deixar o slot vazio)",
+      "tacticsEmptySlot": "Slot {{position}} vazio",
       "tacticsAssign": "Substituir por",
       "activePreset": "Preset ativo: {{id}}",
       "balance": "Saldo",

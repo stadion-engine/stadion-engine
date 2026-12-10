@@ -104,6 +104,13 @@
         "desktopOnly": "Available only in the desktop app."
       }
     },
+    "help": {
+      "title": "Tips",
+      "open": "Tips · {{title}}",
+      "close": "Close",
+      "squadRole": "Tap T / B / R flags to change a player’s matchday role.",
+      "finances": "Balance, transfer budget and wage budget update with market activity and matchdays."
+    },
     "controlBar": {
       "aria": "Control bar",
       "phase": "Round {{round}} / {{total}} · {{phase}}",
@@ -213,8 +220,10 @@
       "preset": "Tactic preset",
       "formation": "Formation",
       "tacticsPitch": "Tactics board · {{formation}}",
-      "tacticsPickHint": "Click two starters on the pitch to swap. Click bench/reserves to change role (T/B/R).",
-      "tacticsSwapHint": "{{name}} selected — click another pitch slot to swap.",
+      "tacticsPickHint": "Drag to move without a swap (origin stays empty) or drop on someone’s ball to exchange. Click a list row for T/B/R.",
+      "tacticsSwapHint": "{{name}} selected — click or drop onto another pitch slot to swap.",
+      "tacticsFreeDrop": "Drop here to move (leave pitch slot empty)",
+      "tacticsEmptySlot": "Empty {{position}} slot",
       "tacticsAssign": "Replace with",
       "activePreset": "Active preset: {{id}}",
       "balance": "Balance",

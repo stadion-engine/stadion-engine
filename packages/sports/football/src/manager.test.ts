@@ -34,6 +34,19 @@ describe("manager lineup", () => {
     const result = validateFootballLineup(club, campaign.universe.athletes, slots);
     expect(result.ok).toBe(false);
   });
+
+  it("allows vacant preferred slots and fills them at kickoff", () => {
+    const campaign = createFootballCampaign({ seed: 7, teams: 4 });
+    const club = campaign.universe.participants[0]!;
+    const slots = preferredSlotsFromAutoXi(club, campaign.universe.athletes).map((slot, index) =>
+      index === 3 ? { ...slot, athleteId: "" } : slot,
+    );
+    expect(validateFootballLineup(club, campaign.universe.athletes, slots).ok).toBe(true);
+
+    const resolved = resolveStartingEleven(club, campaign.universe.athletes, slots);
+    expect(resolved).toHaveLength(11);
+    expect(new Set(resolved.map((player) => player.athleteId)).size).toBe(11);
+  });
 });
 
 describe("manager campaign", () => {

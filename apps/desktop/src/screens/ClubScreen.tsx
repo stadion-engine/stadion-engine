@@ -9,6 +9,7 @@ import {
   type SquadRoleEditTarget,
 } from "../components/SquadRoleDialog";
 import { PlayerStatChips } from "../components/PlayerStatChips";
+import { ScreenHelp } from "../components/ScreenHelp";
 import { TacticsBoard } from "../components/TacticsBoard";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatMoney, type ClubSubId } from "../state/types";
@@ -81,7 +82,9 @@ export function ClubScreen({
   const squadRows = useMemo((): SquadRow[] => {
     if (!focusedClub) return [];
     const byId = new Map(focusedClub.squad.map((player) => [player.athleteId, player]));
-    const startingIds = new Set(focusedClub.preferredLineup.map((slot) => slot.athleteId));
+    const startingIds = new Set(
+      focusedClub.preferredLineup.map((slot) => slot.athleteId).filter((id) => Boolean(id)),
+    );
     const benchIds = new Set(focusedClub.preferredBench);
     const starters: SquadRow[] = focusedClub.preferredLineup.flatMap((slot) => {
       const player = byId.get(slot.athleteId);
@@ -126,6 +129,24 @@ export function ClubScreen({
     if (role === "bench") return t("desktop.club.benchShort");
     return t("desktop.club.reserveShort");
   }
+
+  const helpTips =
+    sub === "squad"
+      ? [t("desktop.help.squadRole"), t("desktop.lineupAutoWarning")]
+      : sub === "tactics"
+        ? [
+            canEdit ? t("desktop.club.tacticsEditable") : t("desktop.club.tacticsReadonly"),
+            t("desktop.club.tacticsPickHint"),
+            t("desktop.club.tacticsFreeDrop"),
+          ]
+        : [t("desktop.help.finances")];
+
+  const helpTitle =
+    sub === "squad"
+      ? t("desktop.club.squad")
+      : sub === "tactics"
+        ? t("desktop.club.tactics")
+        : t("desktop.club.finances");
 
   function applyRoleChange(result: { role: SquadRole; replaceAthleteId?: string }) {
     if (!focusedClub || !focusedClubId || !roleEdit) return;
@@ -189,7 +210,7 @@ export function ClubScreen({
       removeFromBench(playerId);
     }
 
-    const startingIds = new Set(lineup.map((slot) => slot.athleteId));
+    const startingIds = new Set(lineup.map((slot) => slot.athleteId).filter((id) => Boolean(id)));
     bench = bench.filter((id) => !startingIds.has(id)).slice(0, FOOTBALL_BENCH_SIZE);
 
     setRoleEdit(null);
@@ -309,19 +330,22 @@ export function ClubScreen({
         </div>
       )}
 
-      <div className="sub-nav club-sub-nav" role="tablist" aria-label="Club views">
-        {SUB_KEYS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className="tab"
-            role="tab"
-            aria-selected={sub === item.id}
-            onClick={() => onSub(item.id)}
-          >
-            {t(item.key)}
-          </button>
-        ))}
+      <div className="sub-nav-with-help">
+        <div className="sub-nav club-sub-nav" role="tablist" aria-label="Club views">
+          {SUB_KEYS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="tab"
+              role="tab"
+              aria-selected={sub === item.id}
+              onClick={() => onSub(item.id)}
+            >
+              {t(item.key)}
+            </button>
+          ))}
+        </div>
+        {focusedClub ? <ScreenHelp title={helpTitle} tips={helpTips} /> : null}
       </div>
 
       {!focusedClub ? (
@@ -330,9 +354,6 @@ export function ClubScreen({
         <div className="view-body club-view-body" key={sub}>
           {sub === "squad" ? (
             <>
-              {!focusedClub.hasCustomLineup ? (
-                <p className="muted">{t("desktop.lineupAutoWarning")}</p>
-              ) : null}
               <div className="lineup-grid">
                 {squadRows.map((player) => (
                   <div
@@ -390,14 +411,8 @@ export function ClubScreen({
                 onSetTactics(focusedClubId, nextStrategy, tactics)
               }
               tacticsAxes={focusedClub.tacticsAxes}
-              onSetLineup={(slots) =>
-                onSetMatchdaySquad(
-                  focusedClubId,
-                  slots,
-                  focusedClub.preferredBench.filter(
-                    (id) => !slots.some((slot) => slot.athleteId === id),
-                  ),
-                )
+              onSetMatchdaySquad={(slots, nextBench) =>
+                onSetMatchdaySquad(focusedClubId, slots, nextBench)
               }
               onOpenRole={setRoleEdit}
             />

@@ -136,7 +136,7 @@ export interface RemapLineupSlot {
 }
 
 /**
- * Keep the same 11 players, reassign positions to match the formation shape.
+ * Keep the same players (and vacancies), reassign positions to match the formation shape.
  * Prefers keeping players in their previous sector when possible.
  */
 export function remapLineupToFormation(
@@ -151,13 +151,14 @@ export function remapLineupToFormation(
     }));
   }
 
+  const filled = lineup.filter((slot) => Boolean(slot.athleteId));
   const pools: Record<FootballPosition, RemapLineupSlot[]> = {
     gk: [],
     df: [],
     mf: [],
     fw: [],
   };
-  for (const slot of lineup) {
+  for (const slot of filled) {
     pools[slot.position].push(slot);
   }
 
@@ -165,16 +166,24 @@ export function remapLineupToFormation(
   const next: RemapLineupSlot[] = [];
 
   for (const position of formation.shape) {
+    if (next.length >= filled.length) break;
     const fromPool = pools[position].find((slot) => !used.has(slot.athleteId));
     if (fromPool) {
       used.add(fromPool.athleteId);
       next.push({ athleteId: fromPool.athleteId, position });
       continue;
     }
-    const fallback = lineup.find((slot) => !used.has(slot.athleteId));
+    const fallback = filled.find((slot) => !used.has(slot.athleteId));
     if (!fallback) break;
     used.add(fallback.athleteId);
     next.push({ athleteId: fallback.athleteId, position });
+  }
+
+  while (next.length < 11) {
+    next.push({
+      athleteId: "",
+      position: formation.shape[next.length] ?? "mf",
+    });
   }
 
   return next;

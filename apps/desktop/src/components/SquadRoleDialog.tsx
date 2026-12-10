@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { FOOTBALL_BENCH_SIZE } from "@stadion-engine/football";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLocale } from "../i18n/LocaleProvider";
 import type { SquadPlayerView } from "../worker/messages";
 import { PlayerStatChips } from "./PlayerStatChips";
@@ -35,6 +36,30 @@ interface SquadRoleDialogProps {
 type Step = "role" | "replaceStarter" | "replaceBench" | "fillXi";
 
 const POPOVER_GAP = 6;
+const VIEW_PAD = 8;
+
+function placePopover(
+  anchor: SquadRoleAnchor,
+  width: number,
+  height: number,
+): { top: number; left: number } {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+
+  let left = anchor.right + POPOVER_GAP;
+  if (left + width > vw - VIEW_PAD) {
+    left = anchor.left - width - POPOVER_GAP;
+  }
+  left = Math.min(Math.max(VIEW_PAD, left), Math.max(VIEW_PAD, vw - width - VIEW_PAD));
+
+  let top = anchor.top;
+  if (top + height > vh - VIEW_PAD) {
+    top = anchor.bottom - height;
+  }
+  top = Math.min(Math.max(VIEW_PAD, top), Math.max(VIEW_PAD, vh - height - VIEW_PAD));
+
+  return { top, left };
+}
 
 /**
  * Compact role popover anchored to the clicked flag for fast T/B/R swaps.
@@ -61,20 +86,18 @@ export function SquadRoleDialog({
   }, [open, player?.athleteId]);
 
   useLayoutEffect(() => {
-    if (!open || !player || !panelRef.current) return;
+    if (!open || !player || !panelRef.current) {
+      setCoords(null);
+      return;
+    }
     const panel = panelRef.current;
-    const rect = panel.getBoundingClientRect();
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    let left = player.anchor.right + POPOVER_GAP;
-    let top = player.anchor.top;
-    if (left + rect.width > vw - 8) {
-      left = Math.max(8, player.anchor.left - rect.width - POPOVER_GAP);
-    }
-    if (top + rect.height > vh - 8) {
-      top = Math.max(8, vh - rect.height - 8);
-    }
-    setCoords({ top, left });
+    const sync = () => {
+      const rect = panel.getBoundingClientRect();
+      setCoords(placePopover(player.anchor, rect.width, rect.height));
+    };
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
   }, [open, player, step]);
 
   useEffect(() => {
@@ -142,7 +165,9 @@ export function SquadRoleDialog({
         ? bench
         : fillXiCandidates.filter((candidate) => candidate.athleteId !== player.athleteId);
 
-  return (
+  const fallback = placePopover(player.anchor, 120, 44);
+
+  return createPortal(
     <div
       className="squad-role-backdrop squad-role-backdrop--popover"
       role="presentation"
@@ -156,15 +181,11 @@ export function SquadRoleDialog({
         role="dialog"
         aria-modal="true"
         aria-label={t("desktop.club.roleDialogTitle", { name: player.name })}
-        style={
-          coords
-            ? { top: coords.top, left: coords.left, visibility: "visible" }
-            : {
-                top: player.anchor.top,
-                left: player.anchor.right + POPOVER_GAP,
-                visibility: "hidden",
-              }
-        }
+        style={{
+          top: coords?.top ?? fallback.top,
+          left: coords?.left ?? fallback.left,
+          visibility: coords ? "visible" : "hidden",
+        }}
       >
         {step === "role" ? (
           <div className="squad-role-flag-row" role="group">
@@ -222,6 +243,7 @@ export function SquadRoleDialog({
           </>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

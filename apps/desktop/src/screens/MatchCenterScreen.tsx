@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { FOOTBALL_STRATEGY_PRESETS, tacticsFromStrategyId } from "@stadion-engine/football";
 import { LineupEditor } from "../components/LineupEditor";
+import { ScreenHelp } from "../components/ScreenHelp";
 import { Select } from "../components/Select";
 import { useLocale } from "../i18n/LocaleProvider";
 import { PitchView } from "../PitchView";
@@ -158,11 +159,16 @@ export function MatchCenterScreen({
         </Widget>
 
         {involvesManaged && prepClub && managedClubId ? (
-          <Widget id="match.prep" title={t("desktop.match.prep")}>
-            <p className="meta">{t("desktop.match.prepHint")}</p>
-            {!prepClub.hasCustomLineup ? (
-              <p className="muted">{t("desktop.lineupAutoWarning")}</p>
-            ) : null}
+          <Widget
+            id="match.prep"
+            title={t("desktop.match.prep")}
+            actions={
+              <ScreenHelp
+                title={t("desktop.match.prep")}
+                tips={[t("desktop.match.prepHint"), t("desktop.lineupAutoWarning")]}
+              />
+            }
+          >
             <div className="field">
               <label htmlFor="match-tactic-preset">{t("desktop.club.preset")}</label>
               <Select
