@@ -73,18 +73,29 @@ export function computeEventRateModifiers(
   const mentality = axisOffset(us.mentality);
   const pressing = axisOffset(us.pressing);
   const width = axisOffset(us.width);
+  const vertical = axisOffset(us.verticalSpread);
   const ourLine = axisOffset(us.defensiveLine);
   const theirLine = axisOffset(them.defensiveLine);
   const theirPress = axisOffset(them.pressing);
+  const theirVertical = axisOffset(them.verticalSpread);
 
-  // Mentality + width create volume; high opponent line / press concede more.
+  // Mentality + amplitudes create volume; stretched/wide opponents concede more.
   const shotRate = Math.max(
     0.55,
-    Math.min(1.55, 1 + 0.22 * mentality + 0.08 * width + 0.1 * theirLine + 0.06 * theirPress),
+    Math.min(
+      1.55,
+      1 +
+        0.22 * mentality +
+        0.1 * width +
+        0.12 * vertical +
+        0.1 * theirLine +
+        0.06 * theirPress +
+        0.05 * theirVertical,
+    ),
   );
   const chanceRate = Math.max(
     0.55,
-    Math.min(1.55, shotRate * (1 + 0.05 * mentality - 0.03 * ourLine)),
+    Math.min(1.55, shotRate * (1 + 0.05 * mentality + 0.04 * vertical - 0.03 * ourLine)),
   );
   // Pressing and high lines create fouls; ultra-attacking also risks cards.
   const yellowRate = Math.max(

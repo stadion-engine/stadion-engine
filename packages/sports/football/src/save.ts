@@ -8,18 +8,39 @@ import {
   type Competition,
   type Fixture,
   type Participant,
+  type ParticipantId,
   type SaveGame,
   type StandingRow,
 } from "@stadion-engine/kernel";
 import type { FootballAttributes } from "./attributes.js";
-import { assignRoundRobinDates } from "./dates.js";
 import type { FootballUniverse } from "./generate.js";
 import type { MarketEvent } from "./market-ai.js";
 import type { FootballLineupSlot } from "./lineup.js";
-import type { CampaignPhase, FootballCampaign, SeasonResult } from "./season.js";
+import {
+  primaryLeague,
+  type CampaignPhase,
+  type FootballCampaign,
+  type SeasonResult,
+} from "./season.js";
 import { createFootballSportPack } from "./sport-pack.js";
 
 export const FOOTBALL_ENGINE_VERSION = "0.0.0-dev";
+
+function cloneTacticsAxes(axes: {
+  mentality?: number;
+  pressing?: number;
+  defensiveLine?: number;
+  width?: number;
+  verticalSpread?: number;
+}) {
+  return {
+    ...(axes.mentality === undefined ? {} : { mentality: axes.mentality }),
+    ...(axes.pressing === undefined ? {} : { pressing: axes.pressing }),
+    ...(axes.defensiveLine === undefined ? {} : { defensiveLine: axes.defensiveLine }),
+    ...(axes.width === undefined ? {} : { width: axes.width }),
+    ...(axes.verticalSpread === undefined ? {} : { verticalSpread: axes.verticalSpread }),
+  };
+}
 
 /** Mid-season fields — present when a campaign can still be advanced. */
 export interface FootballCampaignSaveFields {
@@ -37,6 +58,18 @@ export interface FootballCampaignSaveFields {
   winterDate: string;
   managedClubId?: string;
   lineupByClubId?: Record<string, FootballLineupSlot[]>;
+  benchByClubId?: Record<string, string[]>;
+  tacticsAxesByClubId?: Record<
+    string,
+    {
+      mentality?: number;
+      pressing?: number;
+      defensiveLine?: number;
+      width?: number;
+      verticalSpread?: number;
+    }
+  >;
+  knockoutByeIdsByCompetition?: Record<string, ParticipantId[]>;
 }
 
 /** Serializable crest from a datapack (SVG markup or image data URL). */
@@ -67,9 +100,20 @@ export interface FootballSaveGraphicsOverride {
   };
 }
 
+/** Legacy single-competition universe shape. */
+interface LegacyUniverse {
+  seasonYear: number;
+  participants: Participant[];
+  athletes: FootballUniverse["athletes"];
+  competition?: Competition;
+  competitions?: Competition[];
+}
+
 export interface FootballSavePayload {
   universe: FootballUniverse;
+  /** @deprecated Prefer standingsByCompetitionId; kept for primary-league / legacy saves. */
   standings: StandingRow[];
+  standingsByCompetitionId?: Record<string, StandingRow[]>;
   fixtures: Fixture[];
   /** Transfer window log from the season that produced this save. */
   marketEvents?: MarketEvent[];
@@ -88,6 +132,18 @@ export interface FootballSavePayload {
   winterDate?: string;
   managedClubId?: string;
   lineupByClubId?: Record<string, FootballLineupSlot[]>;
+  benchByClubId?: Record<string, string[]>;
+  tacticsAxesByClubId?: Record<
+    string,
+    {
+      mentality?: number;
+      pressing?: number;
+      defensiveLine?: number;
+      width?: number;
+      verticalSpread?: number;
+    }
+  >;
+  knockoutByeIdsByCompetition?: Record<string, ParticipantId[]>;
   /** Datapack id/name for UI context after load. */
   packId?: string;
   packName?: string;
@@ -150,6 +206,41 @@ function rehydrateStanding(raw: StandingRow): StandingRow {
   };
 }
 
+function normalizeUniverse(raw: LegacyUniverse): FootballUniverse {
+  const competitions =
+    raw.competitions && raw.competitions.length > 0
+      ? raw.competitions.map(rehydrateCompetition)
+      : raw.competition
+        ? [rehydrateCompetition(raw.competition)]
+        : [];
+  return {
+    seasonYear: raw.seasonYear,
+    participants: raw.participants.map(rehydrateParticipant),
+    athletes: raw.athletes,
+    competitions,
+  };
+}
+
+function normalizeStandingsMap(payload: {
+  standings: StandingRow[];
+  standingsByCompetitionId?: Record<string, StandingRow[]>;
+  universe: FootballUniverse;
+}): Record<string, StandingRow[]> {
+  if (
+    payload.standingsByCompetitionId &&
+    Object.keys(payload.standingsByCompetitionId).length > 0
+  ) {
+    const map: Record<string, StandingRow[]> = {};
+    for (const [id, rows] of Object.entries(payload.standingsByCompetitionId)) {
+      map[id] = rows.map(rehydrateStanding);
+    }
+    return map;
+  }
+  const primary = payload.universe.competitions[0];
+  if (!primary) return {};
+  return { [primary.id]: payload.standings.map(rehydrateStanding) };
+}
+
 function synthesizeCalendarFields(
   payload: FootballSavePayload,
 ): Pick<FootballCampaignSaveFields, "currentDate" | "seasonStartDate" | "winterDate"> {
@@ -208,6 +299,33 @@ function campaignFieldsFromPayload(
             ]),
           ),
         }),
+    ...(payload.benchByClubId === undefined
+      ? {}
+      : {
+          benchByClubId: Object.fromEntries(
+            Object.entries(payload.benchByClubId).map(([clubId, ids]) => [clubId, [...ids]]),
+          ),
+        }),
+    ...(payload.tacticsAxesByClubId === undefined
+      ? {}
+      : {
+          tacticsAxesByClubId: Object.fromEntries(
+            Object.entries(payload.tacticsAxesByClubId).map(([clubId, axes]) => [
+              clubId,
+              cloneTacticsAxes(axes),
+            ]),
+          ),
+        }),
+    ...(payload.knockoutByeIdsByCompetition === undefined
+      ? {}
+      : {
+          knockoutByeIdsByCompetition: Object.fromEntries(
+            Object.entries(payload.knockoutByeIdsByCompetition).map(([id, byes]) => [
+              id,
+              byes.map((bye) => participantId(bye)),
+            ]),
+          ),
+        }),
   };
 }
 
@@ -218,16 +336,32 @@ export function rehydrateFootballPayload(payload: FootballSavePayload): Football
     athletes[key] = rehydrateAthlete(athlete);
   }
 
-  const campaign = campaignFieldsFromPayload(payload);
+  const universe = normalizeUniverse({
+    ...payload.universe,
+    athletes,
+  } as LegacyUniverse);
+  const standingsByCompetitionId = normalizeStandingsMap({
+    standings: payload.standings,
+    universe,
+    ...(payload.standingsByCompetitionId === undefined
+      ? {}
+      : { standingsByCompetitionId: payload.standingsByCompetitionId }),
+  });
+  const primary = universe.competitions[0];
+  const standings =
+    (primary && standingsByCompetitionId[primary.id]) || payload.standings.map(rehydrateStanding);
+
+  const campaign = campaignFieldsFromPayload({
+    ...payload,
+    universe,
+    standings,
+    standingsByCompetitionId,
+  });
 
   return {
-    universe: {
-      seasonYear: payload.universe.seasonYear,
-      participants: payload.universe.participants.map(rehydrateParticipant),
-      athletes,
-      competition: rehydrateCompetition(payload.universe.competition),
-    },
-    standings: payload.standings.map(rehydrateStanding),
+    universe,
+    standings,
+    standingsByCompetitionId,
     fixtures: payload.fixtures.map(rehydrateFixture),
     ...(payload.marketEvents === undefined
       ? {}
@@ -278,14 +412,30 @@ export function rehydrateFootballPayload(payload: FootballSavePayload): Football
           ...(campaign.lineupByClubId === undefined
             ? {}
             : { lineupByClubId: campaign.lineupByClubId }),
+          ...(campaign.benchByClubId === undefined
+            ? {}
+            : { benchByClubId: campaign.benchByClubId }),
+          ...(campaign.tacticsAxesByClubId === undefined
+            ? {}
+            : { tacticsAxesByClubId: campaign.tacticsAxesByClubId }),
+          ...(campaign.knockoutByeIdsByCompetition === undefined
+            ? {}
+            : { knockoutByeIdsByCompetition: campaign.knockoutByeIdsByCompetition }),
         }),
   };
 }
 
 export function footballSavePayloadFromCampaign(campaign: FootballCampaign): FootballSavePayload {
+  const primary = primaryLeague(campaign.universe);
   return {
     universe: campaign.universe,
-    standings: campaign.standings,
+    standings: campaign.standingsByCompetitionId[primary.id] ?? [],
+    standingsByCompetitionId: Object.fromEntries(
+      Object.entries(campaign.standingsByCompetitionId).map(([id, rows]) => [
+        id,
+        rows.map((row) => ({ ...row })),
+      ]),
+    ),
     fixtures: campaign.fixtures,
     marketEvents: campaign.marketEvents.map((event) => ({ ...event })),
     seasonSeed: campaign.seasonSeed,
@@ -311,6 +461,26 @@ export function footballSavePayloadFromCampaign(campaign: FootballCampaign): Foo
             ]),
           ),
         }),
+    ...(campaign.benchByClubId === undefined
+      ? {}
+      : {
+          benchByClubId: Object.fromEntries(
+            Object.entries(campaign.benchByClubId).map(([clubId, ids]) => [clubId, [...ids]]),
+          ),
+        }),
+    ...(campaign.tacticsAxesByClubId === undefined
+      ? {}
+      : {
+          tacticsAxesByClubId: Object.fromEntries(
+            Object.entries(campaign.tacticsAxesByClubId).map(([clubId, axes]) => [
+              clubId,
+              cloneTacticsAxes(axes),
+            ]),
+          ),
+        }),
+    ...(campaign.knockoutByeIdsByCompetition === undefined
+      ? {}
+      : { knockoutByeIdsByCompetition: campaign.knockoutByeIdsByCompetition }),
   };
 }
 
@@ -321,22 +491,15 @@ export function footballCampaignFromSavePayload(
 ): FootballCampaign | null {
   const hydrated = rehydrateFootballPayload(payload);
   const fields = campaignFieldsFromPayload(hydrated);
-  if (!fields || fields.phase === "ended") return null;
-
-  // Backfill scheduledOn on older saves that only had round indexes.
-  if (hydrated.fixtures.some((fixture) => !fixture.scheduledOn)) {
-    assignRoundRobinDates(
-      hydrated.fixtures,
-      hydrated.universe.seasonYear,
-      fields.rounds,
-      fields.winterRound,
-    );
-  }
+  // Snapshots without mid-season fields cannot resume or roll into a new season.
+  if (!fields) return null;
 
   return {
     universe: hydrated.universe,
     fixtures: hydrated.fixtures,
-    standings: hydrated.standings,
+    standingsByCompetitionId: hydrated.standingsByCompetitionId ?? {
+      [hydrated.universe.competitions[0]?.id ?? "league"]: hydrated.standings,
+    },
     marketEvents: hydrated.marketEvents ?? [],
     seed,
     seasonSeed: fields.seasonSeed,
@@ -362,6 +525,26 @@ export function footballCampaignFromSavePayload(
             ]),
           ),
         }),
+    ...(hydrated.benchByClubId === undefined
+      ? {}
+      : {
+          benchByClubId: Object.fromEntries(
+            Object.entries(hydrated.benchByClubId).map(([clubId, ids]) => [clubId, [...ids]]),
+          ),
+        }),
+    ...(hydrated.tacticsAxesByClubId === undefined
+      ? {}
+      : {
+          tacticsAxesByClubId: Object.fromEntries(
+            Object.entries(hydrated.tacticsAxesByClubId).map(([clubId, axes]) => [
+              clubId,
+              cloneTacticsAxes(axes),
+            ]),
+          ),
+        }),
+    ...(fields.knockoutByeIdsByCompetition === undefined
+      ? {}
+      : { knockoutByeIdsByCompetition: fields.knockoutByeIdsByCompetition }),
   };
 }
 
@@ -408,6 +591,7 @@ export function createFootballSaveGame(options: {
     payload: {
       universe: options.result.universe,
       standings: options.result.standings,
+      standingsByCompetitionId: options.result.standingsByCompetitionId,
       fixtures: options.result.fixtures,
       marketEvents: options.result.marketEvents.map((event) => ({ ...event })),
       phase: "ended",

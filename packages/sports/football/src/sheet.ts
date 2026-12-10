@@ -29,4 +29,10 @@ export interface FootballMatchSheet {
   awayTactics?: FootballTactics;
   /** Big-occasion intensity 0–1 (derbies / top-table clashes). */
   occasion?: number;
+  /**
+   * Implicit preparation quality 0–1 (proximity to hidden ideal setup).
+   * Applied as a positive strength multiplier; not shown in UI.
+   */
+  homePreparation?: number;
+  awayPreparation?: number;
 }

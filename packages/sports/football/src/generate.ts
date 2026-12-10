@@ -158,9 +158,21 @@ export interface FootballUniverse {
   seasonYear: number;
   participants: Participant[];
   athletes: Record<string, Athlete<FootballAttributes>>;
-  competition: Competition;
+  competitions: Competition[];
 }
 
+const DEFAULT_TIE_BREAKERS: Competition["tieBreakers"] = [
+  "points",
+  "scoreDifference",
+  "scoreFor",
+  "headToHead",
+  "participantName",
+];
+
+/**
+ * Procedural universe: with 4+ clubs, splits into two equal divisions + a cup;
+ * fewer clubs stay on a single league (no cup).
+ */
 export function generateFootballUniverse(
   rng: Rng,
   options: { teamCount: number; seasonYear?: number; competitionName?: string },
@@ -178,16 +190,54 @@ export function generateFootballUniverse(
     }
   }
 
+  const ids = participants.map((participant) => participant.id);
+  const competitions: Competition[] = [];
+
+  if (ids.length >= 4) {
+    const half = Math.floor(ids.length / 2);
+    const top = ids.slice(0, half);
+    const bottom = ids.slice(half);
+    const slots = Math.min(1, Math.floor(Math.min(top.length, bottom.length) / 2));
+    competitions.push({
+      id: competitionId("league-1"),
+      name: options.competitionName ?? "Procedural League",
+      format: { kind: "roundRobin", legs: 2 },
+      participantIds: top,
+      tieBreakers: [...DEFAULT_TIE_BREAKERS],
+      tier: 1,
+      relegationSlots: slots,
+    });
+    competitions.push({
+      id: competitionId("league-2"),
+      name: "Procedural League Two",
+      format: { kind: "roundRobin", legs: 2 },
+      participantIds: bottom,
+      tieBreakers: [...DEFAULT_TIE_BREAKERS],
+      tier: 2,
+      promotionSlots: slots,
+    });
+    competitions.push({
+      id: competitionId("cup-1"),
+      name: "Procedural Cup",
+      format: { kind: "knockout", legs: 1 },
+      participantIds: ids,
+      tieBreakers: [...DEFAULT_TIE_BREAKERS],
+    });
+  } else {
+    competitions.push({
+      id: competitionId("league-1"),
+      name: options.competitionName ?? "Procedural League",
+      format: { kind: "roundRobin", legs: 2 },
+      participantIds: ids,
+      tieBreakers: [...DEFAULT_TIE_BREAKERS],
+      tier: 1,
+    });
+  }
+
   return {
     seasonYear,
     participants,
     athletes,
-    competition: {
-      id: competitionId("league-1"),
-      name: options.competitionName ?? "Procedural League",
-      format: { kind: "roundRobin", legs: 2 },
-      participantIds: participants.map((participant) => participant.id),
-      tieBreakers: ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"],
-    },
+    competitions,
   };
 }

@@ -73,8 +73,16 @@ export function simulateFootballMatch(
   let homeStrength = computeTeamStrength(input.sheet.home, { occasion });
   let awayStrength = computeTeamStrength(input.sheet.away, { occasion });
   if (options.applyTactics) {
-    homeStrength = applyTacticsToStrength(homeStrength, homeTactics);
-    awayStrength = applyTacticsToStrength(awayStrength, awayTactics);
+    homeStrength = applyTacticsToStrength(
+      homeStrength,
+      homeTactics,
+      input.sheet.homePreparation ?? 0,
+    );
+    awayStrength = applyTacticsToStrength(
+      awayStrength,
+      awayTactics,
+      input.sheet.awayPreparation ?? 0,
+    );
   }
 
   const expectedGoals = computeExpectedGoals(homeStrength, awayStrength, params);

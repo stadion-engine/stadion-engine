@@ -10,14 +10,18 @@ const sampleDir = fileURLToPath(
 );
 
 describe("footballUniverseFromDataPack", () => {
-  it("simulates a season from the sample pack", () => {
+  it("loads all competitions and simulates a multi-tournament season", () => {
     const loaded = loadDataPackFromDirectory(sampleDir);
     expect(loaded.ok).toBe(true);
     if (!loaded.ok) return;
 
     const universe = footballUniverseFromDataPack(loaded.pack, { seasonYear: 2026 });
+    expect(universe.competitions).toHaveLength(3);
+    expect(universe.participants).toHaveLength(4);
+
     const result = simulateFootballSeason(universe, 42);
-    expect(result.standings).toHaveLength(4);
-    expect(result.standings.every((row) => row.played === 6)).toBe(true);
+    expect(result.standings).toHaveLength(2);
+    expect(result.standings.every((row) => row.played === 2)).toBe(true);
+    expect(Object.keys(result.standingsByCompetitionId).length).toBe(2);
   });
 });

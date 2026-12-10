@@ -8,6 +8,7 @@ import { applyTacticsToStrength, computeExpectedGoals, computeTeamStrength } fro
 import {
   computeTacticalModifiers,
   FOOTBALL_STRATEGY_PRESETS,
+  resolveClubTactics,
   tacticsFromStrategyId,
 } from "./tactics.js";
 
@@ -35,12 +36,40 @@ describe("football tactics level 2", () => {
     expect(tacticsFromStrategyId("unknown").mentality).toBe(50);
   });
 
+  it("merges any tactic-axis overrides onto the strategy preset", () => {
+    const resolved = resolveClubTactics("defensive", {
+      mentality: 55,
+      width: 90,
+      verticalSpread: 80,
+    });
+    expect(resolved.mentality).toBe(55);
+    expect(resolved.pressing).toBe(FOOTBALL_STRATEGY_PRESETS.defensive.pressing);
+    expect(resolved.width).toBe(90);
+    expect(resolved.verticalSpread).toBe(80);
+  });
+
+  it("rewards stretched / wide amplitude with more attack and less defense", () => {
+    const compact = computeTacticalModifiers({
+      ...FOOTBALL_STRATEGY_PRESETS.balanced,
+      width: 20,
+      verticalSpread: 20,
+    });
+    const stretched = computeTacticalModifiers({
+      ...FOOTBALL_STRATEGY_PRESETS.balanced,
+      width: 90,
+      verticalSpread: 90,
+    });
+    expect(stretched.attackFactor).toBeGreaterThan(compact.attackFactor);
+    expect(stretched.defenseFactor).toBeLessThan(compact.defenseFactor);
+  });
+
   it("keeps modifiers bounded", () => {
     const mods = computeTacticalModifiers({
       mentality: 100,
       pressing: 100,
       defensiveLine: 100,
       width: 100,
+      verticalSpread: 100,
     });
     expect(mods.attackFactor).toBeLessThanOrEqual(1.3);
     expect(mods.defenseFactor).toBeGreaterThanOrEqual(0.75);

@@ -11,6 +11,7 @@ import {
   advanceToManagedMatchday,
   createFootballCampaign,
   setFootballClubLineup,
+  setFootballClubTactics,
 } from "./season.js";
 
 describe("manager lineup", () => {
@@ -51,13 +52,37 @@ describe("manager campaign", () => {
     }
     expect(setFootballClubLineup(campaign, clubId, slots).ok).toBe(true);
 
+    expect(
+      setFootballClubTactics(campaign, clubId, "attacking", {
+        mentality: 80,
+        pressing: 70,
+        defensiveLine: 65,
+        width: 88,
+        verticalSpread: 77,
+      }).ok,
+    ).toBe(true);
+
     const payload = footballSavePayloadFromCampaign(campaign);
     expect(payload.managedClubId).toBe(clubId);
     expect(payload.lineupByClubId?.[clubId]).toHaveLength(11);
+    expect(payload.tacticsAxesByClubId?.[clubId]).toEqual({
+      mentality: 80,
+      pressing: 70,
+      defensiveLine: 65,
+      width: 88,
+      verticalSpread: 77,
+    });
 
     const resumed = footballCampaignFromSavePayload(payload, 11);
     expect(resumed?.managedClubId).toBe(clubId);
     expect(resumed?.lineupByClubId?.[clubId]?.[0]?.athleteId).toBe(slots[0]?.athleteId);
+    expect(resumed?.tacticsAxesByClubId?.[clubId]).toEqual({
+      mentality: 80,
+      pressing: 70,
+      defensiveLine: 65,
+      width: 88,
+      verticalSpread: 77,
+    });
   });
 
   it("advances to the managed club matchday", () => {
