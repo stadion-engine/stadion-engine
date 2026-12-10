@@ -50,7 +50,6 @@ export interface GameShellProps {
       verticalSpread: number;
     },
   ) => void;
-  onSetClubLineup: (clubId: string, slots: LineupSlotView[]) => void;
   onSetClubMatchdaySquad: (
     clubId: string,
     slots: LineupSlotView[],
@@ -102,7 +101,6 @@ export function GameShell({
   onExport,
   onLobby,
   onSetClubTactics,
-  onSetClubLineup,
   onSetClubMatchdaySquad,
   onBuyAthlete,
   onSellAthlete,
@@ -424,12 +422,11 @@ export function GameShell({
               selectedFixtureId={selectedFixtureId}
               onSelectFixture={onSelectFixture}
               strategyByClubId={strategyByClubId}
-              seed={season.seed}
               managedClubId={season.managedClubId}
               focusedClub={focusedClub}
               busy={busy}
               onSetTactics={onSetClubTactics}
-              onSetLineup={onSetClubLineup}
+              onSetMatchdaySquad={onSetClubMatchdaySquad}
               strategyId={strategyId}
               onOpenClub={openClub}
             />

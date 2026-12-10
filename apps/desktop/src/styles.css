@@ -389,6 +389,7 @@ select {
 
 .shell-content > .league-screen,
 .shell-content > .club-screen,
+.shell-content > .match-screen,
 .shell-content > .market-screen {
   overflow: hidden;
 }
@@ -443,7 +444,7 @@ select {
   flex-wrap: wrap;
   gap: var(--space-2);
   list-style: none;
-  margin: 0;
+  margin: 0 0 var(--space-4);
   padding: 0;
 }
 
@@ -485,6 +486,50 @@ select {
 .calendar-strip-count {
   font-variant-numeric: tabular-nums;
   font-size: 0.85rem;
+}
+
+.calendar-strip-day.has-competitions {
+  min-width: 5.5rem;
+}
+
+.calendar-strip-day.is-provisional {
+  border-style: dashed;
+  opacity: 0.85;
+}
+
+.calendar-strip-comps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin-top: 0.1rem;
+}
+
+.calendar-strip-comp {
+  font-size: 0.65rem;
+  line-height: 1.2;
+  color: var(--mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 7rem;
+}
+
+.match-calendars {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.match-calendar-block {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.match-calendar-title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--fg);
 }
 
 .fixture-grid {
@@ -530,7 +575,8 @@ select {
 }
 
 .fixture-grid-row.has-date {
-  grid-template-columns: 2.35rem minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: 2.85rem minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: var(--space-3);
 }
 
 .fixture-grid-row.has-divisions {
@@ -540,7 +586,8 @@ select {
 }
 
 .fixture-grid-row.has-date.has-divisions {
-  grid-template-columns: 2.35rem auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  grid-template-columns: 2.85rem auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  column-gap: var(--space-3);
 }
 
 .fixture-division {
@@ -705,8 +752,11 @@ select {
 .fixture-date-stack {
   display: grid;
   justify-items: center;
-  line-height: 1;
-  min-width: 2rem;
+  align-content: center;
+  line-height: 1.05;
+  min-width: 2.5rem;
+  padding-inline: 0.15rem;
+  margin-right: 0.15rem;
 }
 
 .fixture-date-day {
@@ -722,7 +772,7 @@ select {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--mute);
-  margin-top: 0.12rem;
+  margin-top: 0.2rem;
 }
 
 .fixture-grid-row[role="button"] {
@@ -1040,10 +1090,77 @@ button.match-side.club-name-cell--link:focus-visible {
 .league-hero-mark,
 .club-hero-main > .club-crest,
 .match-hero-main > .club-crest,
+.match-hero-main > .match-hero-tactics-mark,
 .market-hero-main > .club-crest {
   flex-shrink: 0;
   /* Align crest with the title row under the eyebrow. */
   margin-top: calc(0.75rem * 1.25 + 0.35rem);
+}
+
+.match-hero-tactics-mark {
+  /* Same footprint as club-crest--lg so hero layout matches Club/Market. */
+  display: inline-flex;
+  width: 4rem;
+  height: 6.1rem;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1px color-mix(in oklab, black 22%, transparent));
+}
+
+.match-hero-tactics-pitch {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.match-hero-tactics-board {
+  fill: #c4a574;
+  stroke: #8a6a3d;
+  stroke-width: 0.55;
+}
+
+.match-hero-tactics-clip {
+  fill: #9a9a9a;
+  stroke: #5c5c5c;
+  stroke-width: 0.45;
+}
+
+.match-hero-tactics-clip-metal {
+  fill: #e8e8e8;
+  stroke: #6e6e6e;
+  stroke-width: 0.35;
+}
+
+.match-hero-tactics-sheet {
+  fill: #fafafa;
+  stroke: #d0d0d0;
+  stroke-width: 0.4;
+}
+
+.match-hero-tactics-lines {
+  fill: none;
+  stroke: #111;
+  stroke-width: 0.75;
+}
+
+.match-hero-tactics-magnet {
+  stroke: #1a1a1a;
+  stroke-width: 0.45;
+  filter: drop-shadow(0 0.35px 0.25px color-mix(in oklab, black 35%, transparent));
+}
+
+.match-hero-tactics-magnet--red {
+  fill: #d62828;
+}
+
+.match-hero-tactics-magnet--blue {
+  fill: #1d4ed8;
+}
+
+.match-hero-tactics-magnet.is-empty {
+  fill: #f3f3f3;
+  stroke: #888;
+  stroke-dasharray: 1.1 0.7;
+  filter: none;
 }
 
 .league-hero-meta {
@@ -1253,7 +1370,11 @@ button.match-side.club-name-cell--link:focus-visible {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
+}
+
+.league-matches-widget .calendar-strip {
+  margin-bottom: var(--space-2);
 }
 
 .league-matches-widget .meta,
@@ -2489,6 +2610,7 @@ button.club-name-cell--link:focus-visible {
   min-height: 0;
 }
 
+.match-screen,
 .market-screen {
   overflow: hidden;
 }
@@ -2521,10 +2643,70 @@ button.club-name-cell--link:focus-visible {
   overflow: auto;
 }
 
-.club-view-body:has(.tactics-board) {
+.club-view-body:has(.tactics-board),
+.match-view-body:has(.tactics-board),
+.match-view-body:has(.opponent-scout) {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+.match-prep-panel:has(.tactics-board),
+.match-prep-panel:has(.opponent-scout) {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.match-prep-board,
+.match-prep-panel > .opponent-scout {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.match-prep-board > .tactics-board {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.match-prep-tabs-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin: 0;
+  max-width: min(32rem, 100%);
+  text-align: right;
+  align-self: end;
+  line-height: 1.35;
+}
+
+.match-prep-tabs-meta-text {
+  margin: 0;
+  min-width: 0;
+}
+
+.match-prep-tabs-meta .linkish {
+  font: inherit;
+}
+
+.opponent-scout {
+  min-height: 0;
+}
+
+.opponent-scout > .tactics-board {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+@media (max-width: 56rem) {
+  .match-prep-tabs-meta {
+    text-align: left;
+    max-width: none;
+  }
 }
 
 .club-screen--themed,
@@ -2606,6 +2788,7 @@ button.club-name-cell--link:focus-visible {
   flex: 0 0 auto;
 }
 
+.match-screen .match-hero,
 .market-screen .market-hero {
   position: sticky;
   top: 0;
@@ -2620,6 +2803,7 @@ button.club-name-cell--link:focus-visible {
     );
 }
 
+.match-screen--themed .tab[aria-selected="true"],
 .market-screen--themed .tab[aria-selected="true"] {
   border-color: var(--club-accent);
   background: color-mix(in oklab, var(--club-accent) 16%, transparent);
@@ -2655,12 +2839,38 @@ button.club-name-cell--link:focus-visible {
   outline-color: color-mix(in oklab, var(--club-accent) 55%, transparent);
 }
 
+.match-view-body,
 .market-view-body {
   /* flex-basis 0 so long lists shrink into the remaining viewport instead of
      growing the screen and scrolling the hero away. */
   flex: 1 1 0;
   min-height: 0;
   overflow: auto;
+}
+
+.match-fixtures-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.match-fixtures-panel .calendar-strip {
+  margin-bottom: 0;
+}
+
+.match-fixtures-panel .match-calendars {
+  margin-bottom: 0;
+}
+
+.match-fixtures-panel .results-layout {
+  margin-top: 0;
+}
+
+.match-prep-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
 }
 
 .market-screen .finance-strip {
@@ -3603,6 +3813,46 @@ button.lineup-role-flag:focus-visible {
 .tactics-amplitude-field input[type="range"] {
   width: 100%;
   margin: 0.35rem 0 0;
+}
+
+.tactics-scout-axes-hint {
+  margin: 0 0 var(--space-2);
+}
+
+.tactics-board--scout .tactics-amplitude-value {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.tactics-scout-meter {
+  margin-top: 0.4rem;
+}
+
+.tactics-scout-meter-track {
+  position: relative;
+  height: 0.65rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--line) 60%, transparent);
+  overflow: hidden;
+}
+
+.tactics-scout-meter-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--club-accent, var(--accent)) 42%, transparent);
+}
+
+.tactics-scout-meter-mid {
+  position: absolute;
+  top: -0.12rem;
+  bottom: -0.12rem;
+  width: 0.18rem;
+  margin-left: -0.09rem;
+  border-radius: 1px;
+  background: color-mix(in oklab, var(--club-accent, var(--accent)) 75%, var(--fg));
+  opacity: 0.85;
 }
 
 .tactic-meter-label {

@@ -138,11 +138,23 @@
       "aria": "試合カレンダー",
       "today": "今日",
       "matches": "{{count}} 試合",
-      "empty": "試合日程はありません。"
+      "empty": "試合日程はありません。",
+      "clubTournaments": "所属大会のカレンダー",
+      "provisional": "予定",
+      "provisionalEmpty": "次ラウンド予定日 — 現行ラウンド終了後に試合が表示されます。"
     },
     "fixtureGrid": {
       "empty": "表示する試合がありません。",
-      "round": "第 {{round}} 節"
+      "round": "第 {{round}} 節",
+      "cupPhase": {
+        "final": "決勝",
+        "semi": "準決勝",
+        "quarter": "準々決勝",
+        "r16": "ラウンド16",
+        "r32": "ラウンド32",
+        "r64": "ラウンド64",
+        "roundOf": "{{teams}} チーム段階"
+      }
     },
     "focusClub": "注目クラブ",
     "seasonMeta": "{{year}} シーズン · {{date}} · 第 {{played}} 節 / 全 {{total}} 節 · {{phase}}{{pack}}",
@@ -276,11 +288,33 @@
     },
     "match": {
       "title": "試合センター",
+      "fixtures": "試合",
       "seasonFinished": "シーズン終了 — 今後の試合はありません。",
       "noFixtures": "次の試合日の試合はありません。",
       "preview": "第 {{round}} 節 / 全 {{total}} 節 — 試合前にスタメンを準備しましょう",
       "prep": "試合準備",
       "prepHint": "戦術とスタメンを設定します。試合日はコントロールバーの「試合をプレイ」を使用してください。",
+      "prepUnavailable": "クラブを管理しているときだけ試合準備が使えます。",
+      "noPrepFixture": "準備できる次の試合がありません。",
+      "preparingFor": "準備中の試合",
+      "venueHome": "ホーム",
+      "venueAway": "アウェイ",
+      "prepView": "準備ビュー",
+      "prepViewUs": "自チーム",
+      "prepViewOpponent": "相手",
+      "scoutTitle": "相手スカウティング",
+      "scoutHint": "相手ビューは可能性のあるスタメンと誤差付きの戦術推定を示します。正確な値ではありません。",
+      "scoutUnavailable": "この試合のスカウティングは利用できません。",
+      "scoutEmptyPool": "選手がいません。",
+      "possibleLineup": "想定スタメン",
+      "probableFormation": "想定フォーメーション {{formation}}",
+      "probableApproach": "想定アプローチ · {{approach}}",
+      "probableFormationLabel": "想定フォーメーション",
+      "probableApproachLabel": "想定アプローチ",
+      "tacticsEstimate": "推定戦術コントロール（誤差あり）",
+      "tacticsEstimateHint": "スカウティングのぼかし: 想定スタメンとおおよその戦術範囲 — 正確な値ではありません。",
+      "tacticsRange": "{{low}}–{{high}}",
+      "tacticsRangeApprox": "≈ {{low}}–{{high}}",
       "noFixturesOnDay": "{{date}} の試合はありません。"
     },
     "market": {

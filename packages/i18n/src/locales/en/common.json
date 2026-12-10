@@ -138,11 +138,23 @@
       "aria": "Fixture calendar",
       "today": "Today",
       "matches": "{{count}} matches",
-      "empty": "No match dates."
+      "empty": "No match dates.",
+      "clubTournaments": "Club competition calendars",
+      "provisional": "Scheduled",
+      "provisionalEmpty": "Next phase date reserved — fixtures appear after the current round."
     },
     "fixtureGrid": {
       "empty": "No fixtures to show.",
-      "round": "Round {{round}}"
+      "round": "Round {{round}}",
+      "cupPhase": {
+        "final": "Final",
+        "semi": "Semi-finals",
+        "quarter": "Quarter-finals",
+        "r16": "Round of 16",
+        "r32": "Round of 32",
+        "r64": "Round of 64",
+        "roundOf": "Round of {{teams}}"
+      }
     },
     "focusClub": "Focus club",
     "seasonMeta": "Season {{year}} · {{date}} · Round {{played}} / {{total}} · {{phase}}{{pack}}",
@@ -276,11 +288,33 @@
     },
     "match": {
       "title": "Match Centre",
+      "fixtures": "Fixtures",
       "seasonFinished": "Season finished — no upcoming fixtures.",
       "noFixtures": "No fixtures for the next matchday.",
       "preview": "Round {{round}} / {{total}} — prepare line-ups before match day",
       "prep": "Match prep",
       "prepHint": "Set tactics and XI. Use Play match on the control bar when it is match day.",
+      "prepUnavailable": "Match prep is available when you manage a club.",
+      "noPrepFixture": "No upcoming fixture for your club to prepare.",
+      "preparingFor": "Preparing for",
+      "venueHome": "Home",
+      "venueAway": "Away",
+      "prepView": "Preparation view",
+      "prepViewUs": "Your team",
+      "prepViewOpponent": "Opponent",
+      "scoutTitle": "Opponent scout",
+      "scoutHint": "Opponent view shows a possible XI and estimated tactics with a margin of error — not exact values.",
+      "scoutUnavailable": "Opponent scout is unavailable for this fixture.",
+      "scoutEmptyPool": "No players listed.",
+      "possibleLineup": "Possible lineup",
+      "probableFormation": "Likely formation {{formation}}",
+      "probableApproach": "Likely approach · {{approach}}",
+      "probableFormationLabel": "Likely formation",
+      "probableApproachLabel": "Likely approach",
+      "tacticsEstimate": "Estimated tactic controls (± margin)",
+      "tacticsEstimateHint": "Scout fog: possible XI and approximate tactic bands — not exact values.",
+      "tacticsRange": "{{low}}–{{high}}",
+      "tacticsRangeApprox": "≈ {{low}}–{{high}}",
       "noFixturesOnDay": "No fixtures on {{date}}."
     },
     "market": {

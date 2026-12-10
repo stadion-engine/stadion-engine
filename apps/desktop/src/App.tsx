@@ -380,18 +380,6 @@ export function App() {
     workerRef.current.postMessage({ type: "startNextSeason" });
   }
 
-  function setClubLineup(clubId: string, slots: LineupSlotView[]) {
-    if (!workerRef.current || busy) return;
-    setBusy(true);
-    setError(null);
-    setStatus(null);
-    workerRef.current.postMessage({
-      type: "setClubLineup",
-      clubId,
-      slots,
-    });
-  }
-
   function setClubMatchdaySquad(
     clubId: string,
     slots: LineupSlotView[],
@@ -642,7 +630,6 @@ export function App() {
       onExport={() => void handleExport()}
       onLobby={returnToLobby}
       onSetClubTactics={setClubTactics}
-      onSetClubLineup={setClubLineup}
       onSetClubMatchdaySquad={setClubMatchdaySquad}
       onBuyAthlete={buyAthlete}
       onSellAthlete={sellAthlete}

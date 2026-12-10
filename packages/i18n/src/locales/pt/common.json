@@ -138,11 +138,23 @@
       "aria": "Calendário de jogos",
       "today": "Hoje",
       "matches": "{{count}} jogos",
-      "empty": "Sem datas de jogos."
+      "empty": "Sem datas de jogos.",
+      "clubTournaments": "Calendários das competições do clube",
+      "provisional": "Previsto",
+      "provisionalEmpty": "Data reservada para a próxima fase — os jogos aparecem após a rodada atual."
     },
     "fixtureGrid": {
       "empty": "Nenhum jogo para mostrar.",
-      "round": "Rodada {{round}}"
+      "round": "Rodada {{round}}",
+      "cupPhase": {
+        "final": "Final",
+        "semi": "Semifinais",
+        "quarter": "Quartas de final",
+        "r16": "Oitavas de final",
+        "r32": "16 avos de final",
+        "r64": "32 avos de final",
+        "roundOf": "Fase de {{teams}}"
+      }
     },
     "focusClub": "Clube em foco",
     "seasonMeta": "Temporada {{year}} · {{date}} · Rodada {{played}} / {{total}} · {{phase}}{{pack}}",
@@ -276,11 +288,33 @@
     },
     "match": {
       "title": "Central de jogos",
+      "fixtures": "Jogos",
       "seasonFinished": "Temporada encerrada — sem jogos futuros.",
       "noFixtures": "Nenhum jogo na próxima rodada.",
       "preview": "Rodada {{round}} / {{total}} — prepare a escalação antes do dia do jogo",
       "prep": "Preparação",
       "prepHint": "Defina tática e XI. Use Jogar partida na barra de controle no dia do jogo.",
+      "prepUnavailable": "A preparação fica disponível quando você gerencia um clube.",
+      "noPrepFixture": "Não há próximo jogo do seu clube para preparar.",
+      "preparingFor": "Preparando para",
+      "venueHome": "Mandante",
+      "venueAway": "Visitante",
+      "prepView": "Visão da preparação",
+      "prepViewUs": "Seu time",
+      "prepViewOpponent": "Adversário",
+      "scoutTitle": "Scouting do adversário",
+      "scoutHint": "A visão do adversário mostra uma possível escalação e táticas estimadas com margem de erro — não valores exatos.",
+      "scoutUnavailable": "Scouting indisponível para este jogo.",
+      "scoutEmptyPool": "Nenhum jogador listado.",
+      "possibleLineup": "Possível escalação",
+      "probableFormation": "Formação provável {{formation}}",
+      "probableApproach": "Abordagem provável · {{approach}}",
+      "probableFormationLabel": "Formação provável",
+      "probableApproachLabel": "Abordagem provável",
+      "tacticsEstimate": "Controles táticos estimados (± margem)",
+      "tacticsEstimateHint": "Névoa de scouting: possível XI e faixas táticas aproximadas — não são valores exatos.",
+      "tacticsRange": "{{low}}–{{high}}",
+      "tacticsRangeApprox": "≈ {{low}}–{{high}}",
       "noFixturesOnDay": "Nenhum jogo em {{date}}."
     },
     "market": {

@@ -441,7 +441,12 @@ export function LeagueScreen({
                 clubs={season.clubs}
                 groupBy="date"
                 showScores
-                showRoundWithDate={activeCompetition?.kind === "roundRobin"}
+                showRoundWithDate
+                competitionKindById={
+                  activeCompetition
+                    ? { [activeCompetition.id]: activeCompetition.kind }
+                    : Object.fromEntries(season.competitions.map((c) => [c.id, c.kind]))
+                }
                 onOpenClub={onOpenClub}
                 {...(showDivisionBadges ? { divisionByClubId } : {})}
               />

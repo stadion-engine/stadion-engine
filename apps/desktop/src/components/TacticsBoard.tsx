@@ -31,6 +31,8 @@ interface TacticsBoardProps {
   onSetTactics: (strategyId: string, tactics: ClubTacticsAxesView) => void;
   onSetMatchdaySquad: (slots: LineupSlotView[], benchIds: string[]) => void;
   onOpenRole: (target: SquadRoleEditTarget) => void;
+  /** When set (scout fog), show low–high instead of a single axis value. */
+  axisRanges?: Partial<Record<keyof ClubTacticsAxesView, { low: number; high: number }>>;
 }
 
 const TACTIC_SLIDERS: {
@@ -143,6 +145,7 @@ export function TacticsBoard({
   onSetTactics,
   onSetMatchdaySquad,
   onOpenRole,
+  axisRanges,
 }: TacticsBoardProps) {
   const { t } = useLocale();
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
@@ -709,8 +712,10 @@ export function TacticsBoard({
     );
   }
 
+  const scoutMode = Boolean(axisRanges);
+
   return (
-    <div className="tactics-board" ref={boardRef}>
+    <div className={`tactics-board${scoutMode ? " tactics-board--scout" : ""}`} ref={boardRef}>
       <div className="tactics-board-layout">
         <div className="tactics-pitch-panel">
           <div className="tactics-mini-pitch-wrap">
@@ -719,7 +724,11 @@ export function TacticsBoard({
                 className="tactics-mini-pitch"
                 viewBox={`${-PITCH_EDGE_MARGIN} ${-PITCH_EDGE_MARGIN} ${PITCH_VIEW_WIDTH} ${PITCH_VIEW_LENGTH}`}
                 role="img"
-                aria-label={t("desktop.club.tacticsPitch", { formation: formationId })}
+                aria-label={
+                  scoutMode
+                    ? t("desktop.match.possibleLineup")
+                    : t("desktop.club.tacticsPitch", { formation: formationId })
+                }
               >
                 <rect
                   x={-PITCH_EDGE_MARGIN}
@@ -881,7 +890,11 @@ export function TacticsBoard({
         <div className="tactics-board-controls-col">
           <div className="tactics-board-controls">
             <div className="field">
-              <label htmlFor="club-formation">{t("desktop.club.formation")}</label>
+              <label htmlFor="club-formation">
+                {scoutMode
+                  ? t("desktop.match.probableFormationLabel")
+                  : t("desktop.club.formation")}
+              </label>
               <Select
                 id="club-formation"
                 value={formationId}
@@ -891,7 +904,9 @@ export function TacticsBoard({
               />
             </div>
             <div className="field">
-              <label htmlFor="club-tactic-preset">{t("desktop.club.preset")}</label>
+              <label htmlFor="club-tactic-preset">
+                {scoutMode ? t("desktop.match.probableApproachLabel") : t("desktop.club.preset")}
+              </label>
               <Select
                 id="club-tactic-preset"
                 value={strategyId}
@@ -912,28 +927,69 @@ export function TacticsBoard({
           </div>
 
           <div className="tactics-amplitude-controls">
-            {TACTIC_SLIDERS.map(({ key, labelKey, id }) => (
-              <div className="field tactics-amplitude-field" key={key}>
-                <label htmlFor={id}>
-                  <span>{t(labelKey)}</span>
-                  <span className="tactics-amplitude-value">{draft[key]}</span>
-                </label>
-                <input
-                  id={id}
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={draft[key]}
-                  disabled={busy || !editable}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={draft[key]}
-                  onChange={(event) => patchAxis(key, Number(event.target.value))}
-                  onPointerUp={() => commitTactics(draftRef.current)}
-                  onKeyUp={() => commitTactics(draftRef.current)}
-                />
-              </div>
-            ))}
+            {scoutMode ? (
+              <p className="meta tactics-scout-axes-hint">{t("desktop.match.tacticsEstimate")}</p>
+            ) : null}
+            {TACTIC_SLIDERS.map(({ key, labelKey, id }) => {
+              const range = axisRanges?.[key];
+              const valueLabel = range
+                ? t("desktop.match.tacticsRangeApprox", {
+                    low: range.low,
+                    high: range.high,
+                  })
+                : String(draft[key]);
+              const bandLeft = range ? range.low : draft[key];
+              const bandWidth = range ? Math.max(range.high - range.low, 1) : 0;
+              return (
+                <div
+                  className={`field tactics-amplitude-field${range ? " is-scout-range" : ""}`}
+                  key={key}
+                >
+                  <label htmlFor={id}>
+                    <span>{t(labelKey)}</span>
+                    <span className="tactics-amplitude-value">{valueLabel}</span>
+                  </label>
+                  {range ? (
+                    <div
+                      className="tactics-scout-meter"
+                      role="meter"
+                      aria-label={t(labelKey)}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={draft[key]}
+                      aria-valuetext={valueLabel}
+                    >
+                      <div className="tactics-scout-meter-track">
+                        <span
+                          className="tactics-scout-meter-band"
+                          style={{ left: `${bandLeft}%`, width: `${bandWidth}%` }}
+                        />
+                        <span
+                          className="tactics-scout-meter-mid"
+                          style={{ left: `${draft[key]}%` }}
+                          title={String(draft[key])}
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <input
+                      id={id}
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={draft[key]}
+                      disabled={busy || !editable}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={draft[key]}
+                      onChange={(event) => patchAxis(key, Number(event.target.value))}
+                      onPointerUp={() => commitTactics(draftRef.current)}
+                      onKeyUp={() => commitTactics(draftRef.current)}
+                    />
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
