@@ -117,10 +117,8 @@ export function App() {
     }
 
     setFocusedClubId((current) => {
-      if (managed) return managed;
-      return current && data.season.clubs.some((club) => club.id === current)
-        ? current
-        : (data.season.clubs[0]?.id ?? null);
+      if (current && data.season.clubs.some((club) => club.id === current)) return current;
+      return managed ?? data.season.clubs[0]?.id ?? null;
     });
     setSelectedFixtureId(focusFixture?.id ?? null);
   }
@@ -374,6 +372,14 @@ export function App() {
     workerRef.current.postMessage({ type: "advanceDay" });
   }
 
+  function startNextSeason() {
+    if (!workerRef.current || busy || !season || season.phase !== "ended") return;
+    setBusy(true);
+    setError(null);
+    setStatus(null);
+    workerRef.current.postMessage({ type: "startNextSeason" });
+  }
+
   function setClubLineup(clubId: string, slots: LineupSlotView[]) {
     if (!workerRef.current || busy) return;
     setBusy(true);
@@ -386,13 +392,30 @@ export function App() {
     });
   }
 
+  function setClubMatchdaySquad(
+    clubId: string,
+    slots: LineupSlotView[],
+    benchAthleteIds: string[],
+  ) {
+    if (!workerRef.current || busy) return;
+    setBusy(true);
+    setError(null);
+    setStatus(null);
+    workerRef.current.postMessage({
+      type: "setClubMatchdaySquad",
+      clubId,
+      slots,
+      benchAthleteIds,
+    });
+  }
+
   function handleFocusClub(id: string) {
-    if (season?.managedClubId) return;
     setFocusedClubId(id);
   }
 
   function buyAthlete(athleteId: string) {
-    if (!workerRef.current || busy || !season || !focusedClubId) return;
+    const buyerId = season?.managedClubId ?? focusedClubId;
+    if (!workerRef.current || busy || !season || !buyerId) return;
     const name =
       season.clubs.flatMap((club) => club.squad).find((player) => player.athleteId === athleteId)
         ?.name ?? athleteId;
@@ -402,16 +425,17 @@ export function App() {
     setStatus(null);
     workerRef.current.postMessage({
       type: "buyAthlete",
-      buyerId: focusedClubId,
+      buyerId,
       athleteId,
     });
   }
 
   function sellAthlete(athleteId: string) {
-    if (!workerRef.current || busy || !season || !focusedClubId) return;
+    const sellerId = season?.managedClubId ?? focusedClubId;
+    if (!workerRef.current || busy || !season || !sellerId) return;
     const name =
       season.clubs
-        .find((club) => club.id === focusedClubId)
+        .find((club) => club.id === sellerId)
         ?.squad.find((player) => player.athleteId === athleteId)?.name ?? athleteId;
     pendingMarketStatus.current = t("desktop.market.sold", { name });
     setBusy(true);
@@ -419,7 +443,7 @@ export function App() {
     setStatus(null);
     workerRef.current.postMessage({
       type: "sellAthlete",
-      sellerId: focusedClubId,
+      sellerId,
       athleteId,
     });
   }
@@ -518,12 +542,26 @@ export function App() {
     void refreshUserDataPacks();
   }
 
-  function setClubTactics(clubId: string, strategyId: string) {
+  function setClubTactics(
+    clubId: string,
+    strategyId: string,
+    tactics: {
+      mentality: number;
+      pressing: number;
+      defensiveLine: number;
+      width: number;
+      verticalSpread: number;
+    },
+  ) {
     if (!workerRef.current || busy) return;
-    setBusy(true);
     setError(null);
     setStrategyByClubId((current) => ({ ...current, [clubId]: strategyId }));
-    workerRef.current.postMessage({ type: "setClubTactics", clubId, strategyId });
+    workerRef.current.postMessage({
+      type: "setClubTactics",
+      clubId,
+      strategyId,
+      tactics,
+    });
   }
 
   if (screen === "splash") {
@@ -599,11 +637,13 @@ export function App() {
       selectedFixtureId={selectedFixtureId}
       onSelectFixture={setSelectedFixtureId}
       onContinue={advanceDay}
+      onStartNextSeason={startNextSeason}
       onSave={handleSave}
       onExport={() => void handleExport()}
       onLobby={returnToLobby}
       onSetClubTactics={setClubTactics}
       onSetClubLineup={setClubLineup}
+      onSetClubMatchdaySquad={setClubMatchdaySquad}
       onBuyAthlete={buyAthlete}
       onSellAthlete={sellAthlete}
     />

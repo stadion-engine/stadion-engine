@@ -15,6 +15,11 @@ interface FixtureGridProps {
   groupBy?: "round" | "date" | "none";
   emptyMessage?: string;
   showScores?: boolean;
+  /** When set, show each club's league division badge (cup lists). */
+  divisionByClubId?: Record<string, number>;
+  /** With groupBy="date", append round number(s) beside the date heading. */
+  showRoundWithDate?: boolean;
+  onOpenClub?: (clubId: string) => void;
 }
 
 function crestFor(clubs: ClubView[] | undefined, clubId: string) {
@@ -50,9 +55,24 @@ export function FixtureGrid({
   groupBy = "round",
   emptyMessage,
   showScores = false,
+  divisionByClubId,
+  showRoundWithDate = false,
+  onOpenClub,
 }: FixtureGridProps) {
   const { t, locale } = useLocale();
   const showRowDate = groupBy !== "date";
+
+  function divisionBadge(clubId: string): string | undefined {
+    const tier = divisionByClubId?.[clubId];
+    if (tier === undefined) return undefined;
+    return t("desktop.league.tierShort", { tier });
+  }
+
+  function divisionTitle(clubId: string): string | undefined {
+    const tier = divisionByClubId?.[clubId];
+    if (tier === undefined) return undefined;
+    return t("desktop.league.tierLabel", { tier });
+  }
 
   const groups = useMemo(() => {
     if (groupBy === "none") {
@@ -82,12 +102,21 @@ export function FixtureGrid({
     }
     return [...map.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([key, items]) => ({
-        key,
-        label: key.includes("-") ? formatFixtureDate(key, locale) : key,
-        items,
-      }));
-  }, [fixtures, groupBy, locale, t]);
+      .map(([key, items]) => {
+        const dateLabel = key.includes("-") ? formatFixtureDate(key, locale) : key;
+        if (!showRoundWithDate) {
+          return { key, label: dateLabel, items };
+        }
+        const rounds = [...new Set(items.map((fixture) => fixture.round))].sort((a, b) => a - b);
+        if (rounds.length === 0) {
+          return { key, label: dateLabel, items };
+        }
+        const roundLabel = rounds
+          .map((round) => t("desktop.fixtureGrid.round", { round }))
+          .join(" · ");
+        return { key, label: `${dateLabel} · ${roundLabel}`, items };
+      });
+  }, [fixtures, groupBy, locale, showRoundWithDate, t]);
 
   if (fixtures.length === 0) {
     return <p className="empty">{emptyMessage ?? t("desktop.fixtureGrid.empty")}</p>;
@@ -96,7 +125,13 @@ export function FixtureGrid({
   return (
     <div className="fixture-grid">
       {groups.map((group) => (
-        <div className="fixture-grid-group" key={group.key}>
+        <div
+          className="fixture-grid-group"
+          key={group.key}
+          {...(groupBy === "date" && group.key.includes("-")
+            ? { "data-fixture-date": group.key, id: `fixture-date-${group.key}` }
+            : {})}
+        >
           {group.label ? <h4 className="fixture-grid-group-title">{group.label}</h4> : null}
           <ul className="fixture-grid-list">
             {group.items.map((fixture) => {
@@ -105,12 +140,35 @@ export function FixtureGrid({
                 showScores && fixture.homeScore !== null
                   ? `${fixture.homeScore}–${fixture.awayScore}`
                   : null;
-              const rowClass = `fixture-grid-row${showRowDate ? " has-date" : ""}${selected ? " is-selected" : ""}`;
+              const showDivisions = Boolean(divisionByClubId);
+              const homeDivision = divisionBadge(fixture.homeId);
+              const awayDivision = divisionBadge(fixture.awayId);
+              const rowClass = [
+                "fixture-grid-row",
+                showRowDate ? "has-date" : "",
+                showDivisions ? "has-divisions" : "",
+                selected ? "is-selected" : "",
+              ]
+                .filter(Boolean)
+                .join(" ");
               const content = (
                 <>
                   {showRowDate ? <DayStack iso={fixture.scheduledOn} locale={locale} /> : null}
+                  {showDivisions ? (
+                    <span
+                      className={`fixture-division fixture-division--home${homeDivision ? "" : " is-empty"}`}
+                      title={divisionTitle(fixture.homeId)}
+                    >
+                      {homeDivision ?? ""}
+                    </span>
+                  ) : null}
                   <span className="fixture-home">
-                    <ClubNameCell name={fixture.homeName} crest={crestFor(clubs, fixture.homeId)} />
+                    <ClubNameCell
+                      name={fixture.homeName}
+                      crest={crestFor(clubs, fixture.homeId)}
+                      clubId={fixture.homeId}
+                      onOpenClub={onOpenClub}
+                    />
                   </span>
                   {score ? (
                     <strong className="fixture-grid-score">{score}</strong>
@@ -118,20 +176,44 @@ export function FixtureGrid({
                     <span className="fixture-grid-vs">vs</span>
                   )}
                   <span className="fixture-away">
-                    <ClubNameCell name={fixture.awayName} crest={crestFor(clubs, fixture.awayId)} />
+                    <ClubNameCell
+                      name={fixture.awayName}
+                      crest={crestFor(clubs, fixture.awayId)}
+                      clubId={fixture.awayId}
+                      onOpenClub={onOpenClub}
+                    />
                   </span>
+                  {showDivisions ? (
+                    <span
+                      className={`fixture-division fixture-division--away${awayDivision ? "" : " is-empty"}`}
+                      title={divisionTitle(fixture.awayId)}
+                    >
+                      {awayDivision ?? ""}
+                    </span>
+                  ) : null}
                 </>
               );
 
               return (
                 <li key={fixture.id}>
-                  {onSelect ? (
-                    <button type="button" className={rowClass} onClick={() => onSelect(fixture.id)}>
-                      {content}
-                    </button>
-                  ) : (
-                    <div className={rowClass}>{content}</div>
-                  )}
+                  <div
+                    className={rowClass}
+                    role={onSelect ? "button" : undefined}
+                    tabIndex={onSelect ? 0 : undefined}
+                    onClick={onSelect ? () => onSelect(fixture.id) : undefined}
+                    onKeyDown={
+                      onSelect
+                        ? (event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                              event.preventDefault();
+                              onSelect(fixture.id);
+                            }
+                          }
+                        : undefined
+                    }
+                  >
+                    {content}
+                  </div>
                 </li>
               );
             })}

@@ -212,6 +212,20 @@ select {
   flex-shrink: 0;
 }
 
+.title-bar-nav {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.title-bar-nav-btn {
+  min-width: 2.4rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
 .title-bar-meta {
   flex: 1 1 12rem;
   min-width: 0;
@@ -359,12 +373,23 @@ select {
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
-  overflow: auto;
+  overflow: hidden;
   padding: var(--space-3) var(--space-4);
   animation: view-fade 180ms ease;
   border: none;
   border-radius: 0;
   background: transparent;
+}
+
+.shell-content > .screen {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.shell-content > .league-screen,
+.shell-content > .club-screen {
+  overflow: hidden;
 }
 
 .shell-content.panel {
@@ -505,6 +530,36 @@ select {
 
 .fixture-grid-row.has-date {
   grid-template-columns: 2.35rem minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+.fixture-grid-row.has-divisions {
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  padding-inline: 0.4rem;
+}
+
+.fixture-grid-row.has-date.has-divisions {
+  grid-template-columns: 2.35rem auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
+}
+
+.fixture-division {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.65rem;
+  padding: 0.2rem 0.35rem;
+  font-size: 0.65rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--mute);
+  background: color-mix(in oklab, var(--bg-surface) 75%, transparent);
+  border: 1px solid color-mix(in oklab, var(--line) 80%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.fixture-division.is-empty {
+  visibility: hidden;
 }
 
 .select {
@@ -658,12 +713,29 @@ select {
   margin-top: 0.12rem;
 }
 
-button.fixture-grid-row {
+.fixture-grid-row[role="button"] {
   cursor: pointer;
 }
 
-button.fixture-grid-row:hover {
+.fixture-grid-row[role="button"]:hover {
   border-color: color-mix(in oklab, var(--line) 60%, var(--accent));
+}
+
+button.match-side.club-name-cell--link {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button.match-side.club-name-cell--link:hover,
+button.match-side.club-name-cell--link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
 }
 
 .fixture-grid-row.is-selected {
@@ -766,6 +838,280 @@ button.fixture-grid-row:hover {
   margin-bottom: var(--space-2);
 }
 
+.competition-picker {
+  margin-bottom: var(--space-4);
+}
+
+.league-screen {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.league-screen .screen-title,
+.league-screen .competition-picker,
+.league-screen .league-hero {
+  flex: 0 0 auto;
+}
+
+.league-screen--themed {
+  --league-primary: var(--accent);
+  --league-secondary: var(--bg-surface);
+  --league-accent: var(--accent);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in oklab, var(--league-primary) 28%, var(--bg-app)) 0%,
+      color-mix(in oklab, var(--league-secondary) 18%, var(--bg-app)) 42%,
+      var(--bg-app) 100%
+    );
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--league-primary) 28%, var(--line));
+}
+
+.league-hero,
+.club-hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+  padding: var(--space-4);
+  /* Match the previous club hero (lg crest + kit row). */
+  min-height: 8.25rem;
+  box-sizing: border-box;
+  border-radius: var(--radius-md);
+}
+
+.league-hero {
+  border: 1px solid color-mix(in oklab, var(--league-primary) 35%, var(--line));
+  background:
+    linear-gradient(
+      120deg,
+      color-mix(in oklab, var(--league-primary) 42%, transparent),
+      color-mix(in oklab, var(--league-secondary) 28%, transparent) 55%,
+      color-mix(in oklab, var(--bg-surface) 70%, transparent)
+    );
+}
+
+.league-hero-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.league-hero-mark {
+  flex-shrink: 0;
+}
+
+.league-hero-meta {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.league-hero-eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.league-hero-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+}
+
+.league-hero-extras,
+.club-hero-extras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.25rem;
+}
+
+.league-hero-picker {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0;
+  min-width: 14rem;
+  justify-items: stretch;
+}
+
+.league-hero-picker-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.league-competition-switcher {
+  display: flex;
+  align-items: stretch;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.league-competition-step {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  flex: 0 0 auto;
+}
+
+.league-competition-step-btn {
+  appearance: none;
+  margin: 0;
+  min-width: 1.85rem;
+  padding: 0.15rem 0.35rem;
+  border: 1px solid color-mix(in oklab, var(--league-primary) 30%, transparent);
+  background: color-mix(in oklab, var(--league-primary) 14%, transparent);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.55rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.league-competition-step-btn:first-child {
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  border-bottom-width: 0;
+}
+
+.league-competition-step-btn:last-child {
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+
+.league-competition-step-btn:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--league-accent) 22%, transparent);
+  border-color: color-mix(in oklab, var(--league-accent) 45%, transparent);
+}
+
+.league-competition-step-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.league-competition-step-btn:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--league-accent) 55%, transparent);
+  outline-offset: 1px;
+  z-index: 1;
+}
+
+.league-competition-select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.league-hero-picker .select-trigger {
+  background: color-mix(in oklab, var(--league-primary) 14%, transparent);
+  border-color: color-mix(in oklab, var(--league-primary) 30%, transparent);
+  box-shadow: none;
+}
+
+.league-hero-picker .select-trigger:hover {
+  background: color-mix(in oklab, var(--league-primary) 22%, transparent);
+  border-color: color-mix(in oklab, var(--league-accent) 40%, transparent);
+}
+
+.league-hero-picker .select-trigger:focus-visible {
+  border-color: var(--league-accent);
+  outline-color: color-mix(in oklab, var(--league-accent) 55%, transparent);
+}
+
+.league-hero-picker .select-panel {
+  background: color-mix(in oklab, var(--bg-surface) 78%, var(--league-secondary));
+  border-color: color-mix(in oklab, var(--league-primary) 35%, var(--line));
+  box-shadow: 0 10px 24px color-mix(in oklab, black 28%, transparent);
+}
+
+.league-hero-picker .select-option.is-selected {
+  color: var(--league-accent);
+}
+
+.league-hero-picker .select-option:hover,
+.league-hero-picker .select-option.is-active {
+  background: color-mix(in oklab, var(--league-accent) 14%, transparent);
+}
+
+.league-sub-nav {
+  margin-bottom: var(--space-3);
+}
+
+.league-screen--themed .tab[aria-selected="true"] {
+  border-color: var(--league-accent);
+  background: color-mix(in oklab, var(--league-accent) 16%, transparent);
+}
+
+.league-screen--themed .calendar-strip-day.is-selected {
+  border-color: var(--league-accent);
+  background: color-mix(in oklab, var(--league-accent) 14%, transparent);
+}
+
+.league-screen--themed .table .pts {
+  color: var(--league-accent);
+}
+
+.league-screen .view-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.league-matches-widget {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-content: stretch;
+}
+
+.league-matches-widget .widget-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.league-matches-widget .meta,
+.league-matches-widget .calendar-strip {
+  flex: 0 0 auto;
+}
+
+.league-matches-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: var(--space-1);
+  /* Filled by JS: list viewport − last date group, so the last day can sit flush at the top. */
+  padding-bottom: var(--league-matches-end-pad, 0px);
+}
+
+.league-matches-list .fixture-grid {
+  max-width: 72rem;
+}
+
+.league-matches-list .fixture-grid-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-2);
+}
+
+@media (max-width: 720px) {
+  .league-matches-list .fixture-grid-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .sub-nav {
   display: flex;
   gap: var(--space-2);
@@ -773,6 +1119,7 @@ button.fixture-grid-row:hover {
   margin-bottom: var(--space-3);
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--line);
+  flex: 0 0 auto;
 }
 
 .home-grid {
@@ -1708,7 +2055,31 @@ button.fixture-grid-row:hover {
   max-width: 100%;
 }
 
-.club-name-cell > span:last-child {
+button.club-name-cell--link {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+button.club-name-cell--link:hover .club-name-cell-label,
+button.club-name-cell--link:focus-visible .club-name-cell-label {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+button.club-name-cell--link:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.club-name-cell-label {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1725,6 +2096,31 @@ button.fixture-grid-row:hover {
   height: 0.85rem;
   border-radius: 2px;
   border: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
+}
+
+.club-screen {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.club-screen .club-hero,
+.club-screen .screen-head-row,
+.club-screen .club-sub-nav {
+  flex: 0 0 auto;
+}
+
+.club-view-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.club-view-body:has(.tactics-board) {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .club-screen--themed {
@@ -1744,15 +2140,7 @@ button.fixture-grid-row:hover {
 }
 
 .club-hero {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3) var(--space-4);
-  align-items: end;
-  justify-content: space-between;
-  margin-bottom: var(--space-3);
-  padding: var(--space-4);
   border: 1px solid color-mix(in oklab, var(--club-primary) 35%, var(--line));
-  border-radius: var(--radius-md);
   background:
     linear-gradient(
       120deg,
@@ -1792,16 +2180,106 @@ button.fixture-grid-row:hover {
   line-height: 1.05;
 }
 
-.club-hero-extras {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
+.club-hero-picker {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0;
+  min-width: 14rem;
+  justify-items: stretch;
 }
 
-.club-hero-picker {
-  margin-bottom: 0;
-  min-width: 12rem;
+.club-hero-picker-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.club-switcher {
+  display: flex;
+  align-items: stretch;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.club-step {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  flex: 0 0 auto;
+}
+
+.club-step-btn {
+  appearance: none;
+  margin: 0;
+  min-width: 1.85rem;
+  padding: 0.15rem 0.35rem;
+  border: 1px solid color-mix(in oklab, var(--club-primary) 30%, transparent);
+  background: color-mix(in oklab, var(--club-primary) 14%, transparent);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.55rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.club-step-btn:first-child {
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  border-bottom-width: 0;
+}
+
+.club-step-btn:last-child {
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+
+.club-step-btn:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--club-accent) 22%, transparent);
+  border-color: color-mix(in oklab, var(--club-accent) 45%, transparent);
+}
+
+.club-step-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.club-step-btn:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--club-accent) 55%, transparent);
+  outline-offset: 1px;
+  z-index: 1;
+}
+
+.club-switcher-select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.club-hero-picker .select-trigger {
+  background: color-mix(in oklab, var(--club-primary) 14%, transparent);
+  border-color: color-mix(in oklab, var(--club-primary) 30%, transparent);
+  box-shadow: none;
+}
+
+.club-hero-picker .select-trigger:hover {
+  background: color-mix(in oklab, var(--club-primary) 22%, transparent);
+  border-color: color-mix(in oklab, var(--club-accent) 40%, transparent);
+}
+
+.club-hero-picker .select-trigger:focus-visible {
+  border-color: var(--club-accent);
+  outline-color: color-mix(in oklab, var(--club-accent) 55%, transparent);
+}
+
+.club-hero-picker .select-panel {
+  background: color-mix(in oklab, var(--bg-surface) 78%, var(--club-secondary));
+  border-color: color-mix(in oklab, var(--club-primary) 35%, var(--line));
+  box-shadow: 0 10px 24px color-mix(in oklab, black 28%, transparent);
+}
+
+.club-hero-picker .select-option.is-selected {
+  color: var(--club-accent);
+}
+
+.club-hero-picker .select-option:hover,
+.club-hero-picker .select-option.is-active {
+  background: color-mix(in oklab, var(--club-accent) 14%, transparent);
 }
 
 .club-sub-nav {
@@ -1898,12 +2376,177 @@ button.fixture-grid-row:hover {
 
 .lineup-row {
   display: grid;
-  grid-template-columns: 3rem 1fr auto auto;
+  grid-template-columns: 2.1rem 3rem minmax(0, 1fr) minmax(10rem, auto);
   gap: var(--space-3);
   align-items: center;
-  padding: 0.55rem 0.65rem;
+  padding: 0.55rem 0.65rem 0.55rem 0.45rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
+}
+
+.player-stat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.35rem 0.55rem;
+  color: var(--mute);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.player-stat-chips--compact {
+  justify-content: flex-start;
+  font-size: 0.72rem;
+  gap: 0.25rem 0.4rem;
+}
+
+.lineup-role-flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-height: 1.6rem;
+  padding: 0.15rem 0.2rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.lineup-role-flag--starter {
+  color: color-mix(in oklab, var(--club-accent, var(--accent)) 18%, white);
+  background: color-mix(in oklab, var(--club-accent, var(--accent)) 78%, transparent);
+  border: 1px solid color-mix(in oklab, var(--club-accent, var(--accent)) 55%, transparent);
+}
+
+.lineup-role-flag--bench {
+  color: color-mix(in oklab, var(--club-primary, var(--fg)) 20%, white);
+  background: color-mix(in oklab, var(--club-primary, var(--accent)) 55%, transparent);
+  border: 1px solid color-mix(in oklab, var(--club-primary, var(--accent)) 40%, transparent);
+}
+
+.lineup-role-flag--reserve {
+  color: var(--mute);
+  background: color-mix(in oklab, var(--club-secondary, var(--bg-surface)) 55%, transparent);
+  border: 1px solid color-mix(in oklab, var(--line) 80%, transparent);
+}
+
+.lineup-row--starter {
+  border-color: color-mix(in oklab, var(--club-accent, var(--accent)) 28%, var(--line));
+}
+
+.lineup-row--bench {
+  border-color: color-mix(in oklab, var(--club-primary, var(--accent)) 22%, var(--line));
+}
+
+.lineup-row--reserve {
+  border-color: color-mix(in oklab, var(--line) 90%, transparent);
+}
+
+button.lineup-role-flag {
+  appearance: none;
+  margin: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+button.lineup-role-flag:disabled {
+  cursor: default;
+}
+
+button.lineup-role-flag:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+button.lineup-role-flag:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--club-accent, var(--accent)) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.squad-role-backdrop--popover {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: transparent;
+}
+
+.squad-role-popover {
+  position: fixed;
+  z-index: 41;
+  min-width: 7.5rem;
+  max-width: 14rem;
+  padding: 0.35rem;
+  background: var(--bg-surface-raised);
+  border: 1px solid color-mix(in oklab, var(--club-primary, var(--line)) 35%, var(--line));
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 24px color-mix(in oklab, black 35%, transparent);
+}
+
+.squad-role-flag-row {
+  display: flex;
+  gap: 0.3rem;
+  align-items: stretch;
+}
+
+.squad-role-quick {
+  flex: 1 1 0;
+  min-width: 1.85rem;
+  min-height: 1.85rem;
+}
+
+.squad-role-quick.is-current {
+  outline: 2px solid color-mix(in oklab, var(--club-accent, var(--accent)) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.squad-role-hint {
+  margin: 0 0 0.35rem;
+  padding: 0 0.15rem;
+  font-size: 0.7rem;
+  line-height: 1.25;
+}
+
+.squad-role-pick-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.2rem;
+  max-height: 12rem;
+  overflow: auto;
+}
+
+.squad-role-pick-row {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr);
+  gap: 0.2rem 0.45rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.35rem 0.4rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.squad-role-pick-row .player-stat-chips {
+  grid-column: 2;
+}
+
+.squad-role-pick-row:hover {
+  background: color-mix(in oklab, var(--club-accent, var(--accent)) 12%, transparent);
+}
+
+.squad-role-popover .empty {
+  margin: 0;
+  padding: 0.4rem;
+  font-size: 0.8rem;
 }
 
 .pos {
@@ -1923,9 +2566,246 @@ button.fixture-grid-row:hover {
   max-width: 32rem;
 }
 
+.tactics-board {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  width: 100%;
+  max-width: none;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.tactics-board > .status {
+  margin: 0;
+}
+
+.tactics-board-controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.tactics-board-controls-col {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.tactics-board-layout {
+  display: grid;
+  gap: var(--space-4);
+  align-items: stretch;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+}
+
+@media (min-width: 960px) {
+  .tactics-board-layout {
+    grid-template-columns:
+      minmax(14rem, 1.15fr)
+      minmax(12rem, 0.8fr)
+      minmax(14rem, auto);
+  }
+}
+
+.tactics-mini-pitch-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+
+.tactics-mini-pitch {
+  flex: 0 1 auto;
+  height: calc(100% - 1.75rem);
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 68 / 105;
+  border-radius: var(--radius-sm);
+  background: var(--pitch-grass);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, white 15%, transparent);
+}
+
+.tactics-slot {
+  cursor: default;
+}
+
+.tactics-slot.is-interactive {
+  cursor: pointer;
+}
+
+.tactics-slot-dot,
+.tactics-slot-pos,
+.tactics-slot-name {
+  transition:
+    cx 240ms ease,
+    cy 240ms ease,
+    x 240ms ease,
+    y 240ms ease;
+}
+
+.tactics-slot-dot {
+  fill: color-mix(in oklab, var(--club-primary, var(--pitch-home)) 82%, white);
+  stroke: color-mix(in oklab, black 35%, transparent);
+  stroke-width: 0.35;
+}
+
+.tactics-slot.is-selected .tactics-slot-dot {
+  fill: var(--club-accent, var(--accent));
+  stroke: white;
+  stroke-width: 0.55;
+}
+
+.tactics-slot-pos {
+  fill: color-mix(in oklab, black 70%, transparent);
+  font-size: 2.4px;
+  font-weight: 700;
+  font-family: var(--font-display);
+  pointer-events: none;
+}
+
+.tactics-slot-name {
+  fill: color-mix(in oklab, white 92%, transparent);
+  font-size: 2.8px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: color-mix(in oklab, black 55%, transparent);
+  stroke-width: 0.45px;
+  pointer-events: none;
+}
+
+.tactics-board-hint {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.tactics-board-side {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 0;
+  grid-template-columns: 1fr;
+  align-content: start;
+  align-self: stretch;
+  overflow: auto;
+}
+
+.tactics-pool {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.tactics-assign-title {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mute);
+}
+
+.tactics-pool-count {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.tactics-pool-empty {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.tactics-assign-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.tactics-assign-row {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr);
+  gap: 0.25rem 0.45rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.4rem 0.45rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tactics-assign-row.is-static {
+  cursor: default;
+  opacity: 0.92;
+}
+
+.tactics-assign-row .player-stat-chips {
+  grid-column: 2;
+}
+
+.tactics-assign-row:not(:disabled) {
+  cursor: pointer;
+}
+
+.tactics-assign-row:not(:disabled):hover {
+  background: color-mix(in oklab, var(--club-accent, var(--accent)) 12%, transparent);
+}
+
+.tactics-assign-row:disabled.is-static {
+  color: var(--fg);
+}
+
 .tactics-meters {
   display: grid;
   gap: var(--space-3);
+}
+
+.tactics-meters--compact {
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-2) var(--space-3);
+}
+
+.tactics-amplitude-controls {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 1fr;
+}
+
+.tactics-amplitude-field label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.tactics-amplitude-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--mute);
+  font-size: 0.85rem;
+}
+
+.tactics-amplitude-field input[type="range"] {
+  width: 100%;
+  margin: 0.35rem 0 0;
 }
 
 .tactic-meter-label {

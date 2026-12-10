@@ -17,6 +17,7 @@ interface MarketScreenProps {
   busy: boolean;
   onBuyAthlete: (athleteId: string) => void;
   onSellAthlete: (athleteId: string) => void;
+  onOpenClub: (clubId: string) => void;
 }
 
 export function MarketScreen({
@@ -28,27 +29,33 @@ export function MarketScreen({
   busy,
   onBuyAthlete,
   onSellAthlete,
+  onOpenClub,
 }: MarketScreenProps) {
   const { t, locale } = useLocale();
   const [kind, setKind] = useState<KindFilter>("all");
   const [scope, setScope] = useState<"league" | "club">("league");
 
+  /** Market actions always use the managed club when set; focus is for browsing elsewhere. */
+  const actingClubId = managedClubId ?? focusedClubId;
+  const actingClub =
+    (actingClubId ? season.clubs.find((club) => club.id === actingClubId) : null) ?? focusedClub;
+
   const events = useMemo(() => {
     let list = season.marketEvents;
-    if (scope === "club" && focusedClubId) {
-      list = list.filter((event) => event.fromId === focusedClubId || event.toId === focusedClubId);
+    if (scope === "club" && actingClubId) {
+      list = list.filter((event) => event.fromId === actingClubId || event.toId === actingClubId);
     }
     if (kind !== "all") {
       list = list.filter((event) => event.kind === kind);
     }
     return [...list].reverse();
-  }, [season.marketEvents, scope, focusedClubId, kind]);
+  }, [season.marketEvents, scope, actingClubId, kind]);
 
   const buyTargets = useMemo(() => {
-    if (!focusedClubId) return [];
+    if (!actingClubId) return [];
     const rows: Array<SquadPlayerView & { clubName: string; clubId: string }> = [];
     for (const club of season.clubs) {
-      if (club.id === focusedClubId) continue;
+      if (club.id === actingClubId) continue;
       for (const player of club.squad) {
         rows.push({ ...player, clubName: club.name, clubId: club.id });
       }
@@ -56,10 +63,10 @@ export function MarketScreen({
     return rows
       .sort((a, b) => a.marketValue - b.marketValue || b.currentAbility - a.currentAbility)
       .slice(0, 24);
-  }, [season.clubs, focusedClubId]);
+  }, [season.clubs, actingClubId]);
 
-  const sellTargets = focusedClub?.squad ?? [];
-  const canAct = season.transferWindowOpen && Boolean(focusedClubId) && !busy;
+  const sellTargets = actingClub?.squad ?? [];
+  const canAct = season.transferWindowOpen && Boolean(actingClubId) && !busy;
 
   return (
     <div className="screen market-screen">
@@ -104,33 +111,35 @@ export function MarketScreen({
             <Select
               id="market-club"
               value={focusedClubId ?? ""}
-              options={season.clubs.map((club) => ({ value: club.id, label: club.name }))}
+              options={[...season.clubs]
+                .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }))
+                .map((club) => ({ value: club.id, label: club.name }))}
               onChange={onFocusClub}
             />
           </div>
         )}
       </div>
 
-      {focusedClub ? (
+      {actingClub ? (
         <div className="finance-strip" aria-label="Focus club finances">
           <div>
             <span className="muted">{t("desktop.club.balance")}</span>
-            <strong className="finance-value">{formatMoney(focusedClub.balance, locale)}</strong>
+            <strong className="finance-value">{formatMoney(actingClub.balance, locale)}</strong>
           </div>
           <div>
             <span className="muted">{t("desktop.club.transferBudget")}</span>
             <strong className="finance-value">
-              {formatMoney(focusedClub.transferBudget, locale)}
+              {formatMoney(actingClub.transferBudget, locale)}
             </strong>
           </div>
           <div>
             <span className="muted">{t("desktop.club.wageBudget")}</span>
-            <strong className="finance-value">{formatMoney(focusedClub.wageBudget, locale)}</strong>
+            <strong className="finance-value">{formatMoney(actingClub.wageBudget, locale)}</strong>
           </div>
         </div>
       ) : null}
 
-      {focusedClub ? (
+      {actingClub ? (
         <div className="market-layout">
           <section className="market-actions-block">
             <h3 className="section-title">{t("desktop.market.buyTitle")}</h3>
@@ -141,8 +150,8 @@ export function MarketScreen({
               <ul className="market-list">
                 {buyTargets.map((player) => {
                   const canAfford =
-                    focusedClub.transferBudget >= player.marketValue &&
-                    focusedClub.balance >= player.marketValue;
+                    actingClub.transferBudget >= player.marketValue &&
+                    actingClub.balance >= player.marketValue;
                   return (
                     <li key={`buy-${player.athleteId}`} className="market-row market-row-action">
                       <span className="pos">{player.position}</span>
@@ -150,7 +159,15 @@ export function MarketScreen({
                         {player.name}
                         <span className="muted">
                           {" "}
-                          · {player.clubName} · CA {player.currentAbility}
+                          ·{" "}
+                          <button
+                            type="button"
+                            className="linkish"
+                            onClick={() => onOpenClub(player.clubId)}
+                          >
+                            {player.clubName}
+                          </button>{" "}
+                          · {player.age} · CA {player.currentAbility} · PA {player.potentialAbility}
                         </span>
                       </span>
                       <span className="pts">{formatMoney(player.marketValue, locale)}</span>
@@ -181,7 +198,10 @@ export function MarketScreen({
                     <span className="pos">{player.position}</span>
                     <span>
                       {player.name}
-                      <span className="muted"> · CA {player.currentAbility}</span>
+                      <span className="muted">
+                        {" "}
+                        · {player.age} · CA {player.currentAbility} · PA {player.potentialAbility}
+                      </span>
                     </span>
                     <span className="pts">{formatMoney(player.marketValue, locale)}</span>
                     <button

@@ -67,7 +67,7 @@ export function LineupEditor({
                 disabled={!editable || busy}
                 options={squad.map((player) => ({
                   value: player.athleteId,
-                  label: `${player.position.toUpperCase()} · ${player.name} · CA ${player.currentAbility}`,
+                  label: `${player.position.toUpperCase()} · ${player.name} · ${player.age} · CA ${player.currentAbility} · PA ${player.potentialAbility}`,
                   disabled: used.has(player.athleteId) && player.athleteId !== slot?.athleteId,
                 }))}
                 onChange={(value) => setSlot(index, value)}

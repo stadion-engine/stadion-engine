@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { CommandPalette } from "../commands/CommandPalette";
 import type { CommandId } from "../commands/registry";
 import { useLocale } from "../i18n/LocaleProvider";
@@ -13,6 +13,12 @@ import { MatchCenterScreen } from "../screens/MatchCenterScreen";
 import type { ClubSubId, GameScreenId, LeagueSubId } from "../state/types";
 import type { LineupSlotView, SeasonView } from "../worker/messages";
 import { ControlBar } from "./ControlBar";
+import {
+  createNavHistory,
+  navHistoryLocation,
+  navHistoryReducer,
+  type NavLocation,
+} from "./navHistory";
 import { Sidebar } from "./Sidebar";
 import { TitleBar } from "./TitleBar";
 
@@ -28,11 +34,28 @@ export interface GameShellProps {
   onSelectFixture: (id: string) => void;
   /** Temporal advance — one calendar day (also plays today's fixtures). */
   onContinue: () => void;
+  /** After phase ended — promotion/relegation + new calendar. */
+  onStartNextSeason: () => void;
   onSave: () => void;
   onExport: () => void;
   onLobby: () => void;
-  onSetClubTactics: (clubId: string, strategyId: string) => void;
+  onSetClubTactics: (
+    clubId: string,
+    strategyId: string,
+    tactics: {
+      mentality: number;
+      pressing: number;
+      defensiveLine: number;
+      width: number;
+      verticalSpread: number;
+    },
+  ) => void;
   onSetClubLineup: (clubId: string, slots: LineupSlotView[]) => void;
+  onSetClubMatchdaySquad: (
+    clubId: string,
+    slots: LineupSlotView[],
+    benchAthleteIds: string[],
+  ) => void;
   onBuyAthlete: (athleteId: string) => void;
   onSellAthlete: (athleteId: string) => void;
 }
@@ -74,11 +97,13 @@ export function GameShell({
   selectedFixtureId,
   onSelectFixture,
   onContinue,
+  onStartNextSeason,
   onSave,
   onExport,
   onLobby,
   onSetClubTactics,
   onSetClubLineup,
+  onSetClubMatchdaySquad,
   onBuyAthlete,
   onSellAthlete,
 }: GameShellProps) {
@@ -87,11 +112,34 @@ export function GameShell({
   const [leagueSub, setLeagueSub] = useState<LeagueSubId>("table");
   const [clubSub, setClubSub] = useState<ClubSubId>("squad");
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [selectedCompetitionId, setSelectedCompetitionId] = useState<string | null>(null);
+  const [nav, dispatchNav] = useReducer(navHistoryReducer, undefined, () =>
+    createNavHistory({
+      screen: "home",
+      focusedClubId,
+      competitionId: null,
+      leagueSub: "table",
+      clubSub: "squad",
+    }),
+  );
+  /** When true, location applies come from history (skip pushing). */
+  const restoringRef = useRef(false);
+  const navIndexRef = useRef(nav.index);
 
   const canContinue = season.phase === "playing";
   const campaignEnded = season.phase === "ended";
+  const canStartNextSeason = campaignEnded && season.competitions.length > 0;
   const matchDay = useMemo(() => isMatchDay(season), [season]);
   const inbox = useMemo(() => deriveInbox(season, t), [season, t, locale]);
+  const canGoBack = nav.index > 0;
+  const canGoForward = nav.index < nav.stack.length - 1;
+
+  const activeCompetitionId =
+    selectedCompetitionId && season.competitions.some((c) => c.id === selectedCompetitionId)
+      ? selectedCompetitionId
+      : (season.competitions.find((c) => c.kind === "roundRobin")?.id ??
+        season.competitions[0]?.id ??
+        null);
 
   const focusedClub = useMemo(
     () => season.clubs.find((club) => club.id === focusedClubId) ?? null,
@@ -102,11 +150,23 @@ export function GameShell({
     ? (strategyByClubId[focusedClubId] ?? focusedClub?.strategyId ?? "balanced")
     : "balanced";
 
-  const latestRound = season.lastPlayedRound;
+  const competitionFixtures = useMemo(() => {
+    if (!activeCompetitionId) return season.fixtures;
+    return season.fixtures.filter((fixture) => fixture.competitionId === activeCompetitionId);
+  }, [season.fixtures, activeCompetitionId]);
+
+  const latestRound = useMemo(() => {
+    let max = 0;
+    for (const fixture of competitionFixtures) {
+      if (fixture.homeScore !== null && fixture.round > max) max = fixture.round;
+    }
+    return max;
+  }, [competitionFixtures]);
+
   const latestFixtures = useMemo(() => {
     if (latestRound <= 0) return [];
-    return season.fixtures.filter((fixture) => fixture.round === latestRound);
-  }, [season.fixtures, latestRound]);
+    return competitionFixtures.filter((fixture) => fixture.round === latestRound);
+  }, [competitionFixtures, latestRound]);
 
   const nextFixtures = useMemo(() => {
     if (season.phase !== "playing") return [];
@@ -127,40 +187,109 @@ export function GameShell({
       .slice(0, Math.max(season.teams / 2, 1));
   }, [season]);
 
-  const upcomingFixtures = useMemo(() => {
-    if (season.phase !== "playing") return [];
-    return season.fixtures
-      .filter(
-        (fixture) =>
-          fixture.homeScore === null &&
-          fixture.scheduledOn !== undefined &&
-          fixture.scheduledOn >= season.currentDate,
-      )
-      .sort((a, b) => (a.scheduledOn ?? "").localeCompare(b.scheduledOn ?? "") || a.round - b.round)
-      .slice(0, Math.max(season.teams, 6) * 2);
-  }, [season]);
+  const currentLocation = useCallback((): NavLocation => {
+    return {
+      screen: gameScreen,
+      focusedClubId,
+      competitionId: activeCompetitionId,
+      leagueSub,
+      clubSub,
+    };
+  }, [activeCompetitionId, clubSub, focusedClubId, gameScreen, leagueSub]);
 
-  const selectedFixture = useMemo(() => {
-    return (
-      season.fixtures.find((fixture) => fixture.id === selectedFixtureId) ??
-      latestFixtures[0] ??
-      null
-    );
-  }, [season.fixtures, selectedFixtureId, latestFixtures]);
+  const applyLocation = useCallback(
+    (location: NavLocation) => {
+      restoringRef.current = true;
+      setGameScreen(location.screen);
+      setLeagueSub(location.leagueSub);
+      setClubSub(location.clubSub);
+      setSelectedCompetitionId(location.competitionId);
+      if (location.focusedClubId && location.focusedClubId !== focusedClubId) {
+        onFocusClub(location.focusedClubId);
+      }
+      queueMicrotask(() => {
+        restoringRef.current = false;
+      });
+    },
+    [focusedClubId, onFocusClub],
+  );
 
-  const pitchClubs = useMemo(() => {
-    if (!selectedFixture) return null;
-    const home = season.clubs.find((club) => club.id === selectedFixture.homeId);
-    const away = season.clubs.find((club) => club.id === selectedFixture.awayId);
-    if (!home || !away) return null;
-    return { home, away };
-  }, [season.clubs, selectedFixture]);
+  const navigateTo = useCallback(
+    (overrides: Partial<NavLocation>, mode: "push" | "replace" = "push") => {
+      if (restoringRef.current) return;
+      const next = { ...currentLocation(), ...overrides };
+      dispatchNav({ type: mode, location: next });
+      if (overrides.screen !== undefined) setGameScreen(overrides.screen);
+      if (overrides.leagueSub !== undefined) setLeagueSub(overrides.leagueSub);
+      if (overrides.clubSub !== undefined) setClubSub(overrides.clubSub);
+      if (overrides.competitionId !== undefined) setSelectedCompetitionId(overrides.competitionId);
+      if (overrides.focusedClubId !== undefined && overrides.focusedClubId) {
+        onFocusClub(overrides.focusedClubId);
+      }
+    },
+    [currentLocation, onFocusClub],
+  );
+
+  const goBack = useCallback(() => {
+    if (nav.index <= 0) return;
+    dispatchNav({ type: "back" });
+  }, [nav.index]);
+
+  const goForward = useCallback(() => {
+    if (nav.index >= nav.stack.length - 1) return;
+    dispatchNav({ type: "forward" });
+  }, [nav.index, nav.stack.length]);
+
+  // Apply location when history index moves (back/forward).
+  useEffect(() => {
+    if (navIndexRef.current === nav.index) return;
+    navIndexRef.current = nav.index;
+    applyLocation(navHistoryLocation(nav));
+  }, [applyLocation, nav]);
+
+  // Keep the current history entry's club in sync when parent focus lands (season load).
+  useEffect(() => {
+    if (restoringRef.current) return;
+    const current = navHistoryLocation(nav);
+    if (current.focusedClubId === focusedClubId) return;
+    dispatchNav({
+      type: "replace",
+      location: { ...current, focusedClubId },
+    });
+    // Only sync focus onto the active entry — do not grow the stack.
+  }, [focusedClubId]);
+
+  const openClub = useCallback(
+    (clubId: string) => {
+      navigateTo({ screen: "club", focusedClubId: clubId }, "push");
+    },
+    [navigateTo],
+  );
+
+  const focusClub = useCallback(
+    (clubId: string) => {
+      navigateTo(
+        { focusedClubId: clubId, screen: gameScreen === "club" ? "club" : gameScreen },
+        "push",
+      );
+    },
+    [gameScreen, navigateTo],
+  );
+
+  const setScreen = useCallback(
+    (screen: GameScreenId) => {
+      navigateTo({ screen }, "push");
+    },
+    [navigateTo],
+  );
 
   const runCommand = useCallback(
     (id: CommandId) => {
       switch (id) {
         case "continue":
-          if (!busy && canContinue) onContinue();
+          if (busy) return;
+          if (canContinue) onContinue();
+          else if (canStartNextSeason) onStartNextSeason();
           return;
         case "save":
           if (!busy) onSave();
@@ -176,11 +305,21 @@ export function GameShell({
           return;
         default: {
           const screen = NAV_BY_COMMAND[id];
-          if (screen) setGameScreen(screen);
+          if (screen) setScreen(screen);
         }
       }
     },
-    [busy, canContinue, onContinue, onExport, onLobby, onSave],
+    [
+      busy,
+      canContinue,
+      canStartNextSeason,
+      onContinue,
+      onStartNextSeason,
+      onExport,
+      onLobby,
+      onSave,
+      setScreen,
+    ],
   );
 
   useEffect(() => {
@@ -194,6 +333,17 @@ export function GameShell({
       if (paletteOpen) return;
       if (isTypingTarget(event.target)) return;
 
+      if (!meta && !event.altKey && event.key === "ArrowLeft") {
+        event.preventDefault();
+        goBack();
+        return;
+      }
+      if (!meta && !event.altKey && event.key === "ArrowRight") {
+        event.preventDefault();
+        goForward();
+        return;
+      }
+
       if (event.key === " " && !meta && !event.altKey) {
         event.preventDefault();
         runCommand("continue");
@@ -201,17 +351,22 @@ export function GameShell({
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [paletteOpen, runCommand]);
+  }, [goBack, goForward, paletteOpen, runCommand]);
 
   return (
     <div className="app app-shell">
-      <Sidebar active={gameScreen} onNavigate={setGameScreen} inboxCount={inbox.length} />
+      <Sidebar active={gameScreen} onNavigate={setScreen} inboxCount={inbox.length} />
       <div className="shell-main">
         <TitleBar
           season={season}
           focusedClubId={focusedClubId}
           clubs={season.clubs}
-          onFocusClub={onFocusClub}
+          onFocusClub={focusClub}
+          onOpenClub={openClub}
+          canGoBack={canGoBack}
+          canGoForward={canGoForward}
+          onGoBack={goBack}
+          onGoForward={goForward}
           busy={busy}
           onOpenPalette={() => setPaletteOpen(true)}
           onSave={onSave}
@@ -219,7 +374,7 @@ export function GameShell({
           onLobby={onLobby}
         />
 
-        <div className="shell-content panel" key={gameScreen}>
+        <div className="shell-content panel" key={`${gameScreen}-${focusedClubId ?? "none"}`}>
           {gameScreen === "home" ? (
             <HomeScreen
               season={season}
@@ -227,8 +382,9 @@ export function GameShell({
               nextFixtures={nextFixtures}
               latestFixtures={latestFixtures}
               inboxCount={inbox.length}
-              onOpenMatch={() => setGameScreen("match")}
-              onOpenInbox={() => setGameScreen("inbox")}
+              onOpenMatch={() => setScreen("match")}
+              onOpenInbox={() => setScreen("inbox")}
+              onOpenClub={openClub}
             />
           ) : null}
 
@@ -236,15 +392,12 @@ export function GameShell({
             <LeagueScreen
               season={season}
               sub={leagueSub}
-              onSub={setLeagueSub}
-              nextFixtures={upcomingFixtures}
-              latestFixtures={latestFixtures}
-              selectedFixture={selectedFixture}
-              onSelectFixture={onSelectFixture}
-              pitchClubs={pitchClubs}
-              strategyByClubId={strategyByClubId}
-              seed={season.seed}
+              onSub={(id) => navigateTo({ leagueSub: id }, "replace")}
+              selectedCompetitionId={activeCompetitionId}
+              onSelectCompetition={(id) => navigateTo({ competitionId: id }, "replace")}
+              competitionFixtures={competitionFixtures}
               campaignEnded={campaignEnded}
+              onOpenClub={openClub}
             />
           ) : null}
 
@@ -253,13 +406,13 @@ export function GameShell({
               season={season}
               focusedClub={focusedClub}
               focusedClubId={focusedClubId}
-              onFocusClub={onFocusClub}
+              onFocusClub={focusClub}
               managedClubId={season.managedClubId}
               sub={clubSub}
-              onSub={setClubSub}
+              onSub={(id) => navigateTo({ clubSub: id }, "replace")}
               strategyId={strategyId}
               onSetTactics={onSetClubTactics}
-              onSetLineup={onSetClubLineup}
+              onSetMatchdaySquad={onSetClubMatchdaySquad}
               busy={busy}
             />
           ) : null}
@@ -278,6 +431,7 @@ export function GameShell({
               onSetTactics={onSetClubTactics}
               onSetLineup={onSetClubLineup}
               strategyId={strategyId}
+              onOpenClub={openClub}
             />
           ) : null}
 
@@ -286,11 +440,12 @@ export function GameShell({
               season={season}
               focusedClub={focusedClub}
               focusedClubId={focusedClubId}
-              onFocusClub={onFocusClub}
+              onFocusClub={focusClub}
               managedClubId={season.managedClubId}
               busy={busy}
               onBuyAthlete={onBuyAthlete}
               onSellAthlete={onSellAthlete}
+              onOpenClub={openClub}
             />
           ) : null}
 
@@ -303,8 +458,10 @@ export function GameShell({
           error={error}
           status={status}
           canContinue={canContinue}
+          canStartNextSeason={canStartNextSeason}
           isMatchDay={matchDay}
           onAdvance={onContinue}
+          onStartNextSeason={onStartNextSeason}
         />
       </div>
 

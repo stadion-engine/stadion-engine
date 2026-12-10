@@ -39,12 +39,15 @@ export function CalendarStrip({
       if (!day) continue;
       counts.set(day, (counts.get(day) ?? 0) + 1);
     }
-    if (!counts.has(currentDate)) {
-      // Keep today visible even on rest days.
-      counts.set(currentDate, 0);
-    }
     const sorted = [...counts.entries()].sort(([a], [b]) => a.localeCompare(b));
-    const focusIso = selectedDate && counts.has(selectedDate) ? selectedDate : currentDate;
+    const focusIso =
+      selectedDate && counts.has(selectedDate)
+        ? selectedDate
+        : counts.has(currentDate)
+          ? currentDate
+          : (sorted.find(([iso]) => iso >= currentDate)?.[0] ??
+            sorted[sorted.length - 1]?.[0] ??
+            currentDate);
     let center = sorted.findIndex(([iso]) => iso >= focusIso);
     if (center === -1) center = Math.max(0, sorted.length - 1);
     const half = Math.floor(maxDays / 2);
@@ -64,20 +67,17 @@ export function CalendarStrip({
   return (
     <ul className="calendar-strip" aria-label={t("desktop.calendar.aria")}>
       {days.map((day) => {
-        const isToday = day.iso === currentDate;
-        const isSelected = (selectedDate ?? currentDate) === day.iso;
+        const isSelected = selectedDate === day.iso;
         const label = dayLabel(day.iso, locale);
         return (
           <li key={day.iso}>
             <button
               type="button"
-              className={`calendar-strip-day${isToday ? " is-today" : ""}${isSelected ? " is-selected" : ""}`}
+              className={`calendar-strip-day${isSelected ? " is-selected" : ""}`}
               onClick={() => onSelectDate?.(day.iso)}
               title={formatFixtureDate(day.iso, locale)}
             >
-              <span className="calendar-strip-label">
-                {isToday ? t("desktop.calendar.today") : label}
-              </span>
+              <span className="calendar-strip-label">{label}</span>
               <span className="calendar-strip-count">
                 {t("desktop.calendar.matches", { count: day.count })}
               </span>

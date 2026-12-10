@@ -19,8 +19,11 @@ interface PitchViewProps {
   seed: number;
   homeName?: string;
   awayName?: string;
+  homeId?: string;
+  awayId?: string;
   homeLineup?: LineupPlayerView[];
   awayLineup?: LineupPlayerView[];
+  onOpenClub?: (clubId: string) => void;
 }
 
 function toEngineLineup(
@@ -47,6 +50,9 @@ function toEngineLineup(
 }
 
 export function PitchView({
+  homeId,
+  awayId,
+  onOpenClub,
   homeStrategy,
   awayStrategy,
   seed,
@@ -100,16 +106,40 @@ export function PitchView({
   return (
     <div className="pitch-panel">
       <div className="match-scoreboard" title="Level 3 match visualizer">
-        <span className="match-side home">{homeName}</span>
+        {homeId && onOpenClub ? (
+          <button
+            type="button"
+            className="match-side home club-name-cell--link"
+            onClick={() => onOpenClub(homeId)}
+          >
+            {homeName}
+          </button>
+        ) : (
+          <span className="match-side home">{homeName}</span>
+        )}
         <span className="match-score">
           {homeScore}–{awayScore}
         </span>
-        <span className="match-side away">{awayName}</span>
+        {awayId && onOpenClub ? (
+          <button
+            type="button"
+            className="match-side away club-name-cell--link"
+            onClick={() => onOpenClub(awayId)}
+          >
+            {awayName}
+          </button>
+        ) : (
+          <span className="match-side away">{awayName}</span>
+        )}
         <span className="match-minute">{minute}'</span>
       </div>
       <div className="pitch-toolbar">
         <span className="match-label">Match</span>
-        <button type="button" className="btn btn-compact" onClick={() => setPlaying((value) => !value)}>
+        <button
+          type="button"
+          className="btn btn-compact"
+          onClick={() => setPlaying((value) => !value)}
+        >
           {playing ? "Pause" : "Play"}
         </button>
         <input

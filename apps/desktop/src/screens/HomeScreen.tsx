@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { ClubNameCell } from "../components/ClubNameCell";
 import { useLocale } from "../i18n/LocaleProvider";
 import { CalendarStrip } from "../widgets/CalendarStrip";
 import { FixtureGrid } from "../widgets/FixtureGrid";
@@ -13,6 +14,7 @@ interface HomeScreenProps {
   inboxCount: number;
   onOpenMatch: () => void;
   onOpenInbox: () => void;
+  onOpenClub: (clubId: string) => void;
 }
 
 export function HomeScreen({
@@ -23,6 +25,7 @@ export function HomeScreen({
   inboxCount,
   onOpenMatch,
   onOpenInbox,
+  onOpenClub,
 }: HomeScreenProps) {
   const { t } = useLocale();
   const preview = nextFixtures.slice(0, 8);
@@ -60,7 +63,7 @@ export function HomeScreen({
           }
         >
           <CalendarStrip fixtures={season.fixtures} currentDate={season.currentDate} maxDays={6} />
-          <FixtureGrid fixtures={preview} clubs={season.clubs} />
+          <FixtureGrid fixtures={preview} clubs={season.clubs} onOpenClub={onOpenClub} />
           {nextFixtures.length > preview.length ? (
             <p className="muted fixtures-hint">
               {t("desktop.home.moreFixtures", { count: nextFixtures.length - preview.length })}
@@ -77,7 +80,12 @@ export function HomeScreen({
           {focusedClub && standing ? (
             <div className="home-club-stats">
               <p>
-                <strong>{focusedClub.name}</strong>
+                <ClubNameCell
+                  name={focusedClub.name}
+                  crest={focusedClub.graphics.crest}
+                  clubId={focusedClub.id}
+                  onOpenClub={onOpenClub}
+                />
               </p>
               <p className="muted">
                 {t("desktop.table.p")} {standing.played} · {t("desktop.table.w")} {standing.won} ·{" "}
@@ -89,7 +97,9 @@ export function HomeScreen({
               <p className="muted">
                 {t("desktop.table.gf")} {standing.scoreFor} · {t("desktop.table.ga")}{" "}
                 {standing.scoreAgainst} ·{" "}
-                {t("desktop.home.strategy", { id: focusedClub.strategyId })}
+                {t("desktop.home.strategy", {
+                  id: t(`desktop.tactics.presets.${focusedClub.strategyId}`),
+                })}
               </p>
             </div>
           ) : null}
@@ -101,7 +111,13 @@ export function HomeScreen({
           state={latestFixtures.length === 0 ? "empty" : "normal"}
           emptyMessage={t("desktop.home.noMatchesYet")}
         >
-          <FixtureGrid fixtures={latestFixtures} clubs={season.clubs} groupBy="round" showScores />
+          <FixtureGrid
+            fixtures={latestFixtures}
+            clubs={season.clubs}
+            groupBy="round"
+            showScores
+            onOpenClub={onOpenClub}
+          />
         </Widget>
 
         <Widget id="home.pulse" title={t("desktop.home.pulse")}>

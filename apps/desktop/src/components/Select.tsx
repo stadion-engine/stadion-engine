@@ -139,7 +139,13 @@ export function Select({
                   onMouseEnter={() => {
                     if (!option.disabled) setActive(index);
                   }}
-                  onClick={() => choose(option.value)}
+                  onMouseDown={(event) => {
+                    // Prevent the closing panel from letting this click hit the trigger
+                    // (which would toggle the list open again).
+                    event.preventDefault();
+                    event.stopPropagation();
+                    choose(option.value);
+                  }}
                 >
                   {option.label}
                 </button>

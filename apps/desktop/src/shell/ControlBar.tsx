@@ -9,9 +9,11 @@ interface ControlBarProps {
   error: string | null;
   status: string | null;
   canContinue: boolean;
+  canStartNextSeason: boolean;
   /** True when today has an unplayed fixture that should be “played” via the primary CTA. */
   isMatchDay: boolean;
   onAdvance: () => void;
+  onStartNextSeason: () => void;
 }
 
 export function ControlBar({
@@ -20,14 +22,26 @@ export function ControlBar({
   error,
   status,
   canContinue,
+  canStartNextSeason,
   isMatchDay,
   onAdvance,
+  onStartNextSeason,
 }: ControlBarProps) {
   const { t, locale } = useLocale();
   const meta = seasonMetaParams(season);
   const dateLabel = formatFixtureDate(season.currentDate, locale);
-  const ctaLabel = isMatchDay ? t("desktop.playMatch") : t("desktop.continue");
-  const ctaHint = isMatchDay ? t("desktop.playMatchHint") : t("desktop.controlBar.continueHint");
+  const seasonEnded = season.phase === "ended";
+  const ctaLabel = seasonEnded
+    ? t("desktop.nextSeason")
+    : isMatchDay
+      ? t("desktop.playMatch")
+      : t("desktop.continue");
+  const ctaHint = seasonEnded
+    ? t("desktop.controlBar.nextSeasonHint")
+    : isMatchDay
+      ? t("desktop.playMatchHint")
+      : t("desktop.controlBar.continueHint");
+  const ctaEnabled = seasonEnded ? canStartNextSeason : canContinue;
 
   return (
     <footer className="control-bar" aria-label={t("desktop.controlBar.aria")}>
@@ -50,7 +64,11 @@ export function ControlBar({
           <p className="control-bar-status muted">{status}</p>
         ) : (
           <p className="control-bar-status muted">
-            {isMatchDay ? t("desktop.controlBar.matchHint") : t("desktop.controlBar.hint")}
+            {seasonEnded
+              ? t("desktop.controlBar.seasonEndedHint")
+              : isMatchDay
+                ? t("desktop.controlBar.matchHint")
+                : t("desktop.controlBar.hint")}
           </p>
         )}
       </div>
@@ -59,8 +77,8 @@ export function ControlBar({
         <button
           className="btn"
           type="button"
-          disabled={busy || !canContinue}
-          onClick={onAdvance}
+          disabled={busy || !ctaEnabled}
+          onClick={seasonEnded ? onStartNextSeason : onAdvance}
           title={ctaHint}
         >
           {busy ? t("desktop.working") : ctaLabel}
