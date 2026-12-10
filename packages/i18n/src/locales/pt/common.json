@@ -110,6 +110,7 @@
       "close": "Fechar",
       "squadRole": "Toque nas flags T / B / R para mudar o papel do jogador no dia de jogo.",
       "finances": "Gráfico de saldo, lançamentos, folha salarial e valor do elenco atualizam com jogos e transferências.",
+      "home": "Visão geral da próxima rodada, forma do clube em foco, últimos resultados e pulso da caixa de entrada.",
       "match": "Escolha o dia no calendário, selecione um jogo para ver o campo e prepare o XI quando o clube gerenciado estiver envolvido.",
       "market": "Filtre o log da liga e compre ou venda enquanto a janela estiver aberta, usando o orçamento do clube gerenciado."
     },

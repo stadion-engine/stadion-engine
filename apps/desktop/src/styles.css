@@ -390,7 +390,8 @@ select {
 .shell-content > .league-screen,
 .shell-content > .club-screen,
 .shell-content > .match-screen,
-.shell-content > .market-screen {
+.shell-content > .market-screen,
+.shell-content > .home-screen {
   overflow: hidden;
 }
 
@@ -1029,7 +1030,8 @@ button.match-side.club-name-cell--link:focus-visible {
 .league-hero,
 .club-hero,
 .match-hero,
-.market-hero {
+.market-hero,
+.home-hero {
   position: relative;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
@@ -1053,14 +1055,16 @@ button.match-side.club-name-cell--link:focus-visible {
 .league-hero-top,
 .club-hero-top,
 .match-hero-top,
-.market-hero-top {
+.market-hero-top,
+.home-hero-top {
   min-width: 0;
 }
 
 .league-hero-bottom,
 .club-hero-bottom,
 .match-hero-bottom,
-.market-hero-bottom {
+.market-hero-bottom,
+.home-hero-bottom {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
@@ -1091,7 +1095,8 @@ button.match-side.club-name-cell--link:focus-visible {
 .club-hero-main > .club-crest,
 .match-hero-main > .club-crest,
 .match-hero-main > .match-hero-tactics-mark,
-.market-hero-main > .club-crest {
+.market-hero-main > .club-crest,
+.home-hero-main > .club-crest {
   flex-shrink: 0;
   /* Align crest with the title row under the eyebrow. */
   margin-top: calc(0.75rem * 1.25 + 0.35rem);
@@ -1189,7 +1194,8 @@ button.match-side.club-name-cell--link:focus-visible {
 .league-hero-extras,
 .club-hero-extras,
 .match-hero-extras,
-.market-hero-extras {
+.market-hero-extras,
+.home-hero-extras {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1200,7 +1206,8 @@ button.match-side.club-name-cell--link:focus-visible {
 .league-hero-meta,
 .club-hero-meta,
 .match-hero-meta,
-.market-hero-meta {
+.market-hero-meta,
+.home-hero-meta {
   /* Eyebrow + title + reputation row + extras — same stack on both heroes. */
   grid-template-rows: auto auto 1.2rem auto;
 }
@@ -1208,7 +1215,8 @@ button.match-side.club-name-cell--link:focus-visible {
 .league-hero-meta .reputation-stars,
 .club-hero-meta .reputation-stars,
 .match-hero-meta .reputation-stars,
-.market-hero-meta .reputation-stars {
+.market-hero-meta .reputation-stars,
+.home-hero-meta .reputation-stars {
   grid-row: 3;
   align-self: center;
 }
@@ -1216,7 +1224,8 @@ button.match-side.club-name-cell--link:focus-visible {
 .league-hero-meta .league-hero-extras,
 .club-hero-meta .club-hero-extras,
 .match-hero-meta .match-hero-extras,
-.market-hero-meta .market-hero-extras {
+.market-hero-meta .market-hero-extras,
+.home-hero-meta .home-hero-extras {
   grid-row: 4;
 }
 
@@ -2600,7 +2609,8 @@ button.club-name-cell--link:focus-visible {
 
 .club-screen,
 .match-screen,
-.market-screen {
+.market-screen,
+.home-screen {
   --club-primary: var(--accent);
   --club-secondary: var(--bg-surface);
   --club-accent: var(--accent);
@@ -2611,7 +2621,8 @@ button.club-name-cell--link:focus-visible {
 }
 
 .match-screen,
-.market-screen {
+.market-screen,
+.home-screen {
   overflow: hidden;
 }
 
@@ -2624,14 +2635,16 @@ button.club-name-cell--link:focus-visible {
 
 .club-screen--themed .screen-help-btn,
 .match-screen--themed .screen-help-btn,
-.market-screen--themed .screen-help-btn {
+.market-screen--themed .screen-help-btn,
+.home-screen--themed .screen-help-btn {
   border-color: color-mix(in oklab, var(--club-primary) 30%, transparent);
   background: color-mix(in oklab, var(--club-primary) 14%, transparent);
 }
 
 .club-screen--themed .screen-help-btn:hover,
 .match-screen--themed .screen-help-btn:hover,
-.market-screen--themed .screen-help-btn:hover {
+.market-screen--themed .screen-help-btn:hover,
+.home-screen--themed .screen-help-btn:hover {
   border-color: color-mix(in oklab, var(--club-accent) 40%, transparent);
   background: color-mix(in oklab, var(--club-accent) 16%, transparent);
   color: var(--fg);
@@ -2711,7 +2724,8 @@ button.club-name-cell--link:focus-visible {
 
 .club-screen--themed,
 .match-screen--themed,
-.market-screen--themed {
+.market-screen--themed,
+.home-screen--themed {
   --club-primary: var(--accent);
   --club-secondary: var(--bg-surface);
   --club-accent: var(--accent);
@@ -2729,7 +2743,8 @@ button.club-name-cell--link:focus-visible {
 
 .club-hero,
 .match-hero,
-.market-hero {
+.market-hero,
+.home-hero {
   border: 1px solid color-mix(in oklab, var(--club-primary) 35%, var(--line));
   background:
     linear-gradient(
@@ -2742,7 +2757,8 @@ button.club-name-cell--link:focus-visible {
 
 .club-hero-main,
 .match-hero-main,
-.market-hero-main {
+.market-hero-main,
+.home-hero-main {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
@@ -2751,7 +2767,8 @@ button.club-name-cell--link:focus-visible {
 
 .club-hero-meta,
 .match-hero-meta,
-.market-hero-meta {
+.market-hero-meta,
+.home-hero-meta {
   display: grid;
   gap: 0.35rem;
   min-width: 0;
@@ -2759,7 +2776,8 @@ button.club-name-cell--link:focus-visible {
 
 .club-hero-eyebrow,
 .match-hero-eyebrow,
-.market-hero-eyebrow {
+.market-hero-eyebrow,
+.home-hero-eyebrow {
   margin: 0;
   font-size: 0.75rem;
   text-transform: uppercase;
@@ -2768,7 +2786,8 @@ button.club-name-cell--link:focus-visible {
 
 .club-hero-name,
 .match-hero-name,
-.market-hero-name {
+.market-hero-name,
+.home-hero-name {
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(1.35rem, 2.4vw, 1.85rem);
@@ -2779,17 +2798,20 @@ button.club-name-cell--link:focus-visible {
 }
 
 .match-hero-status,
-.market-hero-status {
+.market-hero-status,
+.home-hero-status {
   margin: 0;
 }
 
 .match-screen .match-hero,
-.market-screen .market-hero {
+.market-screen .market-hero,
+.home-screen .home-hero {
   flex: 0 0 auto;
 }
 
 .match-screen .match-hero,
-.market-screen .market-hero {
+.market-screen .market-hero,
+.home-screen .home-hero {
   position: sticky;
   top: 0;
   z-index: 5;
@@ -2801,6 +2823,12 @@ button.club-name-cell--link:focus-visible {
       color-mix(in oklab, var(--club-secondary) 28%, var(--bg-surface)) 55%,
       var(--bg-surface)
     );
+}
+
+.home-view-body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
 }
 
 .match-screen--themed .tab[aria-selected="true"],
