@@ -1,5 +1,16 @@
 # @stadion-engine/desktop
 
+## 0.6.1
+
+### Patch Changes
+
+- [#55](https://github.com/stadion-engine/stadion-engine/pull/55) [`1d26b4a`](https://github.com/stadion-engine/stadion-engine/commit/1d26b4a73392ce61e6bbc73a2b25343c4a8cf69594bb99adcd133579be9c0e31) Thanks [@adrianoanschau](https://github.com/adrianoanschau)! - Fix desktop SplashScreen typecheck so Tauri/CI release builds can compile.
+- Updated dependencies [[`1d26b4a`](https://github.com/stadion-engine/stadion-engine/commit/1d26b4a73392ce61e6bbc73a2b25343c4a8cf69594bb99adcd133579be9c0e31)]:
+  - @stadion-engine/i18n@0.6.1
+  - @stadion-engine/data@0.6.1
+  - @stadion-engine/kernel@0.6.1
+  - @stadion-engine/football@0.6.1
+
 ## 0.6.0
 
 ### Patch Changes

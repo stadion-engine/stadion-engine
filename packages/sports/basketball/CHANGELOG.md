@@ -1,5 +1,14 @@
 # @stadion-engine/basketball
 
+## 0.6.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @stadion-engine/data@0.6.1
+  - @stadion-engine/kernel@0.6.1
+  - @stadion-engine/persist@0.6.1
+
 ## 0.6.0
 
 ### Patch Changes
