@@ -90,18 +90,14 @@ export function MatchCenterScreen({
     return map;
   }, [season.competitions]);
 
-  /** Competitions the managed club plays in (fallback: all). */
+  /** Competitions the managed club is entered in (includes cup byes with no fixture yet). */
   const clubCompetitions = useMemo((): CompetitionView[] => {
     if (!managedClubId) return season.competitions;
-    const ids = new Set<string>();
-    for (const fixture of season.fixtures) {
-      if (fixture.homeId === managedClubId || fixture.awayId === managedClubId) {
-        ids.add(fixture.competitionId);
-      }
-    }
-    const listed = season.competitions.filter((competition) => ids.has(competition.id));
+    const listed = season.competitions.filter((competition) =>
+      competition.participantIds.includes(managedClubId),
+    );
     return listed.length > 0 ? listed : season.competitions;
-  }, [managedClubId, season.competitions, season.fixtures]);
+  }, [managedClubId, season.competitions]);
 
   const clubCompetitionIds = useMemo(
     () => new Set(clubCompetitions.map((competition) => competition.id)),
@@ -115,7 +111,11 @@ export function MatchCenterScreen({
       );
       const provisionalDates =
         competition.kind === "knockout"
-          ? estimateKnockoutPhaseDates(fixtures, season.currentDate)
+          ? estimateKnockoutPhaseDates(
+              fixtures,
+              season.currentDate,
+              competition.participantIds.length,
+            )
           : [];
       return { competition, fixtures, provisionalDates };
     });

@@ -318,6 +318,16 @@
       "tacticsRangeApprox": "≈ {{low}}–{{high}}",
       "noFixturesOnDay": "Nenhum jogo em {{date}}."
     },
+    "matchDay": {
+      "title": "Preparação da partida",
+      "confirm": "Iniciar partida",
+      "cancel": "Cancelar",
+      "playing": "Simulando a rodada…",
+      "resultTitle": "Fim de jogo",
+      "otherResults": "Outros resultados",
+      "noOtherResults": "Nenhum outro resultado nesta rodada.",
+      "close": "Fechar"
+    },
     "market": {
       "title": "Mercado",
       "meta": "Log da janela · {{count}} eventos na liga",

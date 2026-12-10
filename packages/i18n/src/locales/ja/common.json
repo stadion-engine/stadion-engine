@@ -318,6 +318,16 @@
       "tacticsRangeApprox": "≈ {{low}}–{{high}}",
       "noFixturesOnDay": "{{date}} の試合はありません。"
     },
+    "matchDay": {
+      "title": "試合準備",
+      "confirm": "キックオフ",
+      "cancel": "キャンセル",
+      "playing": "試合日をシミュレート中…",
+      "resultTitle": "試合終了",
+      "otherResults": "その他の結果",
+      "noOtherResults": "この試合日の他の結果はありません。",
+      "close": "閉じる"
+    },
     "market": {
       "title": "移籍市場",
       "meta": "移籍期間ログ · リーグ {{count}} 件",

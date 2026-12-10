@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it } from "vitest";
 import type { FixtureView } from "../worker/messages";
-import { estimateKnockoutPhaseDates, nextWednesdayOnOrAfter } from "./estimateKnockoutPhaseDates";
+import {
+  estimateKnockoutPhaseDates,
+  knockoutRoundCount,
+  nextWednesdayOnOrAfter,
+} from "./estimateKnockoutPhaseDates";
 
 function cupFixture(
   round: number,
@@ -16,6 +20,8 @@ function cupFixture(
     round,
     homeId,
     awayId,
+    homeName: homeId,
+    awayName: awayId,
     homeScore: null,
     awayScore: null,
     ...(scheduledOn === undefined ? {} : { scheduledOn }),
@@ -32,6 +38,14 @@ describe("nextWednesdayOnOrAfter", () => {
   });
 });
 
+describe("knockoutRoundCount", () => {
+  it("pads non-power-of-two fields", () => {
+    expect(knockoutRoundCount(6)).toBe(3);
+    expect(knockoutRoundCount(4)).toBe(2);
+    expect(knockoutRoundCount(8)).toBe(3);
+  });
+});
+
 describe("estimateKnockoutPhaseDates", () => {
   it("projects semis and final after a quarter-final round", () => {
     const fixtures = [
@@ -40,7 +54,15 @@ describe("estimateKnockoutPhaseDates", () => {
       cupFixture(1, "e", "f", "2026-08-12"),
       cupFixture(1, "g", "h", "2026-08-12"),
     ];
-    expect(estimateKnockoutPhaseDates(fixtures, "2026-08-01")).toEqual([
+    expect(estimateKnockoutPhaseDates(fixtures, "2026-08-01", 8)).toEqual([
+      "2026-08-19",
+      "2026-08-26",
+    ]);
+  });
+
+  it("projects two later rounds when opening ties leave bye clubs for semis", () => {
+    const fixtures = [cupFixture(1, "c", "d", "2026-08-12"), cupFixture(1, "e", "f", "2026-08-12")];
+    expect(estimateKnockoutPhaseDates(fixtures, "2026-08-01", 6)).toEqual([
       "2026-08-19",
       "2026-08-26",
     ]);
@@ -55,7 +77,7 @@ describe("estimateKnockoutPhaseDates", () => {
       cupFixture(2, "a", "c", "2026-08-19"),
       cupFixture(2, "e", "g", "2026-08-19"),
     ];
-    expect(estimateKnockoutPhaseDates(fixtures, "2026-08-01")).toEqual(["2026-08-26"]);
+    expect(estimateKnockoutPhaseDates(fixtures, "2026-08-01", 8)).toEqual(["2026-08-26"]);
   });
 
   it("returns nothing when the final round already exists", () => {
@@ -64,6 +86,6 @@ describe("estimateKnockoutPhaseDates", () => {
       cupFixture(1, "c", "d", "2026-08-12"),
       cupFixture(2, "a", "c", "2026-08-19"),
     ];
-    expect(estimateKnockoutPhaseDates(fixtures, "2026-08-01")).toEqual([]);
+    expect(estimateKnockoutPhaseDates(fixtures, "2026-08-01", 4)).toEqual([]);
   });
 });

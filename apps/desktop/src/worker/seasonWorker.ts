@@ -167,6 +167,7 @@ function competitionViews(campaign: FootballCampaign): CompetitionView[] {
     name: competition.name,
     kind: competition.format.kind,
     reputation: competitionReputation(competition, campaign.universe.participants),
+    participantIds: competition.participantIds.map(String),
     ...(competition.tier === undefined ? {} : { tier: competition.tier }),
   }));
 }
@@ -539,6 +540,7 @@ function seasonViewFromEndedPayload(
         name: competition.name,
         kind: competition.format.kind,
         reputation: competitionReputation(competition, hydrated.universe.participants),
+        participantIds: competition.participantIds.map(String),
         ...(competition.tier === undefined ? {} : { tier: competition.tier }),
       })),
       standings,

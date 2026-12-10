@@ -942,6 +942,200 @@ button.match-side.club-name-cell--link:focus-visible {
   background: color-mix(in oklab, black 45%, transparent);
 }
 
+.match-day-backdrop {
+  --club-primary: var(--accent);
+  --club-secondary: var(--bg-surface);
+  --club-accent: var(--accent);
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: var(--space-3);
+  background: color-mix(in oklab, black 55%, transparent);
+}
+
+.match-day-modal {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  width: min(98vw, 92rem);
+  height: min(94vh, 62rem);
+  max-height: 94vh;
+  padding: var(--space-4);
+  border: 1px solid color-mix(in oklab, var(--club-primary) 35%, var(--line));
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in oklab, var(--club-primary) 22%, var(--bg-surface)) 0%,
+      color-mix(in oklab, var(--club-secondary) 14%, var(--bg-surface)) 40%,
+      var(--bg-surface) 100%
+    );
+  box-shadow: 0 22px 48px color-mix(in oklab, black 45%, transparent);
+  overflow: hidden;
+}
+
+.match-day-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.match-day-header-text {
+  min-width: 0;
+}
+
+.match-day-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2vw, 1.6rem);
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+.match-day-subtitle {
+  margin: 0.35rem 0 0;
+}
+
+.match-day-fixture-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid color-mix(in oklab, var(--club-primary) 28%, var(--line));
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--bg-app) 55%, transparent);
+}
+
+.match-day-side {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.match-day-side--away {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.match-day-side-name {
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.6vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.match-day-vs {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+}
+
+.match-day-score {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.35rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 6vw, 3.6rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--fg);
+}
+
+.match-day-score-sep {
+  opacity: 0.55;
+  font-weight: 500;
+}
+
+.match-day-body {
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.match-day-prep-tabs {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.match-day-prep-board {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.match-day-prep-board > .tactics-board,
+.match-day-prep-board > .opponent-scout {
+  flex: 1 1 auto;
+  min-height: 18rem;
+}
+
+.match-day-prep-board > .opponent-scout > .tactics-board {
+  flex: 1 1 auto;
+  min-height: 18rem;
+}
+
+.match-day-playing {
+  margin: auto;
+  text-align: center;
+  font-size: 1.05rem;
+}
+
+.match-day-other {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.match-day-other-title {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mute);
+}
+
+.match-day-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+@media (max-width: 40rem) {
+  .match-day-fixture-banner {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .match-day-side,
+  .match-day-side--away {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .match-day-side--away {
+    flex-direction: row-reverse;
+  }
+}
+
 .screen-help-dialog {
   width: min(28rem, 100%);
   max-height: min(70vh, 32rem);

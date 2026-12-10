@@ -13,6 +13,8 @@ interface ControlBarProps {
   /** True when today has an unplayed fixture that should be “played” via the primary CTA. */
   isMatchDay: boolean;
   onAdvance: () => void;
+  /** When set, match-day CTA opens prep instead of advancing immediately. */
+  onPlayMatch?: () => void;
   onStartNextSeason: () => void;
 }
 
@@ -25,6 +27,7 @@ export function ControlBar({
   canStartNextSeason,
   isMatchDay,
   onAdvance,
+  onPlayMatch,
   onStartNextSeason,
 }: ControlBarProps) {
   const { t, locale } = useLocale();
@@ -78,7 +81,9 @@ export function ControlBar({
           className="btn"
           type="button"
           disabled={busy || !ctaEnabled}
-          onClick={seasonEnded ? onStartNextSeason : onAdvance}
+          onClick={
+            seasonEnded ? onStartNextSeason : isMatchDay && onPlayMatch ? onPlayMatch : onAdvance
+          }
           title={ctaHint}
         >
           {busy ? t("desktop.working") : ctaLabel}

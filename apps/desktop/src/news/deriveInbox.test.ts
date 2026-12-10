@@ -10,7 +10,14 @@ function stubSeason(overrides: Partial<SeasonView> = {}): SeasonView {
     teams: 2,
     seasonYear: 2026,
     competitions: [
-      { id: "league-1", name: "League", kind: "roundRobin", tier: 1, reputation: 6000 },
+      {
+        id: "league-1",
+        name: "League",
+        kind: "roundRobin",
+        tier: 1,
+        reputation: 6000,
+        participantIds: ["a", "b"],
+      },
     ],
     standings: [
       {

@@ -2,6 +2,11 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { CommandPalette } from "../commands/CommandPalette";
 import type { CommandId } from "../commands/registry";
+import {
+  MatchDayModal,
+  resolveMatchDayFixture,
+  type MatchDayFlowState,
+} from "../components/MatchDayModal";
 import { useLocale } from "../i18n/LocaleProvider";
 import { deriveInbox } from "../news/deriveInbox";
 import { ClubScreen } from "../screens/ClubScreen";
@@ -111,6 +116,8 @@ export function GameShell({
   const [clubSub, setClubSub] = useState<ClubSubId>("squad");
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [selectedCompetitionId, setSelectedCompetitionId] = useState<string | null>(null);
+  const [matchDayFlow, setMatchDayFlow] = useState<MatchDayFlowState | null>(null);
+  const matchDayWasBusy = useRef(false);
   const [nav, dispatchNav] = useReducer(navHistoryReducer, undefined, () =>
     createNavHistory({
       screen: "home",
@@ -281,11 +288,54 @@ export function GameShell({
     [navigateTo],
   );
 
+  const openMatchDayPrep = useCallback(() => {
+    if (busy || matchDayFlow) return;
+    const fixture = resolveMatchDayFixture(season);
+    if (!fixture) return;
+    setMatchDayFlow({
+      phase: "prep",
+      fixtureId: fixture.id,
+      matchDate: fixture.scheduledOn ?? season.currentDate,
+    });
+  }, [busy, matchDayFlow, season]);
+
+  const confirmMatchDay = useCallback(() => {
+    if (!matchDayFlow || matchDayFlow.phase !== "prep" || busy) return;
+    setMatchDayFlow({ ...matchDayFlow, phase: "playing" });
+    onContinue();
+  }, [busy, matchDayFlow, onContinue]);
+
+  const closeMatchDayFlow = useCallback(() => {
+    setMatchDayFlow(null);
+  }, []);
+
+  useEffect(() => {
+    if (matchDayFlow?.phase === "playing") {
+      if (busy) {
+        matchDayWasBusy.current = true;
+        return;
+      }
+      if (matchDayWasBusy.current) {
+        matchDayWasBusy.current = false;
+        setMatchDayFlow((current) =>
+          current && current.phase === "playing" ? { ...current, phase: "result" } : current,
+        );
+      }
+      return;
+    }
+    matchDayWasBusy.current = false;
+  }, [busy, matchDayFlow]);
+
   const runCommand = useCallback(
     (id: CommandId) => {
       switch (id) {
         case "continue":
           if (busy) return;
+          if (matchDayFlow) return;
+          if (matchDay && canContinue) {
+            openMatchDayPrep();
+            return;
+          }
           if (canContinue) onContinue();
           else if (canStartNextSeason) onStartNextSeason();
           return;
@@ -311,11 +361,14 @@ export function GameShell({
       busy,
       canContinue,
       canStartNextSeason,
+      matchDay,
+      matchDayFlow,
       onContinue,
       onStartNextSeason,
       onExport,
       onLobby,
       onSave,
+      openMatchDayPrep,
       setScreen,
     ],
   );
@@ -328,7 +381,7 @@ export function GameShell({
         setPaletteOpen(true);
         return;
       }
-      if (paletteOpen) return;
+      if (paletteOpen || matchDayFlow) return;
       if (isTypingTarget(event.target)) return;
 
       if (!meta && !event.altKey && event.key === "ArrowLeft") {
@@ -349,7 +402,7 @@ export function GameShell({
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [goBack, goForward, paletteOpen, runCommand]);
+  }, [goBack, goForward, matchDayFlow, paletteOpen, runCommand]);
 
   return (
     <div className="app app-shell">
@@ -458,9 +511,24 @@ export function GameShell({
           canStartNextSeason={canStartNextSeason}
           isMatchDay={matchDay}
           onAdvance={onContinue}
+          onPlayMatch={openMatchDayPrep}
           onStartNextSeason={onStartNextSeason}
         />
       </div>
+
+      {matchDayFlow ? (
+        <MatchDayModal
+          flow={matchDayFlow}
+          season={season}
+          busy={busy}
+          strategyByClubId={strategyByClubId}
+          onCancel={closeMatchDayFlow}
+          onConfirm={confirmMatchDay}
+          onClose={closeMatchDayFlow}
+          onSetTactics={onSetClubTactics}
+          onSetMatchdaySquad={onSetClubMatchdaySquad}
+        />
+      ) : null}
 
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onRun={runCommand} />
     </div>

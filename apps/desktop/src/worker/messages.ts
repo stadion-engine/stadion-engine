@@ -111,6 +111,8 @@ export interface CompetitionView {
   tier?: number;
   /** Derived prestige (avg club reputation, or tier fallback). */
   reputation: number;
+  /** Clubs entered in this competition (includes cup byes with no fixtures yet). */
+  participantIds: string[];
 }
 
 export interface LineupPlayerView {

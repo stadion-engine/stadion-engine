@@ -318,6 +318,16 @@
       "tacticsRangeApprox": "≈ {{low}}–{{high}}",
       "noFixturesOnDay": "No fixtures on {{date}}."
     },
+    "matchDay": {
+      "title": "Match preparation",
+      "confirm": "Kick off",
+      "cancel": "Cancel",
+      "playing": "Simulating matchday…",
+      "resultTitle": "Full-time",
+      "otherResults": "Other results",
+      "noOtherResults": "No other results on this matchday.",
+      "close": "Close"
+    },
     "market": {
       "title": "Market",
       "meta": "Transfer window log · {{count}} league events",
