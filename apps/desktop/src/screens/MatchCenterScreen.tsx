@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { FOOTBALL_STRATEGY_PRESETS, tacticsFromStrategyId } from "@stadion-engine/football";
+import { ClubColorChips, ClubCrest } from "../components/ClubCrest";
 import { LineupEditor } from "../components/LineupEditor";
+import { ReputationStars } from "../components/ReputationStars";
 import { ScreenHelp } from "../components/ScreenHelp";
 import { Select } from "../components/Select";
 import { useLocale } from "../i18n/LocaleProvider";
@@ -86,6 +88,8 @@ export function MatchCenterScreen({
 
   const prepClub =
     (managedClubId ? season.clubs.find((club) => club.id === managedClubId) : null) ?? focusedClub;
+  const themeClub =
+    (managedClubId ? season.clubs.find((club) => club.id === managedClubId) : null) ?? focusedClub;
   const prepStrategyId = managedClubId
     ? (strategyByClubId[managedClubId] ?? prepClub?.strategyId ?? strategyId)
     : strategyId;
@@ -99,9 +103,57 @@ export function MatchCenterScreen({
       ? t("desktop.todayFixtures", { date: day })
       : t("desktop.fixturesOnDate", { date: day });
 
+  const themeStyle = themeClub
+    ? ({
+        "--club-primary": themeClub.graphics.primary,
+        "--club-secondary": themeClub.graphics.secondary,
+        "--club-accent": themeClub.graphics.accent,
+      } as CSSProperties)
+    : undefined;
+
+  const helpTips = [
+    t("desktop.match.prepHint"),
+    t("desktop.lineupAutoWarning"),
+    t("desktop.help.match"),
+  ];
+
   return (
-    <div className="screen match-screen">
-      <h2 className="screen-title">{t("desktop.match.title")}</h2>
+    <div
+      className={`screen match-screen${themeClub ? " match-screen--themed" : ""}`}
+      style={themeStyle}
+    >
+      <header className="match-hero">
+        <ScreenHelp className="hero-help-btn" title={t("desktop.match.title")} tips={helpTips} />
+        <div className="match-hero-top">
+          <div className="match-hero-main">
+            {themeClub ? (
+              <ClubCrest crest={themeClub.graphics.crest} name={themeClub.name} size="lg" />
+            ) : null}
+            <div className="match-hero-meta">
+              <p className="match-hero-eyebrow muted">{t("desktop.nav.match")}</p>
+              <h2 className="match-hero-name">{t("desktop.match.title")}</h2>
+              {themeClub ? <ReputationStars reputation={themeClub.reputation} /> : null}
+              <div className="match-hero-extras">
+                {themeClub ? (
+                  <ClubColorChips
+                    primary={themeClub.graphics.primary}
+                    secondary={themeClub.graphics.secondary}
+                    accent={themeClub.graphics.accent}
+                  />
+                ) : null}
+                <p className="meta match-hero-status">
+                  {dayMeta}
+                  {" · "}
+                  {t("desktop.match.preview", {
+                    round: season.nextRound,
+                    total: season.totalRounds,
+                  })}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
 
       <WidgetGrid className="match-widget-grid">
         <Widget
@@ -111,14 +163,6 @@ export function MatchCenterScreen({
           emptyMessage={emptyMessage}
           className="match-fixtures-widget"
         >
-          <p className="meta">
-            {dayMeta}
-            {" · "}
-            {t("desktop.match.preview", {
-              round: season.nextRound,
-              total: season.totalRounds,
-            })}
-          </p>
           <CalendarStrip
             fixtures={season.fixtures}
             currentDate={season.currentDate}
@@ -159,16 +203,7 @@ export function MatchCenterScreen({
         </Widget>
 
         {involvesManaged && prepClub && managedClubId ? (
-          <Widget
-            id="match.prep"
-            title={t("desktop.match.prep")}
-            actions={
-              <ScreenHelp
-                title={t("desktop.match.prep")}
-                tips={[t("desktop.match.prepHint"), t("desktop.lineupAutoWarning")]}
-              />
-            }
-          >
+          <Widget id="match.prep" title={t("desktop.match.prep")}>
             <div className="field">
               <label htmlFor="match-tactic-preset">{t("desktop.club.preset")}</label>
               <Select

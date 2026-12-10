@@ -109,7 +109,9 @@
       "open": "Dicas · {{title}}",
       "close": "Fechar",
       "squadRole": "Toque nas flags T / B / R para mudar o papel do jogador no dia de jogo.",
-      "finances": "Gráfico de saldo, lançamentos, folha salarial e valor do elenco atualizam com jogos e transferências."
+      "finances": "Gráfico de saldo, lançamentos, folha salarial e valor do elenco atualizam com jogos e transferências.",
+      "match": "Escolha o dia no calendário, selecione um jogo para ver o campo e prepare o XI quando o clube gerenciado estiver envolvido.",
+      "market": "Filtre o log da liga e compre ou venda enquanto a janela estiver aberta, usando o orçamento do clube gerenciado."
     },
     "controlBar": {
       "aria": "Barra de controle",

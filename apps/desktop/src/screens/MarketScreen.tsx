@@ -1,12 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { formatMarketEventDetail } from "@stadion-engine/football";
+import { ClubColorChips, ClubCrest } from "../components/ClubCrest";
+import { ReputationStars } from "../components/ReputationStars";
+import { ScreenHelp } from "../components/ScreenHelp";
 import { Select } from "../components/Select";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatMoney } from "../state/types";
 import type { ClubView, MarketEventView, SeasonView, SquadPlayerView } from "../worker/messages";
 
 type KindFilter = "all" | MarketEventView["kind"];
+type MarketTabId = "buy" | "sell" | "log";
+
+const MARKET_TABS: { id: MarketTabId; key: string }[] = [
+  { id: "buy", key: "desktop.market.buyTitle" },
+  { id: "sell", key: "desktop.market.sellTitle" },
+  { id: "log", key: "desktop.market.logTitle" },
+];
 
 interface MarketScreenProps {
   season: SeasonView;
@@ -32,6 +42,7 @@ export function MarketScreen({
   onOpenClub,
 }: MarketScreenProps) {
   const { t, locale } = useLocale();
+  const [tab, setTab] = useState<MarketTabId>("buy");
   const [kind, setKind] = useState<KindFilter>("all");
   const [scope, setScope] = useState<"league" | "club">("league");
 
@@ -68,57 +79,92 @@ export function MarketScreen({
   const sellTargets = actingClub?.squad ?? [];
   const canAct = season.transferWindowOpen && Boolean(actingClubId) && !busy;
 
-  return (
-    <div className="screen market-screen">
-      <h2 className="screen-title">{t("desktop.market.title")}</h2>
-      <p className="meta">{t("desktop.market.meta", { count: season.marketEvents.length })}</p>
-      <p className={`meta ${season.transferWindowOpen ? "status-ok" : "muted"}`}>
-        {season.transferWindowOpen
-          ? t("desktop.market.windowOpen")
-          : t("desktop.market.windowClosed")}
-      </p>
+  const themeStyle = actingClub
+    ? ({
+        "--club-primary": actingClub.graphics.primary,
+        "--club-secondary": actingClub.graphics.secondary,
+        "--club-accent": actingClub.graphics.accent,
+      } as CSSProperties)
+    : undefined;
 
-      <div className="market-filters">
-        <div className="field">
-          <label htmlFor="market-scope">{t("desktop.market.scope")}</label>
-          <Select
-            id="market-scope"
-            value={scope}
-            options={[
-              { value: "league", label: t("desktop.market.wholeLeague") },
-              { value: "club", label: t("desktop.market.focusClub") },
-            ]}
-            onChange={(value) => setScope(value as "league" | "club")}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="market-kind">{t("desktop.market.kind")}</label>
-          <Select
-            id="market-kind"
-            value={kind}
-            options={[
-              { value: "all", label: t("desktop.market.all") },
-              { value: "transfer", label: t("desktop.market.transfers") },
-              { value: "renewal", label: t("desktop.market.renewals") },
-              { value: "listed", label: t("desktop.market.listed") },
-            ]}
-            onChange={(value) => setKind(value as KindFilter)}
-          />
-        </div>
-        {managedClubId ? null : (
-          <div className="field club-picker">
-            <label htmlFor="market-club">{t("desktop.market.focusClub")}</label>
-            <Select
-              id="market-club"
-              value={focusedClubId ?? ""}
-              options={[...season.clubs]
-                .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }))
-                .map((club) => ({ value: club.id, label: club.name }))}
-              onChange={onFocusClub}
-            />
+  const helpTips = [
+    t("desktop.help.market"),
+    season.transferWindowOpen ? t("desktop.market.windowOpen") : t("desktop.market.windowClosed"),
+  ];
+
+  const clubPicker = managedClubId ? null : (
+    <div className="field club-picker market-hero-picker">
+      <label htmlFor="market-club" className="market-hero-picker-label muted">
+        {t("desktop.market.focusClub")}
+      </label>
+      <Select
+        id="market-club"
+        value={focusedClubId ?? ""}
+        options={[...season.clubs]
+          .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }))
+          .map((club) => ({ value: club.id, label: club.name }))}
+        onChange={onFocusClub}
+      />
+    </div>
+  );
+
+  return (
+    <div
+      className={`screen market-screen${actingClub ? " market-screen--themed" : ""}`}
+      style={themeStyle}
+    >
+      <header className="market-hero">
+        <ScreenHelp className="hero-help-btn" title={t("desktop.market.title")} tips={helpTips} />
+        <div className="market-hero-top">
+          <div className="market-hero-main">
+            {actingClub ? (
+              <ClubCrest crest={actingClub.graphics.crest} name={actingClub.name} size="lg" />
+            ) : null}
+            <div className="market-hero-meta">
+              <p className="market-hero-eyebrow muted">{t("desktop.nav.market")}</p>
+              <h2 className="market-hero-name">{t("desktop.market.title")}</h2>
+              {actingClub ? <ReputationStars reputation={actingClub.reputation} /> : null}
+              <div className="market-hero-extras">
+                {actingClub ? (
+                  <ClubColorChips
+                    primary={actingClub.graphics.primary}
+                    secondary={actingClub.graphics.secondary}
+                    accent={actingClub.graphics.accent}
+                  />
+                ) : null}
+                <p
+                  className={`meta market-hero-status ${season.transferWindowOpen ? "status-ok" : "muted"}`}
+                >
+                  {season.transferWindowOpen
+                    ? t("desktop.market.windowOpen")
+                    : t("desktop.market.windowClosed")}
+                </p>
+              </div>
+            </div>
           </div>
-        )}
-      </div>
+        </div>
+        <div className="market-hero-bottom">
+          <div
+            className="sub-nav hero-sub-nav market-sub-nav"
+            role="tablist"
+            aria-label={t("desktop.market.title")}
+          >
+            {MARKET_TABS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="tab"
+                role="tab"
+                aria-selected={tab === item.id}
+                onClick={() => setTab(item.id)}
+              >
+                {t(item.key)}
+              </button>
+            ))}
+          </div>
+          {clubPicker}
+        </div>
+      </header>
 
       {actingClub ? (
         <div className="finance-strip" aria-label="Focus club finances">
@@ -139,12 +185,13 @@ export function MarketScreen({
         </div>
       ) : null}
 
-      {actingClub ? (
-        <div className="market-layout">
-          <section className="market-actions-block">
-            <h3 className="section-title">{t("desktop.market.buyTitle")}</h3>
+      <div className="market-view-body">
+        {tab === "buy" ? (
+          <section className="market-actions-block" aria-label={t("desktop.market.buyTitle")}>
             <p className="meta">{t("desktop.market.buyMeta")}</p>
-            {buyTargets.length === 0 ? (
+            {!actingClub ? (
+              <p className="empty">{t("desktop.market.noTargets")}</p>
+            ) : buyTargets.length === 0 ? (
               <p className="empty">{t("desktop.market.noTargets")}</p>
             ) : (
               <ul className="market-list">
@@ -185,11 +232,12 @@ export function MarketScreen({
               </ul>
             )}
           </section>
+        ) : null}
 
-          <section className="market-actions-block">
-            <h3 className="section-title">{t("desktop.market.sellTitle")}</h3>
+        {tab === "sell" ? (
+          <section className="market-actions-block" aria-label={t("desktop.market.sellTitle")}>
             <p className="meta">{t("desktop.market.sellMeta")}</p>
-            {sellTargets.length === 0 ? (
+            {!actingClub || sellTargets.length === 0 ? (
               <p className="empty">{t("desktop.market.noTargets")}</p>
             ) : (
               <ul className="market-list">
@@ -217,31 +265,65 @@ export function MarketScreen({
               </ul>
             )}
           </section>
-        </div>
-      ) : null}
+        ) : null}
 
-      <h3 className="section-title">{t("desktop.market.logTitle")}</h3>
-      {events.length === 0 ? (
-        <p className="empty">{t("desktop.market.empty")}</p>
-      ) : (
-        <ul className="market-list">
-          {events.map((event, index) => (
-            <li key={`${event.kind}-${event.athleteId}-${index}`} className="market-row">
-              <span className="pos">{t(`desktop.inbox.kind.${event.kind}`)}</span>
-              <span>{formatMarketEventDetail(event, t)}</span>
-              {event.fee !== undefined ? (
-                <span className="pts">{formatMoney(event.fee, locale)}</span>
-              ) : event.wage !== undefined ? (
-                <span className="muted">
-                  {t("desktop.market.wage", { value: formatMoney(event.wage, locale) })}
-                </span>
-              ) : (
-                <span className="muted">—</span>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+        {tab === "log" ? (
+          <section className="market-log-block" aria-label={t("desktop.market.logTitle")}>
+            <div className="market-filters">
+              <div className="field">
+                <label htmlFor="market-scope">{t("desktop.market.scope")}</label>
+                <Select
+                  id="market-scope"
+                  value={scope}
+                  options={[
+                    { value: "league", label: t("desktop.market.wholeLeague") },
+                    { value: "club", label: t("desktop.market.focusClub") },
+                  ]}
+                  onChange={(value) => setScope(value as "league" | "club")}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="market-kind">{t("desktop.market.kind")}</label>
+                <Select
+                  id="market-kind"
+                  value={kind}
+                  options={[
+                    { value: "all", label: t("desktop.market.all") },
+                    { value: "transfer", label: t("desktop.market.transfers") },
+                    { value: "renewal", label: t("desktop.market.renewals") },
+                    { value: "listed", label: t("desktop.market.listed") },
+                  ]}
+                  onChange={(value) => setKind(value as KindFilter)}
+                />
+              </div>
+            </div>
+            <p className="meta">
+              {t("desktop.market.meta", { count: season.marketEvents.length })}
+            </p>
+            {events.length === 0 ? (
+              <p className="empty">{t("desktop.market.empty")}</p>
+            ) : (
+              <ul className="market-list">
+                {events.map((event, index) => (
+                  <li key={`${event.kind}-${event.athleteId}-${index}`} className="market-row">
+                    <span className="pos">{t(`desktop.inbox.kind.${event.kind}`)}</span>
+                    <span>{formatMarketEventDetail(event, t)}</span>
+                    {event.fee !== undefined ? (
+                      <span className="pts">{formatMoney(event.fee, locale)}</span>
+                    ) : event.wage !== undefined ? (
+                      <span className="muted">
+                        {t("desktop.market.wage", { value: formatMoney(event.wage, locale) })}
+                      </span>
+                    ) : (
+                      <span className="muted">—</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ) : null}
+      </div>
     </div>
   );
 }

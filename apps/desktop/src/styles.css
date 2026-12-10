@@ -388,7 +388,8 @@ select {
 }
 
 .shell-content > .league-screen,
-.shell-content > .club-screen {
+.shell-content > .club-screen,
+.shell-content > .market-screen {
   overflow: hidden;
 }
 
@@ -976,7 +977,9 @@ button.match-side.club-name-cell--link:focus-visible {
 }
 
 .league-hero,
-.club-hero {
+.club-hero,
+.match-hero,
+.market-hero {
   position: relative;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
@@ -998,12 +1001,16 @@ button.match-side.club-name-cell--link:focus-visible {
 }
 
 .league-hero-top,
-.club-hero-top {
+.club-hero-top,
+.match-hero-top,
+.market-hero-top {
   min-width: 0;
 }
 
 .league-hero-bottom,
-.club-hero-bottom {
+.club-hero-bottom,
+.match-hero-bottom,
+.market-hero-bottom {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
@@ -1031,7 +1038,9 @@ button.match-side.club-name-cell--link:focus-visible {
 }
 
 .league-hero-mark,
-.club-hero-main > .club-crest {
+.club-hero-main > .club-crest,
+.match-hero-main > .club-crest,
+.market-hero-main > .club-crest {
   flex-shrink: 0;
   /* Align crest with the title row under the eyebrow. */
   margin-top: calc(0.75rem * 1.25 + 0.35rem);
@@ -1061,7 +1070,9 @@ button.match-side.club-name-cell--link:focus-visible {
 }
 
 .league-hero-extras,
-.club-hero-extras {
+.club-hero-extras,
+.match-hero-extras,
+.market-hero-extras {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1070,19 +1081,25 @@ button.match-side.club-name-cell--link:focus-visible {
 }
 
 .league-hero-meta,
-.club-hero-meta {
+.club-hero-meta,
+.match-hero-meta,
+.market-hero-meta {
   /* Eyebrow + title + reputation row + extras — same stack on both heroes. */
   grid-template-rows: auto auto 1.2rem auto;
 }
 
 .league-hero-meta .reputation-stars,
-.club-hero-meta .reputation-stars {
+.club-hero-meta .reputation-stars,
+.match-hero-meta .reputation-stars,
+.market-hero-meta .reputation-stars {
   grid-row: 3;
   align-self: center;
 }
 
 .league-hero-meta .league-hero-extras,
-.club-hero-meta .club-hero-extras {
+.club-hero-meta .club-hero-extras,
+.match-hero-meta .match-hero-extras,
+.market-hero-meta .market-hero-extras {
   grid-row: 4;
 }
 
@@ -2460,7 +2477,12 @@ button.club-name-cell--link:focus-visible {
   border: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
 }
 
-.club-screen {
+.club-screen,
+.match-screen,
+.market-screen {
+  --club-primary: var(--accent);
+  --club-secondary: var(--bg-surface);
+  --club-accent: var(--accent);
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
@@ -2474,12 +2496,16 @@ button.club-name-cell--link:focus-visible {
   flex: 0 0 auto;
 }
 
-.club-screen--themed .screen-help-btn {
+.club-screen--themed .screen-help-btn,
+.match-screen--themed .screen-help-btn,
+.market-screen--themed .screen-help-btn {
   border-color: color-mix(in oklab, var(--club-primary) 30%, transparent);
   background: color-mix(in oklab, var(--club-primary) 14%, transparent);
 }
 
-.club-screen--themed .screen-help-btn:hover {
+.club-screen--themed .screen-help-btn:hover,
+.match-screen--themed .screen-help-btn:hover,
+.market-screen--themed .screen-help-btn:hover {
   border-color: color-mix(in oklab, var(--club-accent) 40%, transparent);
   background: color-mix(in oklab, var(--club-accent) 16%, transparent);
   color: var(--fg);
@@ -2497,7 +2523,9 @@ button.club-name-cell--link:focus-visible {
   flex-direction: column;
 }
 
-.club-screen--themed {
+.club-screen--themed,
+.match-screen--themed,
+.market-screen--themed {
   --club-primary: var(--accent);
   --club-secondary: var(--bg-surface);
   --club-accent: var(--accent);
@@ -2513,7 +2541,9 @@ button.club-name-cell--link:focus-visible {
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--club-primary) 28%, var(--line));
 }
 
-.club-hero {
+.club-hero,
+.match-hero,
+.market-hero {
   border: 1px solid color-mix(in oklab, var(--club-primary) 35%, var(--line));
   background:
     linear-gradient(
@@ -2524,27 +2554,35 @@ button.club-name-cell--link:focus-visible {
     );
 }
 
-.club-hero-main {
+.club-hero-main,
+.match-hero-main,
+.market-hero-main {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
   min-width: 0;
 }
 
-.club-hero-meta {
+.club-hero-meta,
+.match-hero-meta,
+.market-hero-meta {
   display: grid;
   gap: 0.35rem;
   min-width: 0;
 }
 
-.club-hero-eyebrow {
+.club-hero-eyebrow,
+.match-hero-eyebrow,
+.market-hero-eyebrow {
   margin: 0;
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 
-.club-hero-name {
+.club-hero-name,
+.match-hero-name,
+.market-hero-name {
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(1.35rem, 2.4vw, 1.85rem);
@@ -2552,6 +2590,61 @@ button.club-name-cell--link:focus-visible {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   line-height: 1.05;
+}
+
+.match-hero-status,
+.market-hero-status {
+  margin: 0;
+}
+
+.match-screen .match-hero,
+.market-screen .market-hero {
+  flex: 0 0 auto;
+}
+
+.market-screen--themed .tab[aria-selected="true"] {
+  border-color: var(--club-accent);
+  background: color-mix(in oklab, var(--club-accent) 16%, transparent);
+}
+
+.market-hero-picker {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0;
+  min-width: 14rem;
+  justify-items: stretch;
+}
+
+.market-hero-picker-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.market-hero-picker .select-trigger {
+  background: color-mix(in oklab, var(--club-primary) 14%, transparent);
+  border-color: color-mix(in oklab, var(--club-primary) 30%, transparent);
+  box-shadow: none;
+}
+
+.market-hero-picker .select-trigger:hover {
+  background: color-mix(in oklab, var(--club-primary) 22%, transparent);
+  border-color: color-mix(in oklab, var(--club-accent) 40%, transparent);
+}
+
+.market-hero-picker .select-trigger:focus-visible {
+  border-color: var(--club-accent);
+  outline-color: color-mix(in oklab, var(--club-accent) 55%, transparent);
+}
+
+.market-view-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.market-screen .finance-strip {
+  flex: 0 0 auto;
 }
 
 .club-hero-picker {

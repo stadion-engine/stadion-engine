@@ -109,7 +109,9 @@
       "open": "Tips · {{title}}",
       "close": "Close",
       "squadRole": "Tap T / B / R flags to change a player’s matchday role.",
-      "finances": "Balance chart, cash in/out ledger, wage bill and squad value update with matchdays and transfers."
+      "finances": "Balance chart, cash in/out ledger, wage bill and squad value update with matchdays and transfers.",
+      "match": "Pick a day on the calendar, select a fixture for the pitch preview, and prepare your XI when the managed club is involved.",
+      "market": "Filter the league log, then buy or sell while the transfer window is open using the managed club’s budget."
     },
     "controlBar": {
       "aria": "Control bar",
