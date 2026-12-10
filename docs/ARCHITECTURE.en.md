@@ -97,8 +97,10 @@ Details live in [`football-match-model.en.md`](football-match-model.en.md).
 | :----------------- | :---------------------------------------------------------------------------------------------------------------- |
 | Athlete            | id, name, birth date, positions, attributes (sport pack), CA, PA, contract, form, fatigue, consistency?, bigGame? |
 | Participant (club) | id, name, reputation, squad, default strategy, finances                                                           |
-| Competition        | id, format, participants, tie-break rules                                                                         |
-| Fixture            | id, competition, round, participants, result                                                                      |
+| Competition        | id, format (`roundRobin` \| `knockout`), participants, tie-breaks, optional `tier` / promo-relegation slots       |
+| Fixture            | id, competition, round, participants, result, optional `scheduledOn`                                              |
+
+In football the universe holds `competitions[]`; the campaign keeps a flat `fixtures` list (with `competitionId`) and `standingsByCompetitionId`. The daily calendar is global: leagues on weekend slots, cups midweek, never double-booking a club on the same day. End of season → `startNextFootballSeason` applies promotion/relegation and rebuilds the schedule.
 
 Hidden athlete traits: `consistency` and `bigGame` (0–100, optional; default 50). In football, consistency dampens form drift; big-game temperament scales readiness with match “occasion” (reputation + table places).
 

@@ -52,7 +52,17 @@ Colunas fixas: `id,teamId,name,birthDate,positions,currentAbility,potentialAbili
 
 ### `competitions.json`
 
-Array de objetos com `id`, `name`, `format` (`roundRobin`), `legs` (`1` ou `2`), `teamIds`, `tieBreakers`.
+Array de objetos. Campos comuns: `id`, `name`, `format` (`roundRobin` | `knockout`), `legs` (`1` ou `2`), `teamIds`, `tieBreakers`.
+
+Campos opcionais para multi-torneio / multi-temporada:
+
+| Campo             | Notas                                                                                              |
+| :---------------- | :------------------------------------------------------------------------------------------------- |
+| `tier`            | Divisão (1 = topo). Obrigatório em cada `roundRobin` quando o pack tem 2+ ligas.                   |
+| `promotionSlots`  | Clubes promovidos **para** esta liga a partir da divisão inferior (`tier + 1`).                    |
+| `relegationSlots` | Clubes rebaixados **desta** liga para a divisão inferior. Deve bater com `promotionSlots` vizinha. |
+
+O motor importa **todas** as competições do pack: ligas geram calendário round-robin completo; copas (`knockout`) geram a 1ª fase e avançam fases conforme os resultados. O pack de exemplo `sample-fictional` inclui 1ª divisão, 2ª divisão e uma copa.
 
 ### `graphics.json` (opcional)
 

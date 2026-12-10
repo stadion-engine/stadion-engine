@@ -22,7 +22,9 @@ describe("data pack v1", () => {
     expect(result.pack.manifest.id).toBe("sample-fictional");
     expect(result.pack.teams).toHaveLength(4);
     expect(result.pack.athletes.length).toBeGreaterThanOrEqual(44);
-    expect(result.pack.competitions[0]?.teamIds).toHaveLength(4);
+    expect(result.pack.competitions).toHaveLength(3);
+    expect(result.pack.competitions[0]?.teamIds).toHaveLength(2);
+    expect(result.pack.competitions[2]?.format).toBe("knockout");
     expect(result.pack.graphics).toHaveLength(2);
     expect(result.pack.graphics?.[0]?.teamId).toBe("north-fc");
     expect(result.pack.graphics?.[0]?.colors?.primary).toBe("#0B3D91");

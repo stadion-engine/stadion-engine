@@ -97,8 +97,10 @@ Detalhamento em [`football-match-model.md`](football-match-model.md).
 | :------------------ | :-------------------------------------------------------------------------------------------------------------- |
 | Athlete             | id, nome, nascimento, posições, atributos (sport pack), CA, PA, contrato, forma, fadiga, consistency?, bigGame? |
 | Participant (clube) | id, nome, reputação, elenco, estratégia padrão, finanças                                                        |
-| Competition         | id, formato, participantes, regras de desempate                                                                 |
-| Fixture             | id, competição, rodada, participantes, resultado                                                                |
+| Competition         | id, formato (`roundRobin` \| `knockout`), participantes, desempates, `tier`?, cupos de promo/rebaixamento?      |
+| Fixture             | id, competição, rodada, participantes, resultado, `scheduledOn`?                                                |
+
+No futebol, o universo guarda `competitions[]`; a campanha mantém `fixtures` planos (com `competitionId`) e `standingsByCompetitionId`. O calendário diário é global: ligas em slots de fim de semana, copas em midweek, sem dois jogos do mesmo clube no mesmo dia. Fim de temporada → `startNextFootballSeason` aplica promoção/rebaixamento e regenera o calendário.
 
 Atributos ocultos no atleta: `consistency` e `bigGame` (0–100, opcionais; default 50). No futebol, consistência amortece a deriva de forma; temperamentão de jogos grandes escala a readiness conforme a “ocasião” da partida (reputação + posição na tabela).
 

@@ -85,6 +85,12 @@ export interface Competition {
   format: CompetitionFormat;
   participantIds: ParticipantId[];
   tieBreakers: TieBreakCriterion[];
+  /** Division tier (1 = top). Used with promotion/relegation between round-robin leagues. */
+  tier?: number;
+  /** Clubs promoted into this competition from the lower tier. */
+  promotionSlots?: number;
+  /** Clubs relegated from this competition into the lower tier. */
+  relegationSlots?: number;
 }
 
 /**

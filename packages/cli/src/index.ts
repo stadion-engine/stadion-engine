@@ -210,7 +210,15 @@ async function main(): Promise<void> {
         seed: String(args.seed),
       }),
     );
-    console.log(formatStandingsTable(result.standings, nameById));
+    for (const competition of result.universe.competitions) {
+      const kind = competition.format.kind;
+      const tier = competition.tier === undefined ? "" : ` tier=${competition.tier}`;
+      console.log(`# ${competition.name} (${kind}${tier})`);
+      const rows = result.standingsByCompetitionId[competition.id];
+      if (rows && kind === "roundRobin") {
+        console.log(formatStandingsTable(rows, nameById));
+      }
+    }
     console.log(formatMarketEvents(result.marketEvents, marketT, nameById));
     repo.close();
     return;

@@ -31,8 +31,19 @@ export type {
   SportPack,
 } from "./sport-pack.js";
 export {
+  advanceKnockoutAfterResults,
+  generateKnockoutBracket,
   generateRoundRobinFixtures,
   groupFixturesByRound,
+  groupKnockoutTies,
+  isKnockoutTieComplete,
+  listKnockoutByes,
+  resolveKnockoutWinner,
+  winnerOfKnockoutTie,
+  type AdvanceKnockoutOptions,
+  type AdvanceKnockoutResult,
+  type KnockoutBracketOptions,
+  type KnockoutTie,
   type RoundRobinOptions,
 } from "./calendar.js";
 export {

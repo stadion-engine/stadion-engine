@@ -75,6 +75,14 @@ Estimates assume part-time solo development and are a reference, not a promise.
 - [x] Matchday loop: prepare lineup/tactics → play managed fixture day → pause
 - [ ] Later: career/board objectives, contracts UI, training
 
+## Multi-competition and multi-season
+
+- [x] N round-robin leagues (tiered divisions) + knockout cup on one calendar
+- [x] Scheduler without same-day club conflicts; cup round advancement
+- [x] `startNextFootballSeason` with promotion/relegation
+- [x] Desktop: competition picker + “New season” CTA
+- [ ] Later: continentals, league playoffs, rich penalties, schema freeze
+
 ## Sustainability
 
 - [ ] After Milestone 2/3: GitHub Sponsors / Open Collective with spending transparency

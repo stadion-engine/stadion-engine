@@ -503,9 +503,13 @@ export function parseCompetitions(raw: unknown): {
       : ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"];
 
     if (!id || !name || !format || legs === null) return;
-    if (format !== "roundRobin") {
+    if (format !== "roundRobin" && format !== "knockout") {
       errors.push(
-        issue(`${path}.format`, "unsupported_format", `Only roundRobin is supported in schema v1`),
+        issue(
+          `${path}.format`,
+          "unsupported_format",
+          `format must be "roundRobin" or "knockout" (got "${format}")`,
+        ),
       );
       return;
     }
@@ -514,13 +518,53 @@ export function parseCompetitions(raw: unknown): {
       return;
     }
 
+    const tierRaw = obj.tier;
+    let tier: number | undefined;
+    if (tierRaw !== undefined && tierRaw !== null && tierRaw !== "") {
+      const parsedTier = requireNumber(tierRaw, `${path}.tier`, errors, { min: 1 });
+      if (parsedTier !== null) tier = Math.floor(parsedTier);
+    }
+
+    const promotionSlotsRaw = obj.promotionSlots;
+    let promotionSlots: number | undefined;
+    if (promotionSlotsRaw !== undefined && promotionSlotsRaw !== null && promotionSlotsRaw !== "") {
+      const parsed = requireNumber(promotionSlotsRaw, `${path}.promotionSlots`, errors, { min: 0 });
+      if (parsed !== null) promotionSlots = Math.floor(parsed);
+    }
+
+    const relegationSlotsRaw = obj.relegationSlots;
+    let relegationSlots: number | undefined;
+    if (
+      relegationSlotsRaw !== undefined &&
+      relegationSlotsRaw !== null &&
+      relegationSlotsRaw !== ""
+    ) {
+      const parsed = requireNumber(relegationSlotsRaw, `${path}.relegationSlots`, errors, {
+        min: 0,
+      });
+      if (parsed !== null) relegationSlots = Math.floor(parsed);
+    }
+
+    if (format === "knockout" && (promotionSlots !== undefined || relegationSlots !== undefined)) {
+      errors.push(
+        issue(
+          path,
+          "knockout_promo_slots",
+          `Competition ${id}: promotionSlots/relegationSlots apply only to roundRobin`,
+        ),
+      );
+    }
+
     competitions.push({
       id,
       name,
-      format: "roundRobin",
+      format,
       legs,
       teamIds,
       tieBreakers,
+      ...(tier === undefined ? {} : { tier }),
+      ...(promotionSlots === undefined ? {} : { promotionSlots }),
+      ...(relegationSlots === undefined ? {} : { relegationSlots }),
     });
   });
 
@@ -578,6 +622,55 @@ export function validateDataPack(pack: DataPackV1): ValidateDataPackResult {
             `competitions.${competition.id}.teamIds`,
             "unknown_team",
             `Competition ${competition.id} references unknown team "${teamId}"`,
+          ),
+        );
+      }
+    }
+  }
+
+  const leagues = pack.competitions.filter((competition) => competition.format === "roundRobin");
+  if (leagues.length >= 2) {
+    const tiers = new Map<number, DataPackCompetitionV1>();
+    for (const league of leagues) {
+      if (league.tier === undefined) {
+        errors.push(
+          issue(
+            `competitions.${league.id}.tier`,
+            "missing_tier",
+            `Competition ${league.id}: tier is required when the pack has 2+ roundRobin leagues`,
+          ),
+        );
+        continue;
+      }
+      const existing = tiers.get(league.tier);
+      if (existing) {
+        errors.push(
+          issue(
+            `competitions.${league.id}.tier`,
+            "duplicate_tier",
+            `Competition ${league.id}: tier ${league.tier} already used by ${existing.id}`,
+          ),
+        );
+        continue;
+      }
+      tiers.set(league.tier, league);
+    }
+
+    const sortedTiers = [...tiers.keys()].sort((a, b) => a - b);
+    for (let index = 0; index < sortedTiers.length - 1; index += 1) {
+      const upperTier = sortedTiers[index]!;
+      const lowerTier = sortedTiers[index + 1]!;
+      if (lowerTier !== upperTier + 1) continue;
+      const upper = tiers.get(upperTier)!;
+      const lower = tiers.get(lowerTier)!;
+      const relegated = upper.relegationSlots ?? 0;
+      const promoted = lower.promotionSlots ?? 0;
+      if (relegated !== promoted) {
+        errors.push(
+          issue(
+            `competitions.${upper.id}`,
+            "promo_relegation_mismatch",
+            `relegationSlots of ${upper.id} (${relegated}) must match promotionSlots of ${lower.id} (${promoted})`,
           ),
         );
       }
