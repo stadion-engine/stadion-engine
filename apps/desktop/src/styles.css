@@ -2489,6 +2489,10 @@ button.club-name-cell--link:focus-visible {
   min-height: 0;
 }
 
+.market-screen {
+  overflow: hidden;
+}
+
 .club-screen .club-hero,
 .club-screen .screen-head-row,
 .club-screen .club-sub-nav,
@@ -2602,6 +2606,20 @@ button.club-name-cell--link:focus-visible {
   flex: 0 0 auto;
 }
 
+.market-screen .market-hero {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  /* Opaque base so list content cannot show through while sticky. */
+  background:
+    linear-gradient(
+      120deg,
+      color-mix(in oklab, var(--club-primary) 42%, var(--bg-surface)),
+      color-mix(in oklab, var(--club-secondary) 28%, var(--bg-surface)) 55%,
+      var(--bg-surface)
+    );
+}
+
 .market-screen--themed .tab[aria-selected="true"] {
   border-color: var(--club-accent);
   background: color-mix(in oklab, var(--club-accent) 16%, transparent);
@@ -2638,7 +2656,9 @@ button.club-name-cell--link:focus-visible {
 }
 
 .market-view-body {
-  flex: 1 1 auto;
+  /* flex-basis 0 so long lists shrink into the remaining viewport instead of
+     growing the screen and scrolling the hero away. */
+  flex: 1 1 0;
   min-height: 0;
   overflow: auto;
 }
