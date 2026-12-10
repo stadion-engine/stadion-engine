@@ -293,63 +293,90 @@ export function ClubScreen({
     >
       {focusedClub ? (
         <header className="club-hero">
-          <div className="club-hero-main">
-            <ClubCrest crest={focusedClub.graphics.crest} name={focusedClub.name} size="lg" />
-            <div className="club-hero-meta">
-              <p className="club-hero-eyebrow muted">
-                {managedClubId && focusedClubId === managedClubId
-                  ? t("desktop.managedClub")
-                  : t("desktop.club.title")}
-              </p>
-              <h2 className="club-hero-name">{focusedClub.name}</h2>
-              <ReputationStars reputation={focusedClub.reputation} />
-              <div className="club-hero-extras">
-                <ClubColorChips
-                  primary={focusedClub.graphics.primary}
-                  secondary={focusedClub.graphics.secondary}
-                  accent={focusedClub.graphics.accent}
-                />
-                <div className="club-kit-preview" aria-hidden="true">
-                  <span
-                    className="club-kit-thumb"
-                    dangerouslySetInnerHTML={{ __html: focusedClub.graphics.homeKitMarkup }}
-                    title="Home"
+          <ScreenHelp className="hero-help-btn" title={helpTitle} tips={helpTips} />
+          <div className="club-hero-top">
+            <div className="club-hero-main">
+              <ClubCrest crest={focusedClub.graphics.crest} name={focusedClub.name} size="lg" />
+              <div className="club-hero-meta">
+                <p className="club-hero-eyebrow muted">
+                  {managedClubId && focusedClubId === managedClubId
+                    ? t("desktop.managedClub")
+                    : t("desktop.club.title")}
+                </p>
+                <h2 className="club-hero-name">{focusedClub.name}</h2>
+                <ReputationStars reputation={focusedClub.reputation} />
+                <div className="club-hero-extras">
+                  <ClubColorChips
+                    primary={focusedClub.graphics.primary}
+                    secondary={focusedClub.graphics.secondary}
+                    accent={focusedClub.graphics.accent}
                   />
-                  <span
-                    className="club-kit-thumb"
-                    dangerouslySetInnerHTML={{ __html: focusedClub.graphics.awayKitMarkup }}
-                    title="Away"
-                  />
+                  <div className="club-kit-preview" aria-hidden="true">
+                    <span
+                      className="club-kit-thumb"
+                      dangerouslySetInnerHTML={{ __html: focusedClub.graphics.homeKitMarkup }}
+                      title="Home"
+                    />
+                    <span
+                      className="club-kit-thumb"
+                      dangerouslySetInnerHTML={{ __html: focusedClub.graphics.awayKitMarkup }}
+                      title="Away"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-          {clubSwitcher}
+          <div className="club-hero-bottom">
+            <div
+              className="sub-nav hero-sub-nav club-sub-nav"
+              role="tablist"
+              aria-label={t("desktop.club.title")}
+            >
+              {SUB_KEYS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="tab"
+                  role="tab"
+                  aria-selected={sub === item.id}
+                  onClick={() => onSub(item.id)}
+                >
+                  {t(item.key)}
+                </button>
+              ))}
+            </div>
+            {clubSwitcher}
+          </div>
         </header>
       ) : (
-        <div className="screen-head-row">
-          <h2 className="screen-title">{t("desktop.club.title")}</h2>
-          {clubSwitcher}
-        </div>
-      )}
-
-      <div className="sub-nav-with-help">
-        <div className="sub-nav club-sub-nav" role="tablist" aria-label="Club views">
-          {SUB_KEYS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="tab"
-              role="tab"
-              aria-selected={sub === item.id}
-              onClick={() => onSub(item.id)}
+        <>
+          <div className="screen-head-row">
+            <h2 className="screen-title">{t("desktop.club.title")}</h2>
+            {clubSwitcher}
+          </div>
+          <div className="sub-nav-with-help">
+            <div
+              className="sub-nav club-sub-nav"
+              role="tablist"
+              aria-label={t("desktop.club.title")}
             >
-              {t(item.key)}
-            </button>
-          ))}
-        </div>
-        {focusedClub ? <ScreenHelp title={helpTitle} tips={helpTips} /> : null}
-      </div>
+              {SUB_KEYS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="tab"
+                  role="tab"
+                  aria-selected={sub === item.id}
+                  onClick={() => onSub(item.id)}
+                >
+                  {t(item.key)}
+                </button>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
 
       {!focusedClub ? (
         <p className="empty">{t("desktop.club.selectClub")}</p>

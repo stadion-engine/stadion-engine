@@ -109,6 +109,8 @@ export interface CompetitionView {
   name: string;
   kind: "roundRobin" | "knockout" | "custom";
   tier?: number;
+  /** Derived prestige (avg club reputation, or tier fallback). */
+  reputation: number;
 }
 
 export interface LineupPlayerView {

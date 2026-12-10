@@ -145,11 +145,28 @@ function toStandingViews(rows: StandingRow[], nameById: Record<string, string>):
   }));
 }
 
+/** League/cup prestige from member clubs, with a tier-based fallback. */
+function competitionReputation(
+  competition: FootballCampaign["universe"]["competitions"][number],
+  participants: FootballCampaign["universe"]["participants"],
+): number {
+  const byId = new Map(participants.map((club) => [String(club.id), club]));
+  const reps = competition.participantIds
+    .map((id) => byId.get(String(id))?.reputation)
+    .filter((value): value is number => typeof value === "number");
+  if (reps.length > 0) {
+    return Math.round(reps.reduce((sum, value) => sum + value, 0) / reps.length);
+  }
+  const tier = competition.tier ?? 2;
+  return Math.max(2_000, 10_000 - (tier - 1) * 2_000);
+}
+
 function competitionViews(campaign: FootballCampaign): CompetitionView[] {
   return campaign.universe.competitions.map((competition) => ({
     id: competition.id,
     name: competition.name,
     kind: competition.format.kind,
+    reputation: competitionReputation(competition, campaign.universe.participants),
     ...(competition.tier === undefined ? {} : { tier: competition.tier }),
   }));
 }
@@ -521,6 +538,7 @@ function seasonViewFromEndedPayload(
         id: competition.id,
         name: competition.name,
         kind: competition.format.kind,
+        reputation: competitionReputation(competition, hydrated.universe.participants),
         ...(competition.tier === undefined ? {} : { tier: competition.tier }),
       })),
       standings,

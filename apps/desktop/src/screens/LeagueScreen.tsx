@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ClubColorChips } from "../components/ClubCrest";
 import { ClubNameCell } from "../components/ClubNameCell";
+import { ReputationStars } from "../components/ReputationStars";
 import { Select } from "../components/Select";
 import { useLocale } from "../i18n/LocaleProvider";
 import { clubDivisionById } from "../league/clubDivision";
@@ -241,94 +242,122 @@ export function LeagueScreen({
     >
       {activeCompetition && identity ? (
         <header className="league-hero">
-          <div className="league-hero-main">
-            <span
-              className="club-crest club-crest--lg league-hero-mark"
-              role="img"
-              aria-label={activeCompetition.name}
-              dangerouslySetInnerHTML={{ __html: identity.crestMarkup }}
-            />
-            <div className="league-hero-meta">
-              <p className="league-hero-eyebrow muted">
-                {competitionEyebrow(activeCompetition, t)}
-              </p>
-              <h2 className="league-hero-name">{activeCompetition.name}</h2>
-              <div className="league-hero-extras">
-                <ClubColorChips
-                  primary={identity.primary}
-                  secondary={identity.secondary}
-                  accent={identity.accent}
-                />
+          <div className="league-hero-top">
+            <div className="league-hero-main">
+              <span
+                className="club-crest club-crest--lg league-hero-mark"
+                role="img"
+                aria-label={activeCompetition.name}
+                dangerouslySetInnerHTML={{ __html: identity.crestMarkup }}
+              />
+              <div className="league-hero-meta">
+                <p className="league-hero-eyebrow muted">
+                  {competitionEyebrow(activeCompetition, t)}
+                </p>
+                <h2 className="league-hero-name">{activeCompetition.name}</h2>
+                <ReputationStars reputation={activeCompetition.reputation} />
+                <div className="league-hero-extras">
+                  <ClubColorChips
+                    primary={identity.primary}
+                    secondary={identity.secondary}
+                    accent={identity.accent}
+                  />
+                </div>
               </div>
             </div>
           </div>
-          {season.competitions.length > 1 ? (
-            <div className="competition-picker league-hero-picker">
-              <span className="league-hero-picker-label muted">
-                {t("desktop.league.competition")}
-              </span>
-              <div className="league-competition-switcher">
-                <div
-                  className="league-competition-step"
-                  role="group"
-                  aria-label={t("desktop.league.competition")}
+          <div className="league-hero-bottom">
+            <div
+              className="sub-nav hero-sub-nav league-sub-nav"
+              role="tablist"
+              aria-label={t("desktop.league.title")}
+            >
+              {subKeys.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="tab"
+                  role="tab"
+                  aria-selected={sub === item.id}
+                  onClick={() => selectSub(item.id)}
                 >
-                  <button
-                    type="button"
-                    className="league-competition-step-btn"
-                    disabled={competitionIndex <= 0}
-                    onClick={() => stepCompetition(-1)}
-                    title={t("desktop.league.prevCompetition")}
-                    aria-label={t("desktop.league.prevCompetition")}
-                  >
-                    ▲
-                  </button>
-                  <button
-                    type="button"
-                    className="league-competition-step-btn"
-                    disabled={
-                      competitionIndex < 0 || competitionIndex >= season.competitions.length - 1
-                    }
-                    onClick={() => stepCompetition(1)}
-                    title={t("desktop.league.nextCompetition")}
-                    aria-label={t("desktop.league.nextCompetition")}
-                  >
-                    ▼
-                  </button>
-                </div>
-                <Select
-                  id="league-competition"
-                  className="league-competition-select"
-                  value={activeCompetition.id}
-                  onChange={onSelectCompetition}
-                  aria-label={t("desktop.league.competition")}
-                  options={season.competitions.map((competition) => ({
-                    value: competition.id,
-                    label: competition.name,
-                  }))}
-                />
-              </div>
+                  {t(item.key)}
+                </button>
+              ))}
             </div>
-          ) : null}
+            {season.competitions.length > 1 ? (
+              <div className="competition-picker league-hero-picker">
+                <span className="league-hero-picker-label muted">
+                  {t("desktop.league.competition")}
+                </span>
+                <div className="league-competition-switcher">
+                  <div
+                    className="league-competition-step"
+                    role="group"
+                    aria-label={t("desktop.league.competition")}
+                  >
+                    <button
+                      type="button"
+                      className="league-competition-step-btn"
+                      disabled={competitionIndex <= 0}
+                      onClick={() => stepCompetition(-1)}
+                      title={t("desktop.league.prevCompetition")}
+                      aria-label={t("desktop.league.prevCompetition")}
+                    >
+                      ▲
+                    </button>
+                    <button
+                      type="button"
+                      className="league-competition-step-btn"
+                      disabled={
+                        competitionIndex < 0 || competitionIndex >= season.competitions.length - 1
+                      }
+                      onClick={() => stepCompetition(1)}
+                      title={t("desktop.league.nextCompetition")}
+                      aria-label={t("desktop.league.nextCompetition")}
+                    >
+                      ▼
+                    </button>
+                  </div>
+                  <Select
+                    id="league-competition"
+                    className="league-competition-select"
+                    value={activeCompetition.id}
+                    onChange={onSelectCompetition}
+                    aria-label={t("desktop.league.competition")}
+                    options={season.competitions.map((competition) => ({
+                      value: competition.id,
+                      label: competition.name,
+                    }))}
+                  />
+                </div>
+              </div>
+            ) : null}
+          </div>
         </header>
       ) : (
-        <h2 className="screen-title">{t("desktop.league.title")}</h2>
-      )}
-
-      <div className="sub-nav league-sub-nav" role="tablist" aria-label="League views">
-        {subKeys.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className="tab"
-            role="tab"
-            aria-selected={sub === item.id}
-            onClick={() => selectSub(item.id)}
+        <>
+          <h2 className="screen-title">{t("desktop.league.title")}</h2>
+          <div
+            className="sub-nav league-sub-nav"
+            role="tablist"
+            aria-label={t("desktop.league.title")}
           >
-            {t(item.key)}
-          </button>
-        ))}
-      </div>
+            {subKeys.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="tab"
+                role="tab"
+                aria-selected={sub === item.id}
+                onClick={() => selectSub(item.id)}
+              >
+                {t(item.key)}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
 
       <div className="view-body" key={`${sub}-${activeCompetition?.id ?? "all"}`}>
         {sub === "table" && showTable ? (

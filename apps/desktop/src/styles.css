@@ -977,17 +977,39 @@ button.match-side.club-name-cell--link:focus-visible {
 
 .league-hero,
 .club-hero {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3) var(--space-4);
-  align-items: end;
-  justify-content: space-between;
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-content: space-between;
   margin-bottom: var(--space-3);
   padding: var(--space-4);
-  /* Match the previous club hero (lg crest + kit row). */
-  min-height: 8.25rem;
+  /* Shared height: crest + title/stars/kits + tabs/combo row. */
+  min-height: 13.5rem;
   box-sizing: border-box;
   border-radius: var(--radius-md);
+}
+
+.hero-help-btn {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 2;
+}
+
+.league-hero-top,
+.club-hero-top {
+  min-width: 0;
+}
+
+.league-hero-bottom,
+.club-hero-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  min-width: 0;
 }
 
 .league-hero {
@@ -1003,13 +1025,16 @@ button.match-side.club-name-cell--link:focus-visible {
 
 .league-hero-main {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-3);
   min-width: 0;
 }
 
-.league-hero-mark {
+.league-hero-mark,
+.club-hero-main > .club-crest {
   flex-shrink: 0;
+  /* Align crest with the title row under the eyebrow. */
+  margin-top: calc(0.75rem * 1.25 + 0.35rem);
 }
 
 .league-hero-meta {
@@ -1042,6 +1067,33 @@ button.match-side.club-name-cell--link:focus-visible {
   align-items: center;
   gap: var(--space-3);
   min-height: 2.25rem;
+}
+
+.league-hero-meta,
+.club-hero-meta {
+  /* Eyebrow + title + reputation row + extras — same stack on both heroes. */
+  grid-template-rows: auto auto 1.2rem auto;
+}
+
+.league-hero-meta .reputation-stars,
+.club-hero-meta .reputation-stars {
+  grid-row: 3;
+  align-self: center;
+}
+
+.league-hero-meta .league-hero-extras,
+.club-hero-meta .club-hero-extras {
+  grid-row: 4;
+}
+
+.sub-nav.hero-sub-nav {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 0;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-self: end;
 }
 
 .league-hero-picker {
@@ -1146,7 +1198,7 @@ button.match-side.club-name-cell--link:focus-visible {
   background: color-mix(in oklab, var(--league-accent) 14%, transparent);
 }
 
-.league-sub-nav {
+.league-sub-nav:not(.hero-sub-nav) {
   margin-bottom: var(--space-3);
 }
 
@@ -2474,7 +2526,7 @@ button.club-name-cell--link:focus-visible {
 
 .club-hero-main {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-3);
   min-width: 0;
 }
@@ -2500,10 +2552,6 @@ button.club-name-cell--link:focus-visible {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   line-height: 1.05;
-}
-
-.club-hero-meta .reputation-stars {
-  margin-top: 0.1rem;
 }
 
 .club-hero-picker {
@@ -2608,7 +2656,7 @@ button.club-name-cell--link:focus-visible {
   background: color-mix(in oklab, var(--club-accent) 14%, transparent);
 }
 
-.club-sub-nav {
+.club-sub-nav:not(.hero-sub-nav) {
   margin-bottom: var(--space-3);
 }
 
