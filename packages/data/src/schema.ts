@@ -103,6 +103,8 @@ export interface DataPackCompetitionV1 {
   promotionSlots?: number;
   /** Clubs relegated from this competition into the lower tier (roundRobin only). */
   relegationSlots?: number;
+  /** Optional competition logo/crest asset. */
+  logo?: DataPackCrestAsset;
 }
 
 export interface DataPackV1 {

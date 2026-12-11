@@ -60,3 +60,21 @@ export interface ClubIdentityInput {
   id: string;
   name: string;
 }
+
+/** Competition identity input for generating/resolving competition graphics. */
+export interface CompetitionIdentityInput {
+  id: string;
+  name: string;
+}
+
+/** Competition graphics including logo/crest. */
+export interface CompetitionGraphics {
+  competitionId: string;
+  logo: CrestAsset;
+}
+
+/** Partial pack override used by datapacks and resolvers. */
+export interface CompetitionGraphicsOverride {
+  competitionId: string;
+  logo?: CrestAsset;
+}

@@ -15,7 +15,12 @@ export {
   isKitStyle,
   kitGraphicsFromSpec,
 } from "./kits.js";
-export { resolveClubGraphics, resolveClubGraphicsMap } from "./resolve.js";
+export {
+  resolveClubGraphics,
+  resolveClubGraphicsMap,
+  resolveCompetitionGraphics,
+  resolveCompetitionGraphicsMap,
+} from "./resolve.js";
 export { hashSeed, seededInt, seededUnit } from "./seed.js";
 export type {
   ClubColors,
@@ -24,6 +29,9 @@ export type {
   ClubIdentityInput,
   ClubKitGraphics,
   ClubKitSpec,
+  CompetitionGraphics,
+  CompetitionGraphicsOverride,
+  CompetitionIdentityInput,
   CrestAsset,
   ImageAsset,
   KitStyle,

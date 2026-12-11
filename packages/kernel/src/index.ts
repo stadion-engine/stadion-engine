@@ -15,6 +15,7 @@ export type {
   Competition,
   CompetitionFormat,
   Contract,
+  CrestAsset,
   Finances,
   Fixture,
   MatchOutcome,

@@ -15,6 +15,10 @@ import type {
   ClubGraphicsOverride,
   ClubIdentityInput,
   ClubKitSpec,
+  CompetitionGraphics,
+  CompetitionGraphicsOverride,
+  CompetitionIdentityInput,
+  CrestAsset,
 } from "./types.js";
 
 function mergeColors(base: ClubColors, override?: Partial<ClubColors>): ClubColors {
@@ -100,6 +104,52 @@ export function resolveClubGraphicsMap(
   const out: Record<string, ClubGraphics> = {};
   for (const team of teams) {
     out[team.id] = resolveClubGraphics(team, byId.get(team.id) ?? null);
+  }
+  return out;
+}
+
+/**
+ * Resolve competition graphics: pack override wins field-by-field; missing fields use generators.
+ */
+export function resolveCompetitionGraphics(
+  competition: CompetitionIdentityInput,
+  override?: CompetitionGraphicsOverride | null,
+): CompetitionGraphics {
+  const seed = hashSeed(competition.id, competition.name);
+
+  const logoOverride = override?.logo;
+  let logo: CrestAsset;
+
+  if (logoOverride?.kind === "svg" && logoOverride.markup) {
+    logo = logoOverride;
+  } else if (logoOverride?.kind === "image" && logoOverride.src) {
+    logo = logoOverride;
+  } else {
+    logo = {
+      kind: "svg" as const,
+      markup: generateCrestSvg(seed, competition.name, {
+        primary: "#333333",
+        secondary: "#FFFFFF",
+        accent: "#FFD700",
+      }).markup,
+    };
+  }
+
+  return {
+    competitionId: competition.id,
+    logo,
+  };
+}
+
+/** Build a lookup map for many competitions, applying overrides by competitionId. */
+export function resolveCompetitionGraphicsMap(
+  competitions: readonly CompetitionIdentityInput[],
+  overrides?: readonly CompetitionGraphicsOverride[] | null,
+): Record<string, CompetitionGraphics> {
+  const byId = new Map((overrides ?? []).map((entry) => [entry.competitionId, entry]));
+  const out: Record<string, CompetitionGraphics> = {};
+  for (const competition of competitions) {
+    out[competition.id] = resolveCompetitionGraphics(competition, byId.get(competition.id) ?? null);
   }
   return out;
 }

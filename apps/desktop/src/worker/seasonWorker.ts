@@ -43,6 +43,7 @@ import { sortStandings, type StandingRow } from "@stadion-engine/kernel";
 import type {
   ClubGraphicsView,
   ClubView,
+  CompetitionCrestView,
   CompetitionView,
   MarketEventView,
   SeasonView,
@@ -162,14 +163,23 @@ function competitionReputation(
 }
 
 function competitionViews(campaign: FootballCampaign): CompetitionView[] {
-  return campaign.universe.competitions.map((competition) => ({
-    id: competition.id,
-    name: competition.name,
-    kind: competition.format.kind,
-    reputation: competitionReputation(competition, campaign.universe.participants),
-    participantIds: competition.participantIds.map(String),
-    ...(competition.tier === undefined ? {} : { tier: competition.tier }),
-  }));
+  return campaign.universe.competitions.map((competition) => {
+    const logo: CompetitionCrestView | undefined = competition.logo
+      ? competition.logo.kind === "svg"
+        ? { kind: "svg", markup: competition.logo.markup }
+        : { kind: "image", src: competition.logo.src }
+      : undefined;
+
+    return {
+      id: competition.id,
+      name: competition.name,
+      kind: competition.format.kind,
+      reputation: competitionReputation(competition, campaign.universe.participants),
+      participantIds: competition.participantIds.map(String),
+      ...(competition.tier === undefined ? {} : { tier: competition.tier }),
+      ...(logo === undefined ? {} : { logo }),
+    };
+  });
 }
 
 function lastPlayedRound(fixtures: FootballCampaign["fixtures"]): number {
@@ -535,14 +545,23 @@ function seasonViewFromEndedPayload(
       seed,
       teams,
       seasonYear: year,
-      competitions: hydrated.universe.competitions.map((competition) => ({
-        id: competition.id,
-        name: competition.name,
-        kind: competition.format.kind,
-        reputation: competitionReputation(competition, hydrated.universe.participants),
-        participantIds: competition.participantIds.map(String),
-        ...(competition.tier === undefined ? {} : { tier: competition.tier }),
-      })),
+      competitions: hydrated.universe.competitions.map((competition) => {
+        const logo: CompetitionCrestView | undefined = competition.logo
+          ? competition.logo.kind === "svg"
+            ? { kind: "svg", markup: competition.logo.markup }
+            : { kind: "image", src: competition.logo.src }
+          : undefined;
+
+        return {
+          id: competition.id,
+          name: competition.name,
+          kind: competition.format.kind,
+          reputation: competitionReputation(competition, hydrated.universe.participants),
+          participantIds: competition.participantIds.map(String),
+          ...(competition.tier === undefined ? {} : { tier: competition.tier }),
+          ...(logo === undefined ? {} : { logo }),
+        };
+      }),
       standings,
       standingsByCompetitionId,
       clubs,

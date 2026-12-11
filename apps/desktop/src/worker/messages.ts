@@ -104,6 +104,9 @@ export interface StartNextSeasonRequest {
   type: "startNextSeason";
 }
 
+/** Crest rendered as inline SVG or an image URL / data URL from the pack. */
+export type CompetitionCrestView = { kind: "svg"; markup: string } | { kind: "image"; src: string };
+
 export interface CompetitionView {
   id: string;
   name: string;
@@ -113,6 +116,8 @@ export interface CompetitionView {
   reputation: number;
   /** Clubs entered in this competition (includes cup byes with no fixtures yet). */
   participantIds: string[];
+  /** Optional competition logo/crest. */
+  logo?: CompetitionCrestView;
 }
 
 export interface LineupPlayerView {

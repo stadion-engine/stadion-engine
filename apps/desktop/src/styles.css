@@ -684,7 +684,7 @@ select {
 
 .select-panel--portal {
   position: fixed;
-  z-index: 60;
+  z-index: 100;
   /* Inline top/left only — avoid unset/auto which paints at the viewport origin. */
   top: 0;
   left: 0;
@@ -2685,10 +2685,18 @@ button.match-side.club-name-cell--link:focus-visible {
   margin: 0 0 var(--space-3);
 }
 
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: calc(100vh - 280px);
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
+  min-width: 720px;
 }
 
 .table th,

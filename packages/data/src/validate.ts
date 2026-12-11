@@ -545,6 +545,8 @@ export function parseCompetitions(raw: unknown): {
       if (parsed !== null) relegationSlots = Math.floor(parsed);
     }
 
+    const logo = parseCrest(obj.logo, `${path}.logo`, errors);
+
     if (format === "knockout" && (promotionSlots !== undefined || relegationSlots !== undefined)) {
       errors.push(
         issue(
@@ -565,6 +567,7 @@ export function parseCompetitions(raw: unknown): {
       ...(tier === undefined ? {} : { tier }),
       ...(promotionSlots === undefined ? {} : { promotionSlots }),
       ...(relegationSlots === undefined ? {} : { relegationSlots }),
+      ...(logo === undefined ? {} : { logo }),
     });
   });
 
@@ -686,6 +689,31 @@ export function validateDataPack(pack: DataPackV1): ValidateDataPackResult {
           `Graphics entry references unknown team "${entry.teamId}"`,
         ),
       );
+    }
+  }
+
+  // Validate competition logos
+  for (const competition of pack.competitions) {
+    if (competition.logo) {
+      // Logo is already validated during parsing; here we just ensure it's a valid crest asset
+      if (competition.logo.kind === "svg" && !competition.logo.markup) {
+        errors.push(
+          issue(
+            `competitions.${competition.id}.logo`,
+            "invalid_svg_logo",
+            `Competition ${competition.id} has an SVG logo without markup`,
+          ),
+        );
+      }
+      if (competition.logo.kind === "image" && !competition.logo.src && !competition.logo.path) {
+        errors.push(
+          issue(
+            `competitions.${competition.id}.logo`,
+            "invalid_image_logo",
+            `Competition ${competition.id} has an image logo without src or path`,
+          ),
+        );
+      }
     }
   }
 
