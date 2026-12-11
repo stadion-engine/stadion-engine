@@ -1,5 +1,22 @@
 # @stadion-engine/football
 
+## 0.7.0
+
+### Minor Changes
+
+- [#59](https://github.com/stadion-engine/stadion-engine/pull/59) [`9a84643`](https://github.com/stadion-engine/stadion-engine/commit/9a84643e696c68967784a60ffffb66db23ced0238bc0968cbd50f03d63690224) Thanks [@adrianoanschau](https://github.com/adrianoanschau)! - Add multi-competition seasons, tactics board, and match-day career UX:
+
+  - Multi-league tiered seasons with promotion/relegation slots and conflict-free knockout cup calendars across kernel, data packs, football, and CLI.
+  - Football formations, persistent lineup/bench/tactics axes, pitch shaping, match modifiers, preparation bonus, and club finance cash ledger.
+  - Desktop tactics board with drag-and-drop pitch slots and role dialogs, match-day prep & opponent scout modal/tabs, club finances & reputation stars, per-competition calendars (including projected cup phases and bye clubs), unified club-tinted heroes, tabbed transfer market, and navigation history.
+
+### Patch Changes
+
+- Updated dependencies [[`9a84643`](https://github.com/stadion-engine/stadion-engine/commit/9a84643e696c68967784a60ffffb66db23ced0238bc0968cbd50f03d63690224)]:
+  - @stadion-engine/kernel@0.7.0
+  - @stadion-engine/data@0.7.0
+  - @stadion-engine/persist@0.7.0
+
 ## 0.6.1
 
 ### Patch Changes
