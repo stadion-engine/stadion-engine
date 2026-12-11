@@ -363,49 +363,51 @@ export function LeagueScreen({
         {sub === "table" && showTable ? (
           <>
             <p className="meta">{t("desktop.seasonMeta", seasonMetaParams(season))}</p>
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>{t("desktop.table.club")}</th>
-                  <th>{t("desktop.table.p")}</th>
-                  <th>{t("desktop.table.w")}</th>
-                  <th>{t("desktop.table.d")}</th>
-                  <th>{t("desktop.table.l")}</th>
-                  <th>{t("desktop.table.gf")}</th>
-                  <th>{t("desktop.table.ga")}</th>
-                  <th>{t("desktop.table.gd")}</th>
-                  <th>{t("desktop.table.pts")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {tableRows.map((row, index) => {
-                  const gd = row.scoreFor - row.scoreAgainst;
-                  const club = season.clubs.find((item) => item.id === row.participantId);
-                  return (
-                    <tr key={row.participantId}>
-                      <td>{index + 1}</td>
-                      <td>
-                        <ClubNameCell
-                          name={row.name}
-                          crest={club?.graphics.crest}
-                          clubId={row.participantId}
-                          onOpenClub={onOpenClub}
-                        />
-                      </td>
-                      <td>{row.played}</td>
-                      <td>{row.won}</td>
-                      <td>{row.drawn}</td>
-                      <td>{row.lost}</td>
-                      <td>{row.scoreFor}</td>
-                      <td>{row.scoreAgainst}</td>
-                      <td>{gd}</td>
-                      <td className="pts">{row.points}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>{t("desktop.table.club")}</th>
+                    <th>{t("desktop.table.p")}</th>
+                    <th>{t("desktop.table.w")}</th>
+                    <th>{t("desktop.table.d")}</th>
+                    <th>{t("desktop.table.l")}</th>
+                    <th>{t("desktop.table.gf")}</th>
+                    <th>{t("desktop.table.ga")}</th>
+                    <th>{t("desktop.table.gd")}</th>
+                    <th>{t("desktop.table.pts")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tableRows.map((row, index) => {
+                    const gd = row.scoreFor - row.scoreAgainst;
+                    const club = season.clubs.find((item) => item.id === row.participantId);
+                    return (
+                      <tr key={row.participantId}>
+                        <td>{index + 1}</td>
+                        <td>
+                          <ClubNameCell
+                            name={row.name}
+                            crest={club?.graphics.crest}
+                            clubId={row.participantId}
+                            onOpenClub={onOpenClub}
+                          />
+                        </td>
+                        <td>{row.played}</td>
+                        <td>{row.won}</td>
+                        <td>{row.drawn}</td>
+                        <td>{row.lost}</td>
+                        <td>{row.scoreFor}</td>
+                        <td>{row.scoreAgainst}</td>
+                        <td>{gd}</td>
+                        <td className="pts">{row.points}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </>
         ) : null}
 

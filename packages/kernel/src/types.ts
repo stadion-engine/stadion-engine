@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { AthleteId, CompetitionId, FixtureId, ParticipantId } from "./ids.js";
 
+/** Generic crest/logo asset (sport-agnostic). */
+export type CrestAsset =
+  | { readonly kind: "svg"; readonly markup: string }
+  | { readonly kind: "image"; readonly src: string };
+
 /**
  * Employment terms binding an athlete to a participant.
  * Currency units are abstract integers (e.g. minor currency units).
@@ -91,6 +96,8 @@ export interface Competition {
   promotionSlots?: number;
   /** Clubs relegated from this competition into the lower tier. */
   relegationSlots?: number;
+  /** Optional competition logo/crest asset. */
+  logo?: CrestAsset;
 }
 
 /**

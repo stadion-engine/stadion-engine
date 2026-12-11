@@ -56,6 +56,10 @@ describe("data pack v1", () => {
 
   it("loads from a browser-style file map with a shared root folder", () => {
     const logoBytes = new Uint8Array(readFileSync(join(sampleDir, "logos/north-fc.png")));
+    const leagueLogoBytes = new Uint8Array(
+      readFileSync(join(sampleDir, "logos/sample-league.svg")),
+    );
+    const cupLogoBytes = new Uint8Array(readFileSync(join(sampleDir, "logos/sample-cup.svg")));
     const map = new Map<string, string>([
       ["sample-fictional/manifest.json", readFileSync(join(sampleDir, "manifest.json"), "utf8")],
       ["sample-fictional/teams.csv", readFileSync(join(sampleDir, "teams.csv"), "utf8")],
@@ -66,6 +70,11 @@ describe("data pack v1", () => {
       ],
       ["sample-fictional/graphics.json", readFileSync(join(sampleDir, "graphics.json"), "utf8")],
       ["sample-fictional/logos/north-fc.png", bytesToDataUrl(logoBytes, "image/png")],
+      [
+        "sample-fictional/logos/sample-league.svg",
+        bytesToDataUrl(leagueLogoBytes, "image/svg+xml"),
+      ],
+      ["sample-fictional/logos/sample-cup.svg", bytesToDataUrl(cupLogoBytes, "image/svg+xml")],
     ]);
     const result = loadDataPackFromFileMap(map);
     expect(result.ok).toBe(true);
@@ -76,6 +85,11 @@ describe("data pack v1", () => {
     expect(result.pack.teams).toHaveLength(4);
     expect(result.pack.graphics?.[0]?.colors?.primary).toBe("#0B3D91");
     expect(result.pack.graphics?.[0]?.crest?.kind).toBe("image");
+    // Verify competition logos are loaded
+    expect(result.pack.competitions[0]?.logo).toBeDefined();
+    expect(result.pack.competitions[0]?.logo?.kind).toBe("svg");
+    expect(result.pack.competitions[2]?.logo).toBeDefined();
+    expect(result.pack.competitions[2]?.logo?.kind).toBe("svg");
   });
 
   it("warns on graphics for unknown teams and rejects bad hex", () => {

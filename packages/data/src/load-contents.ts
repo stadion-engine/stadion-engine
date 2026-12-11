@@ -9,6 +9,7 @@ import {
 import { parseCsv } from "./csv.js";
 import type {
   DataPackCrestAsset,
+  DataPackCompetitionV1,
   DataPackGraphicsEntry,
   ValidateDataPackResult,
   ValidationIssue,
@@ -103,6 +104,112 @@ function resolveGraphicsRefs(
   });
 }
 
+function resolveCompetitionLogoFile(
+  relativePath: string,
+  competitionId: string,
+  readRelative: (relativePath: string) => string | undefined,
+  errors: ValidationIssue[],
+): DataPackCrestAsset | undefined {
+  const relative = normalizePath(relativePath);
+  const content = readRelative(relative);
+  if (content === undefined) {
+    errors.push(
+      issue(
+        `competitions.${competitionId}.logo.path`,
+        "missing_file",
+        `Competition logo file not found: ${relativePath}`,
+      ),
+    );
+    return undefined;
+  }
+
+  // Check if it's an SVG data URL first
+  if (looksLikeDataUrl(content)) {
+    // Extract MIME type from data URL to determine if it's SVG
+    const dataUrlMatch = content.match(/^data:([^;]+);/);
+    const mimeType = dataUrlMatch ? dataUrlMatch[1] : null;
+    if (mimeType === "image/svg+xml") {
+      // For SVG data URLs, extract the SVG markup
+      const base64Index = content.indexOf(",");
+      if (base64Index !== -1) {
+        const base64 = content.slice(base64Index + 1);
+        try {
+          const decoded = atob(base64);
+          return { kind: "svg", markup: decoded };
+        } catch {
+          // If decoding fails, fall through to image handling
+        }
+      }
+    }
+    // For non-SVG data URLs (PNG, JPEG, etc.), treat as image
+    return { kind: "image", src: content, path: relativePath };
+  }
+
+  if (isImageAssetPath(relative)) {
+    errors.push(
+      issue(
+        `competitions.${competitionId}.logo.path`,
+        "unresolved_image",
+        `Image logo "${relativePath}" was not loaded as a data URL (binary read missing)`,
+      ),
+    );
+    return undefined;
+  }
+
+  if (isSvgAssetPath(relative) || looksLikeSvgMarkup(content)) {
+    return { kind: "svg", markup: content };
+  }
+
+  const mime = mimeForAssetPath(relative);
+  if (mime?.startsWith("image/") && looksLikeDataUrl(content)) {
+    return { kind: "image", src: content, path: relativePath };
+  }
+
+  errors.push(
+    issue(
+      `competitions.${competitionId}.logo.path`,
+      "unsupported_logo_file",
+      `Unsupported logo file "${relativePath}" (use .svg or .png/.jpg/.webp/.gif)`,
+    ),
+  );
+  return undefined;
+}
+
+function resolveCompetitionLogos(
+  competitions: DataPackCompetitionV1[],
+  readRelative: (relativePath: string) => string | undefined,
+  errors: ValidationIssue[],
+): DataPackCompetitionV1[] {
+  return competitions.map((competition) => {
+    if (!competition.logo) return competition;
+
+    if (competition.logo.kind === "svg") return competition;
+    if (competition.logo.kind === "image" && competition.logo.src) return competition;
+
+    if (competition.logo.kind === "image" && competition.logo.path) {
+      const resolved = resolveCompetitionLogoFile(
+        competition.logo.path,
+        competition.id,
+        readRelative,
+        errors,
+      );
+      return resolved ? { ...competition, logo: resolved } : competition;
+    }
+
+    if (competition.logo.kind === "ref") {
+      const resolved = resolveCompetitionLogoFile(
+        competition.logo.path,
+        competition.id,
+        readRelative,
+        errors,
+      );
+      return resolved ? { ...competition, logo: resolved } : competition;
+    }
+
+    return competition;
+  });
+}
+
 /** Validates a Data Pack from already-read text/JSON contents (browser-safe). */
 export function loadDataPackFromContents(input: {
   manifestRaw: unknown;
@@ -142,6 +249,16 @@ export function loadDataPackFromContents(input: {
     }
   }
 
+  // Resolve competition logo paths
+  let competitions = competitionsParsed.competitions;
+  if (competitions.length > 0) {
+    competitions = resolveCompetitionLogos(
+      competitions,
+      input.readRelative ?? (() => undefined),
+      errors,
+    );
+  }
+
   if (errors.length > 0) {
     return { ok: false, errors, warnings };
   }
@@ -150,7 +267,7 @@ export function loadDataPackFromContents(input: {
     manifest,
     teams: teamsParsed.teams,
     athletes: athletesParsed.athletes,
-    competitions: competitionsParsed.competitions,
+    competitions,
     ...(graphics === undefined ? {} : { graphics }),
   });
 }

@@ -7,7 +7,11 @@
     "tier": 1,
     "relegationSlots": 1,
     "teamIds": ["north-fc", "west-athletic"],
-    "tieBreakers": ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"]
+    "tieBreakers": ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"],
+    "logo": {
+      "kind": "ref",
+      "path": "logos/sample-league.svg"
+    }
   },
   {
     "id": "sample-league-2",
@@ -25,6 +29,10 @@
     "format": "knockout",
     "legs": 1,
     "teamIds": ["north-fc", "south-united", "east-rovers", "west-athletic"],
-    "tieBreakers": ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"]
+    "tieBreakers": ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"],
+    "logo": {
+      "kind": "ref",
+      "path": "logos/sample-cup.svg"
+    }
   }
 ]

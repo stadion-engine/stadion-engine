@@ -6,6 +6,7 @@ import {
   participantId,
   type Athlete,
   type Competition,
+  type CrestAsset,
   type Participant,
   type TieBreakCriterion,
 } from "@stadion-engine/kernel";
@@ -53,6 +54,7 @@ function competitionFromPack(source: DataPackCompetitionV1): Competition {
     ...(source.tier === undefined ? {} : { tier: source.tier }),
     ...(source.promotionSlots === undefined ? {} : { promotionSlots: source.promotionSlots }),
     ...(source.relegationSlots === undefined ? {} : { relegationSlots: source.relegationSlots }),
+    ...(source.logo === undefined ? {} : { logo: source.logo as CrestAsset }),
   };
 }
 
