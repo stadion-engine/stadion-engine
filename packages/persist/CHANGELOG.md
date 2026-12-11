@@ -1,5 +1,12 @@
 # @stadion-engine/persist
 
+## 0.7.0
+
+### Patch Changes
+
+- Updated dependencies [[`9a84643`](https://github.com/stadion-engine/stadion-engine/commit/9a84643e696c68967784a60ffffb66db23ced0238bc0968cbd50f03d63690224)]:
+  - @stadion-engine/kernel@0.7.0
+
 ## 0.6.1
 
 ### Patch Changes
