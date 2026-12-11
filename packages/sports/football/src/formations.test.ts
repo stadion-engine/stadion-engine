@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { athleteId } from "@stadion-engine/kernel";
 import { describe, expect, it } from "vitest";
 import { FOOTBALL_FORMATIONS, inferFormationId, remapLineupToFormation } from "./formations.js";
 import {
@@ -12,7 +13,7 @@ import { FOOTBALL_STRATEGY_PRESETS } from "./tactics.js";
 
 function fakeLineup(shape: readonly string[]): FootballLineupPlayer[] {
   return shape.map((position, index) => ({
-    athleteId: `p${index}`,
+    athleteId: athleteId(`p${index}`),
     position: position as FootballLineupPlayer["position"],
     attributes: {
       finishing: 10,

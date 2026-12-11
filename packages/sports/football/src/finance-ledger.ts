@@ -139,7 +139,6 @@ export function recordMatchdayRevenue(
     amount: options.amount,
     balanceAfter: options.home.finances.balance,
     label: `Matchday vs ${options.awayName}`,
-    counterpartyId: undefined,
   });
 }
 
