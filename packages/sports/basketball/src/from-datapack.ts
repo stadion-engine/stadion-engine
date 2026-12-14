@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import type { DataPack, DataPackTeamRow, DataPackAthleteRow, DataPackCompetition } from "@stadion-engine/data";
+import type { DataPack, DataPackTeamRow, DataPackAthleteRow } from "@stadion-engine/data";
 import {
   athleteId,
   competitionId,
