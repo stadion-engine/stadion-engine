@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import type { DataPack, DataPackCompetition, DataPackTeamRow, DataPackAthleteRow } from "@stadion-engine/data";
+import type {
+  DataPack,
+  DataPackCompetition,
+  DataPackTeamRow,
+  DataPackAthleteRow,
+} from "@stadion-engine/data";
 import {
   athleteId,
   competitionId,
@@ -48,7 +53,8 @@ function parseGroupStageConfig(raw: unknown): GroupStageConfig | undefined {
   const teamsPerGroup = Number(obj.teamsPerGroup ?? 0);
   const advancePerGroup = Number(obj.advancePerGroup ?? 0);
   const bestRunnersUp = Number(obj.bestRunnersUp ?? 0);
-  const format = (obj.format === "single_round_robin" ? "single_round_robin" : "round_robin") as "round_robin" | "single_round_robin";
+  const format = (obj.format === "single_round_robin" ? "single_round_robin" : "round_robin") as
+    "round_robin" | "single_round_robin";
 
   let points: GroupStageConfig["points"] | undefined;
   if (obj.points && typeof obj.points === "object" && obj.points !== null) {
@@ -66,8 +72,8 @@ function parseGroupStageConfig(raw: unknown): GroupStageConfig | undefined {
     groupCount,
     teamsPerGroup,
     advancePerGroup,
-    bestRunnersUp: Number(obj.bestRunnersUp ?? 0),
-    format: (obj.format === "single_round_robin" ? "single_round_robin" : "round_robin") as "round_robin" | "single_round_robin",
+    bestRunnersUp,
+    format,
   };
 
   if (points !== undefined) {
@@ -103,16 +109,24 @@ function parsePhaseConfig(raw: unknown): CompetitionPhaseConfig | undefined {
   const knockoutRounds = obj.knockoutRounds ? parseKnockoutRounds(obj.knockoutRounds) : undefined;
   const teamsQualify = Number(obj.teamsQualify ?? 0);
   const pointsCarryOver = Boolean(obj.pointsCarryOver ?? false);
-  const pointsMultiplier = obj.pointsMultiplier !== undefined ? Number(obj.pointsMultiplier) : undefined;
-  const participantTeamIds = Array.isArray(obj.participantTeamIds) ? obj.participantTeamIds.map(String) : undefined;
-  const tieBreakers = Array.isArray(obj.tieBreakers) ? obj.tieBreakers.map(String) : ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"];
+  const pointsMultiplier =
+    obj.pointsMultiplier !== undefined ? Number(obj.pointsMultiplier) : undefined;
+  const participantTeamIds = Array.isArray(obj.participantTeamIds)
+    ? obj.participantTeamIds.map(String)
+    : undefined;
+  const tieBreakers = Array.isArray(obj.tieBreakers)
+    ? obj.tieBreakers.map(String)
+    : ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"];
   const minTeams = obj.minTeams !== undefined ? Number(obj.minTeams) : undefined;
   if (!type || !name || order <= 0 || !format || teamsQualify <= 0) return undefined;
   const result: CompetitionPhaseConfig = {
-    type, name, order, format,
+    type,
+    name,
+    order,
+    format,
     teamsQualify,
     pointsCarryOver,
-    tieBreakers: ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"],
+    tieBreakers,
   };
   if (matchesPerTeam !== undefined) result.matchesPerTeam = matchesPerTeam;
   if (groupStage !== undefined) result.groupStage = groupStage;
@@ -133,12 +147,12 @@ function parseCalendarConfig(raw: unknown): CalendarConfig | undefined {
   let winterBreak: CalendarConfig["winterBreak"];
   if (obj.winterBreak && typeof obj.winterBreak === "object" && obj.winterBreak !== null) {
     const wb = obj.winterBreak as Record<string, unknown>;
-    const startMonth = Number((obj.winterBreak as Record<string, unknown>).startMonth ?? 1);
-    const endMonth = Number((obj.winterBreak as Record<string, unknown>).endMonth ?? 2);
+    const startMonth = Number(wb.startMonth ?? 1);
+    const endMonth = Number(wb.endMonth ?? 2);
     winterBreak = { startMonth, endMonth };
   }
   const phases = Array.isArray(obj.phases)
-    ? obj.phases.map((p, i) => parsePhaseConfig(p)).filter(Boolean) as CompetitionPhaseConfig[]
+    ? (obj.phases.map((p) => parsePhaseConfig(p)).filter(Boolean) as CompetitionPhaseConfig[])
     : [];
   const result: CalendarConfig = { type, startMonth, endMonth, phases };
   if (winterBreak !== undefined) {
@@ -168,16 +182,6 @@ function competitionFromPack(source: DataPackCompetition): Competition {
     format = { kind: "roundRobin", legs: source.legs };
   } else if (fmt === "pure_knockout" || fmt === "knockout") {
     format = { kind: "knockout", legs: source.legs };
-  } else if (fmt === "super_cup") {
-    format = { kind: "knockout", legs: source.legs };
-  } else if (fmt === "league_cup_hybrid") {
-    format = { kind: "roundRobin", legs: source.legs }; // Group stage then knockout
-  } else if (fmt === "league_split" || fmt === "apertura_clausura") {
-    format = { kind: "roundRobin", legs: source.legs };
-  } else if (fmt === "league_with_playoffs") {
-    format = { kind: "roundRobin", legs: source.legs };
-  } else if (fmt === "state_championship") {
-    format = { kind: "roundRobin", legs: source.legs };
   } else if (fmt === "super_cup") {
     format = { kind: "knockout", legs: source.legs };
   } else {
