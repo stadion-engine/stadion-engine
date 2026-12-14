@@ -9,8 +9,9 @@ import {
 import { parseCsv } from "./csv.js";
 import type {
   DataPackCrestAsset,
-  DataPackCompetitionV1,
+  DataPackCompetition,
   DataPackGraphicsEntry,
+  DataPack,
   ValidateDataPackResult,
   ValidationIssue,
 } from "./schema.js";
@@ -176,10 +177,10 @@ function resolveCompetitionLogoFile(
 }
 
 function resolveCompetitionLogos(
-  competitions: DataPackCompetitionV1[],
+  competitions: DataPackCompetition[],
   readRelative: (relativePath: string) => string | undefined,
   errors: ValidationIssue[],
-): DataPackCompetitionV1[] {
+): DataPackCompetition[] {
   return competitions.map((competition) => {
     if (!competition.logo) return competition;
 
@@ -263,13 +264,15 @@ export function loadDataPackFromContents(input: {
     return { ok: false, errors, warnings };
   }
 
-  return validateDataPack({
+  // Only schema version 2 is supported now
+  const pack: DataPack = {
     manifest,
     teams: teamsParsed.teams,
     athletes: athletesParsed.athletes,
     competitions,
     ...(graphics === undefined ? {} : { graphics }),
-  });
+  };
+  return validateDataPack(pack);
 }
 
 /**

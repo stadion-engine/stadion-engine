@@ -1,23 +1,69 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import {
-  DATA_PACK_SCHEMA_VERSION,
   type DataPackAthleteRow,
-  type DataPackCompetitionV1,
+  type DataPackCompetition,
   type DataPackCrestAsset,
   type DataPackGraphicsColors,
   type DataPackGraphicsEntry,
   type DataPackKitOverride,
-  type DataPackManifestV1,
+  type DataPackManifest,
   type DataPackTeamRow,
-  type DataPackV1,
+  type DataPack,
   type ValidateDataPackResult,
   type ValidationIssue,
+  type CompetitionFormat,
+  type CompetitionPhaseConfig,
+  type CompetitionPhaseType,
+  type PhaseMatchFormat,
+  type CalendarType,
+  type PromotionRelegationRule,
+  type ContinentalQualification,
+  type CalendarConfig,
+  type GroupStageConfig,
+  type KnockoutRoundConfig,
 } from "./schema.js";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ID_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
 const HEX_COLOR = /^#?[0-9A-Fa-f]{6}$/;
 const KIT_STYLES = new Set(["solid", "stripes", "hoops", "sash"]);
+
+const COMPETITION_FORMATS: CompetitionFormat[] = [
+  "league_round_robin",
+  "league_split",
+  "apertura_clausura",
+  "league_with_playoffs",
+  "group_knockout",
+  "pure_knockout",
+  "league_cup_hybrid",
+  "state_championship",
+  "super_cup",
+];
+
+const PHASE_TYPES: CompetitionPhaseType[] = [
+  "regular_season",
+  "championship_group",
+  "relegation_group",
+  "playoff_promotion",
+  "playoff_relegation",
+  "playoff_championship",
+  "group_stage",
+  "knockout",
+  "final_four",
+  "two_legged_final",
+  "single_match_final",
+];
+
+const PHASE_FORMATS: PhaseMatchFormat[] = ["round_robin", "groups", "knockout", "single_match"];
+
+const CALENDAR_TYPES: CalendarType[] = [
+  "european",
+  "calendar_year",
+  "apertura_clausura",
+  "split_season",
+];
+
+const PLAYOFF_FORMATS = ["two_legged", "single_match", "final_four"] as const;
 
 function issue(path: string, code: string, message: string): ValidationIssue {
   return { path, code, message };
@@ -35,7 +81,7 @@ function requireNumber(
   value: unknown,
   path: string,
   errors: ValidationIssue[],
-  options?: { min?: number },
+  options?: { min?: number; max?: number },
 ): number | null {
   const parsed = typeof value === "number" ? value : Number(value);
   if (!Number.isFinite(parsed)) {
@@ -48,11 +94,17 @@ function requireNumber(
     );
     return null;
   }
+  if (options?.max !== undefined && parsed > options.max) {
+    errors.push(
+      issue(path, "number_too_large", `Expected ${path} <= ${options.max}, got ${parsed}`),
+    );
+    return null;
+  }
   return parsed;
 }
 
 export function validateManifest(raw: unknown): {
-  manifest?: DataPackManifestV1;
+  manifest?: DataPackManifest;
   errors: ValidationIssue[];
 } {
   const errors: ValidationIssue[] = [];
@@ -65,12 +117,13 @@ export function validateManifest(raw: unknown): {
   const schemaVersion = requireNumber(obj.schemaVersion, "manifest.schemaVersion", errors, {
     min: 1,
   });
-  if (schemaVersion !== null && schemaVersion !== DATA_PACK_SCHEMA_VERSION) {
+  // Support both schema version 1 and 2 for backward compatibility
+  if (schemaVersion !== null && schemaVersion !== 1 && schemaVersion !== 2) {
     errors.push(
       issue(
         "manifest.schemaVersion",
         "unsupported_schema",
-        `Unsupported schemaVersion ${schemaVersion}; expected ${DATA_PACK_SCHEMA_VERSION}`,
+        `Unsupported schemaVersion ${schemaVersion}; expected 1 or 2`,
       ),
     );
   }
@@ -115,20 +168,21 @@ export function validateManifest(raw: unknown): {
     return { errors };
   }
 
-  const files: DataPackManifestV1["files"] = { teams, athletes, competitions };
+  const files: DataPackManifest["files"] = { teams, athletes, competitions };
   const graphicsPath = filesObj.graphics;
   if (typeof graphicsPath === "string" && graphicsPath.trim()) {
     files.graphics = graphicsPath.trim();
   }
 
-  const manifest: DataPackManifestV1 = {
-    schemaVersion: DATA_PACK_SCHEMA_VERSION,
+  const manifest: DataPackManifest = {
+    schemaVersion: schemaVersion === 2 ? 2 : 1,
     id,
     name,
     sport,
     license,
     author,
     files,
+    competitionSchemaVersion: schemaVersion === 2 ? 2 : 1,
   };
   if (typeof obj.description === "string" && obj.description.trim()) {
     manifest.description = obj.description.trim();
@@ -226,6 +280,320 @@ function parseCrest(
     );
   }
   return undefined;
+}
+
+function parseGroupStageConfig(
+  raw: unknown,
+  path: string,
+  errors: ValidationIssue[],
+): GroupStageConfig | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (!raw || typeof raw !== "object") {
+    errors.push(issue(path, "invalid_object", `${path} must be an object`));
+    return undefined;
+  }
+  const obj = raw as Record<string, unknown>;
+  const groupCount = requireNumber(obj.groupCount, `${path}.groupCount`, errors, { min: 1 });
+  const teamsPerGroup = requireNumber(obj.teamsPerGroup, `${path}.teamsPerGroup`, errors, {
+    min: 2,
+  });
+  const advancePerGroup = requireNumber(obj.advancePerGroup, `${path}.advancePerGroup`, errors, {
+    min: 1,
+  });
+  const bestRunnersUp =
+    obj.bestRunnersUp !== undefined
+      ? (requireNumber(obj.bestRunnersUp, `${path}.bestRunnersUp`, errors, { min: 0 }) ?? 0)
+      : 0;
+  const format = requireString(obj.format, `${path}.format`, errors);
+  if (format && !["round_robin", "single_round_robin"].includes(format)) {
+    errors.push(
+      issue(
+        `${path}.format`,
+        "invalid_group_format",
+        `Group format must be "round_robin" or "single_round_robin"`,
+      ),
+    );
+    return undefined;
+  }
+  let points: GroupStageConfig["points"] | undefined;
+  if (obj.points !== undefined && obj.points !== null) {
+    if (typeof obj.points !== "object") {
+      errors.push(issue(`${path}.points`, "invalid_object", `${path}.points must be an object`));
+    } else {
+      const p = obj.points as Record<string, unknown>;
+      const win = requireNumber(p.win, `${path}.points.win`, errors, { min: 0 });
+      const draw = requireNumber(p.draw, `${path}.points.draw`, errors, { min: 0 });
+      const loss = requireNumber(p.loss, `${path}.points.loss`, errors, { min: 0 });
+      if (win !== null && draw !== null && loss !== null) {
+        points = { win, draw, loss };
+      }
+    }
+  }
+  if (groupCount === null || teamsPerGroup === null || advancePerGroup === null || !format)
+    return undefined;
+  const result: GroupStageConfig = {
+    groupCount,
+    teamsPerGroup,
+    advancePerGroup,
+    bestRunnersUp,
+    format: format as "round_robin" | "single_round_robin",
+  };
+  if (points !== undefined) result.points = points;
+  return result;
+}
+
+function parseKnockoutRoundConfig(
+  raw: unknown,
+  path: string,
+  errors: ValidationIssue[],
+): KnockoutRoundConfig | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (!raw || typeof raw !== "object") {
+    errors.push(issue(path, "invalid_object", `${path} must be an object`));
+    return undefined;
+  }
+  const obj = raw as Record<string, unknown>;
+  const round = requireString(obj.round, `${path}.round`, errors);
+  const teams = requireNumber(obj.teams, `${path}.teams`, errors, { min: 2 });
+  const twoLegged = typeof obj.twoLegged === "boolean" ? obj.twoLegged : false;
+  const awayGoals = typeof obj.awayGoals === "boolean" ? obj.awayGoals : undefined;
+  const extraTime = typeof obj.extraTime === "boolean" ? obj.extraTime : undefined;
+  let qualifiedFrom: string[] | undefined;
+  if (Array.isArray(obj.qualifiedFrom)) {
+    qualifiedFrom = obj.qualifiedFrom.map(String);
+  }
+  if (!round || teams === null) return undefined;
+  return {
+    round,
+    teams,
+    twoLegged,
+    ...(awayGoals !== undefined ? { awayGoals } : {}),
+    ...(extraTime !== undefined ? { extraTime } : {}),
+    ...(qualifiedFrom ? { qualifiedFrom } : {}),
+  };
+}
+
+function parseCompetitionPhaseConfig(
+  raw: unknown,
+  path: string,
+  errors: ValidationIssue[],
+): CompetitionPhaseConfig | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (!raw || typeof raw !== "object") {
+    errors.push(issue(path, "invalid_object", `${path} must be an object`));
+    return undefined;
+  }
+  const obj = raw as Record<string, unknown>;
+  const type = requireString(obj.type, `${path}.type`, errors);
+  if (type && !PHASE_TYPES.includes(type as CompetitionPhaseType)) {
+    errors.push(issue(`${path}.type`, "invalid_phase_type", `Invalid phase type: ${type}`));
+    return undefined;
+  }
+  const name = requireString(obj.name, `${path}.name`, errors);
+  const order = requireNumber(obj.order, `${path}.order`, errors, { min: 1 });
+  const format = requireString(obj.format, `${path}.format`, errors);
+  if (format && !PHASE_FORMATS.includes(format as PhaseMatchFormat)) {
+    errors.push(
+      issue(
+        `${path}.format`,
+        "invalid_phase_format",
+        `Phase format must be one of: ${PHASE_FORMATS.join(", ")}`,
+      ),
+    );
+    return undefined;
+  }
+  const matchesPerTeam =
+    obj.matchesPerTeam !== undefined
+      ? (requireNumber(obj.matchesPerTeam, `${path}.matchesPerTeam`, errors, { min: 1 }) ??
+        undefined)
+      : undefined;
+  const groupStage = obj.groupStage
+    ? parseGroupStageConfig(obj.groupStage, `${path}.groupStage`, errors)
+    : undefined;
+  const knockoutRounds = obj.knockoutRounds
+    ? Array.isArray(obj.knockoutRounds)
+      ? (obj.knockoutRounds
+          .map((r, i) => parseKnockoutRoundConfig(r, `${path}.knockoutRounds[${i}]`, errors))
+          .filter(Boolean) as KnockoutRoundConfig[])
+      : []
+    : undefined;
+  const teamsQualify = requireNumber(obj.teamsQualify, `${path}.teamsQualify`, errors, { min: 1 });
+  const pointsCarryOver = typeof obj.pointsCarryOver === "boolean" ? obj.pointsCarryOver : false;
+  const pointsMultiplier =
+    obj.pointsMultiplier !== undefined
+      ? (requireNumber(obj.pointsMultiplier, `${path}.pointsMultiplier`, errors, { min: 0 }) ??
+        undefined)
+      : undefined;
+  const participantTeamIds = Array.isArray(obj.participantTeamIds)
+    ? obj.participantTeamIds.map(String)
+    : undefined;
+  const tieBreakers = Array.isArray(obj.tieBreakers)
+    ? obj.tieBreakers.map(String)
+    : ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"];
+  const minTeams =
+    obj.minTeams !== undefined
+      ? (requireNumber(obj.minTeams, `${path}.minTeams`, errors, { min: 2 }) ?? undefined)
+      : undefined;
+  if (!type || !name || order === null || !format || teamsQualify === null) return undefined;
+  return {
+    type: type as CompetitionPhaseType,
+    name,
+    order,
+    format: format as PhaseMatchFormat,
+    ...(matchesPerTeam !== undefined ? { matchesPerTeam } : {}),
+    ...(groupStage ? { groupStage } : {}),
+    ...(knockoutRounds && knockoutRounds.length > 0 ? { knockoutRounds } : {}),
+    teamsQualify,
+    pointsCarryOver,
+    ...(pointsMultiplier !== undefined ? { pointsMultiplier } : {}),
+    ...(participantTeamIds ? { participantTeamIds } : {}),
+    tieBreakers,
+    ...(minTeams !== undefined ? { minTeams } : {}),
+  };
+}
+
+function parsePromotionRelegationRule(
+  raw: unknown,
+  path: string,
+  errors: ValidationIssue[],
+): PromotionRelegationRule | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (!raw || typeof raw !== "object") {
+    errors.push(issue(path, "invalid_object", `${path} must be an object`));
+    return undefined;
+  }
+  const obj = raw as Record<string, unknown>;
+  const fromTier = requireString(obj.fromTier, `${path}.fromTier`, errors);
+  const toTier = requireString(obj.toTier, `${path}.toTier`, errors);
+  const directSpots = requireNumber(obj.directSpots, `${path}.directSpots`, errors, { min: 0 });
+  const playoffSpots = requireNumber(obj.playoffSpots, `${path}.playoffSpots`, errors, { min: 0 });
+  const playoffFormat = obj.playoffFormat
+    ? requireString(obj.playoffFormat, `${path}.playoffFormat`, errors)
+    : undefined;
+  if (
+    playoffFormat &&
+    !PLAYOFF_FORMATS.includes(playoffFormat as (typeof PLAYOFF_FORMATS)[number])
+  ) {
+    errors.push(
+      issue(
+        `${path}.playoffFormat`,
+        "invalid_playoff_format",
+        `Playoff format must be one of: ${PLAYOFF_FORMATS.join(", ")}`,
+      ),
+    );
+    return undefined;
+  }
+  const playoffParticipants = Array.isArray(obj.playoffParticipants)
+    ? obj.playoffParticipants.map(String)
+    : undefined;
+  const isPromotion = typeof obj.isPromotion === "boolean" ? obj.isPromotion : true;
+  if (!fromTier || !toTier || directSpots === null || playoffSpots === null) return undefined;
+  return {
+    fromTier,
+    toTier,
+    directSpots,
+    playoffSpots,
+    ...(playoffFormat
+      ? { playoffFormat: playoffFormat as "two_legged" | "single_match" | "final_four" }
+      : {}),
+    ...(playoffParticipants ? { playoffParticipants } : {}),
+    isPromotion,
+  };
+}
+
+function parseContinentalQualification(
+  raw: unknown,
+  path: string,
+  errors: ValidationIssue[],
+): ContinentalQualification | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (!raw || typeof raw !== "object") {
+    errors.push(issue(path, "invalid_object", `${path} must be an object`));
+    return undefined;
+  }
+  const obj = raw as Record<string, unknown>;
+  const directSpots = requireNumber(obj.directSpots, `${path}.directSpots`, errors, { min: 0 });
+  const preliminarySpots =
+    obj.preliminarySpots !== undefined
+      ? (requireNumber(obj.preliminarySpots, `${path}.preliminarySpots`, errors, { min: 0 }) ??
+        undefined)
+      : undefined;
+  const dropToSecondary =
+    typeof obj.dropToSecondary === "boolean" ? obj.dropToSecondary : undefined;
+  const secondaryCompetitionId = obj.secondaryCompetitionId
+    ? requireString(obj.secondaryCompetitionId, `${path}.secondaryCompetitionId`, errors)
+    : undefined;
+  if (directSpots === null) return undefined;
+  return {
+    directSpots,
+    ...(preliminarySpots !== undefined ? { preliminarySpots } : {}),
+    ...(dropToSecondary !== undefined ? { dropToSecondary } : {}),
+    ...(secondaryCompetitionId ? { secondaryCompetitionId } : {}),
+  };
+}
+
+function parseCalendarConfig(
+  raw: unknown,
+  path: string,
+  errors: ValidationIssue[],
+): CalendarConfig | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (!raw || typeof raw !== "object") {
+    errors.push(issue(path, "invalid_object", `${path} must be an object`));
+    return undefined;
+  }
+  const obj = raw as Record<string, unknown>;
+  const type = requireString(obj.type, `${path}.type`, errors);
+  if (type && !CALENDAR_TYPES.includes(type as CalendarType)) {
+    errors.push(
+      issue(
+        `${path}.type`,
+        "invalid_calendar_type",
+        `Calendar type must be one of: ${CALENDAR_TYPES.join(", ")}`,
+      ),
+    );
+    return undefined;
+  }
+  const startMonth = requireNumber(obj.startMonth, `${path}.startMonth`, errors, {
+    min: 1,
+    max: 12,
+  });
+  const endMonth = requireNumber(obj.endMonth, `${path}.endMonth`, errors, { min: 1, max: 12 });
+  const winterBreak = obj.winterBreak
+    ? typeof obj.winterBreak === "object" && obj.winterBreak !== null
+      ? {
+          startMonth:
+            requireNumber(
+              (obj.winterBreak as Record<string, unknown>).startMonth,
+              `${path}.winterBreak.startMonth`,
+              errors,
+              { min: 1, max: 12 },
+            ) ?? 1,
+          endMonth:
+            requireNumber(
+              (obj.winterBreak as Record<string, unknown>).endMonth,
+              `${path}.winterBreak.endMonth`,
+              errors,
+              { min: 1, max: 12 },
+            ) ?? 2,
+        }
+      : undefined
+    : undefined;
+  const phases = obj.phases
+    ? Array.isArray(obj.phases)
+      ? (obj.phases
+          .map((p, i) => parseCompetitionPhaseConfig(p, `${path}.phases[${i}]`, errors))
+          .filter(Boolean) as CompetitionPhaseConfig[])
+      : []
+    : [];
+  if (!type || startMonth === null || endMonth === null) return undefined;
+  return {
+    type: type as CalendarType,
+    startMonth,
+    endMonth,
+    ...(winterBreak ? { winterBreak } : {}),
+    phases,
+  };
 }
 
 export function parseGraphics(raw: unknown): {
@@ -468,7 +836,7 @@ export function parseAthleteRows(rows: Array<Record<string, string>>): {
 }
 
 export function parseCompetitions(raw: unknown): {
-  competitions: DataPackCompetitionV1[];
+  competitions: DataPackCompetition[];
   errors: ValidationIssue[];
 } {
   const errors: ValidationIssue[] = [];
@@ -479,7 +847,7 @@ export function parseCompetitions(raw: unknown): {
     };
   }
 
-  const competitions: DataPackCompetitionV1[] = [];
+  const competitions: DataPackCompetition[] = [];
   raw.forEach((entry, index) => {
     const path = `competitions[${index}]`;
     if (!entry || typeof entry !== "object") {
@@ -503,12 +871,16 @@ export function parseCompetitions(raw: unknown): {
       : ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"];
 
     if (!id || !name || !format || legs === null) return;
-    if (format !== "roundRobin" && format !== "knockout") {
+
+    // Support both legacy V1 formats and new V2 formats
+    const isV1Format = format === "roundRobin" || format === "knockout";
+    const isV2Format = COMPETITION_FORMATS.includes(format as CompetitionFormat);
+    if (!isV1Format && !isV2Format) {
       errors.push(
         issue(
           `${path}.format`,
           "unsupported_format",
-          `format must be "roundRobin" or "knockout" (got "${format}")`,
+          `format must be one of: ${["roundRobin", "knockout", ...COMPETITION_FORMATS].join(", ")} (got "${format}")`,
         ),
       );
       return;
@@ -547,7 +919,12 @@ export function parseCompetitions(raw: unknown): {
 
     const logo = parseCrest(obj.logo, `${path}.logo`, errors);
 
-    if (format === "knockout" && (promotionSlots !== undefined || relegationSlots !== undefined)) {
+    // V1 format validation
+    if (
+      isV1Format &&
+      format === "knockout" &&
+      (promotionSlots !== undefined || relegationSlots !== undefined)
+    ) {
       errors.push(
         issue(
           path,
@@ -557,10 +934,148 @@ export function parseCompetitions(raw: unknown): {
       );
     }
 
+    // Parse V2 extensions
+    const v2Format = isV2Format ? (format as CompetitionFormat) : undefined;
+    const calendar = obj.calendar
+      ? parseCalendarConfig(obj.calendar, `${path}.calendar`, errors)
+      : undefined;
+    const promotionRelegation = obj.promotionRelegation
+      ? Array.isArray(obj.promotionRelegation)
+        ? (obj.promotionRelegation
+            .map((r, i) =>
+              parsePromotionRelegationRule(r, `${path}.promotionRelegation[${i}]`, errors),
+            )
+            .filter(Boolean) as PromotionRelegationRule[])
+        : []
+      : undefined;
+    const continentalQualification = obj.continentalQualification
+      ? (Object.fromEntries(
+          Object.entries(obj.continentalQualification as Record<string, unknown>)
+            .map(([key, val]) => [
+              key,
+              parseContinentalQualification(val, `${path}.continentalQualification.${key}`, errors),
+            ])
+            .filter(([, v]) => v !== undefined),
+        ) as Record<string, ContinentalQualification>)
+      : undefined;
+    const isCup = typeof obj.isCup === "boolean" ? obj.isCup : undefined;
+    const maxSquadSize =
+      obj.maxSquadSize !== undefined
+        ? (requireNumber(obj.maxSquadSize, `${path}.maxSquadSize`, errors, { min: 11 }) ??
+          undefined)
+        : undefined;
+    const foreignPlayerLimit =
+      obj.foreignPlayerLimit !== undefined
+        ? (requireNumber(obj.foreignPlayerLimit, `${path}.foreignPlayerLimit`, errors, {
+            min: 0,
+          }) ?? undefined)
+        : undefined;
+    const youthPlayerRequirements = obj.youthPlayerRequirements
+      ? typeof obj.youthPlayerRequirements === "object" && obj.youthPlayerRequirements !== null
+        ? {
+            minCount:
+              requireNumber(
+                (obj.youthPlayerRequirements as Record<string, unknown>).minCount,
+                `${path}.youthPlayerRequirements.minCount`,
+                errors,
+                { min: 0 },
+              ) ?? 0,
+            ageLimit:
+              requireNumber(
+                (obj.youthPlayerRequirements as Record<string, unknown>).ageLimit,
+                `${path}.youthPlayerRequirements.ageLimit`,
+                errors,
+                { min: 15, max: 30 },
+              ) ?? 21,
+          }
+        : undefined
+      : undefined;
+    const rules =
+      obj.rules && typeof obj.rules === "object"
+        ? (obj.rules as Record<string, unknown>)
+        : undefined;
+
+    // Validate V2 format requires calendar with phases
+    if (isV2Format && (!calendar || calendar.phases.length === 0)) {
+      errors.push(
+        issue(
+          `${path}.calendar`,
+          "missing_calendar_phases",
+          `Competition ${id} with format "${format}" requires a calendar with at least one phase`,
+        ),
+      );
+    }
+
+    // Validate calendar phases reference correct number of teams
+    if (calendar) {
+      for (const phase of calendar.phases) {
+        if (phase.minTeams && teamIds.length < phase.minTeams) {
+          errors.push(
+            issue(
+              `${path}.calendar.phases.${phase.name}`,
+              "insufficient_teams",
+              `Phase "${phase.name}" requires at least ${phase.minTeams} teams, but competition has ${teamIds.length}`,
+            ),
+          );
+        }
+        // For group stages, validate group configuration
+        if (phase.groupStage) {
+          const totalGroupTeams = phase.groupStage.groupCount * phase.groupStage.teamsPerGroup;
+          if (totalGroupTeams > teamIds.length) {
+            errors.push(
+              issue(
+                `${path}.calendar.phases.${phase.name}.groupStage`,
+                "group_teams_exceed",
+                `Group stage requires ${totalGroupTeams} teams (${phase.groupStage.groupCount} groups × ${phase.groupStage.teamsPerGroup}), but competition has ${teamIds.length}`,
+              ),
+            );
+          }
+        }
+        // For knockout rounds, validate team counts
+        if (phase.knockoutRounds) {
+          for (const round of phase.knockoutRounds) {
+            if (round.teams > teamIds.length) {
+              errors.push(
+                issue(
+                  `${path}.calendar.phases.${phase.name}.knockoutRounds.${round.round}`,
+                  "knockout_teams_exceed",
+                  `Knockout round "${round.round}" has ${round.teams} teams, but competition has ${teamIds.length}`,
+                ),
+              );
+            }
+          }
+        }
+      }
+    }
+
+    // Validate promotion/relegation rules reference valid tiers
+    if (promotionRelegation) {
+      for (const rule of promotionRelegation) {
+        if (rule.fromTier === rule.toTier) {
+          errors.push(
+            issue(
+              `${path}.promotionRelegation`,
+              "same_tier_promo_relegation",
+              `Promotion/relegation rule has same fromTier and toTier: ${rule.fromTier}`,
+            ),
+          );
+        }
+        if (rule.directSpots === 0 && rule.playoffSpots === 0) {
+          errors.push(
+            issue(
+              `${path}.promotionRelegation`,
+              "no_promo_relegation_spots",
+              `Promotion/relegation rule has zero directSpots and playoffSpots`,
+            ),
+          );
+        }
+      }
+    }
+
     competitions.push({
       id,
       name,
-      format,
+      format: isV2Format ? v2Format! : (format as CompetitionFormat),
       legs,
       teamIds,
       tieBreakers,
@@ -568,13 +1083,21 @@ export function parseCompetitions(raw: unknown): {
       ...(promotionSlots === undefined ? {} : { promotionSlots }),
       ...(relegationSlots === undefined ? {} : { relegationSlots }),
       ...(logo === undefined ? {} : { logo }),
+      ...(calendar ? { calendar } : {}),
+      ...(promotionRelegation ? { promotionRelegation } : {}),
+      ...(continentalQualification ? { continentalQualification } : {}),
+      ...(isCup !== undefined ? { isCup } : {}),
+      ...(maxSquadSize !== undefined ? { maxSquadSize } : {}),
+      ...(foreignPlayerLimit !== undefined ? { foreignPlayerLimit } : {}),
+      ...(youthPlayerRequirements !== undefined ? { youthPlayerRequirements } : {}),
+      ...(rules !== undefined ? { rules } : {}),
     });
   });
 
   return { competitions, errors };
 }
 
-export function validateDataPack(pack: DataPackV1): ValidateDataPackResult {
+export function validateDataPack(pack: DataPack): ValidateDataPackResult {
   const errors: ValidationIssue[] = [];
   const warnings: ValidationIssue[] = [];
 
@@ -631,9 +1154,12 @@ export function validateDataPack(pack: DataPackV1): ValidateDataPackResult {
     }
   }
 
-  const leagues = pack.competitions.filter((competition) => competition.format === "roundRobin");
+  // Validate roundRobin leagues with tier info
+  const leagues = pack.competitions.filter(
+    (competition) => competition.format === "league_round_robin",
+  );
   if (leagues.length >= 2) {
-    const tiers = new Map<number, DataPackCompetitionV1>();
+    const tiers = new Map<number, DataPackCompetition>();
     for (const league of leagues) {
       if (league.tier === undefined) {
         errors.push(
@@ -676,6 +1202,147 @@ export function validateDataPack(pack: DataPackV1): ValidateDataPackResult {
             `relegationSlots of ${upper.id} (${relegated}) must match promotionSlots of ${lower.id} (${promoted})`,
           ),
         );
+      }
+    }
+  }
+
+  // Validate competitions with promotionRelegation rules
+  const competitionsWithPromotionRelegation = pack.competitions.filter(
+    (comp) => comp.promotionRelegation,
+  );
+  if (competitionsWithPromotionRelegation.length > 0) {
+    // Build tier map from competitions that have tier info
+    const tierMap = new Map<number, DataPackCompetition>();
+    for (const comp of competitionsWithPromotionRelegation) {
+      if (comp.tier !== undefined) {
+        const existing = tierMap.get(comp.tier);
+        if (existing) {
+          errors.push(
+            issue(
+              `competitions.${comp.id}.tier`,
+              "duplicate_tier",
+              `Competition ${comp.id}: tier ${comp.tier} already used by ${existing.id}`,
+            ),
+          );
+          continue;
+        }
+        tierMap.set(comp.tier, comp);
+      }
+    }
+
+    // Validate promotion/relegation rules between tiers
+    for (const comp of competitionsWithPromotionRelegation) {
+      if (comp.promotionRelegation) {
+        for (const rule of comp.promotionRelegation) {
+          if (rule.isPromotion) {
+            // Promotion: from lower tier to this competition's tier
+            if (
+              comp.tier !== undefined &&
+              rule.toTier !== `tier_${comp.tier}` &&
+              rule.toTier !== comp.id
+            ) {
+              warnings.push(
+                issue(
+                  `competitions.${comp.id}.promotionRelegation`,
+                  "promo_tier_mismatch",
+                  `Promotion rule toTier "${rule.toTier}" may not match competition tier ${comp.tier}`,
+                ),
+              );
+            }
+          } else {
+            // Relegation: from this competition to lower tier
+            if (
+              comp.tier !== undefined &&
+              rule.fromTier !== `tier_${comp.tier}` &&
+              rule.fromTier !== comp.id
+            ) {
+              warnings.push(
+                issue(
+                  `competitions.${comp.id}.promotionRelegation`,
+                  "relegation_tier_mismatch",
+                  `Relegation rule fromTier "${rule.fromTier}" may not match competition tier ${comp.tier}`,
+                ),
+              );
+            }
+          }
+        }
+      }
+
+      // Validate continental qualification references existing competitions
+      if (comp.continentalQualification) {
+        for (const [compId, qual] of Object.entries(comp.continentalQualification)) {
+          if (qual.dropToSecondary && qual.secondaryCompetitionId) {
+            const secondaryExists = pack.competitions.some(
+              (c) => c.id === qual.secondaryCompetitionId,
+            );
+            if (!secondaryExists) {
+              warnings.push(
+                issue(
+                  `competitions.${comp.id}.continentalQualification.${compId}`,
+                  "secondary_competition_not_found",
+                  `Secondary competition "${qual.secondaryCompetitionId}" not found in datapack`,
+                ),
+              );
+            }
+          }
+        }
+      }
+
+      // Validate calendar phases
+      if (comp.calendar) {
+        const phaseNames = new Set<string>();
+        for (const phase of comp.calendar.phases) {
+          if (phaseNames.has(phase.name)) {
+            errors.push(
+              issue(
+                `competitions.${comp.id}.calendar.phases`,
+                "duplicate_phase_name",
+                `Duplicate phase name "${phase.name}" in competition ${comp.id}`,
+              ),
+            );
+          }
+          phaseNames.add(phase.name);
+
+          // Validate phase order is sequential
+          if (phase.order <= 0) {
+            errors.push(
+              issue(
+                `competitions.${comp.id}.calendar.phases.${phase.name}`,
+                "invalid_phase_order",
+                `Phase order must be >= 1`,
+              ),
+            );
+          }
+
+          // Validate group stage totals don't exceed competition teams
+          if (phase.groupStage) {
+            const totalGroupTeams = phase.groupStage.groupCount * phase.groupStage.teamsPerGroup;
+            if (totalGroupTeams > comp.teamIds.length) {
+              errors.push(
+                issue(
+                  `competitions.${comp.id}.calendar.phases.${phase.name}.groupStage`,
+                  "group_teams_exceed",
+                  `Group stage requires ${totalGroupTeams} teams, but competition has ${comp.teamIds.length}`,
+                ),
+              );
+            }
+          }
+
+          // Validate knockout rounds
+          if (phase.knockoutRounds) {
+            for (const round of phase.knockoutRounds) {
+              if (round.teams > comp.teamIds.length) {
+                errors.push(
+                  issue(
+                    `competitions.${comp.id}.calendar.phases.${phase.name}.knockoutRounds.${round.round}`,
+                    "knockout_teams_exceed",
+                    `Knockout round "${round.round}" has ${round.teams} teams, but competition has ${comp.teamIds.length}`,
+                  ),
+                );
+              }
+            }
+          }
+        }
       }
     }
   }

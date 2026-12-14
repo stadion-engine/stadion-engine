@@ -6,7 +6,13 @@ import { toCsv } from "./csv.js";
 import { formatValidationIssues } from "./format.js";
 import { loadDataPackFromContents } from "./load-contents.js";
 import { validateManifest } from "./validate.js";
-import type { DataPackV1, ValidateDataPackResult, ValidationIssue } from "./schema.js";
+import type {
+  DataPack,
+  DataPackTeamRow,
+  DataPackAthleteRow,
+  ValidateDataPackResult,
+  ValidationIssue,
+} from "./schema.js";
 
 export { formatValidationIssues };
 
@@ -118,7 +124,7 @@ function existsGraphicsDefault(directory: string): boolean {
 }
 
 /** Writes a validated Data Pack directory (manifest + CSV/JSON files). */
-export function exportDataPackToDirectory(pack: DataPackV1, directory: string): void {
+export function exportDataPackToDirectory(pack: DataPack, directory: string): void {
   mkdirSync(directory, { recursive: true });
 
   const manifest = { ...pack.manifest, files: { ...pack.manifest.files } };
@@ -141,13 +147,15 @@ export function exportDataPackToDirectory(pack: DataPackV1, directory: string): 
     join(directory, pack.manifest.files.teams),
     toCsv(
       teamHeaders,
-      pack.teams.map((team) => ({ ...team })),
+      pack.teams.map((team: DataPackTeamRow) => ({ ...team })),
     ),
     "utf8",
   );
 
   const attributeKeys = [
-    ...new Set(pack.athletes.flatMap((athlete) => Object.keys(athlete.attributes))),
+    ...new Set(
+      pack.athletes.flatMap((athlete: DataPackAthleteRow) => Object.keys(athlete.attributes)),
+    ),
   ].sort();
   const athleteHeaders = [
     "id",
@@ -165,7 +173,7 @@ export function exportDataPackToDirectory(pack: DataPackV1, directory: string): 
     join(directory, pack.manifest.files.athletes),
     toCsv(
       athleteHeaders,
-      pack.athletes.map((athlete) => ({
+      pack.athletes.map((athlete: DataPackAthleteRow) => ({
         id: athlete.id,
         teamId: athlete.teamId,
         name: athlete.name,

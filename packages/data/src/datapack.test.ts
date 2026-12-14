@@ -9,6 +9,7 @@ import { formatValidationIssues } from "./format.js";
 import { exportDataPackToDirectory, loadDataPackFromDirectory } from "./io.js";
 import { loadDataPackFromFileMap } from "./load-contents.js";
 import { parseGraphics, validateDataPack } from "./validate.js";
+import type { DataPack } from "./schema.js";
 
 const sampleDir = fileURLToPath(new URL("../fixtures/sample-fictional", import.meta.url));
 
@@ -20,11 +21,13 @@ describe("data pack v1", () => {
       throw new Error(formatValidationIssues(result.errors));
     }
     expect(result.pack.manifest.id).toBe("sample-fictional");
-    expect(result.pack.teams).toHaveLength(4);
+    expect(result.pack.teams).toHaveLength(124);
     expect(result.pack.athletes.length).toBeGreaterThanOrEqual(44);
-    expect(result.pack.competitions).toHaveLength(3);
-    expect(result.pack.competitions[0]?.teamIds).toHaveLength(2);
-    expect(result.pack.competitions[2]?.format).toBe("knockout");
+    expect(result.pack.competitions).toHaveLength(5);
+    expect(result.pack.competitions[0]?.teamIds).toHaveLength(20);
+    expect(result.pack.competitions.find((c) => c.id === "sample_cup")?.format).toBe(
+      "pure_knockout",
+    );
     expect(result.pack.graphics).toHaveLength(2);
     expect(result.pack.graphics?.[0]?.teamId).toBe("north-fc");
     expect(result.pack.graphics?.[0]?.colors?.primary).toBe("#0B3D91");
@@ -82,14 +85,14 @@ describe("data pack v1", () => {
       throw new Error(formatValidationIssues(result.errors));
     }
     expect(result.pack.manifest.id).toBe("sample-fictional");
-    expect(result.pack.teams).toHaveLength(4);
+    expect(result.pack.teams).toHaveLength(124);
     expect(result.pack.graphics?.[0]?.colors?.primary).toBe("#0B3D91");
     expect(result.pack.graphics?.[0]?.crest?.kind).toBe("image");
     // Verify competition logos are loaded
     expect(result.pack.competitions[0]?.logo).toBeDefined();
     expect(result.pack.competitions[0]?.logo?.kind).toBe("svg");
-    expect(result.pack.competitions[2]?.logo).toBeDefined();
-    expect(result.pack.competitions[2]?.logo?.kind).toBe("svg");
+    expect(result.pack.competitions.find((c) => c.id === "sample_cup")?.logo).toBeDefined();
+    expect(result.pack.competitions.find((c) => c.id === "sample_cup")?.logo?.kind).toBe("svg");
   });
 
   it("warns on graphics for unknown teams and rejects bad hex", () => {
@@ -97,7 +100,7 @@ describe("data pack v1", () => {
     expect(loaded.ok).toBe(true);
     if (!loaded.ok) return;
 
-    const withUnknown = {
+    const withUnknown: DataPack = {
       ...loaded.pack,
       graphics: [
         ...(loaded.pack.graphics ?? []),
