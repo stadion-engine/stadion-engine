@@ -131,8 +131,11 @@ export {
 } from "./progression.js";
 export { addDaysIso, assignRoundRobinDates, compareIsoDates, lastScheduledDate } from "./dates.js";
 export {
+  baseCompetitionIdOf,
   buildSeasonSchedule,
   findFreeMatchDate,
+  isFixtureOfCompetition,
+  phaseCompetitionIdFor,
   scheduleNewFixtures,
   type BuiltSeasonSchedule,
 } from "./schedule.js";

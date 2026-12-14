@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { isFixtureOfCompetition } from "@stadion-engine/football";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { CommandPalette } from "../commands/CommandPalette";
 import type { CommandId } from "../commands/registry";
@@ -157,7 +158,9 @@ export function GameShell({
 
   const competitionFixtures = useMemo(() => {
     if (!activeCompetitionId) return season.fixtures;
-    return season.fixtures.filter((fixture) => fixture.competitionId === activeCompetitionId);
+    return season.fixtures.filter((fixture) =>
+      isFixtureOfCompetition(fixture.competitionId, activeCompetitionId),
+    );
   }, [season.fixtures, activeCompetitionId]);
 
   const latestRound = useMemo(() => {

@@ -8,6 +8,7 @@ import {
   advanceFootballMatchdays,
   advanceToManagedMatchday,
   athleteAge,
+  baseCompetitionIdOf,
   buyFootballAthlete,
   createFootballCampaign,
   createFootballCampaignFromDataPack,
@@ -15,6 +16,7 @@ import {
   footballCampaignFromSavePayload,
   footballCampaignSnapshot,
   footballSavePayloadFromCampaign,
+  isFixtureOfCompetition,
   isFootballTransferWindowOpen,
   manualFootballTransferFee,
   playFootballCampaignToEnd,
@@ -128,8 +130,22 @@ function displayStandingsFor(
     standings: rows.map((row) => ({ ...row })),
     tieBreakers: pack.competitionRules.tieBreakers,
     points: pack.competitionRules.points,
-    fixtures: campaign.fixtures.filter((fixture) => fixture.competitionId === competitionId),
+    fixtures: campaign.fixtures.filter((fixture) =>
+      competitionId.includes("__PHASE__")
+        ? fixture.competitionId === competitionId
+        : isFixtureOfCompetition(fixture.competitionId, competitionId),
+    ),
   });
+}
+
+function resolveCompetitionDisplayName(
+  fixtureCompetitionId: string,
+  competitionNameById: Readonly<Record<string, string>>,
+): string {
+  const exact = competitionNameById[fixtureCompetitionId];
+  if (exact) return exact;
+  const baseId = baseCompetitionIdOf(fixtureCompetitionId);
+  return competitionNameById[baseId] ?? fixtureCompetitionId;
 }
 
 function toStandingViews(rows: StandingRow[], nameById: Record<string, string>): StandingView[] {
@@ -337,7 +353,7 @@ function seasonViewFromCampaign(campaign: FootballCampaign): SeasonView {
     return {
       id: fixture.id,
       competitionId: fixture.competitionId,
-      competitionName: competitionNameById[fixture.competitionId] ?? fixture.competitionId,
+      competitionName: resolveCompetitionDisplayName(fixture.competitionId, competitionNameById),
       round: fixture.round,
       homeId,
       awayId,
@@ -532,7 +548,7 @@ function seasonViewFromEndedPayload(
     return {
       id: fixture.id,
       competitionId: fixture.competitionId,
-      competitionName: competitionNameById[fixture.competitionId] ?? fixture.competitionId,
+      competitionName: resolveCompetitionDisplayName(fixture.competitionId, competitionNameById),
       round: fixture.round,
       homeId,
       awayId,

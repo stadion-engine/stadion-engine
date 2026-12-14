@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import {
   competitionId as toCompetitionId,
+  fixtureId as toFixtureId,
   generateKnockoutBracket,
   generateRoundRobinFixtures,
   groupFixturesByRound,
@@ -12,6 +13,7 @@ import {
   type CompetitionPhaseType,
   type CalendarConfig,
   type Fixture,
+  type KnockoutRoundConfig,
   type ParticipantId,
 } from "@stadion-engine/kernel";
 import { addDaysIso } from "./dates.js";
@@ -43,7 +45,184 @@ function isCup(competition: Competition): boolean {
   return competition.format.kind === "knockout";
 }
 
-/** Check if competition has calendar phases to process. */
+/** True when a competition is a pure knockout cup (no league/group stages). */
+export function isPureKnockoutCalendarCompetition(competition: Competition): boolean {
+  if (competition.format.kind !== "knockout") return false;
+  if (!competition.calendar || competition.calendar.phases.length === 0) return false;
+  return competition.calendar.phases.every(
+    (phase) => phase.format === "knockout" || phase.format === "single_match",
+  );
+}
+
+/**
+ * Generates direct head-to-head knockout ties for an even-sized participant pool
+ * without power-of-two bracket padding. Used for cup stages with staggered entries
+ * (e.g. 80 clubs -> 40 ties in Phase 1; 40 clubs -> 20 ties in Phase 2).
+ */
+export function generateDirectKnockoutRoundFixtures(options: {
+  competitionId: CompetitionId;
+  participantIds: readonly ParticipantId[];
+  legs: 1 | 2;
+  round: number;
+  nextSerial?: number;
+}): Fixture[] {
+  const { competitionId, participantIds, legs, round } = options;
+  if (participantIds.length < 2) return [];
+
+  // If odd (rare), the first club gets a bye; everyone else plays a direct tie.
+  const startIdx = participantIds.length % 2 === 1 ? 1 : 0;
+  let serial = options.nextSerial ?? 0;
+  const fixtures: Fixture[] = [];
+
+  for (let i = startIdx; i + 1 < participantIds.length; i += 2) {
+    const home = participantIds[i]!;
+    const away = participantIds[i + 1]!;
+    serial += 1;
+    fixtures.push({
+      id: toFixtureId(`${competitionId}-r${round}-f${serial}`),
+      competitionId,
+      round,
+      participantIds: [home, away],
+    });
+    if (legs === 2) {
+      serial += 1;
+      fixtures.push({
+        id: toFixtureId(`${competitionId}-r${round}-f${serial}`),
+        competitionId,
+        round,
+        participantIds: [away, home],
+      });
+    }
+  }
+  return fixtures;
+}
+
+export interface FlatKnockoutStep {
+  phase: CompetitionPhaseConfig;
+  phaseCompetitionId: CompetitionId;
+  roundConfig: KnockoutRoundConfig;
+  roundNumber: number;
+}
+
+/**
+ * Flattens every knockout round across a pure-knockout cup's calendar phases
+ * into sequential round numbers (`1..K`).
+ */
+export function flattenCupKnockoutSteps(competition: Competition): FlatKnockoutStep[] {
+  if (!competition.calendar) return [];
+  const sortedPhases = [...competition.calendar.phases].sort((a, b) => a.order - b.order);
+  const steps: FlatKnockoutStep[] = [];
+  let roundNumber = 1;
+  for (const phase of sortedPhases) {
+    const phaseCompId = phaseCompetitionIdFor(competition.id, phase);
+    if (phase.knockoutRounds && phase.knockoutRounds.length > 0) {
+      for (const rc of phase.knockoutRounds) {
+        steps.push({
+          phase,
+          phaseCompetitionId: phaseCompId,
+          roundConfig: rc,
+          roundNumber,
+        });
+        roundNumber += 1;
+      }
+    } else if (phase.format === "single_match" || phase.type === "single_match_final") {
+      steps.push({
+        phase,
+        phaseCompetitionId: phaseCompId,
+        roundConfig: { round: "final", teams: 2, twoLegged: false },
+        roundNumber,
+      });
+      roundNumber += 1;
+    }
+  }
+  return steps;
+}
+
+/**
+ * Computes staggered bye entrants per round for a pure-knockout cup.
+ * Highest-seeded clubs (beginning of `competition.participantIds`, e.g. top-tier clubs)
+ * enter in later phases when `step.roundConfig.teams` requires more clubs than the
+ * winners advancing from the previous step; lowest-seeded clubs enter in round 1.
+ */
+export function computeStaggeredCupEntrants(competition: Competition): {
+  openingEntrants: ParticipantId[];
+  entrantsByRound: Map<number, ParticipantId[]>;
+} {
+  const steps = flattenCupKnockoutSteps(competition);
+  const allClubs = [...competition.participantIds];
+  const entrantsByRound = new Map<number, ParticipantId[]>();
+
+  if (steps.length === 0) {
+    return { openingEntrants: allClubs, entrantsByRound };
+  }
+
+  // If the phase explicitly specifies participantTeamIds, respect them directly.
+  const firstStep = steps[0]!;
+  const configuredFirstTeams =
+    firstStep.phase.participantTeamIds && firstStep.phase.participantTeamIds.length > 0
+      ? firstStep.phase.participantTeamIds.length
+      : firstStep.roundConfig.teams > 0 && firstStep.roundConfig.teams <= allClubs.length
+        ? firstStep.roundConfig.teams
+        : allClubs.length;
+
+  // Count how many new entrants each subsequent step needs (from top of participantIds).
+  let prevAdvancers =
+    firstStep.phase.knockoutRounds &&
+    firstStep.phase.knockoutRounds.length === 1 &&
+    firstStep.phase.teamsQualify > 0
+      ? firstStep.phase.teamsQualify
+      : Math.max(1, Math.floor(configuredFirstTeams / 2));
+
+  const laterCounts: { roundNumber: number; count: number }[] = [];
+  for (let i = 1; i < steps.length; i += 1) {
+    const step = steps[i]!;
+    const explicitIds =
+      step.phase.participantTeamIds && step.phase.participantTeamIds.length > 0
+        ? step.phase.participantTeamIds.map(toParticipantId)
+        : null;
+    if (explicitIds) {
+      entrantsByRound.set(step.roundNumber, explicitIds);
+      prevAdvancers =
+        step.phase.knockoutRounds &&
+        step.phase.knockoutRounds.length === 1 &&
+        step.phase.teamsQualify > 0
+          ? step.phase.teamsQualify
+          : Math.max(1, Math.floor((prevAdvancers + explicitIds.length) / 2));
+      continue;
+    }
+    const expectedTeams = step.roundConfig.teams > 0 ? step.roundConfig.teams : prevAdvancers;
+    const neededNew = Math.max(0, expectedTeams - prevAdvancers);
+    laterCounts.push({ roundNumber: step.roundNumber, count: neededNew });
+    const actualPool = prevAdvancers + neededNew;
+    prevAdvancers =
+      step.phase.knockoutRounds &&
+      step.phase.knockoutRounds.length === 1 &&
+      step.phase.teamsQualify > 0
+        ? step.phase.teamsQualify
+        : Math.max(1, Math.floor(actualPool / 2));
+  }
+
+  // Assign top-seeded clubs (from index 0) to the LATEST round that has bye entrants first,
+  // or sequentially across rounds with later entrants, then the remaining tail enters in round 1.
+  let cursor = 0;
+  // Later rounds get higher seeds (e.g. Round 3 entrants are index 0..11, Round 1 gets the rest).
+  for (let i = laterCounts.length - 1; i >= 0; i -= 1) {
+    const item = laterCounts[i]!;
+    if (item.count <= 0) continue;
+    const slice = allClubs.slice(cursor, cursor + item.count);
+    cursor += slice.length;
+    if (slice.length > 0) {
+      entrantsByRound.set(item.roundNumber, slice);
+    }
+  }
+
+  const openingEntrants =
+    firstStep.phase.participantTeamIds && firstStep.phase.participantTeamIds.length > 0
+      ? firstStep.phase.participantTeamIds.map(toParticipantId)
+      : allClubs.slice(Math.max(cursor, allClubs.length - configuredFirstTeams));
+
+  return { openingEntrants, entrantsByRound };
+}
 function hasCalendarPhases(competition: Competition): boolean {
   return Boolean(
     competition.calendar && competition.calendar.phases && competition.calendar.phases.length > 0,
@@ -68,11 +247,28 @@ interface PhaseFixturesResult {
 }
 
 /** Builds the phase-scoped competition id (`baseId__PHASE__Phase Name`). */
-function phaseCompetitionIdFor(
+export function phaseCompetitionIdFor(
   competitionId: CompetitionId,
-  phase: CompetitionPhaseConfig,
+  phase: Pick<CompetitionPhaseConfig, "name">,
 ): CompetitionId {
   return toCompetitionId(`${competitionId}__PHASE__${phase.name}`);
+}
+
+/** Extracts the base competition id before any `__PHASE__` suffix. */
+export function baseCompetitionIdOf(competitionId: string): string {
+  const idx = competitionId.indexOf("__PHASE__");
+  return idx === -1 ? competitionId : competitionId.slice(0, idx);
+}
+
+/** True when a fixture/phase competition id belongs to the given base competition id. */
+export function isFixtureOfCompetition(
+  fixtureCompetitionId: string,
+  baseCompetitionId: string,
+): boolean {
+  return (
+    fixtureCompetitionId === baseCompetitionId ||
+    fixtureCompetitionId.startsWith(`${baseCompetitionId}__PHASE__`)
+  );
 }
 
 /** Generate fixtures for a round-robin phase (regular season, championship group, etc.). */
@@ -146,7 +342,8 @@ function generateGroupStageFixtures(
   }
 
   const fixtures: Fixture[] = [];
-  const roundsPerGroup = legs === 2 ? teamsPerGroup - 1 : teamsPerGroup - 1;
+  const groupLegs: 1 | 2 = groupStage.format === "single_round_robin" ? 1 : legs;
+  const roundsPerGroup = groupLegs * (teamsPerGroup - 1);
   const round = baseRound;
 
   // All groups play in parallel - same round numbers for all groups
@@ -160,7 +357,7 @@ function generateGroupStageFixtures(
     const roundRobinFixtures = generateRoundRobinFixtures({
       competitionId: groupCompetitionId,
       participantIds: groupTeams,
-      legs,
+      legs: groupLegs,
     });
 
     // All groups share the same round numbers (parallel play)
@@ -332,21 +529,48 @@ export function buildSeasonSchedule(
   const knockoutByeIdsByCompetition: Record<string, ParticipantId[]> = {};
   const allLeagueRounds: number[] = [];
 
-  // Calculate season start date from the primary league (top-tier round-robin) calendar
-  // Fall back to earliest competition if no round-robin leagues
-  const primaryLeague = competitions
-    .filter((c) => c.format.kind === "roundRobin")
-    .sort((a, b) => (a.tier ?? 99) - (b.tier ?? 99))[0];
-  const primaryCal = primaryLeague?.calendar;
-  const fallbackCal = competitions.find((c) => c.calendar)?.calendar;
-  const startMonth = primaryCal?.startMonth ?? fallbackCal?.startMonth ?? 8;
+  // Calculate season start date as the earliest calendar startMonth across all competitions
+  // (e.g. January for state leagues / supercups, February for national cup, April/August for leagues).
+  const calendarStartMonths = competitions
+    .map((c) => c.calendar?.startMonth)
+    .filter((m): m is number => typeof m === "number" && m >= 1 && m <= 12);
+  const startMonth = calendarStartMonths.length > 0 ? Math.min(...calendarStartMonths) : 8;
   const seasonStartDate = `${seasonYear}-${String(startMonth).padStart(2, "0")}-10`;
 
   for (const competition of competitions) {
     const compFixtures: Fixture[] = [];
     let baseRound = 1;
 
-    if (hasCalendarPhases(competition) && competition.calendar) {
+    if (isPureKnockoutCalendarCompetition(competition) && competition.calendar) {
+      // Pure knockout cup with calendar phases (e.g. Copa do Brasil, Supercopa, sample_cup):
+      // generate ONLY the opening knockout step upfront; later phases are paired and dated
+      // dynamically after actual winners are decided (merging any staggered top-seed entrants).
+      const steps = flattenCupKnockoutSteps(competition);
+      const firstStep = steps[0];
+      if (firstStep) {
+        const { openingEntrants, entrantsByRound } = computeStaggeredCupEntrants(competition);
+        const legs: 1 | 2 = firstStep.roundConfig.twoLegged ? 2 : 1;
+        const openingFixtures = generateDirectKnockoutRoundFixtures({
+          competitionId: firstStep.phaseCompetitionId,
+          participantIds: openingEntrants,
+          legs,
+          round: 1,
+        });
+        compFixtures.push(...openingFixtures);
+
+        // Persist later-round bye entrants keyed by their target phaseCompetitionId
+        // (and opening odd-bye if openingEntrants had odd length).
+        if (openingEntrants.length % 2 === 1 && openingEntrants[0]) {
+          knockoutByeIdsByCompetition[firstStep.phaseCompetitionId] = [openingEntrants[0]];
+        }
+        for (const [roundNum, entrants] of entrantsByRound) {
+          const targetStep = steps.find((s) => s.roundNumber === roundNum);
+          if (targetStep && entrants.length > 0) {
+            knockoutByeIdsByCompetition[targetStep.phaseCompetitionId] = entrants;
+          }
+        }
+      }
+    } else if (hasCalendarPhases(competition) && competition.calendar) {
       // Process calendar phases in order
       const sortedPhases = [...competition.calendar.phases].sort((a, b) => a.order - b.order);
       let phaseParticipants: ParticipantId[] = [...competition.participantIds];
@@ -521,11 +745,12 @@ export function buildSeasonSchedule(
 
     fixtures.push(...compFixtures);
 
-    // Collect league rounds for UI
-    const compLeagueFixtures = compFixtures.filter((f) => f.competitionId === competition.id);
-    const byRound = groupFixturesByRound(compLeagueFixtures);
-    const compRounds = [...byRound.keys()].sort((a, b) => a - b);
-    allLeagueRounds.push(...compRounds);
+    // Collect league rounds for UI (includes phase/group fixtures of round-robin leagues)
+    if (isLeague(competition)) {
+      const byRound = groupFixturesByRound(compFixtures);
+      const compRounds = [...byRound.keys()].sort((a, b) => a - b);
+      allLeagueRounds.push(...compRounds);
+    }
   }
 
   // Calculate winter break date using first competition with winter break, or first with calendar
@@ -587,12 +812,23 @@ function assignDatesToCompetitionFixtures(
   }
 
   // Assign dates for each phase
+  const phaseByName = new Map(calendar.phases.map((p) => [p.name, p]));
   for (const [phaseKey, phaseFixtures] of fixturesByPhase) {
     const range = phaseDateRanges.get(phaseKey);
+    const phaseCfg = phaseByName.get(phaseKey);
+    const isMidweekKnockout =
+      competition.format.kind === "knockout" ||
+      phaseCfg?.format === "knockout" ||
+      phaseCfg?.format === "single_match";
     if (range) {
-      assignDatesInRange(phaseFixtures, range.start, range.end, existingFixtures, [
-        ...compFixtures,
-      ]);
+      assignDatesInRange(
+        phaseFixtures,
+        range.start,
+        range.end,
+        existingFixtures,
+        [...compFixtures],
+        isMidweekKnockout,
+      );
     } else {
       assignSimpleWeeklyDates(phaseFixtures, seasonStartDate, existingFixtures, [...compFixtures]);
     }
@@ -600,7 +836,7 @@ function assignDatesToCompetitionFixtures(
 }
 
 /** Calculate date ranges for each phase based on calendar config. */
-function calculatePhaseDateRanges(
+export function calculatePhaseDateRanges(
   calendar: CalendarConfig,
   seasonYear: number,
   seasonStartDate: string,
@@ -609,7 +845,8 @@ function calculatePhaseDateRanges(
 
   if (calendar.phases.length === 0) return ranges;
 
-  // Parse start and end dates, but clamp to global seasonStartDate
+  // Parse start and end dates, respecting each competition's own calendar startMonth
+  // while never preceding the global seasonStartDate.
   const calendarStartDate = `${seasonYear}-${String(calendar.startMonth).padStart(2, "0")}-10`;
   const startDate = calendarStartDate > seasonStartDate ? calendarStartDate : seasonStartDate;
   const endYear = calendar.endMonth < calendar.startMonth ? seasonYear + 1 : seasonYear;
@@ -638,18 +875,20 @@ function calculatePhaseDateRanges(
     );
   }
 
-  const availableWeeks = totalWeeks - winterBreakWeeks;
+  const availableWeeks = Math.max(calendar.phases.length, totalWeeks - winterBreakWeeks);
 
-  // Distribute weeks among phases based on their matchesPerTeam or round count
+  // Distribute weeks among phases based on their matchesPerTeam or leg count
+  const sortedPhases = [...calendar.phases].sort((a, b) => a.order - b.order);
   let totalPhaseWeight = 0;
   const phaseWeights = new Map<string, number>();
 
-  for (const phase of calendar.phases) {
+  for (const phase of sortedPhases) {
     let weight = 1;
     if (phase.matchesPerTeam) {
       weight = phase.matchesPerTeam;
-    } else if (phase.knockoutRounds) {
-      weight = phase.knockoutRounds.length * 2; // Rough estimate
+    } else if (phase.knockoutRounds && phase.knockoutRounds.length > 0) {
+      // Weight proportional to actual matchweeks needed (2 weeks for two-legged ties, 1 for single-leg)
+      weight = phase.knockoutRounds.reduce((sum, r) => sum + (r.twoLegged ? 2 : 1), 0);
     } else if (phase.groupStage) {
       weight =
         (phase.groupStage.teamsPerGroup - 1) * (phase.groupStage.format === "round_robin" ? 2 : 1);
@@ -659,7 +898,7 @@ function calculatePhaseDateRanges(
   }
 
   let currentDate = startDate;
-  for (const phase of calendar.phases) {
+  for (const phase of sortedPhases) {
     const weight = phaseWeights.get(phase.name) ?? 1;
     const phaseWeeks = Math.max(1, Math.round((weight / totalPhaseWeight) * availableWeeks));
     const phaseEndDate = addDaysIso(currentDate, phaseWeeks * 7 - 1);
@@ -668,7 +907,7 @@ function calculatePhaseDateRanges(
     currentDate = addDaysIso(phaseEndDate, 1);
 
     // Skip winter break
-    if (calendar.winterBreak && phase.order === Math.floor(calendar.phases.length / 2)) {
+    if (calendar.winterBreak && phase.order === Math.floor(sortedPhases.length / 2)) {
       const wbStartMonth = calendar.winterBreak.startMonth;
       const wbStartYear = wbStartMonth < calendar.startMonth ? seasonYear + 1 : seasonYear;
       currentDate = `${wbStartYear}-${String(wbStartMonth).padStart(2, "0")}-01`;
@@ -678,6 +917,35 @@ function calculatePhaseDateRanges(
   return ranges;
 }
 
+/** Splits a knockout round's fixtures into 1st-leg and 2nd-leg lists (empty 2nd leg if single-legged). */
+function splitKnockoutRoundLegs(roundFixtures: readonly Fixture[]): {
+  firstLeg: Fixture[];
+  secondLeg: Fixture[];
+} {
+  const seenPair = new Set<string>();
+  const firstLeg: Fixture[] = [];
+  const secondLeg: Fixture[] = [];
+  for (const fixture of roundFixtures) {
+    const a = fixture.participantIds[0] ?? "";
+    const b = fixture.participantIds[1] ?? "";
+    const pairKey = a < b ? `${a}:${b}` : `${b}:${a}`;
+    if (!seenPair.has(pairKey)) {
+      seenPair.add(pairKey);
+      firstLeg.push(fixture);
+    } else {
+      secondLeg.push(fixture);
+    }
+  }
+  return { firstLeg, secondLeg };
+}
+
+function alignToWeekday(iso: string, targetUtcDay: number): string {
+  const date = new Date(`${iso}T12:00:00.000Z`);
+  const day = date.getUTCDay();
+  const delta = (targetUtcDay - day + 7) % 7;
+  return addDaysIso(iso, delta);
+}
+
 /** Assign dates within a specific date range. */
 function assignDatesInRange(
   phaseFixtures: Fixture[],
@@ -685,41 +953,45 @@ function assignDatesInRange(
   rangeEnd: string,
   existingFixtures: readonly Fixture[],
   allCompFixtures: Fixture[],
+  isMidweekKnockout = false,
 ): void {
   const byRound = groupFixturesByRound(phaseFixtures);
   const rounds = [...byRound.keys()].sort((a, b) => a - b);
 
+  // Build matchday slots: in knockout phases, two-legged rounds get 2 distinct matchdays
+  // (1st leg and 2nd leg at least 7 days apart) instead of colliding onto the next Thursday.
+  const slots: Fixture[][] = [];
+  for (const round of rounds) {
+    const roundFixtures = byRound.get(round) ?? [];
+    if (isMidweekKnockout) {
+      const { firstLeg, secondLeg } = splitKnockoutRoundLegs(roundFixtures);
+      if (firstLeg.length > 0) slots.push(firstLeg);
+      if (secondLeg.length > 0) slots.push(secondLeg);
+    } else {
+      slots.push(roundFixtures);
+    }
+  }
+
   const start = new Date(`${rangeStart}T12:00:00.000Z`);
   const end = new Date(`${rangeEnd}T12:00:00.000Z`);
-  const totalDays = Math.floor((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+  const totalDays = Math.max(
+    0,
+    Math.floor((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)),
+  );
+  const targetDay = isMidweekKnockout ? 3 : 6; // Wednesday=3, Saturday=6
 
-  for (let i = 0; i < rounds.length; i++) {
-    const round = rounds[i]!;
-    // Distribute rounds evenly across the range
-    const dayOffset = Math.round((i / Math.max(1, rounds.length - 1)) * totalDays);
-    const preferredDate = addDaysIso(rangeStart, dayOffset);
-
-    // Prefer Saturdays for league rounds, Wednesdays for knockout
-    let preferred: string;
-    const isKnockoutPhase = phaseFixtures.some(
-      (f) => f.competitionId.includes("knockout") || f.competitionId.includes("group"),
-    );
-
-    if (!isKnockoutPhase) {
-      // Adjust to Saturday
-      const date = new Date(`${preferredDate}T12:00:00.000Z`);
-      const day = date.getUTCDay(); // 0=Sun, 6=Sat
-      const daysUntilSat = (6 - day + 7) % 7;
-      preferred = addDaysIso(preferredDate, daysUntilSat);
-    } else {
-      // Adjust to Wednesday
-      const date = new Date(`${preferredDate}T12:00:00.000Z`);
-      const day = date.getUTCDay();
-      const daysUntilWed = (3 - day + 7) % 7;
-      preferred = addDaysIso(preferredDate, daysUntilWed);
+  let prevPreferred: string | null = null;
+  for (let i = 0; i < slots.length; i++) {
+    const slotFixtures = slots[i]!;
+    const dayOffset =
+      slots.length <= 1 ? 0 : Math.round((i / Math.max(1, slots.length - 1)) * totalDays);
+    let preferred = alignToWeekday(addDaysIso(rangeStart, dayOffset), targetDay);
+    if (prevPreferred && preferred <= prevPreferred) {
+      preferred = alignToWeekday(addDaysIso(prevPreferred, 7), targetDay);
     }
+    prevPreferred = preferred;
 
-    for (const fixture of byRound.get(round) ?? []) {
+    for (const fixture of slotFixtures) {
       const scheduled = [...existingFixtures, ...allCompFixtures];
       const date = findFreeMatchDate(fixture, preferred, scheduled);
       fixture.scheduledOn = date;
@@ -777,22 +1049,38 @@ function calculateWinterDate(
 
 /**
  * Schedules newly created knockout fixtures on the earliest free midweek
- * at or after `notBefore`.
+ * at or after `notBefore`. Two-legged rounds place the 1st leg on the first
+ * Wednesday >= `notBefore` and the 2nd leg at least 7 days later (or aligned
+ * to `[notBefore..rangeEnd]` when `rangeEnd` is provided).
  */
 export function scheduleNewFixtures(
   newFixtures: Fixture[],
   existing: readonly Fixture[],
   notBefore: string,
+  rangeEnd?: string,
 ): void {
-  // Prefer a Wednesday on/after notBefore.
-  const notBeforeDate = new Date(`${notBefore}T12:00:00.000Z`);
-  const day = notBeforeDate.getUTCDay(); // 0 Sun .. 3 Wed
-  const daysUntilWed = (3 - day + 7) % 7;
-  let preferred = addDaysIso(notBefore, daysUntilWed === 0 ? 0 : daysUntilWed);
-  if (preferred < notBefore) preferred = notBefore;
+  const { firstLeg, secondLeg } = splitKnockoutRoundLegs(newFixtures);
+  const leg1Preferred = alignToWeekday(notBefore, 3); // Wednesday
 
-  for (const fixture of newFixtures) {
-    const date = findFreeMatchDate(fixture, preferred, [...existing, ...newFixtures]);
+  for (const fixture of firstLeg) {
+    const date = findFreeMatchDate(fixture, leg1Preferred, [...existing, ...newFixtures]);
     fixture.scheduledOn = date;
+  }
+
+  if (secondLeg.length > 0) {
+    let leg2Base = addDaysIso(leg1Preferred, 7);
+    if (rangeEnd && rangeEnd > leg2Base) {
+      const startMs = new Date(`${leg1Preferred}T12:00:00.000Z`).getTime();
+      const endMs = new Date(`${rangeEnd}T12:00:00.000Z`).getTime();
+      const spanDays = Math.floor((endMs - startMs) / (1000 * 60 * 60 * 24));
+      if (spanDays >= 14) {
+        leg2Base = addDaysIso(leg1Preferred, 14);
+      }
+    }
+    const leg2Preferred = alignToWeekday(leg2Base, 3);
+    for (const fixture of secondLeg) {
+      const date = findFreeMatchDate(fixture, leg2Preferred, [...existing, ...newFixtures]);
+      fixture.scheduledOn = date;
+    }
   }
 }

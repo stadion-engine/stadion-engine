@@ -18,7 +18,9 @@ import type { FinanceLedgerEntry } from "./finance-ledger.js";
 import type { MarketEvent } from "./market-ai.js";
 import type { FootballLineupSlot } from "./lineup.js";
 import {
-  primaryLeague,
+  primaryPhaseStandingsIdFor,
+  primaryStandings,
+  restrictPhaseStandingsToFixtures,
   type CampaignPhase,
   type FootballCampaign,
   type SeasonResult,
@@ -343,16 +345,40 @@ export function rehydrateFootballPayload(payload: FootballSavePayload): Football
     ...payload.universe,
     athletes,
   } as LegacyUniverse);
-  const standingsByCompetitionId = normalizeStandingsMap({
-    standings: payload.standings,
-    universe,
-    ...(payload.standingsByCompetitionId === undefined
-      ? {}
-      : { standingsByCompetitionId: payload.standingsByCompetitionId }),
-  });
+  const standingsByCompetitionId = restrictPhaseStandingsToFixtures(
+    normalizeStandingsMap({
+      standings: payload.standings,
+      universe,
+      ...(payload.standingsByCompetitionId === undefined
+        ? {}
+        : { standingsByCompetitionId: payload.standingsByCompetitionId }),
+    }),
+    payload.fixtures,
+  );
+  // Ensure base league competition keys mirror their primary round-robin phase table
+  // when loading saves created before base-table syncing was added.
+  for (const competition of universe.competitions) {
+    if (competition.format.kind !== "roundRobin") continue;
+    const phaseKey = primaryPhaseStandingsIdFor(competition, standingsByCompetitionId);
+    if (phaseKey !== competition.id && standingsByCompetitionId[phaseKey]) {
+      const baseRows = standingsByCompetitionId[competition.id];
+      const baseEmpty = !baseRows || baseRows.every((r) => r.played === 0);
+      const phasePlayed = standingsByCompetitionId[phaseKey].some((r) => r.played > 0);
+      if (baseEmpty && phasePlayed) {
+        standingsByCompetitionId[competition.id] = standingsByCompetitionId[phaseKey].map((r) => ({
+          ...r,
+        }));
+      }
+    }
+  }
   const primary = universe.competitions[0];
+  const primaryKey = primary
+    ? primaryPhaseStandingsIdFor(primary, standingsByCompetitionId)
+    : undefined;
   const standings =
-    (primary && standingsByCompetitionId[primary.id]) || payload.standings.map(rehydrateStanding);
+    (primaryKey && standingsByCompetitionId[primaryKey]) ||
+    (primary && standingsByCompetitionId[primary.id]) ||
+    payload.standings.map(rehydrateStanding);
 
   const campaign = campaignFieldsFromPayload({
     ...payload,
@@ -432,10 +458,9 @@ export function rehydrateFootballPayload(payload: FootballSavePayload): Football
 }
 
 export function footballSavePayloadFromCampaign(campaign: FootballCampaign): FootballSavePayload {
-  const primary = primaryLeague(campaign.universe);
   return {
     universe: campaign.universe,
-    standings: campaign.standingsByCompetitionId[primary.id] ?? [],
+    standings: primaryStandings(campaign).map((row) => ({ ...row })),
     standingsByCompetitionId: Object.fromEntries(
       Object.entries(campaign.standingsByCompetitionId).map(([id, rows]) => [
         id,

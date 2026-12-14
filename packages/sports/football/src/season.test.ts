@@ -126,7 +126,15 @@ describe("observer campaign", () => {
     expect(campaign.universe.competitions).toHaveLength(5);
     expect(campaign.fixtures.every((fixture) => fixture.result === undefined)).toBe(true);
 
+    // First matchday is the Copa opening round in February; advance until Serie A kicks off in April.
     advanceFootballMatchday(campaign);
+    expect(campaign.fixtures.some((fixture) => fixture.result !== undefined)).toBe(true);
+
+    let guard = 0;
+    while (guard < 25 && !primaryStandings(campaign).some((row) => row.played >= 1)) {
+      advanceFootballMatchday(campaign);
+      guard += 1;
+    }
     const primary = primaryStandings(campaign);
     expect(primary.some((row) => row.played >= 1)).toBe(true);
   });

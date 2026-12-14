@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { baseCompetitionIdOf } from "@stadion-engine/football";
 import { useMemo } from "react";
 import { ClubNameCell } from "../components/ClubNameCell";
 import { FixtureDateStack } from "../components/FixtureDateStack";
@@ -36,6 +37,69 @@ function crestFor(clubs: ClubView[] | undefined, clubId: string) {
   return clubs?.find((club) => club.id === clubId)?.graphics.crest;
 }
 
+/** Extracts the phase name from `baseId__PHASE__Phase Name[__GROUP__N]`, or null if none. */
+function phaseNameFromCompetitionId(competitionId: string): string | null {
+  const idx = competitionId.indexOf("__PHASE__");
+  if (idx === -1) return null;
+  const rest = competitionId.slice(idx + "__PHASE__".length);
+  const groupIdx = rest.indexOf("__GROUP__");
+  const name = groupIdx === -1 ? rest : rest.slice(0, groupIdx);
+  return name.length > 0 ? name : null;
+}
+
+/** Extracts the 1-based group number when `competitionId` ends with `__GROUP__N`. */
+function groupNumberFromCompetitionId(competitionId: string): number | null {
+  const idx = competitionId.indexOf("__GROUP__");
+  if (idx === -1) return null;
+  const raw = Number(competitionId.slice(idx + "__GROUP__".length));
+  return Number.isFinite(raw) && raw > 0 ? raw : null;
+}
+
+interface FixtureSubgroup {
+  key: string;
+  groupNumber: number | null;
+  label: string | null;
+  items: FixtureView[];
+}
+
+/** Splits a bucket of fixtures into per-group sections when `__GROUP__N` fixtures are present. */
+function splitByStageGroup(
+  items: FixtureView[],
+  formatGroupLabel: (groupNumber: number) => string,
+): FixtureSubgroup[] {
+  const hasAnyGroup = items.some((f) => groupNumberFromCompetitionId(f.competitionId) !== null);
+  if (!hasAnyGroup) {
+    return [{ key: "all", groupNumber: null, label: null, items }];
+  }
+
+  const byGroup = new Map<number, FixtureView[]>();
+  const ungrouped: FixtureView[] = [];
+  for (const fixture of items) {
+    const groupNum = groupNumberFromCompetitionId(fixture.competitionId);
+    if (groupNum === null) {
+      ungrouped.push(fixture);
+    } else {
+      const bucket = byGroup.get(groupNum) ?? [];
+      bucket.push(fixture);
+      byGroup.set(groupNum, bucket);
+    }
+  }
+
+  const subgroups: FixtureSubgroup[] = [...byGroup.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([groupNum, groupItems]) => ({
+      key: `group-${groupNum}`,
+      groupNumber: groupNum,
+      label: formatGroupLabel(groupNum),
+      items: groupItems,
+    }));
+
+  if (ungrouped.length > 0) {
+    subgroups.push({ key: "ungrouped", groupNumber: null, label: null, items: ungrouped });
+  }
+  return subgroups;
+}
+
 /** Dense fixture rows; prefer grouping by round so R# is not repeated per row. */
 export function FixtureGrid({
   fixtures,
@@ -66,12 +130,28 @@ export function FixtureGrid({
     return t("desktop.league.tierLabel", { tier });
   }
 
+  function kindFor(competitionId: string): CompetitionView["kind"] | undefined {
+    return (
+      competitionKindById?.[competitionId] ??
+      competitionKindById?.[baseCompetitionIdOf(competitionId)]
+    );
+  }
+
   function phaseOrRoundLabel(items: FixtureView[]): string {
     const first = items[0];
     if (!first) return "";
-    const kind = competitionKindById?.[first.competitionId];
+    const kind = kindFor(first.competitionId);
+    const phaseName = phaseNameFromCompetitionId(first.competitionId);
+    const hasGroup = groupNumberFromCompetitionId(first.competitionId) !== null;
     if (kind === "knockout") {
-      const ties = countKnockoutTies(items);
+      // Calendar-phase cups embed the explicit phase name (e.g. "Primeira Fase", "Oitavas", "Final")
+      if (phaseName) return phaseName;
+      // Legacy cups without __PHASE__: count ties across ALL fixtures of this round
+      const baseId = baseCompetitionIdOf(first.competitionId);
+      const allRoundItems = fixtures.filter(
+        (f) => baseCompetitionIdOf(f.competitionId) === baseId && f.round === first.round,
+      );
+      const ties = countKnockoutTies(allRoundItems.length > 0 ? allRoundItems : items);
       const teams = cupPhaseTeamsRemaining(ties);
       const phase = cupPhaseId(teams);
       if (phase === "roundOf") {
@@ -79,65 +159,94 @@ export function FixtureGrid({
       }
       return t(cupPhaseMessageKey(phase));
     }
-    return t("desktop.fixtureGrid.round", { round: first.round });
+    const roundText = t("desktop.fixtureGrid.round", { round: first.round });
+    // For multi-phase leagues (e.g. "Quadrangular do Acesso", "Mata-Mata do Acesso"),
+    // show the phase name when it is a secondary phase (round > 1 and not a regular group/league name)
+    if (
+      phaseName &&
+      !hasGroup &&
+      phaseName !== "Temporada Regular" &&
+      phaseName !== "Regular Season" &&
+      phaseName !== "Primeira Fase"
+    ) {
+      return `${phaseName} · ${roundText}`;
+    }
+    return roundText;
   }
 
   const groups = useMemo(() => {
+    const formatGroupLabel = (groupNum: number) =>
+      t("desktop.league.groupLabel", { group: groupNum });
+    const withSubgroups = (
+      entries: { key: string; label: string | null; items: FixtureView[] }[],
+    ) =>
+      entries.map((entry) => ({
+        ...entry,
+        subgroups: splitByStageGroup(entry.items, formatGroupLabel),
+      }));
+
     if (groupBy === "none") {
-      return [{ key: "all", label: null as string | null, items: fixtures }];
+      return withSubgroups([{ key: "all", label: null as string | null, items: fixtures }]);
     }
     if (groupBy === "round") {
       const map = new Map<string, FixtureView[]>();
       for (const fixture of fixtures) {
-        const key = `${fixture.competitionId}:R${fixture.round}`;
+        const baseId = baseCompetitionIdOf(fixture.competitionId);
+        const key = `${baseId}:R${fixture.round}`;
         const list = map.get(key) ?? [];
         list.push(fixture);
         map.set(key, list);
       }
-      const multiCompetition = new Set(fixtures.map((fixture) => fixture.competitionId)).size > 1;
-      return [...map.entries()]
-        .sort(([, a], [, b]) => {
-          const a0 = a[0]!;
-          const b0 = b[0]!;
-          const byComp = a0.competitionName.localeCompare(b0.competitionName, undefined, {
-            sensitivity: "base",
-          });
-          return byComp !== 0 ? byComp : a0.round - b0.round;
-        })
-        .map(([key, items]) => {
-          const first = items[0];
-          const stage = phaseOrRoundLabel(items);
-          const kind = first ? competitionKindById?.[first.competitionId] : undefined;
-          // Cups always show competition · phase; leagues only when mixed.
-          const label = !first
-            ? stage
-            : kind === "knockout" || multiCompetition
-              ? `${first.competitionName} · ${stage}`
-              : stage;
-          return {
-            key,
-            label,
-            items,
-          };
-        });
+      const multiCompetition =
+        new Set(fixtures.map((fixture) => baseCompetitionIdOf(fixture.competitionId))).size > 1;
+      return withSubgroups(
+        [...map.entries()]
+          .sort(([, a], [, b]) => {
+            const a0 = a[0]!;
+            const b0 = b[0]!;
+            const byComp = a0.competitionName.localeCompare(b0.competitionName, undefined, {
+              sensitivity: "base",
+            });
+            return byComp !== 0 ? byComp : a0.round - b0.round;
+          })
+          .map(([key, items]) => {
+            const first = items[0];
+            const stage = phaseOrRoundLabel(items);
+            const kind = first ? kindFor(first.competitionId) : undefined;
+            // Cups always show competition · phase; leagues only when mixed.
+            const label = !first
+              ? stage
+              : kind === "knockout" || multiCompetition
+                ? `${first.competitionName} · ${stage}`
+                : stage;
+            return {
+              key,
+              label,
+              items,
+            };
+          }),
+      );
     }
     if (groupBy === "competition") {
       const map = new Map<string, { name: string; items: FixtureView[] }>();
       for (const fixture of fixtures) {
-        const entry = map.get(fixture.competitionId) ?? {
+        const baseId = baseCompetitionIdOf(fixture.competitionId);
+        const entry = map.get(baseId) ?? {
           name: fixture.competitionName,
           items: [],
         };
         entry.items.push(fixture);
-        map.set(fixture.competitionId, entry);
+        map.set(baseId, entry);
       }
-      return [...map.entries()]
-        .sort(([, a], [, b]) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }))
-        .map(([id, entry]) => ({
-          key: id,
-          label: entry.name,
-          items: entry.items,
-        }));
+      return withSubgroups(
+        [...map.entries()]
+          .sort(([, a], [, b]) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }))
+          .map(([id, entry]) => ({
+            key: id,
+            label: entry.name,
+            items: entry.items,
+          })),
+      );
     }
     const map = new Map<string, FixtureView[]>();
     for (const fixture of fixtures) {
@@ -146,30 +255,33 @@ export function FixtureGrid({
       list.push(fixture);
       map.set(key, list);
     }
-    return [...map.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([key, items]) => {
-        const dateLabel = key.includes("-") ? formatFixtureDate(key, locale) : key;
-        if (!showRoundWithDate) {
-          return { key, label: dateLabel, items };
-        }
-        // One label per competition+round on this date (cup → phase name).
-        const stageKeys = new Map<string, FixtureView[]>();
-        for (const fixture of items) {
-          const stageKey = `${fixture.competitionId}:R${fixture.round}`;
-          const list = stageKeys.get(stageKey) ?? [];
-          list.push(fixture);
-          stageKeys.set(stageKey, list);
-        }
-        const stageLabels = [...stageKeys.values()].map((stageItems) =>
-          phaseOrRoundLabel(stageItems),
-        );
-        const uniqueStages = [...new Set(stageLabels)];
-        if (uniqueStages.length === 0) {
-          return { key, label: dateLabel, items };
-        }
-        return { key, label: `${dateLabel} · ${uniqueStages.join(" · ")}`, items };
-      });
+    return withSubgroups(
+      [...map.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([key, items]) => {
+          const dateLabel = key.includes("-") ? formatFixtureDate(key, locale) : key;
+          if (!showRoundWithDate) {
+            return { key, label: dateLabel, items };
+          }
+          // One label per competition+round on this date (cup → phase name).
+          const stageKeys = new Map<string, FixtureView[]>();
+          for (const fixture of items) {
+            const baseId = baseCompetitionIdOf(fixture.competitionId);
+            const stageKey = `${baseId}:R${fixture.round}`;
+            const list = stageKeys.get(stageKey) ?? [];
+            list.push(fixture);
+            stageKeys.set(stageKey, list);
+          }
+          const stageLabels = [...stageKeys.values()].map((stageItems) =>
+            phaseOrRoundLabel(stageItems),
+          );
+          const uniqueStages = [...new Set(stageLabels)];
+          if (uniqueStages.length === 0) {
+            return { key, label: dateLabel, items };
+          }
+          return { key, label: `${dateLabel} · ${uniqueStages.join(" · ")}`, items };
+        }),
+    );
   }, [competitionKindById, fixtures, groupBy, locale, showRoundWithDate, t]);
 
   if (fixtures.length === 0) {
@@ -187,99 +299,119 @@ export function FixtureGrid({
             : {})}
         >
           {group.label ? <h4 className="fixture-grid-group-title">{group.label}</h4> : null}
-          <ul className="fixture-grid-list">
-            {group.items.map((fixture) => {
-              const selected = selectedId === fixture.id;
-              const score =
-                showScores && fixture.homeScore !== null
-                  ? `${fixture.homeScore}–${fixture.awayScore}`
-                  : null;
-              const showDivisions = Boolean(divisionByClubId);
-              const homeDivision = divisionBadge(fixture.homeId);
-              const awayDivision = divisionBadge(fixture.awayId);
-              const rowClass = [
-                "fixture-grid-row",
-                showRowDate ? "has-date" : "",
-                showCompetition ? "has-competition" : "",
-                showDivisions ? "has-divisions" : "",
-                selected ? "is-selected" : "",
-              ]
-                .filter(Boolean)
-                .join(" ");
-              const content = (
-                <>
-                  {showRowDate ? (
-                    <FixtureDateStack iso={fixture.scheduledOn} locale={locale} />
-                  ) : null}
-                  {showCompetition ? (
-                    <span className="fixture-competition" title={fixture.competitionName}>
-                      {fixture.competitionName}
-                    </span>
-                  ) : null}
-                  {showDivisions ? (
-                    <span
-                      className={`fixture-division fixture-division--home${homeDivision ? "" : " is-empty"}`}
-                      title={divisionTitle(fixture.homeId)}
-                    >
-                      {homeDivision ?? ""}
-                    </span>
-                  ) : null}
-                  <span className="fixture-home">
-                    <ClubNameCell
-                      name={fixture.homeName}
-                      crest={crestFor(clubs, fixture.homeId)}
-                      clubId={fixture.homeId}
-                      onOpenClub={onOpenClub}
-                    />
-                  </span>
-                  {score ? (
-                    <strong className="fixture-grid-score">{score}</strong>
-                  ) : (
-                    <span className="fixture-grid-vs">vs</span>
-                  )}
-                  <span className="fixture-away">
-                    <ClubNameCell
-                      name={fixture.awayName}
-                      crest={crestFor(clubs, fixture.awayId)}
-                      clubId={fixture.awayId}
-                      onOpenClub={onOpenClub}
-                    />
-                  </span>
-                  {showDivisions ? (
-                    <span
-                      className={`fixture-division fixture-division--away${awayDivision ? "" : " is-empty"}`}
-                      title={divisionTitle(fixture.awayId)}
-                    >
-                      {awayDivision ?? ""}
-                    </span>
-                  ) : null}
-                </>
-              );
+          {group.subgroups.map((subgroup) => {
+            const list = (
+              <ul className="fixture-grid-list">
+                {subgroup.items.map((fixture) => {
+                  const selected = selectedId === fixture.id;
+                  const score =
+                    showScores && fixture.homeScore !== null
+                      ? `${fixture.homeScore}–${fixture.awayScore}`
+                      : null;
+                  const showDivisions = Boolean(divisionByClubId);
+                  const homeDivision = divisionBadge(fixture.homeId);
+                  const awayDivision = divisionBadge(fixture.awayId);
+                  const rowClass = [
+                    "fixture-grid-row",
+                    showRowDate ? "has-date" : "",
+                    showCompetition ? "has-competition" : "",
+                    showDivisions ? "has-divisions" : "",
+                    selected ? "is-selected" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ");
+                  const content = (
+                    <>
+                      {showRowDate ? (
+                        <FixtureDateStack iso={fixture.scheduledOn} locale={locale} />
+                      ) : null}
+                      {showCompetition ? (
+                        <span className="fixture-competition" title={fixture.competitionName}>
+                          {fixture.competitionName}
+                        </span>
+                      ) : null}
+                      {showDivisions ? (
+                        <span
+                          className={`fixture-division fixture-division--home${homeDivision ? "" : " is-empty"}`}
+                          title={divisionTitle(fixture.homeId)}
+                        >
+                          {homeDivision ?? ""}
+                        </span>
+                      ) : null}
+                      <span className="fixture-home">
+                        <ClubNameCell
+                          name={fixture.homeName}
+                          crest={crestFor(clubs, fixture.homeId)}
+                          clubId={fixture.homeId}
+                          onOpenClub={onOpenClub}
+                        />
+                      </span>
+                      {score ? (
+                        <strong className="fixture-grid-score">{score}</strong>
+                      ) : (
+                        <span className="fixture-grid-vs">vs</span>
+                      )}
+                      <span className="fixture-away">
+                        <ClubNameCell
+                          name={fixture.awayName}
+                          crest={crestFor(clubs, fixture.awayId)}
+                          clubId={fixture.awayId}
+                          onOpenClub={onOpenClub}
+                        />
+                      </span>
+                      {showDivisions ? (
+                        <span
+                          className={`fixture-division fixture-division--away${awayDivision ? "" : " is-empty"}`}
+                          title={divisionTitle(fixture.awayId)}
+                        >
+                          {awayDivision ?? ""}
+                        </span>
+                      ) : null}
+                    </>
+                  );
 
-              return (
-                <li key={fixture.id}>
-                  <div
-                    className={rowClass}
-                    role={onSelect ? "button" : undefined}
-                    tabIndex={onSelect ? 0 : undefined}
-                    onClick={onSelect ? () => onSelect(fixture.id) : undefined}
-                    onKeyDown={
-                      onSelect
-                        ? (event) => {
-                            if (event.key === "Enter" || event.key === " ") {
-                              event.preventDefault();
-                              onSelect(fixture.id);
-                            }
-                          }
-                        : undefined
-                    }
-                  >
-                    {content}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+                  return (
+                    <li key={fixture.id}>
+                      <div
+                        className={rowClass}
+                        role={onSelect ? "button" : undefined}
+                        tabIndex={onSelect ? 0 : undefined}
+                        onClick={onSelect ? () => onSelect(fixture.id) : undefined}
+                        onKeyDown={
+                          onSelect
+                            ? (event) => {
+                                if (event.key === "Enter" || event.key === " ") {
+                                  event.preventDefault();
+                                  onSelect(fixture.id);
+                                }
+                              }
+                            : undefined
+                        }
+                      >
+                        {content}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            );
+
+            if (!subgroup.label) {
+              return <div key={subgroup.key}>{list}</div>;
+            }
+            return (
+              <div
+                className="fixture-grid-subgroup"
+                key={subgroup.key}
+                {...(subgroup.groupNumber !== null
+                  ? { "data-fixture-group": String(subgroup.groupNumber) }
+                  : {})}
+              >
+                <h5 className="fixture-grid-subgroup-title">{subgroup.label}</h5>
+                {list}
+              </div>
+            );
+          })}
         </div>
       ))}
     </div>
