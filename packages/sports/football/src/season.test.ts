@@ -112,16 +112,18 @@ describe("observer campaign", () => {
     expect(primaryStandings(resumed!)).toEqual(full.standings);
   });
 
-  it("starts a campaign from a football data pack with two leagues and a cup", () => {
+  it("starts a campaign from a football data pack with Brazilian league system", () => {
     const loaded = loadDataPackFromDirectory(samplePackDir);
     expect(loaded.ok).toBe(true);
     if (!loaded.ok) return;
 
     const campaign = createFootballCampaignFromDataPack(loaded.pack, { seed: 42 });
     expect(campaign.phase).toBe("playing");
-    expect(campaign.teams).toBe(4);
-    expect(campaign.universe.participants).toHaveLength(4);
-    expect(campaign.universe.competitions).toHaveLength(3);
+    // 124 teams across 4 divisions (20+20+20+64) + cup
+    expect(campaign.teams).toBe(124);
+    expect(campaign.universe.participants).toHaveLength(124);
+    // 4 divisions (Serie A, B, C, D) + Copa do Brasil
+    expect(campaign.universe.competitions).toHaveLength(5);
     expect(campaign.fixtures.every((fixture) => fixture.result === undefined)).toBe(true);
 
     advanceFootballMatchday(campaign);

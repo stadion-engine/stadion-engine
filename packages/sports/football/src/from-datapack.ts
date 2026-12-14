@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import type { DataPackCompetitionV1, DataPackV1 } from "@stadion-engine/data";
+import type { DataPack, DataPackCompetition, DataPackTeamRow, DataPackAthleteRow } from "@stadion-engine/data";
 import {
   athleteId,
   competitionId,
   participantId,
   type Athlete,
   type Competition,
+  type CompetitionPhaseConfig,
+  type CompetitionPhaseType,
+  type CalendarConfig,
+  type CalendarType,
+  type PhaseMatchFormat,
+  type GroupStageConfig,
+  type KnockoutRoundConfig,
   type CrestAsset,
   type Participant,
   type TieBreakCriterion,
@@ -34,18 +41,156 @@ const ALLOWED_TIE_BREAKERS = new Set<TieBreakCriterion>([
   "participantName",
 ]);
 
-function competitionFromPack(source: DataPackCompetitionV1): Competition {
+function parseGroupStageConfig(raw: unknown): GroupStageConfig | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const obj = raw as Record<string, unknown>;
+  const groupCount = Number(obj.groupCount ?? 0);
+  const teamsPerGroup = Number(obj.teamsPerGroup ?? 0);
+  const advancePerGroup = Number(obj.advancePerGroup ?? 0);
+  const bestRunnersUp = Number(obj.bestRunnersUp ?? 0);
+  const format = (obj.format === "single_round_robin" ? "single_round_robin" : "round_robin") as "round_robin" | "single_round_robin";
+
+  let points: GroupStageConfig["points"] | undefined;
+  if (obj.points && typeof obj.points === "object" && obj.points !== null) {
+    const p = obj.points as Record<string, unknown>;
+    const win = Number(p.win ?? 3);
+    const draw = Number(p.draw ?? 1);
+    const loss = Number(p.loss ?? 0);
+    // Only include points if we have valid values
+    if (Number.isFinite(p.win) && Number.isFinite(p.draw) && Number.isFinite(p.loss)) {
+      points = { win, draw, loss };
+    }
+  }
+
+  const result: GroupStageConfig = {
+    groupCount,
+    teamsPerGroup,
+    advancePerGroup,
+    bestRunnersUp: Number(obj.bestRunnersUp ?? 0),
+    format: (obj.format === "single_round_robin" ? "single_round_robin" : "round_robin") as "round_robin" | "single_round_robin",
+  };
+
+  if (points !== undefined) {
+    result.points = points;
+  }
+
+  return result;
+}
+
+function parseKnockoutRounds(raw: unknown): KnockoutRoundConfig[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((r, i) => {
+    const obj = r as Record<string, unknown>;
+    return {
+      round: String(obj.round ?? `round_${i + 1}`),
+      teams: Number(obj.teams ?? 0),
+      twoLegged: Boolean(obj.twoLegged ?? true),
+      awayGoals: Boolean(obj.awayGoals ?? false),
+      extraTime: Boolean(obj.extraTime ?? true),
+    };
+  });
+}
+
+function parsePhaseConfig(raw: unknown): CompetitionPhaseConfig | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const obj = raw as Record<string, unknown>;
+  const type = String(obj.type ?? "") as CompetitionPhaseType;
+  const name = String(obj.name ?? "");
+  const order = Number(obj.order ?? 0);
+  const format = String(obj.format ?? "round_robin") as PhaseMatchFormat;
+  const matchesPerTeam = obj.matchesPerTeam !== undefined ? Number(obj.matchesPerTeam) : undefined;
+  const groupStage = obj.groupStage ? parseGroupStageConfig(obj.groupStage) : undefined;
+  const knockoutRounds = obj.knockoutRounds ? parseKnockoutRounds(obj.knockoutRounds) : undefined;
+  const teamsQualify = Number(obj.teamsQualify ?? 0);
+  const pointsCarryOver = Boolean(obj.pointsCarryOver ?? false);
+  const pointsMultiplier = obj.pointsMultiplier !== undefined ? Number(obj.pointsMultiplier) : undefined;
+  const participantTeamIds = Array.isArray(obj.participantTeamIds) ? obj.participantTeamIds.map(String) : undefined;
+  const tieBreakers = Array.isArray(obj.tieBreakers) ? obj.tieBreakers.map(String) : ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"];
+  const minTeams = obj.minTeams !== undefined ? Number(obj.minTeams) : undefined;
+  if (!type || !name || order <= 0 || !format || teamsQualify <= 0) return undefined;
+  const result: CompetitionPhaseConfig = {
+    type, name, order, format,
+    teamsQualify,
+    pointsCarryOver,
+    tieBreakers: ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"],
+  };
+  if (matchesPerTeam !== undefined) result.matchesPerTeam = matchesPerTeam;
+  if (groupStage !== undefined) result.groupStage = groupStage;
+  if (knockoutRounds !== undefined) result.knockoutRounds = knockoutRounds;
+  if (pointsCarryOver !== undefined) result.pointsCarryOver = pointsCarryOver;
+  if (pointsMultiplier !== undefined) result.pointsMultiplier = pointsMultiplier;
+  if (participantTeamIds !== undefined) result.participantTeamIds = participantTeamIds;
+  if (minTeams !== undefined) result.minTeams = minTeams;
+  return result;
+}
+
+function parseCalendarConfig(raw: unknown): CalendarConfig | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const obj = raw as Record<string, unknown>;
+  const type = String(obj.type ?? "calendar_year") as CalendarType;
+  const startMonth = Number(obj.startMonth ?? 1);
+  const endMonth = Number(obj.endMonth ?? 12);
+  let winterBreak: CalendarConfig["winterBreak"];
+  if (obj.winterBreak && typeof obj.winterBreak === "object" && obj.winterBreak !== null) {
+    const wb = obj.winterBreak as Record<string, unknown>;
+    const startMonth = Number((obj.winterBreak as Record<string, unknown>).startMonth ?? 1);
+    const endMonth = Number((obj.winterBreak as Record<string, unknown>).endMonth ?? 2);
+    winterBreak = { startMonth, endMonth };
+  }
+  const phases = Array.isArray(obj.phases)
+    ? obj.phases.map((p, i) => parsePhaseConfig(p)).filter(Boolean) as CompetitionPhaseConfig[]
+    : [];
+  const result: CalendarConfig = { type, startMonth, endMonth, phases };
+  if (winterBreak !== undefined) {
+    result.winterBreak = winterBreak;
+  }
+  return result;
+}
+
+function competitionFromPack(source: DataPackCompetition): Competition {
   const tieBreakers = source.tieBreakers.filter((value): value is TieBreakCriterion =>
     ALLOWED_TIE_BREAKERS.has(value as TieBreakCriterion),
   );
 
+  // Handle both legacy V1 formats and new V2 formats
+  // Use a wider type for fmt to allow comparison with all format strings
+  const fmt: string = source.format;
+  let format: Competition["format"];
+
+  // Check for V2 formats first (more specific)
+  if (fmt === "group_knockout" || fmt === "league_cup_hybrid") {
+    format = { kind: "roundRobin", legs: source.legs }; // Group stage then knockout
+  } else if (fmt === "league_with_playoffs" || fmt === "state_championship") {
+    format = { kind: "roundRobin", legs: source.legs };
+  } else if (fmt === "league_split" || fmt === "apertura_clausura") {
+    format = { kind: "roundRobin", legs: source.legs };
+  } else if (fmt === "league_round_robin" || fmt === "roundRobin") {
+    format = { kind: "roundRobin", legs: source.legs };
+  } else if (fmt === "pure_knockout" || fmt === "knockout") {
+    format = { kind: "knockout", legs: source.legs };
+  } else if (fmt === "super_cup") {
+    format = { kind: "knockout", legs: source.legs };
+  } else if (fmt === "league_cup_hybrid") {
+    format = { kind: "roundRobin", legs: source.legs }; // Group stage then knockout
+  } else if (fmt === "league_split" || fmt === "apertura_clausura") {
+    format = { kind: "roundRobin", legs: source.legs };
+  } else if (fmt === "league_with_playoffs") {
+    format = { kind: "roundRobin", legs: source.legs };
+  } else if (fmt === "state_championship") {
+    format = { kind: "roundRobin", legs: source.legs };
+  } else if (fmt === "super_cup") {
+    format = { kind: "knockout", legs: source.legs };
+  } else {
+    // Default fallback for unknown formats
+    format = { kind: "roundRobin", legs: source.legs };
+  }
+
+  const calendar = source.calendar ? parseCalendarConfig(source.calendar) : undefined;
+
   return {
     id: competitionId(source.id),
     name: source.name,
-    format:
-      source.format === "knockout"
-        ? { kind: "knockout", legs: source.legs }
-        : { kind: "roundRobin", legs: source.legs },
+    format,
     participantIds: source.teamIds.map((id) => participantId(id)),
     tieBreakers:
       tieBreakers.length > 0
@@ -55,12 +200,13 @@ function competitionFromPack(source: DataPackCompetitionV1): Competition {
     ...(source.promotionSlots === undefined ? {} : { promotionSlots: source.promotionSlots }),
     ...(source.relegationSlots === undefined ? {} : { relegationSlots: source.relegationSlots }),
     ...(source.logo === undefined ? {} : { logo: source.logo as CrestAsset }),
+    ...(calendar ? { calendar } : {}),
   };
 }
 
 /** Converts a validated football Data Pack into a playable universe (all competitions). */
 export function footballUniverseFromDataPack(
-  pack: DataPackV1,
+  pack: DataPack,
   options?: { seasonYear?: number; competitionId?: string },
 ): FootballUniverse {
   if (pack.manifest.sport !== "football") {
@@ -73,10 +219,10 @@ export function footballUniverseFromDataPack(
   }
 
   const athletes: Record<string, Athlete<FootballAttributes>> = {};
-  const participants: Participant[] = pack.teams.map((team) => {
+  const participants: Participant[] = pack.teams.map((team: DataPackTeamRow) => {
     const squadIds = pack.athletes
-      .filter((athlete) => athlete.teamId === team.id)
-      .map((athlete) => athleteId(athlete.id));
+      .filter((athlete: DataPackAthleteRow) => athlete.teamId === team.id)
+      .map((athlete: DataPackAthleteRow) => athleteId(athlete.id));
 
     return {
       id: participantId(team.id),

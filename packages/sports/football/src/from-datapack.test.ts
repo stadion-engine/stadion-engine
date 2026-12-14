@@ -10,18 +10,23 @@ const sampleDir = fileURLToPath(
 );
 
 describe("footballUniverseFromDataPack", () => {
-  it("loads all competitions and simulates a multi-tournament season", () => {
+  it("loads all competitions and simulates a multi-tournament season", { timeout: 30000 }, () => {
     const loaded = loadDataPackFromDirectory(sampleDir);
     expect(loaded.ok).toBe(true);
     if (!loaded.ok) return;
 
     const universe = footballUniverseFromDataPack(loaded.pack, { seasonYear: 2026 });
-    expect(universe.competitions).toHaveLength(3);
-    expect(universe.participants).toHaveLength(4);
+    // 5 competitions: Serie A, B, C, D, Cup
+    expect(universe.competitions).toHaveLength(5);
+    // 124 teams total (20 each in A, B, C, 64 in D)
+    expect(universe.participants).toHaveLength(124);
 
     const result = simulateFootballSeason(universe, 42);
-    expect(result.standings).toHaveLength(2);
-    expect(result.standings.every((row) => row.played === 2)).toBe(true);
-    expect(Object.keys(result.standingsByCompetitionId).length).toBe(2);
+    // 4 league competitions (Serie A, B, C, D) produce standings
+    // result.standings contains the standings for the first league (Serie A, 20 teams)
+    expect(result.standings).toHaveLength(20);
+    expect(result.standings.every((row) => row.played === 38)).toBe(true);
+    // 4 league competitions (Serie A, B, C, D) produce standings
+    expect(Object.keys(result.standingsByCompetitionId).length).toBe(4);
   });
 });
