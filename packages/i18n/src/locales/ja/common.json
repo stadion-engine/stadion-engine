@@ -219,7 +219,8 @@
       "kindLeague": "リーグ",
       "kindCup": "カップ",
       "tierLabel": "ディビジョン {{tier}}",
-      "tierShort": "D{{tier}}"
+      "tierShort": "D{{tier}}",
+      "groupLabel": "グループ {{group}}"
     },
     "club": {
       "title": "クラブ",

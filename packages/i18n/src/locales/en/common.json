@@ -219,7 +219,8 @@
       "kindLeague": "League",
       "kindCup": "Cup",
       "tierLabel": "Division {{tier}}",
-      "tierShort": "D{{tier}}"
+      "tierShort": "D{{tier}}",
+      "groupLabel": "Group {{group}}"
     },
     "club": {
       "title": "Club",
