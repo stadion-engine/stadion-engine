@@ -16,7 +16,7 @@
     "calibrate:basketball": "pnpm --filter @stadion-engine/basketball exec tsx src/calibrate-cli.ts",
     "desktop:dev": "pnpm --filter @stadion-engine/desktop dev",
     "desktop:build": "pnpm --filter @stadion-engine/desktop build",
-    "desktop:tauri": "pnpm --filter @stadion-engine/desktop tauri",
+    "desktop:tauri": "pnpm --filter @stadion-engine/desktop tauri dev",
     "desktop:tauri:build": "pnpm --filter @stadion-engine/desktop tauri:build",
     "changeset": "changeset",
     "version-packages": "changeset version",
