@@ -170,6 +170,33 @@ function competitionViews(campaign: FootballCampaign): CompetitionView[] {
         : { kind: "image", src: competition.logo.src }
       : undefined;
 
+    const calendar = competition.calendar
+      ? {
+          type: competition.calendar.type,
+          startMonth: competition.calendar.startMonth,
+          endMonth: competition.calendar.endMonth,
+          winterBreak: competition.calendar.winterBreak,
+          phases: competition.calendar.phases.map((phase) => ({
+            type: phase.type,
+            name: phase.name,
+            order: phase.order,
+            format: phase.format,
+            groupStage: phase.groupStage
+              ? {
+                  groupCount: phase.groupStage.groupCount,
+                  teamsPerGroup: phase.groupStage.teamsPerGroup,
+                  advancePerGroup: phase.groupStage.advancePerGroup,
+                  bestRunnersUp: phase.groupStage.bestRunnersUp,
+                  format: phase.groupStage.format,
+                }
+              : undefined,
+            teamsQualify: phase.teamsQualify,
+            pointsCarryOver: phase.pointsCarryOver,
+            pointsMultiplier: phase.pointsMultiplier,
+          })),
+        }
+      : undefined;
+
     return {
       id: competition.id,
       name: competition.name,
@@ -178,6 +205,7 @@ function competitionViews(campaign: FootballCampaign): CompetitionView[] {
       participantIds: competition.participantIds.map(String),
       ...(competition.tier === undefined ? {} : { tier: competition.tier }),
       ...(logo === undefined ? {} : { logo }),
+      ...(calendar === undefined ? {} : { calendar }),
     };
   });
 }

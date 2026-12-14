@@ -2723,6 +2723,50 @@ button.match-side.club-name-cell--link:focus-visible {
   color: var(--accent);
 }
 
+/* Group Stage Tables */
+.group-stage-tables {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.group-table-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.group-table-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  padding: var(--space-2) 0;
+  border-bottom: 2px solid var(--accent);
+  flex: 0 0 auto;
+}
+
+.group-table-section .table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.group-table-section .table {
+  min-width: 600px;
+}
+
+/* Ensure regular table-wrap also works properly in flex layout */
+.league-screen .view-body > .table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+
 .club-picker {
   margin-bottom: var(--space-4);
 }

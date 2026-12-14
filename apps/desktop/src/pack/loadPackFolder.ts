@@ -5,7 +5,7 @@ import {
   isImageAssetPath,
   loadDataPackFromFileMap,
   mimeForAssetPath,
-  type DataPackV1,
+  type DataPack,
 } from "@stadion-engine/data";
 
 function isTauriRuntime(): boolean {
@@ -41,7 +41,7 @@ async function readDirectoryAsFileMap(directory: string): Promise<Map<string, st
   return map;
 }
 
-function packFromFileMap(map: Map<string, string>): DataPackV1 {
+function packFromFileMap(map: Map<string, string>): DataPack {
   const result = loadDataPackFromFileMap(map);
   if (!result.ok) {
     throw new Error(formatValidationIssues(result.errors) || "Invalid data pack");
@@ -55,7 +55,7 @@ function packFromFileMap(map: Map<string, string>): DataPackV1 {
 }
 
 /** Load and validate a football data pack from an absolute directory (Tauri). */
-export async function loadDataPackFromDirectory(directory: string): Promise<DataPackV1> {
+export async function loadDataPackFromDirectory(directory: string): Promise<DataPack> {
   if (!isTauriRuntime()) {
     throw new Error(
       "Loading a pack folder needs the Tauri app. Run with `pnpm desktop:tauri dev`, or select the pack files manually.",
@@ -66,7 +66,7 @@ export async function loadDataPackFromDirectory(directory: string): Promise<Data
 }
 
 /** Native folder picker (Tauri). Returns null if the user cancels. */
-export async function pickDataPackFolder(): Promise<DataPackV1 | null> {
+export async function pickDataPackFolder(): Promise<DataPack | null> {
   if (!isTauriRuntime()) {
     throw new Error(
       "Folder picker needs the Tauri app. Run with `pnpm desktop:tauri dev`, or select the pack files manually.",
@@ -88,7 +88,7 @@ export async function pickDataPackFolder(): Promise<DataPackV1 | null> {
 }
 
 /** Browser fallback: build a pack from a multi-file selection (flat or webkitRelativePath). */
-export async function packFromFileList(fileList: FileList): Promise<DataPackV1> {
+export async function packFromFileList(fileList: FileList): Promise<DataPack> {
   const map = new Map<string, string>();
   for (const file of fileList) {
     const relative =

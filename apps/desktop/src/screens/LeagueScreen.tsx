@@ -12,7 +12,7 @@ import { formatFixtureDate, seasonMetaParams } from "../state/types";
 import { CalendarStrip } from "../widgets/CalendarStrip";
 import { FixtureGrid } from "../widgets/FixtureGrid";
 import { Widget } from "../widgets/Widget";
-import type { CompetitionView, FixtureView, SeasonView } from "../worker/messages";
+import type { CompetitionView, FixtureView, SeasonView, StandingView } from "../worker/messages";
 
 interface LeagueScreenProps {
   season: SeasonView;
@@ -51,10 +51,45 @@ export function LeagueScreen({
     season.competitions.find((competition) => competition.id === selectedCompetitionId) ??
     season.competitions[0] ??
     null;
-  const tableRows =
-    (activeCompetition && season.standingsByCompetitionId[activeCompetition.id]) ||
-    season.standings;
-  const showTable = activeCompetition?.kind === "roundRobin";
+
+  // Detect if the active competition has a group stage phase
+  const hasGroupStage = useMemo(() => {
+    if (!activeCompetition?.calendar?.phases) return false;
+    return activeCompetition.calendar.phases.some(
+      (phase) => phase.format === "groups" && phase.groupStage,
+    );
+  }, [activeCompetition]);
+
+  // Find all group-specific competition IDs for the active competition's group stage
+  const groupCompetitionIds = useMemo(() => {
+    if (!hasGroupStage || !activeCompetition) return [];
+    const prefix = `${activeCompetition.id}__PHASE__`;
+    return Object.keys(season.standingsByCompetitionId)
+      .filter((id) => id.startsWith(prefix) && id.includes("__GROUP__"))
+      .sort((a, b) => {
+        // Sort by group number (extract from __GROUP__N)
+        const groupA = Number(a.split("__GROUP__")[1] ?? "0");
+        const groupB = Number(b.split("__GROUP__")[1] ?? "0");
+        return groupA - groupB;
+      });
+  }, [hasGroupStage, activeCompetition?.id, season.standingsByCompetitionId]);
+
+  // For group stage: use first group's standings as fallback for tableRows
+  // For regular leagues: use base competition standings
+  const tableRows = useMemo(() => {
+    if (hasGroupStage && groupCompetitionIds.length > 0) {
+      const firstGroupId = groupCompetitionIds[0];
+      if (firstGroupId) {
+        return season.standingsByCompetitionId[firstGroupId] ?? [];
+      }
+    }
+    if (activeCompetition) {
+      return season.standingsByCompetitionId[activeCompetition.id] ?? [];
+    }
+    return season.standings;
+  }, [hasGroupStage, groupCompetitionIds, activeCompetition?.id, season.standingsByCompetitionId, season.standings]);
+
+  const showTable = activeCompetition?.kind === "roundRobin" || hasGroupStage;
   const subKeys = showTable ? ALL_SUB_KEYS : ALL_SUB_KEYS.filter((item) => item.id !== "table");
   const identity = useMemo(
     () => (activeCompetition ? competitionIdentity(activeCompetition) : null),
@@ -363,51 +398,114 @@ export function LeagueScreen({
         {sub === "table" && showTable ? (
           <>
             <p className="meta">{t("desktop.seasonMeta", seasonMetaParams(season))}</p>
-            <div className="table-wrap">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>{t("desktop.table.club")}</th>
-                    <th>{t("desktop.table.p")}</th>
-                    <th>{t("desktop.table.w")}</th>
-                    <th>{t("desktop.table.d")}</th>
-                    <th>{t("desktop.table.l")}</th>
-                    <th>{t("desktop.table.gf")}</th>
-                    <th>{t("desktop.table.ga")}</th>
-                    <th>{t("desktop.table.gd")}</th>
-                    <th>{t("desktop.table.pts")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {tableRows.map((row, index) => {
-                    const gd = row.scoreFor - row.scoreAgainst;
-                    const club = season.clubs.find((item) => item.id === row.participantId);
-                    return (
-                      <tr key={row.participantId}>
-                        <td>{index + 1}</td>
-                        <td>
-                          <ClubNameCell
-                            name={row.name}
-                            crest={club?.graphics.crest}
-                            clubId={row.participantId}
-                            onOpenClub={onOpenClub}
-                          />
-                        </td>
-                        <td>{row.played}</td>
-                        <td>{row.won}</td>
-                        <td>{row.drawn}</td>
-                        <td>{row.lost}</td>
-                        <td>{row.scoreFor}</td>
-                        <td>{row.scoreAgainst}</td>
-                        <td>{gd}</td>
-                        <td className="pts">{row.points}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            {hasGroupStage && groupCompetitionIds.length > 0 ? (
+              // Group stage: render a separate table for each group
+              <div className="group-stage-tables">
+                {groupCompetitionIds.map((groupCompId, groupIndex) => {
+                  const groupRows = season.standingsByCompetitionId[groupCompId] ?? [];
+                  // Extract group number from competition ID (format: ...__GROUP__N)
+                  const groupNumber = groupCompId.split("__GROUP__")[1] ?? String(groupIndex + 1);
+                  const groupLabel = t("desktop.league.groupLabel", { group: groupNumber });
+                  return (
+                    <section key={groupCompId} className="group-table-section">
+                      <h3 className="group-table-title">{groupLabel}</h3>
+                      <div className="table-wrap">
+                        <table className="table">
+                          <thead>
+                            <tr>
+                              <th>#</th>
+                              <th>{t("desktop.table.club")}</th>
+                              <th>{t("desktop.table.p")}</th>
+                              <th>{t("desktop.table.w")}</th>
+                              <th>{t("desktop.table.d")}</th>
+                              <th>{t("desktop.table.l")}</th>
+                              <th>{t("desktop.table.gf")}</th>
+                              <th>{t("desktop.table.ga")}</th>
+                              <th>{t("desktop.table.gd")}</th>
+                              <th>{t("desktop.table.pts")}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {groupRows.map((row, index) => {
+                              const gd = row.scoreFor - row.scoreAgainst;
+                              const club = season.clubs.find((item) => item.id === row.participantId);
+                              return (
+                                <tr key={row.participantId}>
+                                  <td>{index + 1}</td>
+                                  <td>
+                                    <ClubNameCell
+                                      name={row.name}
+                                      crest={club?.graphics.crest}
+                                      clubId={row.participantId}
+                                      onOpenClub={onOpenClub}
+                                    />
+                                  </td>
+                                  <td>{row.played}</td>
+                                  <td>{row.won}</td>
+                                  <td>{row.drawn}</td>
+                                  <td>{row.lost}</td>
+                                  <td>{row.scoreFor}</td>
+                                  <td>{row.scoreAgainst}</td>
+                                  <td>{gd}</td>
+                                  <td className="pts">{row.points}</td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </section>
+                  );
+                })}
+              </div>
+            ) : (
+              // Regular league: single table (existing behavior)
+              <div className="table-wrap">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>{t("desktop.table.club")}</th>
+                      <th>{t("desktop.table.p")}</th>
+                      <th>{t("desktop.table.w")}</th>
+                      <th>{t("desktop.table.d")}</th>
+                      <th>{t("desktop.table.l")}</th>
+                      <th>{t("desktop.table.gf")}</th>
+                      <th>{t("desktop.table.ga")}</th>
+                      <th>{t("desktop.table.gd")}</th>
+                      <th>{t("desktop.table.pts")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {tableRows.map((row: StandingView, index: number) => {
+                      const gd = row.scoreFor - row.scoreAgainst;
+                      const club = season.clubs.find((item) => item.id === row.participantId);
+                      return (
+                        <tr key={row.participantId}>
+                          <td>{index + 1}</td>
+                          <td>
+                            <ClubNameCell
+                              name={row.name}
+                              crest={club?.graphics.crest}
+                              clubId={row.participantId}
+                              onOpenClub={onOpenClub}
+                            />
+                          </td>
+                          <td>{row.played}</td>
+                          <td>{row.won}</td>
+                          <td>{row.drawn}</td>
+                          <td>{row.lost}</td>
+                          <td>{row.scoreFor}</td>
+                          <td>{row.scoreAgainst}</td>
+                          <td>{gd}</td>
+                          <td className="pts">{row.points}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </>
         ) : null}
 

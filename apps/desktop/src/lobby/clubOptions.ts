@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import type { DataPackGraphicsEntry, DataPackV1 } from "@stadion-engine/data";
+import type { DataPackGraphicsEntry, DataPack } from "@stadion-engine/data";
 import { generateFootballUniverse } from "@stadion-engine/football";
 import {
   resolveClubGraphics,
@@ -59,7 +59,7 @@ function sortByName(options: LobbyClubOption[]): LobbyClubOption[] {
 }
 
 /** Club picker rows for a datapack (pack logos when present, else procedural). */
-export function clubOptionsFromDataPack(pack: DataPackV1): LobbyClubOption[] {
+export function clubOptionsFromDataPack(pack: DataPack): LobbyClubOption[] {
   const overrides = packGraphicsToOverrides(pack.graphics);
   return sortByName(
     pack.teams.map((team) => optionFor(team.id, team.name, overrides.get(team.id) ?? null)),
