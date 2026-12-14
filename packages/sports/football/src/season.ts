@@ -117,13 +117,14 @@ export function primaryStandings(campaign: FootballCampaign): StandingRow[] {
   // If league has calendar phases, fixtures use phase-specific competition IDs.
   // Find the first phase's competition ID (typically the regular season phase).
   // Format: {baseId}__PHASE__{phaseName}
-  let standingsCompetitionId = league.id;
-  if (league.calendar?.phases && league.calendar.phases.length > 0) {
-    const firstPhase = league.calendar.phases[0];
+  let standingsCompetitionId: string = league.id;
+  const firstPhase = league.calendar?.phases[0];
+  if (firstPhase) {
     standingsCompetitionId = `${league.id}__PHASE__${firstPhase.name}`;
   }
   return (
-    campaign.standingsByCompetitionId[standingsCompetitionId] ?? createEmptyStandings(league.participantIds)
+    campaign.standingsByCompetitionId[standingsCompetitionId] ??
+    createEmptyStandings(league.participantIds)
   );
 }
 
@@ -167,10 +168,10 @@ function campaignToSeasonResult(campaign: FootballCampaign): SeasonResult {
   // (may be phase-specific if the league has calendar phases)
   // Format: {baseId}__PHASE__{phaseName}
   const primary = primaryLeague(campaign.universe);
-  let primaryStandingsCompetitionId = primary.id;
-  if (primary.calendar?.phases && primary.calendar.phases.length > 0) {
-    const firstPhase = primary.calendar.phases[0];
-    primaryStandingsCompetitionId = `${primary.id}__PHASE__${firstPhase.name}`;
+  let primaryStandingsCompetitionId: string = primary.id;
+  const primaryFirstPhase = primary.calendar?.phases[0];
+  if (primaryFirstPhase) {
+    primaryStandingsCompetitionId = `${primary.id}__PHASE__${primaryFirstPhase.name}`;
   }
   const primaryStandingsRows =
     allSortedStandings[primaryStandingsCompetitionId] ??
@@ -185,8 +186,8 @@ function campaignToSeasonResult(campaign: FootballCampaign): SeasonResult {
     // Find the best matching sorted standings for this base competition
     // Prefer the first phase's standings for leagues with calendar
     let compStandings = allSortedStandings[competition.id];
-    if (!compStandings && competition.calendar?.phases?.length > 0) {
-      const firstPhase = competition.calendar.phases[0];
+    const firstPhase = competition.calendar?.phases[0];
+    if (!compStandings && firstPhase) {
       const phaseCompId = `${competition.id}__PHASE__${firstPhase.name}`;
       compStandings = allSortedStandings[phaseCompId];
     }
@@ -473,8 +474,8 @@ function buildStandingsMap(
     if (map[compId] === undefined) {
       // Find the base competition to get participant IDs
       // Phase-specific IDs use format: {baseId}__PHASE__{phaseName}[__GROUP__{n}]
-      const baseCompetition = competitions.find((c) =>
-        compId === c.id || compId.startsWith(`${c.id}__PHASE__`)
+      const baseCompetition = competitions.find(
+        (c) => compId === c.id || compId.startsWith(`${c.id}__PHASE__`),
       );
       if (baseCompetition) {
         // For phase-specific competitions, we need to determine participants
@@ -764,12 +765,17 @@ export function advanceFootballMatchday(campaign: FootballCampaign): FootballCam
   if (campaign.phase === "ended") return campaign;
 
   const unfinishedDates = campaign.fixtures
-    .filter((fixture) => !fixture.result && fixture.scheduledOn && fixture.scheduledOn >= campaign.currentDate)
+    .filter(
+      (fixture) =>
+        !fixture.result && fixture.scheduledOn && fixture.scheduledOn >= campaign.currentDate,
+    )
     .map((fixture) => fixture.scheduledOn!)
     .sort();
   const nextDate = unfinishedDates[0];
 
-  console.log(`[DEBUG] advanceFootballMatchday: currentDate=${campaign.currentDate}, nextDate=${nextDate}, unfinishedDates=${unfinishedDates.slice(0,5).join(",")}`);
+  console.log(
+    `[DEBUG] advanceFootballMatchday: currentDate=${campaign.currentDate}, nextDate=${nextDate}, unfinishedDates=${unfinishedDates.slice(0, 5).join(",")}`,
+  );
 
   if (!nextDate) {
     maybeAdvanceKnockouts(campaign);
@@ -929,7 +935,10 @@ export function startNextFootballSeason(campaign: FootballCampaign): FootballCam
   );
 
   campaign.fixtures = schedule.fixtures;
-  campaign.standingsByCompetitionId = buildStandingsMap(campaign.universe.competitions, schedule.fixtures);
+  campaign.standingsByCompetitionId = buildStandingsMap(
+    campaign.universe.competitions,
+    schedule.fixtures,
+  );
   campaign.marketEvents = [...campaign.marketEvents, ...summerEvents];
   if (!campaign.financeLedger) campaign.financeLedger = [];
   recordMarketTransferEvents(
