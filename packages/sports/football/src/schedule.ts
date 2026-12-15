@@ -325,7 +325,12 @@ function generateGroupStageFixtures(
   }
 
   const groups: ParticipantId[][] = [];
-  if (seeded) {
+  if (!seeded && groupStage.groups && groupStage.groups.length > 0) {
+    for (let g = 0; g < groupCount; g++) {
+      const defined = groupStage.groups[g];
+      groups.push(defined ? defined.teamIds.map((id) => id as ParticipantId) : []);
+    }
+  } else if (seeded) {
     // Runtime draw from real qualifiers (best first): snake seeding keeps groups balanced
     // and deterministic even if the qualifier count differs from the configured slots.
     for (let g = 0; g < groupCount; g++) groups.push([]);

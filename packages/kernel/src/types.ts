@@ -65,6 +65,8 @@ export interface Finances {
 export interface Participant {
   id: ParticipantId;
   name: string;
+  shortName?: string;
+  code?: string;
   reputation: number;
   squad: AthleteId[];
   defaultStrategyId?: string;
@@ -110,6 +112,12 @@ export interface KnockoutRoundConfig {
   extraTime?: boolean;
 }
 
+/** Predefined fixed group in a group stage phase. */
+export interface GroupDefinition {
+  name?: string;
+  teamIds: string[];
+}
+
 /** Group stage configuration. */
 export interface GroupStageConfig {
   groupCount: number;
@@ -118,6 +126,7 @@ export interface GroupStageConfig {
   bestRunnersUp?: number;
   format: "round_robin" | "single_round_robin";
   points?: { win: number; draw: number; loss: number };
+  groups?: GroupDefinition[];
 }
 
 /** Configuration for a single competition phase. */
@@ -149,9 +158,21 @@ export interface CalendarConfig {
   phases: CompetitionPhaseConfig[];
 }
 
+export interface Country {
+  id: string;
+  name: string;
+  fullName?: string;
+  shortName?: string;
+  code: string;
+  region?: string;
+  flag?: CrestAsset;
+}
+
 export interface Competition {
   id: CompetitionId;
   name: string;
+  shortName?: string;
+  code?: string;
   format: CompetitionFormat;
   participantIds: ParticipantId[];
   tieBreakers: TieBreakCriterion[];
@@ -163,6 +184,8 @@ export interface Competition {
   relegationSlots?: number;
   /** Optional competition logo/crest asset. */
   logo?: CrestAsset;
+  /** Optional owning country id (links competition to a Country entry). */
+  countryId?: string;
   /** Calendar configuration with phases (group stage, knockout, etc.). */
   calendar?: CalendarConfig;
 }
