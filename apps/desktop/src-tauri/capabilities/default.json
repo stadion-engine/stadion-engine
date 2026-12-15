@@ -13,6 +13,7 @@
     "core:window:allow-is-maximized",
     "core:window:allow-set-size",
     "core:window:allow-center",
+    "core:window:allow-close",
     "dialog:allow-open",
     "fs:allow-read-dir",
     "fs:allow-read-text-file",

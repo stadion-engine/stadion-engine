@@ -16,10 +16,10 @@ const sampleDir = fileURLToPath(new URL("../fixtures/sample-fictional", import.m
 describe("data pack v1", () => {
   it("loads and validates the sample fictional pack", () => {
     const result = loadDataPackFromDirectory(sampleDir);
-    expect(result.ok).toBe(true);
     if (!result.ok) {
       throw new Error(formatValidationIssues(result.errors));
     }
+    expect(result.ok).toBe(true);
     expect(result.pack.manifest.id).toBe("sample-fictional");
     expect(result.pack.teams).toHaveLength(124);
     expect(result.pack.athletes.length).toBeGreaterThanOrEqual(44);
@@ -80,10 +80,10 @@ describe("data pack v1", () => {
       ["sample-fictional/logos/sample-cup.svg", bytesToDataUrl(cupLogoBytes, "image/svg+xml")],
     ]);
     const result = loadDataPackFromFileMap(map);
-    expect(result.ok).toBe(true);
     if (!result.ok) {
       throw new Error(formatValidationIssues(result.errors));
     }
+    expect(result.ok).toBe(true);
     expect(result.pack.manifest.id).toBe("sample-fictional");
     expect(result.pack.teams).toHaveLength(124);
     expect(result.pack.graphics?.[0]?.colors?.primary).toBe("#0B3D91");
@@ -115,5 +115,106 @@ describe("data pack v1", () => {
 
     const bad = parseGraphics([{ teamId: "north-fc", colors: { primary: "blue" } }]);
     expect(bad.errors.some((e) => e.code === "invalid_hex")).toBe(true);
+  });
+
+  it("loads countries.json with full/short names, codes, and SVG flag paths", () => {
+    const manifestJson = JSON.stringify({
+      schemaVersion: 2,
+      id: "countries-test",
+      name: "Countries Pack",
+      sport: "football",
+      license: "MIT",
+      author: "Test",
+      countryId: "bra",
+      files: {
+        teams: "teams.csv",
+        athletes: "athletes.csv",
+        competitions: "competitions.json",
+        countries: "countries.json",
+      },
+    });
+    const teamsCsv = [
+      "id,name,shortName,code,reputation,balance,transferBudget,wageBudget,strategyId",
+      "club-a,Clube Atlético Alpha,Atlético Alpha,caa,5000,1000000,200000,80000,balanced",
+      "club-b,Sport Club Beta,SC Beta,scb,5000,1000000,200000,80000,balanced",
+    ].join("\n");
+    const athletesCsv = [
+      "id,teamId,name,birthDate,positions,currentAbility,potentialAbility,wage,contractExpires",
+      "p1,club-a,Player 1,2000-01-01,mf,60,70,1000,2028-01-01",
+    ].join("\n");
+    const competitionsJson = JSON.stringify([
+      {
+        id: "serie-a",
+        name: "Campeonato Brasileiro Série A",
+        shortName: "Série A",
+        code: "bra1",
+        countryId: "bra",
+        format: "league_round_robin",
+        legs: 2,
+        tier: 1,
+        teamIds: ["club-a", "club-b"],
+        tieBreakers: ["points"],
+        calendar: {
+          type: "calendar_year",
+          startMonth: 1,
+          endMonth: 12,
+          phases: [
+            {
+              type: "regular_season",
+              name: "Regular Season",
+              order: 1,
+              format: "round_robin",
+              teamsQualify: 1,
+              pointsCarryOver: false,
+              tieBreakers: ["points"],
+            },
+          ],
+        },
+      },
+    ]);
+    const countriesJson = JSON.stringify([
+      {
+        id: "bra",
+        name: "Brasil",
+        fullName: "República Federativa do Brasil",
+        shortName: "Brasil",
+        code: "BRA",
+        region: "South America",
+        flag: { kind: "ref", path: "flags/bra.svg" },
+      },
+    ]);
+
+    const result = loadDataPackFromFileMap(
+      new Map([
+        ["manifest.json", manifestJson],
+        ["teams.csv", teamsCsv],
+        ["athletes.csv", athletesCsv],
+        ["competitions.json", competitionsJson],
+        ["countries.json", countriesJson],
+        ["flags/bra.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2"/>'],
+      ]),
+    );
+
+    if (!result.ok) {
+      throw new Error(formatValidationIssues(result.errors));
+    }
+    expect(result.ok).toBe(true);
+    expect(result.pack.countries).toHaveLength(1);
+    expect(result.pack.countries?.[0]).toMatchObject({
+      id: "bra",
+      name: "Brasil",
+      fullName: "República Federativa do Brasil",
+      shortName: "Brasil",
+      code: "BRA",
+      region: "South America",
+      flag: { kind: "svg", markup: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2"/>' },
+    });
+    expect(result.pack.competitions[0]?.countryId).toBe("bra");
+    expect(result.pack.competitions[0]?.shortName).toBe("Série A");
+    expect(result.pack.competitions[0]?.code).toBe("BRA1");
+    expect(result.pack.teams[0]?.shortName).toBe("Atlético Alpha");
+    expect(result.pack.teams[0]?.code).toBe("CAA");
+    expect(result.pack.teams[1]?.shortName).toBe("SC Beta");
+    expect(result.pack.teams[1]?.code).toBe("SCB");
   });
 });

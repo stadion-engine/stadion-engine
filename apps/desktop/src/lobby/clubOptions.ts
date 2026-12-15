@@ -12,6 +12,8 @@ import type { ClubCrestView } from "../worker/messages";
 export interface LobbyClubOption {
   id: string;
   name: string;
+  shortName?: string;
+  code?: string;
   crest: ClubCrestView;
 }
 
@@ -43,11 +45,15 @@ function optionFor(
   id: string,
   name: string,
   override?: ClubGraphicsOverride | null,
+  shortName?: string,
+  code?: string,
 ): LobbyClubOption {
   const resolved = resolveClubGraphics({ id, name }, override ?? null);
   return {
     id,
     name,
+    ...(shortName !== undefined ? { shortName } : {}),
+    ...(code !== undefined ? { code } : {}),
     crest: toCrestView(resolved.crest),
   };
 }
@@ -62,7 +68,9 @@ function sortByName(options: LobbyClubOption[]): LobbyClubOption[] {
 export function clubOptionsFromDataPack(pack: DataPack): LobbyClubOption[] {
   const overrides = packGraphicsToOverrides(pack.graphics);
   return sortByName(
-    pack.teams.map((team) => optionFor(team.id, team.name, overrides.get(team.id) ?? null)),
+    pack.teams.map((team) =>
+      optionFor(team.id, team.name, overrides.get(team.id) ?? null, team.shortName, team.code),
+    ),
   );
 }
 

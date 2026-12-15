@@ -124,6 +124,7 @@ export interface CompetitionPhaseView {
     advancePerGroup: number;
     bestRunnersUp?: number;
     format: "round_robin" | "single_round_robin";
+    groupNames?: string[];
   };
   /** Number of teams qualifying from this phase to the next. */
   teamsQualify: number;
@@ -147,9 +148,21 @@ export interface CompetitionCalendarView {
   phases: CompetitionPhaseView[];
 }
 
+export interface CountryView {
+  id: string;
+  name: string;
+  fullName?: string;
+  shortName?: string;
+  code: string;
+  region?: string;
+  flag?: CompetitionCrestView;
+}
+
 export interface CompetitionView {
   id: string;
   name: string;
+  shortName?: string;
+  code?: string;
   kind: "roundRobin" | "knockout" | "custom";
   tier?: number;
   /** Derived prestige (avg club reputation, or tier fallback). */
@@ -158,6 +171,9 @@ export interface CompetitionView {
   participantIds: string[];
   /** Optional competition logo/crest. */
   logo?: CompetitionCrestView;
+  /** Optional owning country metadata. */
+  countryId?: string;
+  country?: CountryView;
   /** Optional calendar configuration. */
   calendar?: CompetitionCalendarView;
 }
@@ -207,6 +223,8 @@ export interface LineupSlotView {
 export interface ClubView {
   id: string;
   name: string;
+  shortName?: string;
+  code?: string;
   reputation: number;
   strategyId: string;
   /** Effective tactic axes (preset merged with overrides). */
@@ -289,6 +307,8 @@ export interface SeasonView {
   teams: number;
   seasonYear: number;
   competitions: CompetitionView[];
+  /** Optional countries registered by the loaded Data Pack. */
+  countries?: CountryView[];
   /** Primary (top-tier) league standings — backward compatible. */
   standings: StandingView[];
   standingsByCompetitionId: Record<string, StandingView[]>;

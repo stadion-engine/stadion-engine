@@ -15,12 +15,16 @@ export interface DataPackManifest {
   license: string;
   author: string;
   description?: string;
+  country?: string;
+  countryId?: string;
   files: {
     teams: string;
     athletes: string;
     competitions: string;
     /** Optional club branding sidecar (colors / crests / kits). */
     graphics?: string;
+    /** Optional countries metadata (full/short names, codes, flags). */
+    countries?: string;
   };
   /** Competition schema version used in this pack. */
   competitionSchemaVersion?: 1 | 2;
@@ -56,6 +60,16 @@ export interface DataPackKitOverride {
   markup?: string;
 }
 
+export interface DataPackCountry {
+  id: string;
+  name: string;
+  fullName?: string;
+  shortName?: string;
+  code: string;
+  region?: string;
+  flag?: DataPackCrestAsset;
+}
+
 /** Per-team branding override in `graphics.json`. */
 export interface DataPackGraphicsEntry {
   teamId: string;
@@ -70,6 +84,8 @@ export interface DataPackGraphicsEntry {
 export interface DataPackTeamRow {
   id: string;
   name: string;
+  shortName?: string;
+  code?: string;
   reputation: number;
   balance: number;
   transferBudget: number;
@@ -140,6 +156,14 @@ export interface KnockoutRoundConfig {
   qualifiedFrom?: string[];
 }
 
+/** Predefined fixed group in a group stage phase. */
+export interface DataPackGroupDefinition {
+  /** Optional display name (e.g. "Grupo A"). */
+  name?: string;
+  /** Team IDs belonging to this group. */
+  teamIds: string[];
+}
+
 /** Group stage configuration. */
 export interface GroupStageConfig {
   /** Number of groups. */
@@ -154,6 +178,8 @@ export interface GroupStageConfig {
   format: "round_robin" | "single_round_robin";
   /** Points for win/draw/loss in group stage. */
   points?: { win: number; draw: number; loss: number };
+  /** Optional predefined fixed groups (overrides random draw). */
+  groups?: DataPackGroupDefinition[];
 }
 
 /** Configuration for a single competition phase. */
@@ -236,6 +262,10 @@ export interface DataPackCompetition {
   id: string;
   /** Human-readable competition name. */
   name: string;
+  /** Optional abbreviated/short competition name for compact UI lists. */
+  shortName?: string;
+  /** Optional uppercase competition code/acronym (e.g., "BRA", "UCL"). */
+  code?: string;
   /** Extended format type. */
   format: CompetitionFormat;
   /** Number of legs for knockout matches (1 or 2). */
@@ -260,6 +290,10 @@ export interface DataPackCompetition {
   continentalQualification?: Record<string, ContinentalQualification>;
   /** Whether this competition is a cup (affects scheduling, squad rules). */
   isCup?: boolean;
+  /** Owning country id matching an entry in `countries.json`. */
+  countryId?: string;
+  /** Country or region label used to organize competitions in setup wizards. */
+  country?: string;
   /** Maximum squad size for this competition. */
   maxSquadSize?: number;
   /** Foreign player limit. */
@@ -276,6 +310,7 @@ export interface DataPack {
   teams: DataPackTeamRow[];
   athletes: DataPackAthleteRow[];
   competitions: DataPackCompetition[];
+  countries?: DataPackCountry[];
   graphics?: DataPackGraphicsEntry[];
 }
 

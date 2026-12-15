@@ -10,6 +10,7 @@ import { parseCsv } from "./csv.js";
 import type {
   DataPackCrestAsset,
   DataPackCompetition,
+  DataPackCountry,
   DataPackGraphicsEntry,
   DataPack,
   ValidateDataPackResult,
@@ -18,6 +19,7 @@ import type {
 import {
   parseAthleteRows,
   parseCompetitions,
+  parseCountries,
   parseGraphics,
   parseTeamRows,
   validateDataPack,
@@ -105,53 +107,44 @@ function resolveGraphicsRefs(
   });
 }
 
-function resolveCompetitionLogoFile(
+function resolveRelativeCrestAsset(
   relativePath: string,
-  competitionId: string,
+  issuePath: string,
+  label: string,
+  unsupportedCode: string,
   readRelative: (relativePath: string) => string | undefined,
   errors: ValidationIssue[],
 ): DataPackCrestAsset | undefined {
   const relative = normalizePath(relativePath);
   const content = readRelative(relative);
   if (content === undefined) {
-    errors.push(
-      issue(
-        `competitions.${competitionId}.logo.path`,
-        "missing_file",
-        `Competition logo file not found: ${relativePath}`,
-      ),
-    );
+    errors.push(issue(issuePath, "missing_file", `${label} file not found: ${relativePath}`));
     return undefined;
   }
 
-  // Check if it's an SVG data URL first
   if (looksLikeDataUrl(content)) {
-    // Extract MIME type from data URL to determine if it's SVG
     const dataUrlMatch = content.match(/^data:([^;]+);/);
     const mimeType = dataUrlMatch ? dataUrlMatch[1] : null;
     if (mimeType === "image/svg+xml") {
-      // For SVG data URLs, extract the SVG markup
       const base64Index = content.indexOf(",");
       if (base64Index !== -1) {
         const base64 = content.slice(base64Index + 1);
         try {
-          const decoded = atob(base64);
-          return { kind: "svg", markup: decoded };
+          return { kind: "svg", markup: atob(base64) };
         } catch {
-          // If decoding fails, fall through to image handling
+          // Fall through to image handling
         }
       }
     }
-    // For non-SVG data URLs (PNG, JPEG, etc.), treat as image
     return { kind: "image", src: content, path: relativePath };
   }
 
   if (isImageAssetPath(relative)) {
     errors.push(
       issue(
-        `competitions.${competitionId}.logo.path`,
+        issuePath,
         "unresolved_image",
-        `Image logo "${relativePath}" was not loaded as a data URL (binary read missing)`,
+        `Image ${label.toLowerCase()} "${relativePath}" was not loaded as a data URL (binary read missing)`,
       ),
     );
     return undefined;
@@ -168,12 +161,37 @@ function resolveCompetitionLogoFile(
 
   errors.push(
     issue(
-      `competitions.${competitionId}.logo.path`,
-      "unsupported_logo_file",
-      `Unsupported logo file "${relativePath}" (use .svg or .png/.jpg/.webp/.gif)`,
+      issuePath,
+      unsupportedCode,
+      `Unsupported ${label.toLowerCase()} file "${relativePath}" (use .svg or .png/.jpg/.webp/.gif)`,
     ),
   );
   return undefined;
+}
+
+function resolveCrestAssetRef(
+  asset: DataPackCrestAsset,
+  issuePath: string,
+  label: string,
+  unsupportedCode: string,
+  readRelative: (relativePath: string) => string | undefined,
+  errors: ValidationIssue[],
+): DataPackCrestAsset {
+  if (asset.kind === "svg") return asset;
+  if (asset.kind === "image" && asset.src) return asset;
+  if ((asset.kind === "image" || asset.kind === "ref") && asset.path) {
+    return (
+      resolveRelativeCrestAsset(
+        asset.path,
+        issuePath,
+        label,
+        unsupportedCode,
+        readRelative,
+        errors,
+      ) ?? asset
+    );
+  }
+  return asset;
 }
 
 function resolveCompetitionLogos(
@@ -183,31 +201,34 @@ function resolveCompetitionLogos(
 ): DataPackCompetition[] {
   return competitions.map((competition) => {
     if (!competition.logo) return competition;
+    const logo = resolveCrestAssetRef(
+      competition.logo,
+      `competitions.${competition.id}.logo.path`,
+      "Competition logo",
+      "unsupported_logo_file",
+      readRelative,
+      errors,
+    );
+    return logo === competition.logo ? competition : { ...competition, logo };
+  });
+}
 
-    if (competition.logo.kind === "svg") return competition;
-    if (competition.logo.kind === "image" && competition.logo.src) return competition;
-
-    if (competition.logo.kind === "image" && competition.logo.path) {
-      const resolved = resolveCompetitionLogoFile(
-        competition.logo.path,
-        competition.id,
-        readRelative,
-        errors,
-      );
-      return resolved ? { ...competition, logo: resolved } : competition;
-    }
-
-    if (competition.logo.kind === "ref") {
-      const resolved = resolveCompetitionLogoFile(
-        competition.logo.path,
-        competition.id,
-        readRelative,
-        errors,
-      );
-      return resolved ? { ...competition, logo: resolved } : competition;
-    }
-
-    return competition;
+function resolveCountryFlags(
+  countries: DataPackCountry[],
+  readRelative: (relativePath: string) => string | undefined,
+  errors: ValidationIssue[],
+): DataPackCountry[] {
+  return countries.map((country) => {
+    if (!country.flag) return country;
+    const flag = resolveCrestAssetRef(
+      country.flag,
+      `countries.${country.id}.flag.path`,
+      "Country flag",
+      "unsupported_flag_file",
+      readRelative,
+      errors,
+    );
+    return flag === country.flag ? country : { ...country, flag };
   });
 }
 
@@ -218,6 +239,7 @@ export function loadDataPackFromContents(input: {
   athletesCsv: string;
   competitionsRaw: unknown;
   graphicsRaw?: unknown;
+  countriesRaw?: unknown;
   /**
    * Reader for crest paths relative to pack root.
    * Image files should already be data URLs; SVG/text files are raw text.
@@ -236,6 +258,19 @@ export function loadDataPackFromContents(input: {
   const athletesParsed = parseAthleteRows(parseCsv(input.athletesCsv).rows);
   const competitionsParsed = parseCompetitions(input.competitionsRaw);
   errors.push(...teamsParsed.errors, ...athletesParsed.errors, ...competitionsParsed.errors);
+
+  let countries: DataPackCountry[] | undefined;
+  if (input.countriesRaw !== undefined) {
+    const countriesParsed = parseCountries(input.countriesRaw);
+    errors.push(...countriesParsed.errors);
+    if (countriesParsed.errors.length === 0) {
+      countries = resolveCountryFlags(
+        countriesParsed.countries,
+        input.readRelative ?? (() => undefined),
+        errors,
+      );
+    }
+  }
 
   let graphics: DataPackGraphicsEntry[] | undefined;
   if (input.graphicsRaw !== undefined) {
@@ -270,6 +305,7 @@ export function loadDataPackFromContents(input: {
     teams: teamsParsed.teams,
     athletes: athletesParsed.athletes,
     competitions,
+    ...(countries === undefined ? {} : { countries }),
     ...(graphics === undefined ? {} : { graphics }),
   };
   return validateDataPack(pack);
@@ -397,11 +433,55 @@ export function loadDataPackFromFileMap(
     }
   }
 
+  let countriesRaw: unknown | undefined;
+  const countriesPath =
+    manifest.files.countries !== undefined
+      ? normalizePath(manifest.files.countries)
+      : normalized.has("countries.json")
+        ? "countries.json"
+        : undefined;
+
+  if (countriesPath !== undefined) {
+    const countriesText = normalized.get(countriesPath);
+    if (countriesText === undefined) {
+      if (manifest.files.countries !== undefined) {
+        return {
+          ok: false,
+          errors: [
+            issue(
+              countriesPath,
+              "missing_file",
+              `Countries file listed in manifest but not found: ${countriesPath}`,
+            ),
+          ],
+          warnings,
+        };
+      }
+    } else {
+      try {
+        countriesRaw = JSON.parse(countriesText);
+      } catch (error) {
+        return {
+          ok: false,
+          errors: [
+            issue(
+              countriesPath,
+              "parse_failed",
+              `Could not parse countries (${error instanceof Error ? error.message : String(error)})`,
+            ),
+          ],
+          warnings,
+        };
+      }
+    }
+  }
+
   return loadDataPackFromContents({
     manifestRaw,
     teamsCsv,
     athletesCsv,
     competitionsRaw,
+    ...(countriesRaw === undefined ? {} : { countriesRaw }),
     ...(graphicsRaw === undefined ? {} : { graphicsRaw }),
     readRelative: (relativePath) => normalized.get(normalizePath(relativePath)),
   });

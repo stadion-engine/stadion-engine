@@ -92,11 +92,38 @@ export function loadDataPackFromDirectory(directory: string): ValidateDataPackRe
     }
   }
 
+  let countriesRaw: unknown | undefined;
+  const countriesRelative =
+    manifest.files.countries ??
+    (existsDefaultJson(directory, "countries.json") ? "countries.json" : undefined);
+
+  if (countriesRelative !== undefined) {
+    try {
+      countriesRaw = JSON.parse(readFileSync(join(directory, countriesRelative), "utf8"));
+    } catch (error) {
+      if (manifest.files.countries !== undefined) {
+        return {
+          ok: false,
+          errors: [
+            {
+              path: countriesRelative,
+              code: "read_failed",
+              message: `Could not read countries file (${error instanceof Error ? error.message : String(error)})`,
+            },
+          ],
+          warnings,
+        };
+      }
+      countriesRaw = undefined;
+    }
+  }
+
   return loadDataPackFromContents({
     manifestRaw,
     teamsCsv,
     athletesCsv,
     competitionsRaw,
+    ...(countriesRaw === undefined ? {} : { countriesRaw }),
     ...(graphicsRaw === undefined ? {} : { graphicsRaw }),
     readRelative: (relativePath) => {
       try {
@@ -115,8 +142,12 @@ export function loadDataPackFromDirectory(directory: string): ValidateDataPackRe
 }
 
 function existsGraphicsDefault(directory: string): boolean {
+  return existsDefaultJson(directory, "graphics.json");
+}
+
+function existsDefaultJson(directory: string, filename: string): boolean {
   try {
-    readFileSync(join(directory, "graphics.json"), "utf8");
+    readFileSync(join(directory, filename), "utf8");
     return true;
   } catch {
     return false;
@@ -131,12 +162,19 @@ export function exportDataPackToDirectory(pack: DataPack, directory: string): vo
   if (pack.graphics && pack.graphics.length > 0 && !manifest.files.graphics) {
     manifest.files.graphics = "graphics.json";
   }
+  if (pack.countries && pack.countries.length > 0 && !manifest.files.countries) {
+    manifest.files.countries = "countries.json";
+  }
 
   writeFileSync(join(directory, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
 
+  const hasShortName = pack.teams.some((t) => t.shortName !== undefined);
+  const hasCode = pack.teams.some((t) => t.code !== undefined);
   const teamHeaders = [
     "id",
     "name",
+    ...(hasShortName ? ["shortName"] : []),
+    ...(hasCode ? ["code"] : []),
     "reputation",
     "balance",
     "transferBudget",
@@ -192,6 +230,12 @@ export function exportDataPackToDirectory(pack: DataPack, directory: string): vo
   const competitionsPath = join(directory, pack.manifest.files.competitions);
   mkdirSync(dirname(competitionsPath), { recursive: true });
   writeFileSync(competitionsPath, `${JSON.stringify(pack.competitions, null, 2)}\n`, "utf8");
+
+  if (pack.countries && pack.countries.length > 0) {
+    const countriesPath = join(directory, manifest.files.countries ?? "countries.json");
+    mkdirSync(dirname(countriesPath), { recursive: true });
+    writeFileSync(countriesPath, `${JSON.stringify(pack.countries, null, 2)}\n`, "utf8");
+  }
 
   if (pack.graphics && pack.graphics.length > 0) {
     const graphicsPath = join(directory, manifest.files.graphics ?? "graphics.json");

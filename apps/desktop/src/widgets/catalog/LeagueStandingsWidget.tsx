@@ -172,7 +172,9 @@ export function LeagueStandingsWidgetBody({ config, ctx }: LeagueStandingsWidget
       <div className="cw-meta-row">
         <span className="cw-meta-label">
           {competition.name}
-          {pinnedGroup ? ` · ${t("desktop.league.groupLabel", { group: pinnedGroup.number })}` : ""}
+          {pinnedGroup
+            ? ` · ${pinnedGroup.label ?? t("desktop.league.groupLabel", { group: pinnedGroup.number })}`
+            : ""}
         </span>
         {resolved.fallback ? (
           <span className="cw-fallback-pill">{t("desktop.widgets.fallbackNotice")}</span>
@@ -189,7 +191,7 @@ export function LeagueStandingsWidgetBody({ config, ctx }: LeagueStandingsWidget
             return (
               <div key={entry.id} className="cw-group-section">
                 <h4 className="cw-group-heading">
-                  {t("desktop.league.groupLabel", { group: entry.number })}
+                  {entry.label ?? t("desktop.league.groupLabel", { group: entry.number })}
                 </h4>
                 <div className="table-wrap cw-table-wrap">{renderTable(rows)}</div>
               </div>

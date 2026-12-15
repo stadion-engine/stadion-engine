@@ -53,7 +53,7 @@ export function FixturesResultsWidgetBody({ config, ctx }: FixturesResultsWidget
   }, [resolved.all, resolved.competition, resolved.cupsOnly, season]);
 
   const effectiveGroupFilter = config.groupFilter ?? AUTO_TARGET_ID;
-  const pinnedGroupNumber = useMemo(() => {
+  const pinnedGroupEntry = useMemo(() => {
     if (
       !effectiveGroupFilter ||
       effectiveGroupFilter === ALL_COMPETITIONS_ID ||
@@ -61,10 +61,9 @@ export function FixturesResultsWidgetBody({ config, ctx }: FixturesResultsWidget
     ) {
       return null;
     }
-    return groupEntries.some((g) => g.number === effectiveGroupFilter)
-      ? effectiveGroupFilter
-      : null;
+    return groupEntries.find((g) => g.number === effectiveGroupFilter) ?? null;
   }, [effectiveGroupFilter, groupEntries]);
+  const pinnedGroupNumber = pinnedGroupEntry?.number ?? null;
 
   const selectedGroup = config.selectedGroup ?? "all";
 
@@ -159,8 +158,8 @@ export function FixturesResultsWidgetBody({ config, ctx }: FixturesResultsWidget
     : resolved.all
       ? t("desktop.widgets.options.allCompetitions")
       : `${resolved.competition?.name ?? ""}${
-          pinnedGroupNumber
-            ? ` · ${t("desktop.league.groupLabel", { group: pinnedGroupNumber })}`
+          pinnedGroupEntry
+            ? ` · ${pinnedGroupEntry.label ?? t("desktop.league.groupLabel", { group: pinnedGroupEntry.number })}`
             : ""
         }`;
 

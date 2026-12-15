@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { validateDataPack, type DataPack } from "@stadion-engine/data";
 import { loadDataPackFromDirectory } from "@stadion-engine/data/node";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -412,4 +413,152 @@ describe("footballUniverseFromDataPack", () => {
       expect(repaired!.standingsByCompetitionId[serieCPhase2Id]).toBeUndefined();
     },
   );
+
+  it("preserves predefined groupStage.groups across seeds and validates group membership", () => {
+    const loaded = loadDataPackFromDirectory(sampleDir);
+    expect(loaded.ok).toBe(true);
+    if (!loaded.ok) return;
+
+    const subsetTeams = loaded.pack.teams.slice(0, 8);
+    const subsetIds = subsetTeams.map((team) => team.id);
+    const subsetIdSet = new Set(subsetIds);
+    const groupAIds = subsetIds.slice(0, 4);
+    const groupBIds = subsetIds.slice(4, 8);
+
+    const fixedGroupPack: DataPack = {
+      manifest: {
+        ...loaded.pack.manifest,
+        id: "fixed-groups-test",
+        name: "Fixed Groups Test",
+      },
+      teams: subsetTeams,
+      athletes: loaded.pack.athletes.filter((athlete) => subsetIdSet.has(athlete.teamId)),
+      competitions: [
+        {
+          id: "test_cup",
+          name: "Test Cup",
+          shortName: "TC",
+          code: "TC",
+          format: "group_knockout",
+          legs: 1,
+          isCup: true,
+          teamIds: subsetIds,
+          tieBreakers: ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"],
+          calendar: {
+            type: "calendar_year",
+            startMonth: 6,
+            endMonth: 7,
+            phases: [
+              {
+                type: "group_stage",
+                name: "group_stage",
+                order: 1,
+                format: "groups",
+                groupStage: {
+                  groupCount: 2,
+                  teamsPerGroup: 4,
+                  advancePerGroup: 2,
+                  format: "single_round_robin",
+                  groups: [
+                    { name: "Grupo A", teamIds: groupAIds },
+                    { name: "Grupo B", teamIds: groupBIds },
+                  ],
+                },
+                teamsQualify: 4,
+                pointsCarryOver: false,
+                tieBreakers: [
+                  "points",
+                  "scoreDifference",
+                  "scoreFor",
+                  "headToHead",
+                  "participantName",
+                ],
+              },
+              {
+                type: "knockout",
+                name: "knockout",
+                order: 2,
+                format: "knockout",
+                knockoutRounds: [
+                  { round: "semi", teams: 4, twoLegged: false },
+                  { round: "final", teams: 2, twoLegged: false },
+                ],
+                teamsQualify: 1,
+                pointsCarryOver: false,
+                tieBreakers: [
+                  "points",
+                  "scoreDifference",
+                  "scoreFor",
+                  "headToHead",
+                  "participantName",
+                ],
+              },
+            ],
+          },
+        },
+      ],
+    };
+
+    const valid = validateDataPack(fixedGroupPack);
+    expect(valid.ok).toBe(true);
+
+    const universe = footballUniverseFromDataPack(fixedGroupPack, { seasonYear: 2026 });
+    const cup = universe.competitions.find((c) => c.id === "test_cup");
+    expect(cup?.calendar?.phases?.[0]?.groupStage?.groups).toEqual([
+      { name: "Grupo A", teamIds: groupAIds },
+      { name: "Grupo B", teamIds: groupBIds },
+    ]);
+
+    for (const seed of [1, 999]) {
+      const campaign = createFootballCampaignFromUniverse(universe, seed, {
+        seed,
+        teams: universe.participants.length,
+      });
+      const group1Fixtures = campaign.fixtures.filter(
+        (f) => f.competitionId === "test_cup__PHASE__group_stage__GROUP__1",
+      );
+      const group2Fixtures = campaign.fixtures.filter(
+        (f) => f.competitionId === "test_cup__PHASE__group_stage__GROUP__2",
+      );
+      expect(group1Fixtures).toHaveLength(6);
+      expect(group2Fixtures).toHaveLength(6);
+
+      const group1Teams = new Set(group1Fixtures.flatMap((f) => [...f.participantIds]));
+      const group2Teams = new Set(group2Fixtures.flatMap((f) => [...f.participantIds]));
+      expect([...group1Teams].sort()).toEqual([...groupAIds].sort());
+      expect([...group2Teams].sort()).toEqual([...groupBIds].sort());
+    }
+
+    const baseComp = fixedGroupPack.competitions[0]!;
+    const baseCalendar = baseComp.calendar!;
+    const duplicateGroupPack: DataPack = {
+      ...fixedGroupPack,
+      competitions: [
+        {
+          ...baseComp,
+          calendar: {
+            ...baseCalendar,
+            phases: [
+              {
+                ...baseCalendar.phases[0]!,
+                groupStage: {
+                  ...baseCalendar.phases[0]!.groupStage!,
+                  groups: [
+                    { name: "Grupo A", teamIds: groupAIds },
+                    { name: "Grupo B", teamIds: [groupAIds[0]!, ...groupBIds.slice(1)] },
+                  ],
+                },
+              },
+              baseCalendar.phases[1]!,
+            ],
+          },
+        },
+      ],
+    };
+    const invalid = validateDataPack(duplicateGroupPack);
+    expect(invalid.ok).toBe(false);
+    if (!invalid.ok) {
+      expect(invalid.errors.some((issue) => issue.code === "duplicate_group_team")).toBe(true);
+    }
+  });
 });

@@ -5,6 +5,7 @@ import {
   participantId,
   type Athlete,
   type Competition,
+  type Country,
   type Participant,
   type Rng,
 } from "@stadion-engine/kernel";
@@ -159,6 +160,7 @@ export interface FootballUniverse {
   participants: Participant[];
   athletes: Record<string, Athlete<FootballAttributes>>;
   competitions: Competition[];
+  countries?: Country[];
 }
 
 const DEFAULT_TIE_BREAKERS: Competition["tieBreakers"] = [

@@ -2,6 +2,9 @@
   {
     "id": "sample-league",
     "name": "Sample League",
+    "shortName": "Sample L1",
+    "code": "SL1",
+    "countryId": "fictional-republic",
     "format": "roundRobin",
     "legs": 2,
     "tier": 1,
@@ -12,6 +15,9 @@
   {
     "id": "sample-league-2",
     "name": "Sample League Two",
+    "shortName": "Sample L2",
+    "code": "SL2",
+    "countryId": "fictional-republic",
     "format": "roundRobin",
     "legs": 2,
     "tier": 2,
@@ -22,6 +28,9 @@
   {
     "id": "sample-cup",
     "name": "Sample Cup",
+    "shortName": "Sample Cup",
+    "code": "SCP",
+    "countryId": "fictional-republic",
     "format": "knockout",
     "legs": 1,
     "teamIds": ["north-fc", "south-united", "east-rovers", "west-athletic"],

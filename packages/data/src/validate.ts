@@ -2,9 +2,11 @@
 import {
   type DataPackAthleteRow,
   type DataPackCompetition,
+  type DataPackCountry,
   type DataPackCrestAsset,
   type DataPackGraphicsColors,
   type DataPackGraphicsEntry,
+  type DataPackGroupDefinition,
   type DataPackKitOverride,
   type DataPackManifest,
   type DataPackTeamRow,
@@ -173,6 +175,10 @@ export function validateManifest(raw: unknown): {
   if (typeof graphicsPath === "string" && graphicsPath.trim()) {
     files.graphics = graphicsPath.trim();
   }
+  const countriesPath = filesObj.countries;
+  if (typeof countriesPath === "string" && countriesPath.trim()) {
+    files.countries = countriesPath.trim();
+  }
 
   const manifest: DataPackManifest = {
     schemaVersion: schemaVersion === 2 ? 2 : 1,
@@ -186,6 +192,12 @@ export function validateManifest(raw: unknown): {
   };
   if (typeof obj.description === "string" && obj.description.trim()) {
     manifest.description = obj.description.trim();
+  }
+  if (typeof obj.country === "string" && obj.country.trim()) {
+    manifest.country = obj.country.trim();
+  }
+  if (typeof obj.countryId === "string" && obj.countryId.trim()) {
+    manifest.countryId = obj.countryId.trim();
   }
   return { manifest, errors };
 }
@@ -329,6 +341,56 @@ function parseGroupStageConfig(
       }
     }
   }
+  let groups: DataPackGroupDefinition[] | undefined;
+  if (obj.groups !== undefined && obj.groups !== null) {
+    if (!Array.isArray(obj.groups)) {
+      errors.push(issue(`${path}.groups`, "invalid_array", `${path}.groups must be an array`));
+    } else {
+      const parsedGroups: DataPackGroupDefinition[] = [];
+      obj.groups.forEach((rawGroup, gIdx) => {
+        const gPath = `${path}.groups[${gIdx}]`;
+        if (Array.isArray(rawGroup)) {
+          const teamIds = rawGroup
+            .filter((id): id is string => typeof id === "string" && id.trim().length > 0)
+            .map((id) => id.trim());
+          if (teamIds.length === 0) {
+            errors.push(issue(gPath, "empty_group", `${gPath} must contain at least one teamId`));
+            return;
+          }
+          parsedGroups.push({ teamIds });
+          return;
+        }
+        if (!rawGroup || typeof rawGroup !== "object") {
+          errors.push(issue(gPath, "invalid_object", `${gPath} must be an object or teamId array`));
+          return;
+        }
+        const gObj = rawGroup as Record<string, unknown>;
+        const gName =
+          typeof gObj.name === "string" && gObj.name.trim() ? gObj.name.trim() : undefined;
+        const rawIds = gObj.teamIds;
+        if (!Array.isArray(rawIds)) {
+          errors.push(
+            issue(`${gPath}.teamIds`, "required_array", `${gPath}.teamIds must be an array`),
+          );
+          return;
+        }
+        const teamIds = rawIds
+          .filter((id): id is string => typeof id === "string" && id.trim().length > 0)
+          .map((id) => id.trim());
+        if (teamIds.length === 0) {
+          errors.push(issue(`${gPath}.teamIds`, "empty_group", `${gPath}.teamIds cannot be empty`));
+          return;
+        }
+        parsedGroups.push({
+          ...(gName !== undefined ? { name: gName } : {}),
+          teamIds,
+        });
+      });
+      if (parsedGroups.length > 0) {
+        groups = parsedGroups;
+      }
+    }
+  }
   if (groupCount === null || teamsPerGroup === null || advancePerGroup === null || !format)
     return undefined;
   const result: GroupStageConfig = {
@@ -339,6 +401,7 @@ function parseGroupStageConfig(
     format: format as "round_robin" | "single_round_robin",
   };
   if (points !== undefined) result.points = points;
+  if (groups !== undefined) result.groups = groups;
   return result;
 }
 
@@ -596,6 +659,68 @@ function parseCalendarConfig(
   };
 }
 
+export function parseCountries(raw: unknown): {
+  countries: DataPackCountry[];
+  errors: ValidationIssue[];
+} {
+  const errors: ValidationIssue[] = [];
+  const list = Array.isArray(raw)
+    ? raw
+    : raw && typeof raw === "object" && Array.isArray((raw as Record<string, unknown>).countries)
+      ? ((raw as Record<string, unknown>).countries as unknown[])
+      : null;
+
+  if (!list) {
+    return {
+      countries: [],
+      errors: [issue("countries", "invalid_array", "countries.json must be an array")],
+    };
+  }
+
+  const countries: DataPackCountry[] = [];
+  const seen = new Set<string>();
+
+  list.forEach((entry, index) => {
+    const path = `countries[${index}]`;
+    if (!entry || typeof entry !== "object") {
+      errors.push(issue(path, "invalid_object", `${path} must be an object`));
+      return;
+    }
+    const obj = entry as Record<string, unknown>;
+    const id = requireString(obj.id, `${path}.id`, errors);
+    const name = requireString(obj.name, `${path}.name`, errors);
+    if (!id || !name) return;
+
+    if (seen.has(id)) {
+      errors.push(issue(`${path}.id`, "duplicate_country", `Duplicate country id "${id}"`));
+      return;
+    }
+    seen.add(id);
+
+    const rawCode = typeof obj.code === "string" && obj.code.trim() ? obj.code.trim() : undefined;
+    const code = (rawCode ?? id.slice(0, 3)).toUpperCase();
+    const fullName =
+      typeof obj.fullName === "string" && obj.fullName.trim() ? obj.fullName.trim() : undefined;
+    const shortName =
+      typeof obj.shortName === "string" && obj.shortName.trim() ? obj.shortName.trim() : undefined;
+    const region =
+      typeof obj.region === "string" && obj.region.trim() ? obj.region.trim() : undefined;
+    const flag = parseCrest(obj.flag, `${path}.flag`, errors);
+
+    countries.push({
+      id,
+      name,
+      code,
+      ...(fullName !== undefined ? { fullName } : {}),
+      ...(shortName !== undefined ? { shortName } : {}),
+      ...(region !== undefined ? { region } : {}),
+      ...(flag !== undefined ? { flag } : {}),
+    });
+  });
+
+  return { countries, errors };
+}
+
 export function parseGraphics(raw: unknown): {
   graphics: DataPackGraphicsEntry[];
   errors: ValidationIssue[];
@@ -706,9 +831,13 @@ export function parseTeamRows(rows: Array<Record<string, string>>): {
       return;
     }
     seen.add(id);
+    const shortName = row.shortName?.trim() || undefined;
+    const code = row.code?.trim().toUpperCase() || undefined;
     teams.push({
       id,
       name,
+      ...(shortName !== undefined ? { shortName } : {}),
+      ...(code !== undefined ? { code } : {}),
       reputation,
       balance,
       transferBudget,
@@ -959,6 +1088,14 @@ export function parseCompetitions(raw: unknown): {
         ) as Record<string, ContinentalQualification>)
       : undefined;
     const isCup = typeof obj.isCup === "boolean" ? obj.isCup : undefined;
+    const shortName =
+      typeof obj.shortName === "string" && obj.shortName.trim() ? obj.shortName.trim() : undefined;
+    const code =
+      typeof obj.code === "string" && obj.code.trim() ? obj.code.trim().toUpperCase() : undefined;
+    const countryId =
+      typeof obj.countryId === "string" && obj.countryId.trim() ? obj.countryId.trim() : undefined;
+    const country =
+      typeof obj.country === "string" && obj.country.trim() ? obj.country.trim() : undefined;
     const maxSquadSize =
       obj.maxSquadSize !== undefined
         ? (requireNumber(obj.maxSquadSize, `${path}.maxSquadSize`, errors, { min: 11 }) ??
@@ -1075,6 +1212,8 @@ export function parseCompetitions(raw: unknown): {
     competitions.push({
       id,
       name,
+      ...(shortName !== undefined ? { shortName } : {}),
+      ...(code !== undefined ? { code } : {}),
       format: isV2Format ? v2Format! : (format as CompetitionFormat),
       legs,
       teamIds,
@@ -1087,6 +1226,8 @@ export function parseCompetitions(raw: unknown): {
       ...(promotionRelegation ? { promotionRelegation } : {}),
       ...(continentalQualification ? { continentalQualification } : {}),
       ...(isCup !== undefined ? { isCup } : {}),
+      ...(countryId !== undefined ? { countryId } : {}),
+      ...(country !== undefined ? { country } : {}),
       ...(maxSquadSize !== undefined ? { maxSquadSize } : {}),
       ...(foreignPlayerLimit !== undefined ? { foreignPlayerLimit } : {}),
       ...(youthPlayerRequirements !== undefined ? { youthPlayerRequirements } : {}),
@@ -1140,7 +1281,55 @@ export function validateDataPack(pack: DataPack): ValidateDataPackResult {
     }
   }
 
+  const countryKeys = new Set<string>();
+  for (const c of pack.countries ?? []) {
+    countryKeys.add(c.id.toLowerCase());
+    countryKeys.add(c.code.toLowerCase());
+  }
+
   for (const competition of pack.competitions) {
+    if (
+      countryKeys.size > 0 &&
+      competition.countryId &&
+      !countryKeys.has(competition.countryId.toLowerCase())
+    ) {
+      warnings.push(
+        issue(
+          `competitions.${competition.id}.countryId`,
+          "unknown_country",
+          `Competition ${competition.id} references unknown country "${competition.countryId}"`,
+        ),
+      );
+    }
+    const compTeamSet = new Set(competition.teamIds);
+    for (const phase of competition.calendar?.phases ?? []) {
+      const definedGroups = phase.groupStage?.groups;
+      if (!definedGroups) continue;
+      const seenInPhase = new Set<string>();
+      definedGroups.forEach((group, gIdx) => {
+        for (const id of group.teamIds) {
+          if (!compTeamSet.has(id)) {
+            errors.push(
+              issue(
+                `competitions.${competition.id}.calendar.phases.${phase.name}.groups[${gIdx}]`,
+                "unknown_group_team",
+                `Group references team "${id}" not listed in competition ${competition.id} teamIds`,
+              ),
+            );
+          } else if (seenInPhase.has(id)) {
+            errors.push(
+              issue(
+                `competitions.${competition.id}.calendar.phases.${phase.name}.groups[${gIdx}]`,
+                "duplicate_group_team",
+                `Team "${id}" appears in multiple groups in competition ${competition.id}`,
+              ),
+            );
+          } else {
+            seenInPhase.add(id);
+          }
+        }
+      });
+    }
     for (const teamId of competition.teamIds) {
       if (!teamIds.has(teamId)) {
         errors.push(

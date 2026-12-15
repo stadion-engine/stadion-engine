@@ -6,7 +6,8 @@ import type { SeasonView } from "../worker/messages";
 export type AppScreenId = "splash" | "lobby" | "game";
 
 /** Lobby sub-views (clean menu + intermediate steps). */
-export type LobbyStepId = "menu" | "club-select" | "custom-pack" | "advanced" | "dev";
+export type LobbyStepId =
+  "menu" | "club-select" | "load-saves" | "custom-pack" | "advanced" | "dev";
 
 /**
  * Stable built-in in-game navigation ids (manager-ready).
@@ -67,7 +68,7 @@ export function seasonMetaParams(season: SeasonView): {
 /** English fallback for save labels when no translator is available. */
 export function seasonMetaLabel(season: SeasonView): string {
   const p = seasonMetaParams(season);
-  return `Season ${p.year} · ${p.date} · Round ${p.played} / ${p.total} · ${p.phase}${p.pack}`;
+  return `Season ${p.year} · ${p.date}${p.pack}`;
 }
 
 /**

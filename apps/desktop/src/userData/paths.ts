@@ -13,6 +13,7 @@ export const TEMPLATE_RELATIVE_FILES = [
   "teams.csv",
   "athletes.csv",
   "competitions.json",
+  "countries.json",
   "graphics.json",
   "logos/north-fc.png",
   "logos/sample-league.svg",

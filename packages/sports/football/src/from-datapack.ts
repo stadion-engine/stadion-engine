@@ -2,6 +2,7 @@
 import type {
   DataPack,
   DataPackCompetition,
+  DataPackCountry,
   DataPackTeamRow,
   DataPackAthleteRow,
 } from "@stadion-engine/data";
@@ -15,7 +16,9 @@ import {
   type CompetitionPhaseType,
   type CalendarConfig,
   type CalendarType,
+  type Country,
   type PhaseMatchFormat,
+  type GroupDefinition,
   type GroupStageConfig,
   type KnockoutRoundConfig,
   type CrestAsset,
@@ -68,6 +71,28 @@ function parseGroupStageConfig(raw: unknown): GroupStageConfig | undefined {
     }
   }
 
+  let groups: GroupDefinition[] | undefined;
+  if (Array.isArray(obj.groups)) {
+    const parsed: GroupDefinition[] = [];
+    for (const rawGroup of obj.groups) {
+      if (Array.isArray(rawGroup)) {
+        const teamIds = rawGroup.filter((id): id is string => typeof id === "string");
+        if (teamIds.length > 0) parsed.push({ teamIds });
+      } else if (rawGroup && typeof rawGroup === "object") {
+        const gObj = rawGroup as Record<string, unknown>;
+        const teamIds = Array.isArray(gObj.teamIds)
+          ? gObj.teamIds.filter((id): id is string => typeof id === "string")
+          : [];
+        if (teamIds.length > 0) {
+          const name =
+            typeof gObj.name === "string" && gObj.name.trim() ? gObj.name.trim() : undefined;
+          parsed.push({ ...(name !== undefined ? { name } : {}), teamIds });
+        }
+      }
+    }
+    if (parsed.length > 0) groups = parsed;
+  }
+
   const result: GroupStageConfig = {
     groupCount,
     teamsPerGroup,
@@ -78,6 +103,9 @@ function parseGroupStageConfig(raw: unknown): GroupStageConfig | undefined {
 
   if (points !== undefined) {
     result.points = points;
+  }
+  if (groups !== undefined) {
+    result.groups = groups;
   }
 
   return result;
@@ -161,7 +189,80 @@ function parseCalendarConfig(raw: unknown): CalendarConfig | undefined {
   return result;
 }
 
-function competitionFromPack(source: DataPackCompetition): Competition {
+function countryFromPack(entry: DataPackCountry): Country {
+  let flag: CrestAsset | undefined;
+  if (entry.flag?.kind === "svg") {
+    flag = { kind: "svg", markup: entry.flag.markup };
+  } else if (entry.flag?.kind === "image" && entry.flag.src) {
+    flag = { kind: "image", src: entry.flag.src };
+  }
+  return {
+    id: entry.id,
+    name: entry.name,
+    code: entry.code,
+    ...(entry.fullName !== undefined ? { fullName: entry.fullName } : {}),
+    ...(entry.shortName !== undefined ? { shortName: entry.shortName } : {}),
+    ...(entry.region !== undefined ? { region: entry.region } : {}),
+    ...(flag !== undefined ? { flag } : {}),
+  };
+}
+
+function resolvePackCountries(pack: DataPack): {
+  countries: Country[];
+  countryIdByCompetitionId: Map<string, string>;
+} {
+  const countries: Country[] = (pack.countries ?? []).map(countryFromPack);
+  const byKey = new Map<string, Country>();
+  const register = (c: Country) => {
+    byKey.set(c.id.toLowerCase(), c);
+    byKey.set(c.code.toLowerCase(), c);
+    byKey.set(c.name.toLowerCase(), c);
+    if (c.shortName) byKey.set(c.shortName.toLowerCase(), c);
+    if (c.fullName) byKey.set(c.fullName.toLowerCase(), c);
+  };
+  for (const c of countries) register(c);
+
+  const ensureInlineCountry = (ref: string): Country => {
+    const existing = byKey.get(ref.toLowerCase());
+    if (existing) return existing;
+    const slug =
+      ref
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "country";
+    const created: Country = {
+      id: slug,
+      name: ref,
+      code:
+        ref
+          .replace(/[^a-zA-Z0-9]/g, "")
+          .slice(0, 3)
+          .toUpperCase() || "CTY",
+    };
+    countries.push(created);
+    register(created);
+    return created;
+  };
+
+  const singlePackCountry = countries.length === 1 ? countries[0] : undefined;
+  const manifestRef = pack.manifest.countryId?.trim() || pack.manifest.country?.trim();
+  const manifestCountry = manifestRef ? ensureInlineCountry(manifestRef) : undefined;
+
+  const countryIdByCompetitionId = new Map<string, string>();
+  for (const comp of pack.competitions) {
+    const compRef = comp.countryId?.trim() || comp.country?.trim();
+    const resolved = compRef
+      ? ensureInlineCountry(compRef)
+      : (manifestCountry ?? singlePackCountry);
+    if (resolved) {
+      countryIdByCompetitionId.set(comp.id, resolved.id);
+    }
+  }
+
+  return { countries, countryIdByCompetitionId };
+}
+
+function competitionFromPack(source: DataPackCompetition, resolvedCountryId?: string): Competition {
   const tieBreakers = source.tieBreakers.filter((value): value is TieBreakCriterion =>
     ALLOWED_TIE_BREAKERS.has(value as TieBreakCriterion),
   );
@@ -194,6 +295,8 @@ function competitionFromPack(source: DataPackCompetition): Competition {
   return {
     id: competitionId(source.id),
     name: source.name,
+    ...(source.shortName !== undefined ? { shortName: source.shortName } : {}),
+    ...(source.code !== undefined ? { code: source.code } : {}),
     format,
     participantIds: source.teamIds.map((id) => participantId(id)),
     tieBreakers:
@@ -204,6 +307,7 @@ function competitionFromPack(source: DataPackCompetition): Competition {
     ...(source.promotionSlots === undefined ? {} : { promotionSlots: source.promotionSlots }),
     ...(source.relegationSlots === undefined ? {} : { relegationSlots: source.relegationSlots }),
     ...(source.logo === undefined ? {} : { logo: source.logo as CrestAsset }),
+    ...(resolvedCountryId === undefined ? {} : { countryId: resolvedCountryId }),
     ...(calendar ? { calendar } : {}),
   };
 }
@@ -231,6 +335,8 @@ export function footballUniverseFromDataPack(
     return {
       id: participantId(team.id),
       name: team.name,
+      ...(team.shortName !== undefined ? { shortName: team.shortName } : {}),
+      ...(team.code !== undefined ? { code: team.code } : {}),
       reputation: team.reputation,
       squad: squadIds,
       defaultStrategyId: team.strategyId,
@@ -264,7 +370,10 @@ export function footballUniverseFromDataPack(
     };
   }
 
-  let competitions = pack.competitions.map(competitionFromPack);
+  const { countries, countryIdByCompetitionId } = resolvePackCountries(pack);
+  let competitions = pack.competitions.map((comp) =>
+    competitionFromPack(comp, countryIdByCompetitionId.get(comp.id)),
+  );
   // Optional filter: keep only the named competition (legacy single-league import).
   if (options?.competitionId) {
     const selected = competitions.find((competition) => competition.id === options.competitionId);
@@ -279,5 +388,6 @@ export function footballUniverseFromDataPack(
     participants,
     athletes,
     competitions,
+    ...(countries.length > 0 ? { countries } : {}),
   };
 }
