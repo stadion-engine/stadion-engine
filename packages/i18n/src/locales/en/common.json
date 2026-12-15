@@ -219,6 +219,8 @@
       "competition": "Competition",
       "prevCompetition": "Previous competition",
       "nextCompetition": "Next competition",
+      "prevGroup": "Previous group",
+      "nextGroup": "Next group",
       "kindLeague": "League",
       "kindCup": "Cup",
       "tierLabel": "Division {{tier}}",
@@ -447,12 +449,17 @@
         },
         "leagueHub": {
           "title": "League Hub",
-          "description": "Calendar strip, league standings, and upcoming fixtures."
+          "description": "League standings (2/3) and fixtures & results (1/3)."
         },
         "clubDashboard": {
-          "title": "Club Dashboard",
-          "description": "Club summary, schedule, quick squad, and finances."
+          "title": "My Club",
+          "description": "Summary, finances, fixtures, quick squad, market, and inbox (1/2 each)."
         }
+      },
+      "defaults": {
+        "myClub": "My Club",
+        "myLeague": "My League",
+        "cups": "Cups"
       },
       "widgetCount": "{{count}} widgets",
       "editScreen": "Edit screen",
@@ -544,6 +551,7 @@
         "competition": "Competition",
         "group": "Group",
         "compactTable": "Compact table (fewer columns)",
+        "twoColumnGroups": "Show groups in 2 columns (2/3 and full width)",
         "showAllGroups": "Show all groups by default",
         "fixtureMode": "Show",
         "itemLimit": "Item limit",
@@ -554,6 +562,8 @@
       },
       "options": {
         "allCompetitions": "All competitions",
+        "allCups": "All cups",
+        "clubLeague": "My club's league",
         "autoCompetition": "Auto (active competition)",
         "groupAuto": "Widget selector (switch groups)",
         "autoClub": "Auto (focused club)",

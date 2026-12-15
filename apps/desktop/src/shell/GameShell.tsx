@@ -9,13 +9,13 @@ import {
   type MatchDayFlowState,
 } from "../components/MatchDayModal";
 import { CreateScreenModal } from "../customScreens/CreateScreenModal";
+import type { DefaultScreenNames } from "../customScreens/storage";
 import type { ScreenTemplateId } from "../customScreens/types";
 import { useCustomScreens } from "../customScreens/useCustomScreens";
 import { useLocale } from "../i18n/LocaleProvider";
 import { deriveInbox } from "../news/deriveInbox";
 import { ClubScreen } from "../screens/ClubScreen";
 import { CustomScreenScreen } from "../screens/CustomScreenScreen";
-import { HomeScreen } from "../screens/HomeScreen";
 import { InboxScreen } from "../screens/InboxScreen";
 import { LeagueScreen } from "../screens/LeagueScreen";
 import { MarketScreen } from "../screens/MarketScreen";
@@ -71,12 +71,11 @@ export interface GameShellProps {
 }
 
 const NAV_BY_COMMAND: Partial<Record<CommandId, BuiltinGameScreenId>> = {
-  "nav.home": "home",
+  "nav.inbox": "inbox",
   "nav.league": "league",
   "nav.club": "club",
   "nav.match": "match",
   "nav.market": "market",
-  "nav.inbox": "inbox",
 };
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -116,9 +115,20 @@ export function GameShell({
   onBuyAthlete,
   onSellAthlete,
 }: GameShellProps) {
-  const { t, locale } = useLocale();
-  const customScreens = useCustomScreens();
-  const [gameScreen, setGameScreen] = useState<GameScreenId>("home");
+  const { t, locale, ready } = useLocale();
+  const defaultScreenNames = useMemo<DefaultScreenNames | null>(
+    () =>
+      ready
+        ? {
+            myClub: t("desktop.customScreens.defaults.myClub"),
+            myLeague: t("desktop.customScreens.defaults.myLeague"),
+            cups: t("desktop.customScreens.defaults.cups"),
+          }
+        : null,
+    [ready, t],
+  );
+  const customScreens = useCustomScreens(defaultScreenNames);
+  const [gameScreen, setGameScreen] = useState<GameScreenId>("inbox");
   const [activeCustomScreenId, setActiveCustomScreenId] = useState<string | null>(null);
   const [newlyCreatedScreenId, setNewlyCreatedScreenId] = useState<string | null>(null);
   const [createScreenOpen, setCreateScreenOpen] = useState(false);
@@ -130,7 +140,7 @@ export function GameShell({
   const matchDayWasBusy = useRef(false);
   const [nav, dispatchNav] = useReducer(navHistoryReducer, undefined, () =>
     createNavHistory({
-      screen: "home",
+      screen: "inbox",
       customScreenId: null,
       focusedClubId,
       competitionId: null,
@@ -172,19 +182,6 @@ export function GameShell({
       isFixtureOfCompetition(fixture.competitionId, activeCompetitionId),
     );
   }, [season.fixtures, activeCompetitionId]);
-
-  const latestRound = useMemo(() => {
-    let max = 0;
-    for (const fixture of competitionFixtures) {
-      if (fixture.homeScore !== null && fixture.round > max) max = fixture.round;
-    }
-    return max;
-  }, [competitionFixtures]);
-
-  const latestFixtures = useMemo(() => {
-    if (latestRound <= 0) return [];
-    return competitionFixtures.filter((fixture) => fixture.round === latestRound);
-  }, [competitionFixtures, latestRound]);
 
   const nextFixtures = useMemo(() => {
     if (season.phase !== "playing") return [];
@@ -330,10 +327,10 @@ export function GameShell({
     [activeCustomScreenId, customScreens.screens],
   );
 
-  // If the active custom screen was deleted (e.g. via back history), return to home.
+  // If the active custom screen was deleted (e.g. via back history), return to inbox.
   useEffect(() => {
     if (gameScreen === "custom" && !activeCustomScreen) {
-      navigateTo({ screen: "home", customScreenId: null }, "replace");
+      navigateTo({ screen: "inbox", customScreenId: null }, "replace");
     }
   }, [activeCustomScreen, gameScreen, navigateTo]);
 
@@ -493,24 +490,14 @@ export function GameShell({
           onNavigateBuiltin={setScreen}
           onNavigateCustom={openCustomScreen}
           onCreateScreen={() => setCreateScreenOpen(true)}
+          onReorderCustomScreens={customScreens.reorderScreens}
         />
 
         <div
           className="shell-content panel"
           key={`${gameScreen}-${activeCustomScreenId ?? "builtin"}-${focusedClubId ?? "none"}`}
         >
-          {gameScreen === "home" ? (
-            <HomeScreen
-              season={season}
-              focusedClub={focusedClub}
-              nextFixtures={nextFixtures}
-              latestFixtures={latestFixtures}
-              inboxCount={inbox.length}
-              onOpenMatch={() => setScreen("match")}
-              onOpenInbox={() => setScreen("inbox")}
-              onOpenClub={openClub}
-            />
-          ) : null}
+          {gameScreen === "inbox" ? <InboxScreen season={season} /> : null}
 
           {gameScreen === "league" ? (
             <LeagueScreen
@@ -572,8 +559,6 @@ export function GameShell({
             />
           ) : null}
 
-          {gameScreen === "inbox" ? <InboxScreen season={season} /> : null}
-
           {gameScreen === "custom" && activeCustomScreen ? (
             <CustomScreenScreen
               screen={activeCustomScreen}
@@ -589,7 +574,7 @@ export function GameShell({
               }}
               onDelete={() => {
                 customScreens.deleteScreen(activeCustomScreen.id);
-                navigateTo({ screen: "home", customScreenId: null }, "replace");
+                navigateTo({ screen: "inbox", customScreenId: null }, "replace");
               }}
               onAddWidget={(widget) => customScreens.addWidget(activeCustomScreen.id, widget)}
               onUpdateWidget={(widgetId, updated) =>

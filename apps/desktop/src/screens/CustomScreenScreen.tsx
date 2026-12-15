@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AddWidgetModal } from "../customScreens/AddWidgetModal";
+import { reorderItems } from "../customScreens/storage";
 import {
   WIDGET_HEIGHT_MAX,
   WIDGET_HEIGHT_MIN,
@@ -41,6 +42,7 @@ const MASONRY_ROW_UNIT_PX = 4;
 const MASONRY_ROW_GAP_PX = 16;
 
 interface MasonryWidgetSlotProps {
+  slotRef?: (el: HTMLDivElement | null) => void;
   className: string;
   draggable: boolean;
   editing: boolean;
@@ -52,6 +54,7 @@ interface MasonryWidgetSlotProps {
   onDragLeave: () => void;
   onDrop: (event: React.DragEvent<HTMLDivElement>) => void;
   onDragEnd: () => void;
+  floatingToolbar?: ReactNode;
   renderCard: (heightOverride?: number) => ReactNode;
 }
 
@@ -61,6 +64,7 @@ interface MasonryWidgetSlotProps {
  * without leaving blank gaps next to taller widgets.
  */
 function MasonryWidgetSlot({
+  slotRef,
   className,
   draggable,
   editing,
@@ -72,6 +76,7 @@ function MasonryWidgetSlot({
   onDragLeave,
   onDrop,
   onDragEnd,
+  floatingToolbar,
   renderCard,
 }: MasonryWidgetSlotProps) {
   const measureRef = useRef<HTMLDivElement | null>(null);
@@ -94,6 +99,49 @@ function MasonryWidgetSlot({
     const observer = new ResizeObserver(update);
     observer.observe(el);
     return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const root = measureRef.current;
+    if (!root) return;
+
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || event.deltaY === 0) return;
+
+      let node = event.target instanceof HTMLElement ? event.target : null;
+      let scrollEl: HTMLElement | null = null;
+      while (node && node !== root) {
+        if (node.scrollHeight > node.clientHeight + 1) {
+          const oy = window.getComputedStyle(node).overflowY;
+          if (oy === "auto" || oy === "scroll") {
+            scrollEl = node;
+            break;
+          }
+        }
+        node = node.parentElement;
+      }
+      if (!scrollEl) return;
+
+      const deltaY =
+        event.deltaMode === 1
+          ? event.deltaY * 16
+          : event.deltaMode === 2
+            ? event.deltaY * scrollEl.clientHeight
+            : event.deltaY;
+
+      const canScrollDown =
+        deltaY > 0 && scrollEl.scrollTop + scrollEl.clientHeight < scrollEl.scrollHeight - 1;
+      const canScrollUp = deltaY < 0 && scrollEl.scrollTop > 0;
+
+      if (canScrollDown || canScrollUp) {
+        event.preventDefault();
+        event.stopPropagation();
+        scrollEl.scrollTop += deltaY;
+      }
+    };
+
+    root.addEventListener("wheel", onWheel, { passive: false });
+    return () => root.removeEventListener("wheel", onWheel);
   }, []);
 
   function startResize(event: React.PointerEvent<HTMLButtonElement>) {
@@ -138,6 +186,7 @@ function MasonryWidgetSlot({
 
   return (
     <div
+      ref={slotRef}
       className={`${className}${resizingHeight !== null ? " is-resizing" : ""}`}
       style={rowSpan !== null ? { gridRowEnd: `span ${rowSpan}` } : undefined}
       draggable={draggable && resizingHeight === null}
@@ -148,6 +197,7 @@ function MasonryWidgetSlot({
       onDragEnd={onDragEnd}
     >
       <div ref={measureRef} className="cs-widget-measure">
+        {editing ? floatingToolbar : null}
         {renderCard(resizingHeight ?? undefined)}
         {editing ? (
           <button
@@ -193,8 +243,56 @@ export function CustomScreenScreen({
   const [addOpen, setAddOpen] = useState(false);
   const [configuringWidget, setConfiguringWidget] = useState<AnyWidgetInstance | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [dragIndex, setDragIndex] = useState<number | null>(null);
-  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [previewOrder, setPreviewOrder] = useState<string[] | null>(null);
+  const slotRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const prevRectsRef = useRef<Map<string, DOMRect> | null>(null);
+  const lastSwapRef = useRef<{ targetId: string; at: number } | null>(null);
+  const droppedRef = useRef(false);
+
+  const captureSlotRects = () => {
+    const rects = new Map<string, DOMRect>();
+    for (const [id, el] of slotRefs.current) {
+      rects.set(id, el.getBoundingClientRect());
+    }
+    prevRectsRef.current = rects;
+  };
+
+  useLayoutEffect(() => {
+    const prevRects = prevRectsRef.current;
+    prevRectsRef.current = null;
+    if (!prevRects) return;
+
+    for (const [id, el] of slotRefs.current) {
+      if (id === draggingId) continue;
+      const prev = prevRects.get(id);
+      if (!prev) continue;
+      const next = el.getBoundingClientRect();
+      const dx = prev.left - next.left;
+      const dy = prev.top - next.top;
+      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue;
+
+      el.style.transition = "none";
+      el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+      void el.getBoundingClientRect();
+      el.style.transition = "transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1)";
+      el.style.transform = "";
+      const cleanup = (event: TransitionEvent) => {
+        if (event.target !== el) return;
+        el.style.transition = "";
+        el.removeEventListener("transitionend", cleanup);
+      };
+      el.addEventListener("transitionend", cleanup);
+    }
+  }, [previewOrder]);
+
+  const displayedWidgets = (() => {
+    if (!previewOrder) return screen.widgets;
+    const byId = new Map(screen.widgets.map((w) => [w.id, w]));
+    return previewOrder
+      .map((id) => byId.get(id))
+      .filter((w): w is AnyWidgetInstance => w !== undefined);
+  })();
 
   useEffect(() => {
     setNameDraft(screen.name);
@@ -311,40 +409,51 @@ export function CustomScreenScreen({
           </button>
         </div>
       ) : (
-        <div className="cs-widget-grid">
-          {screen.widgets.map((widget, index) => {
-            const isDragging = dragIndex === index;
-            const isDragOver = dragOverIndex === index && dragIndex !== null && dragIndex !== index;
+        <div
+          className="cs-widget-grid"
+          onDragOver={(event) => {
+            if (!editing || !draggingId) return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = "move";
+          }}
+          onDrop={(event) => {
+            if (!editing || !draggingId || !previewOrder) return;
+            event.preventDefault();
+            droppedRef.current = true;
+            const originalIndex = screen.widgets.findIndex((w) => w.id === draggingId);
+            const finalIndex = previewOrder.indexOf(draggingId);
+            if (originalIndex !== -1 && finalIndex !== -1 && originalIndex !== finalIndex) {
+              onReorderWidgets(originalIndex, finalIndex);
+            }
+            setDraggingId(null);
+            setPreviewOrder(null);
+            lastSwapRef.current = null;
+          }}
+        >
+          {displayedWidgets.map((widget) => {
+            const isDragging = draggingId === widget.id;
 
-            const editActions = editing ? (
-              <div className="cs-widget-controls">
+            const floatingToolbar = editing ? (
+              <div className="cs-widget-controls cs-widget-controls--floating">
                 <span
-                  className="cs-drag-handle"
+                  className="cs-ctrl-btn cs-drag-btn"
                   title={t("desktop.customScreens.dragHint")}
-                  aria-hidden="true"
+                  aria-label={t("desktop.customScreens.dragHint")}
                 >
-                  ⋮⋮
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M8 2v12M2 8h12M6 4l2-2 2 2M6 12l2 2 2-2M4 6L2 8l2 2M12 6l2 2-2 2" />
+                  </svg>
                 </span>
-                <button
-                  type="button"
-                  className="cs-ctrl-btn"
-                  disabled={index === 0}
-                  title={t("desktop.customScreens.moveBack")}
-                  aria-label={t("desktop.customScreens.moveBack")}
-                  onClick={() => onReorderWidgets(index, index - 1)}
-                >
-                  ←
-                </button>
-                <button
-                  type="button"
-                  className="cs-ctrl-btn"
-                  disabled={index === screen.widgets.length - 1}
-                  title={t("desktop.customScreens.moveForward")}
-                  aria-label={t("desktop.customScreens.moveForward")}
-                  onClick={() => onReorderWidgets(index, index + 1)}
-                >
-                  →
-                </button>
                 <span
                   className="cs-span-switcher"
                   role="group"
@@ -385,11 +494,17 @@ export function CustomScreenScreen({
             return (
               <MasonryWidgetSlot
                 key={widget.id}
+                slotRef={(el) => {
+                  if (el) {
+                    slotRefs.current.set(widget.id, el);
+                  } else {
+                    slotRefs.current.delete(widget.id);
+                  }
+                }}
                 className={[
                   "cs-widget-slot",
                   `cs-span-${widget.span}`,
                   isDragging ? "is-dragging" : "",
-                  isDragOver ? "is-drag-over" : "",
                 ]
                   .filter(Boolean)
                   .join(" ")}
@@ -400,39 +515,74 @@ export function CustomScreenScreen({
                 onResizeHeight={(height) => onSetWidgetHeight(widget.id, height)}
                 onDragStart={(event) => {
                   if (!editing) return;
-                  setDragIndex(index);
+                  window.getSelection()?.removeAllRanges();
+                  droppedRef.current = false;
+                  lastSwapRef.current = null;
+                  setDraggingId(widget.id);
+                  setPreviewOrder(screen.widgets.map((w) => w.id));
                   event.dataTransfer.effectAllowed = "move";
                   event.dataTransfer.setData("text/plain", widget.id);
                 }}
                 onDragOver={(event) => {
-                  if (!editing || dragIndex === null) return;
+                  if (!editing || !draggingId) return;
                   event.preventDefault();
                   event.dataTransfer.dropEffect = "move";
-                  if (dragOverIndex !== index) setDragOverIndex(index);
-                }}
-                onDragLeave={() => {
-                  if (dragOverIndex === index) setDragOverIndex(null);
-                }}
-                onDrop={(event) => {
-                  if (!editing || dragIndex === null) return;
-                  event.preventDefault();
-                  if (dragIndex !== index) {
-                    onReorderWidgets(dragIndex, index);
+                  if (widget.id === draggingId || !previewOrder) return;
+                  const now = performance.now();
+                  if (lastSwapRef.current && now - lastSwapRef.current.at < 240) {
+                    return;
                   }
-                  setDragIndex(null);
-                  setDragOverIndex(null);
+                  const dragEl = slotRefs.current.get(draggingId);
+                  const targetEl = slotRefs.current.get(widget.id);
+                  if (dragEl && targetEl) {
+                    const dragRect = dragEl.getBoundingClientRect();
+                    const targetRect = targetEl.getBoundingClientRect();
+                    const sameRow =
+                      dragRect.bottom > targetRect.top + 16 &&
+                      dragRect.top < targetRect.bottom - 16;
+
+                    if (sameRow) {
+                      const targetMidX = targetRect.left + targetRect.width * 0.5;
+                      if (dragRect.left < targetRect.left && event.clientX < targetMidX) return;
+                      if (dragRect.left > targetRect.left && event.clientX > targetMidX) return;
+                    } else {
+                      const targetMidY = targetRect.top + targetRect.height * 0.5;
+                      if (dragRect.top < targetRect.top && event.clientY < targetMidY) return;
+                      if (dragRect.top > targetRect.top && event.clientY > targetMidY) return;
+                    }
+                  }
+                  const fromIndex = previewOrder.indexOf(draggingId);
+                  const toIndex = previewOrder.indexOf(widget.id);
+                  if (fromIndex !== -1 && toIndex !== -1 && fromIndex !== toIndex) {
+                    captureSlotRects();
+                    lastSwapRef.current = { targetId: widget.id, at: now };
+                    setPreviewOrder(reorderItems(previewOrder, fromIndex, toIndex));
+                  }
                 }}
+                onDragLeave={() => {}}
+                onDrop={() => {}}
                 onDragEnd={() => {
-                  setDragIndex(null);
-                  setDragOverIndex(null);
+                  if (!droppedRef.current && previewOrder) {
+                    captureSlotRects();
+                  }
+                  setDraggingId(null);
+                  setPreviewOrder(null);
+                  lastSwapRef.current = null;
+                  droppedRef.current = false;
                 }}
+                floatingToolbar={floatingToolbar}
                 renderCard={(heightOverride) => (
                   <CustomWidgetCard
                     instance={widget}
                     ctx={ctx}
-                    actions={editActions}
                     heightOverride={heightOverride}
                     className={editing ? "widget--editing" : undefined}
+                    onPatchConfig={(patch) =>
+                      onUpdateWidget(widget.id, {
+                        ...widget,
+                        config: { ...widget.config, ...patch },
+                      } as AnyWidgetInstance)
+                    }
                   />
                 )}
               />

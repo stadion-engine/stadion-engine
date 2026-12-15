@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { ClubNameCell } from "../../components/ClubNameCell";
 import {
   ALL_COMPETITIONS_ID,
@@ -9,6 +9,7 @@ import {
 import { useLocale } from "../../i18n/LocaleProvider";
 import { resolveCompetitionTarget, type WidgetRenderContext } from "../registry";
 import type { StandingView } from "../../worker/messages";
+import { getCompetitionGroupEntries } from "./GroupSelector";
 
 interface LeagueStandingsWidgetBodyProps {
   config: LeagueStandingsWidgetConfig;
@@ -20,22 +21,14 @@ export function LeagueStandingsWidgetBody({ config, ctx }: LeagueStandingsWidget
   const { season, onOpenClub } = ctx;
   const resolved = resolveCompetitionTarget(config.competitionId, season, ctx.activeCompetitionId, {
     preferRoundRobin: true,
+    clubId: season.managedClubId ?? ctx.focusedClub?.id ?? null,
   });
   const competition = resolved.competition;
 
-  const groupEntries = useMemo(() => {
-    if (!competition) return [];
-    const prefix = `${competition.id}__PHASE__`;
-    return Object.keys(season.standingsByCompetitionId)
-      .filter((id) => id.startsWith(prefix) && id.includes("__GROUP__"))
-      .sort(
-        (a, b) => Number(a.split("__GROUP__")[1] ?? "0") - Number(b.split("__GROUP__")[1] ?? "0"),
-      )
-      .map((id, idx) => ({
-        id,
-        number: id.split("__GROUP__")[1] ?? String(idx + 1),
-      }));
-  }, [competition, season.standingsByCompetitionId]);
+  const groupEntries = useMemo(
+    () => getCompetitionGroupEntries(season, competition?.id),
+    [competition?.id, season],
+  );
 
   const effectiveGroupFilter =
     config.groupFilter ?? (config.showAllGroups ? ALL_COMPETITIONS_ID : AUTO_TARGET_ID);
@@ -50,13 +43,8 @@ export function LeagueStandingsWidgetBody({ config, ctx }: LeagueStandingsWidget
     return groupEntries.find((g) => g.number === effectiveGroupFilter) ?? null;
   }, [effectiveGroupFilter, groupEntries]);
 
-  const [selectedGroup, setSelectedGroup] = useState<string>(() =>
-    effectiveGroupFilter === ALL_COMPETITIONS_ID ? "all" : "1",
-  );
-
-  useEffect(() => {
-    setSelectedGroup(effectiveGroupFilter === ALL_COMPETITIONS_ID ? "all" : "1");
-  }, [effectiveGroupFilter, competition?.id]);
+  const defaultGroup = effectiveGroupFilter === ALL_COMPETITIONS_ID ? "all" : "1";
+  const selectedGroup = config.selectedGroup ?? defaultGroup;
 
   const showingAllGroups = !pinnedGroup && groupEntries.length > 1 && selectedGroup === "all";
 
@@ -108,7 +96,23 @@ export function LeagueStandingsWidgetBody({ config, ctx }: LeagueStandingsWidget
 
   function renderTable(rows: StandingView[]) {
     return (
-      <table className={`table cw-table${config.compact ? " table--compact" : ""}`}>
+      <table className={`table standings-table cw-table${config.compact ? " table--compact" : ""}`}>
+        <colgroup>
+          <col className="col-pos" />
+          <col className="col-club" />
+          <col className="col-stat" />
+          {!config.compact ? (
+            <>
+              <col className="col-stat" />
+              <col className="col-stat" />
+              <col className="col-stat" />
+              <col className="col-stat" />
+              <col className="col-stat" />
+            </>
+          ) : null}
+          <col className="col-stat" />
+          <col className="col-pts" />
+        </colgroup>
         <thead>
           <tr>
             <th>#</th>
@@ -119,6 +123,8 @@ export function LeagueStandingsWidgetBody({ config, ctx }: LeagueStandingsWidget
                 <th className="num">{t("desktop.table.w")}</th>
                 <th className="num">{t("desktop.table.d")}</th>
                 <th className="num">{t("desktop.table.l")}</th>
+                <th className="num">{t("desktop.table.gf")}</th>
+                <th className="num">{t("desktop.table.ga")}</th>
               </>
             ) : null}
             <th className="num">{t("desktop.table.gd")}</th>
@@ -147,6 +153,8 @@ export function LeagueStandingsWidgetBody({ config, ctx }: LeagueStandingsWidget
                     <td className="num">{row.won}</td>
                     <td className="num">{row.drawn}</td>
                     <td className="num">{row.lost}</td>
+                    <td className="num">{row.scoreFor}</td>
+                    <td className="num">{row.scoreAgainst}</td>
                   </>
                 ) : null}
                 <td className="num">{gd > 0 ? `+${gd}` : gd}</td>
@@ -171,34 +179,10 @@ export function LeagueStandingsWidgetBody({ config, ctx }: LeagueStandingsWidget
         ) : null}
       </div>
 
-      {!pinnedGroup && groupEntries.length > 1 ? (
-        <div className="cw-group-pills" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={showingAllGroups}
-            className={`cw-group-pill${showingAllGroups ? " active" : ""}`}
-            onClick={() => setSelectedGroup("all")}
-          >
-            {t("desktop.league.allGroups")}
-          </button>
-          {groupEntries.map((entry) => (
-            <button
-              key={entry.id}
-              type="button"
-              role="tab"
-              aria-selected={!showingAllGroups && activeGroup?.id === entry.id}
-              className={`cw-group-pill${!showingAllGroups && activeGroup?.id === entry.id ? " active" : ""}`}
-              onClick={() => setSelectedGroup(entry.number)}
-            >
-              {t("desktop.league.groupLabel", { group: entry.number })}
-            </button>
-          ))}
-        </div>
-      ) : null}
-
       {showingAllGroups ? (
-        <div className="cw-all-groups">
+        <div
+          className={`cw-all-groups${config.twoColumnGroups !== false ? " cw-all-groups--two-col" : ""}`}
+        >
           {groupEntries.map((entry) => {
             const rows = season.standingsByCompetitionId[entry.id] ?? [];
             if (rows.length === 0) return null;

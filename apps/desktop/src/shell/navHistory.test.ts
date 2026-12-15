@@ -8,7 +8,7 @@ import {
 } from "./navHistory";
 
 const base: NavLocation = {
-  screen: "home",
+  screen: "inbox",
   focusedClubId: "a",
   competitionId: "league-1",
   leagueSub: "table",
@@ -32,7 +32,7 @@ describe("navHistoryReducer", () => {
     state = navHistoryReducer(state, { type: "back" });
     expect(navHistoryLocation(state).screen).toBe("league");
     state = navHistoryReducer(state, { type: "back" });
-    expect(navHistoryLocation(state).screen).toBe("home");
+    expect(navHistoryLocation(state).screen).toBe("inbox");
     state = navHistoryReducer(state, { type: "forward" });
     expect(navHistoryLocation(state).screen).toBe("league");
   });
@@ -52,7 +52,7 @@ describe("navHistoryReducer", () => {
       type: "push",
       location: { ...base, screen: "market" },
     });
-    expect(state.stack.map((entry) => entry.screen)).toEqual(["home", "league", "market"]);
+    expect(state.stack.map((entry) => entry.screen)).toEqual(["inbox", "league", "market"]);
     expect(navHistoryLocation(state).screen).toBe("market");
   });
 

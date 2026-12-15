@@ -189,6 +189,17 @@ select {
   text-overflow: ellipsis;
 }
 
+.top-nav-tabs.is-dragging-tabs {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.top-nav-item.is-dragging .top-nav-tab--custom {
+  opacity: 0.45;
+  border-bottom-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+}
+
 .top-nav-divider {
   width: 1px;
   align-self: center;
@@ -660,10 +671,46 @@ select {
   column-gap: var(--space-3);
 }
 
+.fixture-grid-row.has-competition {
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+.fixture-grid-row.has-date.has-competition {
+  grid-template-columns: 2.85rem auto minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: var(--space-3);
+}
+
+.fixture-grid-row.has-competition.has-divisions {
+  grid-template-columns: auto auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  padding-inline: 0.4rem;
+}
+
+.fixture-grid-row.has-date.has-competition.has-divisions {
+  grid-template-columns: 2.85rem auto auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  column-gap: var(--space-3);
+}
+
+.fixture-competition {
+  display: inline-block;
+  max-width: 7.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  color: var(--mute);
+  padding: 0.12rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--bg-surface) 75%, transparent);
+}
+
 .fixture-division {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   min-width: 1.65rem;
   padding: 0.2rem 0.35rem;
   font-size: 0.65rem;
@@ -4372,25 +4419,35 @@ button.lineup-role-flag:focus-visible {
 
 .fixture-home,
 .fixture-away {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   min-width: 0;
   overflow: hidden;
 }
 
 .fixture-home {
+  justify-content: flex-end;
   text-align: right;
 }
 
 .fixture-home .club-name-cell {
-  width: 100%;
-  justify-content: flex-end;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  flex-direction: row-reverse;
+  justify-content: flex-start;
 }
 
 .fixture-away {
+  justify-content: flex-start;
   text-align: left;
 }
 
 .fixture-away .club-name-cell {
-  width: 100%;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .fixture-vs {
@@ -4663,14 +4720,19 @@ button.lineup-role-flag:focus-visible {
   align-items: start;
 }
 
+.custom-screen.is-editing .cs-widget-grid {
+  padding-top: 0.75rem;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 .cs-widget-slot {
   min-width: 0;
-  transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+  transition: opacity 120ms ease;
 }
 
 .cs-widget-measure {
+  position: relative;
   min-width: 0;
 }
 
@@ -4691,16 +4753,26 @@ button.lineup-role-flag:focus-visible {
 }
 
 .cs-widget-slot.is-dragging {
-  opacity: 0.45;
+  opacity: 0.42;
 }
 
-.cs-widget-slot.is-drag-over .widget {
+.cs-widget-slot.is-dragging .widget {
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 35%, transparent);
+  background: color-mix(in oklab, var(--accent) 8%, var(--bg-surface));
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 30%, transparent);
 }
 
 .widget--editing {
   border-style: dashed;
+  padding-top: calc(var(--space-3) + 0.35rem);
+}
+
+.widget--editing .widget-head {
+  cursor: grab;
+}
+
+.cs-widget-slot.is-dragging .widget--editing .widget-head {
+  cursor: grabbing;
 }
 
 .widget--fixed-height {
@@ -4717,11 +4789,12 @@ button.lineup-role-flag:focus-visible {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .widget--fixed-height .cw-table-wrap {
   max-height: none;
-  overflow-y: visible;
+  overflow: visible;
 }
 
 .cs-widget-slot.is-resizing {
@@ -4787,12 +4860,31 @@ button.lineup-role-flag:focus-visible {
   gap: 0.25rem;
 }
 
-.cs-drag-handle {
-  cursor: grab;
-  color: var(--mute);
-  padding: 0 0.25rem;
-  user-select: none;
-  font-size: 0.9rem;
+.cs-widget-controls--floating {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  flex-wrap: nowrap;
+  padding: 0.25rem 0.45rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.custom-screen .widget-head {
+  flex-wrap: wrap;
+}
+
+.widget-head .cw-group-pills,
+.widget-head .cw-group-switcher {
+  margin-bottom: 0;
+}
+
+.widget-head .cw-group-pills {
+  justify-content: flex-end;
 }
 
 .cs-span-switcher {
@@ -4811,6 +4903,18 @@ button.lineup-role-flag:focus-visible {
   font-size: 0.75rem;
   cursor: pointer;
   line-height: 1.2;
+}
+
+.cs-drag-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  user-select: none;
+}
+
+.cs-widget-slot.is-dragging .cs-drag-btn {
+  cursor: grabbing;
 }
 
 .cs-ctrl-btn:hover:not(:disabled) {
@@ -4837,10 +4941,29 @@ button.lineup-role-flag:focus-visible {
 /* Custom widget interiors */
 .cw-meta-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
   margin-bottom: var(--space-2);
+}
+
+.cw-meta-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.cw-meta-row .cw-group-pills,
+.cw-meta-row .cw-group-switcher {
+  margin-bottom: 0;
+}
+
+.cw-meta-row .cw-group-pills {
+  justify-content: flex-end;
 }
 
 .cw-meta-label {
@@ -4879,10 +5002,91 @@ button.lineup-role-flag:focus-visible {
   border-color: var(--accent);
 }
 
+.cw-group-switcher {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0.35rem;
+  margin-bottom: var(--space-2);
+  max-width: 100%;
+}
+
+.cw-group-step {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  flex: 0 0 auto;
+}
+
+.cw-group-step-btn {
+  appearance: none;
+  margin: 0;
+  min-width: 1.75rem;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--line);
+  background: color-mix(in oklab, var(--bg-app) 75%, transparent);
+  color: var(--chalk);
+  font: inherit;
+  font-size: 0.55rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cw-group-step-btn:first-child {
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  border-bottom-width: 0;
+}
+
+.cw-group-step-btn:last-child {
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+
+.cw-group-step-btn:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--accent) 18%, transparent);
+  border-color: var(--accent);
+}
+
+.cw-group-step-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.cw-group-select {
+  min-width: 11rem;
+}
+
 .cw-all-groups {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+}
+
+.cw-group-section {
+  min-width: 0;
+}
+
+.cs-span-8 .cw-all-groups--two-col,
+.cs-span-12 .cw-all-groups--two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+  align-items: start;
+}
+
+.cs-span-8 .cw-all-groups--two-col .standings-table {
+  --st-pos: 1.45rem;
+  --st-stat: 1.75rem;
+  --st-pts: 2.15rem;
+}
+
+.cs-span-8 .cw-all-groups--two-col .standings-table th,
+.cs-span-8 .cw-all-groups--two-col .standings-table td {
+  padding: 0.35rem 0.2rem;
+  font-size: 0.82rem;
+}
+
+.cs-span-12 .cw-all-groups--two-col .standings-table {
+  --st-pos: 2rem;
+  --st-stat: 2.55rem;
+  --st-pts: 3.1rem;
 }
 
 .cw-group-heading {
@@ -4896,6 +5100,7 @@ button.lineup-role-flag:focus-visible {
 .cw-table-wrap {
   max-height: 24rem;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .cw-table {
@@ -4917,6 +5122,149 @@ button.lineup-role-flag:focus-visible {
 .table--compact td {
   padding: 0.35rem 0.45rem;
   font-size: 0.84rem;
+}
+
+.standings-table {
+  table-layout: fixed;
+  width: 100%;
+  --st-pos: 2.35rem;
+  --st-stat: 3.25rem;
+  --st-pts: 3.85rem;
+}
+
+.standings-table th,
+.standings-table td {
+  padding: 0.4rem 0.35rem;
+}
+
+.standings-table col.col-pos {
+  width: var(--st-pos);
+}
+
+.standings-table col.col-club {
+  width: auto;
+}
+
+.standings-table col.col-stat {
+  width: var(--st-stat);
+}
+
+.standings-table col.col-pts {
+  width: var(--st-pts);
+}
+
+/* Proportional widths by widget grid span (1/3 baseline → 1/2 → 2/3 → 100%) */
+.cs-span-4 .standings-table {
+  --st-pos: 1.45rem;
+  --st-stat: 1.75rem;
+  --st-pts: 2.15rem;
+}
+
+.cs-span-4 .standings-table th,
+.cs-span-4 .standings-table td {
+  padding: 0.35rem 0.2rem;
+  font-size: 0.82rem;
+}
+
+.cs-span-6 .standings-table {
+  --st-pos: 2rem;
+  --st-stat: 2.55rem;
+  --st-pts: 3.1rem;
+}
+
+.cs-span-8 .standings-table {
+  --st-pos: 2.15rem;
+  --st-stat: 2.9rem;
+  --st-pts: 3.45rem;
+}
+
+.cs-span-12 .standings-table {
+  --st-pos: 2.35rem;
+  --st-stat: 3.25rem;
+  --st-pts: 3.85rem;
+}
+
+/* Compact variant keeps slightly tighter columns across spans */
+.standings-table.table--compact {
+  --st-pos: 1.9rem;
+  --st-stat: 2.6rem;
+  --st-pts: 3.1rem;
+}
+
+.cs-span-4 .standings-table.table--compact {
+  --st-pos: 1.35rem;
+  --st-stat: 1.65rem;
+  --st-pts: 2rem;
+}
+
+.cs-span-6 .standings-table.table--compact {
+  --st-pos: 1.7rem;
+  --st-stat: 2.25rem;
+  --st-pts: 2.7rem;
+}
+
+.cs-span-8 .standings-table.table--compact {
+  --st-pos: 1.8rem;
+  --st-stat: 2.45rem;
+  --st-pts: 2.95rem;
+}
+
+/* Viewport scaling: step down on narrower windows, allow slightly wider max on large screens */
+@media (max-width: 1280px) {
+  .standings-table,
+  .cs-span-12 .standings-table {
+    --st-pos: 2.05rem;
+    --st-stat: 2.7rem;
+    --st-pts: 3.2rem;
+  }
+
+  .cs-span-8 .standings-table {
+    --st-pos: 1.9rem;
+    --st-stat: 2.4rem;
+    --st-pts: 2.85rem;
+  }
+
+  .cs-span-6 .standings-table {
+    --st-pos: 1.75rem;
+    --st-stat: 2.15rem;
+    --st-pts: 2.6rem;
+  }
+}
+
+@media (min-width: 1680px) {
+  .standings-table,
+  .cs-span-12 .standings-table {
+    --st-pos: 2.5rem;
+    --st-stat: 3.6rem;
+    --st-pts: 4.25rem;
+  }
+
+  .cs-span-8 .standings-table {
+    --st-pos: 2.3rem;
+    --st-stat: 3.2rem;
+    --st-pts: 3.8rem;
+  }
+
+  .cs-span-6 .standings-table {
+    --st-pos: 2.1rem;
+    --st-stat: 2.8rem;
+    --st-pts: 3.35rem;
+  }
+}
+
+.standings-table td:nth-child(2) {
+  overflow: hidden;
+}
+
+.standings-table .club-name-cell {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.standings-table .club-name-cell-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cw-feed-list {
@@ -5194,6 +5542,11 @@ button.lineup-role-flag:focus-visible {
   }
 
   .cs-add-widget-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .cs-span-8 .cw-all-groups--two-col,
+  .cs-span-12 .cw-all-groups--two-col {
     grid-template-columns: 1fr;
   }
 }

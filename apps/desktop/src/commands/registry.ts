@@ -6,12 +6,11 @@ export type CommandId =
   | "export"
   | "palette.open"
   | "settings.open"
-  | "nav.home"
+  | "nav.inbox"
   | "nav.league"
   | "nav.club"
   | "nav.match"
   | "nav.market"
-  | "nav.inbox"
   | "lobby";
 
 export interface CommandDef {
@@ -27,12 +26,11 @@ export const COMMAND_DEFS: readonly CommandDef[] = [
   { id: "save", labelKey: "desktop.save" },
   { id: "export", labelKey: "desktop.export" },
   { id: "palette.open", labelKey: "desktop.palette.title", shortcutHint: "Ctrl+K" },
-  { id: "nav.home", labelKey: "desktop.nav.home" },
+  { id: "nav.inbox", labelKey: "desktop.nav.inbox" },
   { id: "nav.league", labelKey: "desktop.nav.league" },
   { id: "nav.club", labelKey: "desktop.nav.club" },
   { id: "nav.match", labelKey: "desktop.nav.match" },
   { id: "nav.market", labelKey: "desktop.nav.market" },
-  { id: "nav.inbox", labelKey: "desktop.nav.inbox" },
   { id: "lobby", labelKey: "desktop.lobby" },
 ] as const;
 

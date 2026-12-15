@@ -4,7 +4,9 @@ import { useLocale } from "../i18n/LocaleProvider";
 import type { SeasonView } from "../worker/messages";
 import {
   ALL_COMPETITIONS_ID,
+  ALL_CUPS_TARGET_ID,
   AUTO_TARGET_ID,
+  CLUB_LEAGUE_TARGET_ID,
   MANAGED_CLUB_TARGET_ID,
   WIDGET_HEIGHT_PRESETS,
   WIDGET_SPANS,
@@ -54,7 +56,7 @@ export function WidgetConfigFields<T extends WidgetTypeId>({
 }: WidgetConfigFieldsProps<T>) {
   const { t } = useLocale();
 
-  const competitionOptions = (includeAll: boolean) => {
+  const competitionOptions = (includeAll: boolean, includeCups = false) => {
     const opts: { value: string; label: string }[] = [];
     if (includeAll) {
       opts.push({
@@ -62,6 +64,16 @@ export function WidgetConfigFields<T extends WidgetTypeId>({
         label: t("desktop.widgets.options.allCompetitions"),
       });
     }
+    if (includeCups) {
+      opts.push({
+        value: ALL_CUPS_TARGET_ID,
+        label: t("desktop.widgets.options.allCups"),
+      });
+    }
+    opts.push({
+      value: CLUB_LEAGUE_TARGET_ID,
+      label: t("desktop.widgets.options.clubLeague"),
+    });
     opts.push({
       value: AUTO_TARGET_ID,
       label: t("desktop.widgets.options.autoCompetition"),
@@ -99,6 +111,8 @@ export function WidgetConfigFields<T extends WidgetTypeId>({
     if (
       !competitionId ||
       competitionId === ALL_COMPETITIONS_ID ||
+      competitionId === ALL_CUPS_TARGET_ID ||
+      competitionId === CLUB_LEAGUE_TARGET_ID ||
       competitionId === AUTO_TARGET_ID
     ) {
       return [];
@@ -189,7 +203,13 @@ export function WidgetConfigFields<T extends WidgetTypeId>({
               id="cw-cfg-comp"
               value={(config as WidgetConfigMap["league-standings"]).competitionId}
               options={competitionOptions(false)}
-              onChange={(value) => patch({ competitionId: value, groupFilter: AUTO_TARGET_ID })}
+              onChange={(value) =>
+                patch({
+                  competitionId: value,
+                  groupFilter: AUTO_TARGET_ID,
+                  selectedGroup: undefined,
+                })
+              }
             />
           </div>
           {standingsGroups.length > 1 ? (
@@ -212,7 +232,11 @@ export function WidgetConfigFields<T extends WidgetTypeId>({
                   })),
                 ]}
                 onChange={(value) =>
-                  patch({ groupFilter: value, showAllGroups: value === ALL_COMPETITIONS_ID })
+                  patch({
+                    groupFilter: value,
+                    showAllGroups: value === ALL_COMPETITIONS_ID,
+                    selectedGroup: undefined,
+                  })
                 }
               />
             </div>
@@ -225,6 +249,16 @@ export function WidgetConfigFields<T extends WidgetTypeId>({
             />
             <span>{t("desktop.widgets.fields.compactTable")}</span>
           </label>
+          {standingsGroups.length > 1 ? (
+            <label className="cs-checkbox">
+              <input
+                type="checkbox"
+                checked={(config as WidgetConfigMap["league-standings"]).twoColumnGroups !== false}
+                onChange={(event) => patch({ twoColumnGroups: event.target.checked })}
+              />
+              <span>{t("desktop.widgets.fields.twoColumnGroups")}</span>
+            </label>
+          ) : null}
         </>
       ) : null}
 
@@ -235,8 +269,14 @@ export function WidgetConfigFields<T extends WidgetTypeId>({
             <Select
               id="cw-cfg-comp"
               value={(config as WidgetConfigMap["fixtures-results"]).competitionId}
-              options={competitionOptions(true)}
-              onChange={(value) => patch({ competitionId: value, groupFilter: AUTO_TARGET_ID })}
+              options={competitionOptions(true, true)}
+              onChange={(value) =>
+                patch({
+                  competitionId: value,
+                  groupFilter: AUTO_TARGET_ID,
+                  selectedGroup: undefined,
+                })
+              }
             />
           </div>
           {fixturesGroups.length > 1 ? (
@@ -255,7 +295,7 @@ export function WidgetConfigFields<T extends WidgetTypeId>({
                     label: t("desktop.league.groupLabel", { group: num }),
                   })),
                 ]}
-                onChange={(value) => patch({ groupFilter: value })}
+                onChange={(value) => patch({ groupFilter: value, selectedGroup: undefined })}
               />
             </div>
           ) : null}
@@ -296,7 +336,7 @@ export function WidgetConfigFields<T extends WidgetTypeId>({
             <Select
               id="cw-cfg-comp"
               value={(config as WidgetConfigMap["calendar-strip"]).competitionId}
-              options={competitionOptions(true)}
+              options={competitionOptions(true, true)}
               onChange={(value) => patch({ competitionId: value })}
             />
           </div>

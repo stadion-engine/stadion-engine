@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it } from "vitest";
 import {
+  buildDefaultCustomScreens,
   buildTemplateWidgets,
   createCustomScreen,
   createWidgetInstance,
@@ -8,6 +9,7 @@ import {
   reorderItems,
   serializeCustomScreensDocument,
 } from "./storage";
+import { ALL_COMPETITIONS_ID, ALL_CUPS_TARGET_ID, CLUB_LEAGUE_TARGET_ID } from "./types";
 
 describe("customScreens storage", () => {
   it("creates blank and template screens with valid widgets", () => {
@@ -16,19 +18,61 @@ describe("customScreens storage", () => {
     expect(blank.widgets).toHaveLength(0);
 
     const leagueHub = createCustomScreen("League Hub", "league-hub");
-    expect(leagueHub.widgets.map((w) => w.type)).toEqual([
-      "calendar-strip",
-      "league-standings",
-      "fixtures-results",
-    ]);
+    expect(leagueHub.widgets.map((w) => w.type)).toEqual(["league-standings", "fixtures-results"]);
+    expect(leagueHub.widgets.map((w) => w.span)).toEqual([8, 4]);
 
     const clubDash = buildTemplateWidgets("club-dashboard");
     expect(clubDash.map((w) => w.type)).toEqual([
       "club-summary",
+      "club-finances",
       "fixtures-results",
       "squad-overview",
-      "club-finances",
+      "market-activity",
+      "inbox-feed",
     ]);
+    expect(clubDash.map((w) => w.span)).toEqual([6, 6, 6, 6, 6, 6]);
+  });
+
+  it("builds default screens for club, division league, and cups", () => {
+    const defaults = buildDefaultCustomScreens({
+      myClub: "Meu Clube",
+      myLeague: "Minha Liga",
+      cups: "Copas",
+    });
+
+    expect(defaults.map((s) => s.name)).toEqual(["Meu Clube", "Minha Liga", "Copas"]);
+    expect(defaults[0]?.widgets).toHaveLength(6);
+    expect(defaults[0]?.widgets[2]?.config).toMatchObject({
+      competitionId: ALL_COMPETITIONS_ID,
+      mode: "club",
+    });
+
+    expect(defaults[1]?.widgets.map((w) => w.type)).toEqual([
+      "league-standings",
+      "fixtures-results",
+    ]);
+    expect(defaults[1]?.widgets.map((w) => w.span)).toEqual([8, 4]);
+    expect(defaults[1]?.widgets[0]?.config).toMatchObject({
+      competitionId: CLUB_LEAGUE_TARGET_ID,
+    });
+    expect(defaults[1]?.widgets[1]?.config).toMatchObject({
+      competitionId: CLUB_LEAGUE_TARGET_ID,
+      mode: "upcoming",
+    });
+
+    expect(defaults[2]?.widgets.map((w) => w.type)).toEqual([
+      "fixtures-results",
+      "fixtures-results",
+    ]);
+    expect(defaults[2]?.widgets.map((w) => w.span)).toEqual([6, 6]);
+    expect(defaults[2]?.widgets[0]?.config).toMatchObject({
+      competitionId: ALL_CUPS_TARGET_ID,
+      mode: "upcoming",
+    });
+    expect(defaults[2]?.widgets[1]?.config).toMatchObject({
+      competitionId: ALL_CUPS_TARGET_ID,
+      mode: "results",
+    });
   });
 
   it("round-trips serialized documents and sanitizes invalid entries", () => {

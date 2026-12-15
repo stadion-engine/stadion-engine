@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { isFixtureOfCompetition } from "@stadion-engine/football";
-import { useEffect, useMemo, useState } from "react";
+import { baseCompetitionIdOf, isFixtureOfCompetition } from "@stadion-engine/football";
+import { useMemo } from "react";
 import {
   ALL_COMPETITIONS_ID,
   AUTO_TARGET_ID,
   type FixturesResultsWidgetConfig,
 } from "../../customScreens/types";
 import { useLocale } from "../../i18n/LocaleProvider";
+import { clubDivisionById } from "../../league/clubDivision";
 import { FixtureGrid } from "../FixtureGrid";
 import { resolveCompetitionTarget, type WidgetRenderContext } from "../registry";
-
 import type { FixtureView } from "../../worker/messages";
+import { getCompetitionGroupEntries } from "./GroupSelector";
 
 interface FixturesResultsWidgetBodyProps {
   config: FixturesResultsWidgetConfig;
@@ -42,28 +43,14 @@ export function FixturesResultsWidgetBody({ config, ctx }: FixturesResultsWidget
 
   const resolved = resolveCompetitionTarget(config.competitionId, season, ctx.activeCompetitionId, {
     allowAll: true,
+    allowCups: true,
+    clubId: season.managedClubId ?? focusedClub?.id ?? null,
   });
 
   const groupEntries = useMemo(() => {
-    if (resolved.all || !resolved.competition) return [];
-    const prefix = `${resolved.competition.id}__PHASE__`;
-    const numbers = new Set<string>();
-    for (const id of Object.keys(season.standingsByCompetitionId)) {
-      if (id.startsWith(prefix) && id.includes("__GROUP__")) {
-        const num = id.split("__GROUP__")[1];
-        if (num) numbers.add(num);
-      }
-    }
-    if (numbers.size === 0) {
-      for (const f of season.fixtures) {
-        if (f.competitionId.startsWith(prefix) && f.competitionId.includes("__GROUP__")) {
-          const num = f.competitionId.split("__GROUP__")[1];
-          if (num) numbers.add(num);
-        }
-      }
-    }
-    return [...numbers].sort((a, b) => Number(a) - Number(b)).map((number) => ({ number }));
-  }, [resolved.all, resolved.competition, season.fixtures, season.standingsByCompetitionId]);
+    if (resolved.all || resolved.cupsOnly || !resolved.competition) return [];
+    return getCompetitionGroupEntries(season, resolved.competition.id);
+  }, [resolved.all, resolved.competition, resolved.cupsOnly, season]);
 
   const effectiveGroupFilter = config.groupFilter ?? AUTO_TARGET_ID;
   const pinnedGroupNumber = useMemo(() => {
@@ -79,19 +66,24 @@ export function FixturesResultsWidgetBody({ config, ctx }: FixturesResultsWidget
       : null;
   }, [effectiveGroupFilter, groupEntries]);
 
-  const [selectedGroup, setSelectedGroup] = useState<string>("all");
-
-  useEffect(() => {
-    setSelectedGroup("all");
-  }, [effectiveGroupFilter, resolved.competition?.id]);
+  const selectedGroup = config.selectedGroup ?? "all";
 
   const activeGroupNumber =
     pinnedGroupNumber ??
     (groupEntries.length > 1 && selectedGroup !== "all" ? selectedGroup : null);
 
+  const competitionKindById = useMemo(
+    () => Object.fromEntries(season.competitions.map((c) => [c.id, c.kind])),
+    [season.competitions],
+  );
+
   const fixtures = useMemo(() => {
     let list = season.fixtures;
-    if (!resolved.all && resolved.competition) {
+    if (resolved.cupsOnly) {
+      list = list.filter(
+        (f) => competitionKindById[baseCompetitionIdOf(f.competitionId)] === "knockout",
+      );
+    } else if (!resolved.all && resolved.competition) {
       const compId = resolved.competition.id;
       list = list.filter((f) => isFixtureOfCompetition(f.competitionId, compId));
       if (activeGroupNumber) {
@@ -146,21 +138,31 @@ export function FixturesResultsWidgetBody({ config, ctx }: FixturesResultsWidget
     return sliceCompleteDates(sorted, config.limit);
   }, [
     activeGroupNumber,
+    competitionKindById,
     config.limit,
     config.mode,
     focusedClub?.id,
     resolved.all,
     resolved.competition,
+    resolved.cupsOnly,
     season,
   ]);
 
-  const scopeLabel = resolved.all
-    ? t("desktop.widgets.options.allCompetitions")
-    : `${resolved.competition?.name ?? ""}${
-        pinnedGroupNumber
-          ? ` · ${t("desktop.league.groupLabel", { group: pinnedGroupNumber })}`
-          : ""
-      }`;
+  const divisionByClubId = useMemo(() => clubDivisionById(season), [season]);
+  const hasMultipleCompetitions = useMemo(
+    () => new Set(fixtures.map((f) => baseCompetitionIdOf(f.competitionId))).size > 1,
+    [fixtures],
+  );
+
+  const scopeLabel = resolved.cupsOnly
+    ? t("desktop.widgets.options.allCups")
+    : resolved.all
+      ? t("desktop.widgets.options.allCompetitions")
+      : `${resolved.competition?.name ?? ""}${
+          pinnedGroupNumber
+            ? ` · ${t("desktop.league.groupLabel", { group: pinnedGroupNumber })}`
+            : ""
+        }`;
 
   return (
     <div className="cw-fixtures">
@@ -173,32 +175,6 @@ export function FixturesResultsWidgetBody({ config, ctx }: FixturesResultsWidget
         ) : null}
       </div>
 
-      {!pinnedGroupNumber && groupEntries.length > 1 ? (
-        <div className="cw-group-pills" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={selectedGroup === "all"}
-            className={`cw-group-pill${selectedGroup === "all" ? " active" : ""}`}
-            onClick={() => setSelectedGroup("all")}
-          >
-            {t("desktop.league.allGroups")}
-          </button>
-          {groupEntries.map((entry) => (
-            <button
-              key={entry.number}
-              type="button"
-              role="tab"
-              aria-selected={selectedGroup === entry.number}
-              className={`cw-group-pill${selectedGroup === entry.number ? " active" : ""}`}
-              onClick={() => setSelectedGroup(entry.number)}
-            >
-              {t("desktop.league.groupLabel", { group: entry.number })}
-            </button>
-          ))}
-        </div>
-      ) : null}
-
       {fixtures.length === 0 ? (
         <p className="empty">{t("desktop.widgets.empty.fixtures")}</p>
       ) : (
@@ -207,6 +183,9 @@ export function FixturesResultsWidgetBody({ config, ctx }: FixturesResultsWidget
           clubs={season.clubs}
           showScores={config.mode !== "upcoming"}
           groupBy="date"
+          showCompetition={resolved.all || resolved.cupsOnly || hasMultipleCompetitions}
+          divisionByClubId={divisionByClubId}
+          competitionKindById={competitionKindById}
           onOpenClub={onOpenClub}
         />
       )}

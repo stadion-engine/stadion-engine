@@ -31,6 +31,8 @@ export type WidgetCategoryId = "competitions" | "matches" | "club" | "news";
 /** Special dynamic target ids resolved against the currently loaded save. */
 export const AUTO_TARGET_ID = "auto" as const;
 export const ALL_COMPETITIONS_ID = "all" as const;
+export const CLUB_LEAGUE_TARGET_ID = "club-league" as const;
+export const ALL_CUPS_TARGET_ID = "cups" as const;
 export const MANAGED_CLUB_TARGET_ID = "managed" as const;
 
 export interface LeagueStandingsWidgetConfig {
@@ -38,8 +40,12 @@ export interface LeagueStandingsWidgetConfig {
   competitionId: string;
   /** Compact table omits extra stat columns. */
   compact: boolean;
+  /** When true (default), display all groups in a 2-column grid on 2/3 and 100% widgets. */
+  twoColumnGroups?: boolean;
   /** Group selection: `"auto"` (interactive pills), `"all"` (all groups), or group number `"1"`, `"2"`, … to pin. */
   groupFilter?: string;
+  /** Last group selected interactively via the widget's group selector. */
+  selectedGroup?: string;
   /** @deprecated Legacy alias for `groupFilter: "all"`. */
   showAllGroups?: boolean;
 }
@@ -53,6 +59,8 @@ export interface FixturesResultsWidgetConfig {
   limit: number;
   /** Optional group number (`"1"`, `"2"`, …) to pin for group-stage competitions, or `"all"`. */
   groupFilter?: string;
+  /** Last group selected interactively via the widget's group selector. */
+  selectedGroup?: string;
 }
 
 export interface CalendarStripWidgetConfig {

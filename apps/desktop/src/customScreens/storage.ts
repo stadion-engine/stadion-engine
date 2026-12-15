@@ -2,7 +2,10 @@
 import { resolveLayoutsDir } from "../userData/paths";
 import {
   ALL_COMPETITIONS_ID,
+  ALL_CUPS_TARGET_ID,
   AUTO_TARGET_ID,
+  CLUB_LEAGUE_TARGET_ID,
+  MANAGED_CLUB_TARGET_ID,
   WIDGET_HEIGHT_MAX,
   WIDGET_HEIGHT_MIN,
   WIDGET_SPANS,
@@ -70,6 +73,7 @@ export function defaultWidgetConfig<T extends WidgetTypeId>(type: T): WidgetConf
     "league-standings": {
       competitionId: AUTO_TARGET_ID,
       compact: false,
+      twoColumnGroups: true,
       groupFilter: AUTO_TARGET_ID,
     },
     "fixtures-results": {
@@ -115,27 +119,105 @@ export function buildTemplateWidgets(template: ScreenTemplateId): AnyWidgetInsta
   switch (template) {
     case "league-hub":
       return [
-        createWidgetInstance("calendar-strip", { span: 12 }),
-        createWidgetInstance("league-standings", { span: 6 }),
+        createWidgetInstance("league-standings", { span: 8 }),
         createWidgetInstance("fixtures-results", {
-          span: 6,
+          span: 4,
           config: { competitionId: AUTO_TARGET_ID, mode: "upcoming", limit: 10 },
         }),
       ];
     case "club-dashboard":
       return [
-        createWidgetInstance("club-summary", { span: 4 }),
-        createWidgetInstance("fixtures-results", {
-          span: 8,
-          config: { competitionId: ALL_COMPETITIONS_ID, mode: "club", limit: 8 },
+        createWidgetInstance("club-summary", {
+          span: 6,
+          config: { clubId: MANAGED_CLUB_TARGET_ID },
         }),
-        createWidgetInstance("squad-overview", { span: 6 }),
-        createWidgetInstance("club-finances", { span: 6 }),
+        createWidgetInstance("club-finances", {
+          span: 6,
+          config: { clubId: MANAGED_CLUB_TARGET_ID },
+        }),
+        createWidgetInstance("fixtures-results", {
+          span: 6,
+          config: { competitionId: ALL_COMPETITIONS_ID, mode: "club", limit: 10 },
+        }),
+        createWidgetInstance("squad-overview", {
+          span: 6,
+          config: { clubId: MANAGED_CLUB_TARGET_ID },
+        }),
+        createWidgetInstance("market-activity", { span: 6 }),
+        createWidgetInstance("inbox-feed", { span: 6 }),
       ];
     case "blank":
     default:
       return [];
   }
+}
+
+export interface DefaultScreenNames {
+  myClub: string;
+  myLeague: string;
+  cups: string;
+}
+
+/** Seeds initial custom screens shown on first launch when no layouts are stored yet. */
+export function buildDefaultCustomScreens(names: DefaultScreenNames): CustomScreenDef[] {
+  const now = new Date().toISOString();
+  return [
+    {
+      id: "default-my-club",
+      name: names.myClub.trim() || "Meu Clube",
+      widgets: buildTemplateWidgets("club-dashboard"),
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: "default-my-league",
+      name: names.myLeague.trim() || "Minha Liga",
+      widgets: [
+        createWidgetInstance("league-standings", {
+          span: 8,
+          config: {
+            competitionId: CLUB_LEAGUE_TARGET_ID,
+            compact: false,
+            twoColumnGroups: true,
+          },
+        }),
+        createWidgetInstance("fixtures-results", {
+          span: 4,
+          config: {
+            competitionId: CLUB_LEAGUE_TARGET_ID,
+            mode: "upcoming",
+            limit: 10,
+          },
+        }),
+      ],
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: "default-cups",
+      name: names.cups.trim() || "Copas",
+      widgets: [
+        createWidgetInstance("fixtures-results", {
+          span: 6,
+          config: {
+            competitionId: ALL_CUPS_TARGET_ID,
+            mode: "upcoming",
+            limit: 12,
+          },
+        }),
+        createWidgetInstance("fixtures-results", {
+          span: 6,
+          config: {
+            competitionId: ALL_CUPS_TARGET_ID,
+            mode: "results",
+            limit: 12,
+          },
+        }),
+      ],
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
 }
 
 export function createCustomScreen(
@@ -216,6 +298,16 @@ export function serializeCustomScreensDocument(screens: readonly CustomScreenDef
   return JSON.stringify(doc, null, 2);
 }
 
+/** Returns true if custom screens were already persisted (even if empty). */
+export function hasStoredCustomScreensInLocalStorage(): boolean {
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return false;
+    return window.localStorage.getItem(CUSTOM_SCREENS_STORAGE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 /** Synchronous load from localStorage (safe in SSR/tests). */
 export function loadCustomScreensFromLocalStorage(): CustomScreenDef[] {
   try {
@@ -241,7 +333,7 @@ export function saveCustomScreensToLocalStorage(screens: readonly CustomScreenDe
   }
 }
 
-function isTauriRuntime(): boolean {
+export function isTauriRuntime(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 }
 

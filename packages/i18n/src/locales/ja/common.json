@@ -219,6 +219,8 @@
       "competition": "大会",
       "prevCompetition": "前の大会",
       "nextCompetition": "次の大会",
+      "prevGroup": "前のグループ",
+      "nextGroup": "次のグループ",
       "kindLeague": "リーグ",
       "kindCup": "カップ",
       "tierLabel": "ディビジョン {{tier}}",
@@ -447,12 +449,17 @@
         },
         "leagueHub": {
           "title": "リーグハブ",
-          "description": "カレンダー、順位表、今後の試合をまとめた構成。"
+          "description": "リーグ順位表 (2/3) と試合日程・結果 (1/3)。"
         },
         "clubDashboard": {
-          "title": "クラブダッシュボード",
-          "description": "クラブ概要、日程、スカッド、財務をまとめた構成。"
+          "title": "マイクラブ",
+          "description": "クラブ概要、財務、試合日程、スカッド、移籍市場、受信箱 (各 1/2)。"
         }
+      },
+      "defaults": {
+        "myClub": "マイクラブ",
+        "myLeague": "マイリーグ",
+        "cups": "カップ戦"
       },
       "widgetCount": "{{count}} ウィジェット",
       "editScreen": "画面を編集",
@@ -544,6 +551,7 @@
         "competition": "大会",
         "group": "グループ",
         "compactTable": "コンパクト表示 (列を減らす)",
+        "twoColumnGroups": "グループを2列で表示 (幅 2/3・全幅)",
         "showAllGroups": "既定ですべてのグループを表示",
         "fixtureMode": "表示内容",
         "itemLimit": "表示件数",
@@ -554,6 +562,8 @@
       },
       "options": {
         "allCompetitions": "すべての大会",
+        "allCups": "すべてのカップ戦",
+        "clubLeague": "自クラブのリーグ",
         "autoCompetition": "自動 (選択中の大会)",
         "groupAuto": "ウィジェット内で切替",
         "autoClub": "自動 (注目クラブ)",

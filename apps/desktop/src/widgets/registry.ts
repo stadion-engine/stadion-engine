@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import {
   ALL_COMPETITIONS_ID,
+  ALL_CUPS_TARGET_ID,
   AUTO_TARGET_ID,
+  CLUB_LEAGUE_TARGET_ID,
   MANAGED_CLUB_TARGET_ID,
   type WidgetCategoryId,
   type WidgetSpan,
@@ -100,8 +102,22 @@ export interface WidgetRenderContext {
   onNavigateBuiltin: (screen: BuiltinGameScreenId) => void;
 }
 
+function findClubLeague(
+  season: SeasonView,
+  clubId: string | null | undefined,
+): CompetitionView | null {
+  if (!clubId) return null;
+  const roundRobins = season.competitions.filter((c) => c.kind === "roundRobin");
+  const byStandings = roundRobins.find((comp) => {
+    const standings = season.standingsByCompetitionId[comp.id] ?? [];
+    return standings.some((row) => row.participantId === clubId);
+  });
+  if (byStandings) return byStandings;
+  return roundRobins.find((comp) => comp.participantIds.includes(clubId)) ?? null;
+}
+
 /**
- * Resolves a configured competition id (`"auto"`, `"all"`, or a specific id)
+ * Resolves a configured competition id (`"auto"`, `"all"`, `"club-league"`, `"cups"`, or a specific id)
  * against the currently loaded save. Returns `fallback: true` when a saved id
  * does not exist in the active save and fell back to the default competition.
  */
@@ -109,10 +125,18 @@ export function resolveCompetitionTarget(
   configuredId: string,
   season: SeasonView,
   activeCompetitionId: string | null,
-  options?: { allowAll?: boolean; preferRoundRobin?: boolean },
-): { competition: CompetitionView | null; all: boolean; fallback: boolean } {
+  options?: {
+    allowAll?: boolean;
+    allowCups?: boolean;
+    preferRoundRobin?: boolean;
+    clubId?: string | null;
+  },
+): { competition: CompetitionView | null; all: boolean; cupsOnly: boolean; fallback: boolean } {
   if (options?.allowAll && configuredId === ALL_COMPETITIONS_ID) {
-    return { competition: null, all: true, fallback: false };
+    return { competition: null, all: true, cupsOnly: false, fallback: false };
+  }
+  if (options?.allowCups && configuredId === ALL_CUPS_TARGET_ID) {
+    return { competition: null, all: false, cupsOnly: true, fallback: false };
   }
 
   const pickDefault = (): CompetitionView | null => {
@@ -129,16 +153,26 @@ export function resolveCompetitionTarget(
     return season.competitions[0] ?? null;
   };
 
+  if (configuredId === CLUB_LEAGUE_TARGET_ID) {
+    const clubId = options?.clubId ?? season.managedClubId ?? null;
+    const clubLeague = findClubLeague(season, clubId);
+    if (clubLeague) {
+      return { competition: clubLeague, all: false, cupsOnly: false, fallback: false };
+    }
+    const rr = season.competitions.find((c) => c.kind === "roundRobin") ?? null;
+    return { competition: rr ?? pickDefault(), all: false, cupsOnly: false, fallback: false };
+  }
+
   if (!configuredId || configuredId === AUTO_TARGET_ID) {
-    return { competition: pickDefault(), all: false, fallback: false };
+    return { competition: pickDefault(), all: false, cupsOnly: false, fallback: false };
   }
 
   const exact = season.competitions.find((c) => c.id === configuredId);
   if (exact) {
-    return { competition: exact, all: false, fallback: false };
+    return { competition: exact, all: false, cupsOnly: false, fallback: false };
   }
 
-  return { competition: pickDefault(), all: false, fallback: true };
+  return { competition: pickDefault(), all: false, cupsOnly: false, fallback: true };
 }
 
 /**
