@@ -17,6 +17,8 @@ import type { FootballUniverse } from "./generate.js";
 import type { FinanceLedgerEntry } from "./finance-ledger.js";
 import type { MarketEvent } from "./market-ai.js";
 import type { FootballLineupSlot } from "./lineup.js";
+import { pruneUnstartedLeaguePhases } from "./league-phases.js";
+import { isFixtureOfCompetition } from "./schedule.js";
 import {
   primaryPhaseStandingsIdFor,
   primaryStandings,
@@ -345,7 +347,8 @@ export function rehydrateFootballPayload(payload: FootballSavePayload): Football
     ...payload.universe,
     athletes,
   } as LegacyUniverse);
-  const standingsByCompetitionId = restrictPhaseStandingsToFixtures(
+  const rawFixtures = payload.fixtures.map(rehydrateFixture);
+  const normalizedStandings = restrictPhaseStandingsToFixtures(
     normalizeStandingsMap({
       standings: payload.standings,
       universe,
@@ -353,7 +356,12 @@ export function rehydrateFootballPayload(payload: FootballSavePayload): Football
         ? {}
         : { standingsByCompetitionId: payload.standingsByCompetitionId }),
     }),
-    payload.fixtures,
+    rawFixtures,
+  );
+  const { fixtures, standingsByCompetitionId, pruned } = pruneUnstartedLeaguePhases(
+    universe.competitions,
+    rawFixtures,
+    normalizedStandings,
   );
   // Ensure base league competition keys mirror their primary round-robin phase table
   // when loading saves created before base-table syncing was added.
@@ -385,13 +393,29 @@ export function rehydrateFootballPayload(payload: FootballSavePayload): Football
     universe,
     standings,
     standingsByCompetitionId,
+    fixtures,
   });
+  if (campaign && pruned > 0) {
+    const leagueRounds = new Set<number>();
+    for (const fixture of fixtures) {
+      if (
+        universe.competitions.some(
+          (c) =>
+            c.format.kind === "roundRobin" && isFixtureOfCompetition(fixture.competitionId, c.id),
+        )
+      ) {
+        leagueRounds.add(fixture.round);
+      }
+    }
+    campaign.rounds = [...leagueRounds].sort((a, b) => a - b);
+    campaign.totalRounds = campaign.rounds.length;
+  }
 
   return {
     universe,
     standings,
     standingsByCompetitionId,
-    fixtures: payload.fixtures.map(rehydrateFixture),
+    fixtures,
     ...(payload.marketEvents === undefined
       ? {}
       : {

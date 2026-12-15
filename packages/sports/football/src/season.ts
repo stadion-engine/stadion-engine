@@ -45,10 +45,12 @@ import {
   flattenCupKnockoutSteps,
   generateDirectKnockoutRoundFixtures,
   isFixtureOfCompetition,
+  isPhasedLeagueCompetition,
   isPureKnockoutCalendarCompetition,
   scheduleNewFixtures,
 } from "./schedule.js";
 import { createFootballSportPack } from "./sport-pack.js";
+import { planLeaguePhaseAdvance, scheduleGeneratedLeagueFixtures } from "./league-phases.js";
 import { computeIdealTactics, preparationScore } from "./preparation.js";
 import { resolveClubTactics, type FootballTacticsAxesOverride } from "./tactics.js";
 
@@ -528,11 +530,68 @@ function maybeAdvanceKnockouts(campaign: FootballCampaign): void {
   }
 }
 
+function leaguePhaseState(campaign: FootballCampaign, competition: Competition) {
+  return {
+    competition,
+    fixtures: campaign.fixtures,
+    standingsByCompetitionId: campaign.standingsByCompetitionId,
+    ...(campaign.knockoutByeIdsByCompetition === undefined
+      ? {}
+      : { knockoutByeIdsByCompetition: campaign.knockoutByeIdsByCompetition }),
+  };
+}
+
+/**
+ * Multi-phase leagues: once the current phase (or knockout round) is fully played,
+ * generate and date the next one from the real qualifiers / winners.
+ */
+function maybeAdvanceLeaguePhases(campaign: FootballCampaign): void {
+  for (const competition of campaign.universe.competitions) {
+    if (!isPhasedLeagueCompetition(competition)) continue;
+    const plan = planLeaguePhaseAdvance(leaguePhaseState(campaign, competition));
+    if (plan.kind !== "generate") continue;
+
+    scheduleGeneratedLeagueFixtures({
+      competition,
+      phase: plan.phase,
+      fixtures: plan.fixtures,
+      existing: campaign.fixtures,
+      currentDate: campaign.currentDate,
+      seasonStartDate: campaign.seasonStartDate,
+      seasonYear: campaign.universe.seasonYear,
+    });
+    campaign.fixtures.push(...plan.fixtures);
+    for (const [id, rows] of Object.entries(plan.standings)) {
+      if (campaign.standingsByCompetitionId[id] === undefined) {
+        campaign.standingsByCompetitionId[id] = rows;
+      }
+    }
+    if (plan.byeIds.length > 0) {
+      const phaseId = plan.fixtures[0]!.competitionId;
+      campaign.knockoutByeIdsByCompetition = {
+        ...(campaign.knockoutByeIdsByCompetition ?? {}),
+        [phaseId]: plan.byeIds,
+      };
+    }
+    if (competition.format.kind === "roundRobin") {
+      const rounds = new Set(campaign.rounds);
+      for (const fixture of plan.fixtures) rounds.add(fixture.round);
+      campaign.rounds = [...rounds].sort((a, b) => a - b);
+      campaign.totalRounds = campaign.rounds.length;
+    }
+  }
+}
+
 function allCompetitionsComplete(campaign: FootballCampaign): boolean {
   const unfinished = campaign.fixtures.some((fixture) => !fixture.result);
   if (unfinished) return false;
 
   for (const competition of campaign.universe.competitions) {
+    if (isPhasedLeagueCompetition(competition)) {
+      const plan = planLeaguePhaseAdvance(leaguePhaseState(campaign, competition));
+      if (plan.kind !== "complete") return false;
+      continue;
+    }
     if (competition.format.kind !== "knockout") continue;
     if (isPureKnockoutCalendarCompetition(competition)) {
       const steps = flattenCupKnockoutSteps(competition);
@@ -958,6 +1017,7 @@ export function advanceFootballDay(campaign: FootballCampaign): FootballCampaign
   }
 
   maybeAdvanceKnockouts(campaign);
+  maybeAdvanceLeaguePhases(campaign);
 
   campaign.rngState = seasonRng.state();
   syncNextRoundFromResults(campaign);
@@ -998,6 +1058,7 @@ export function advanceFootballMatchday(campaign: FootballCampaign): FootballCam
 
   if (!nextDate) {
     maybeAdvanceKnockouts(campaign);
+    maybeAdvanceLeaguePhases(campaign);
     if (allCompetitionsComplete(campaign)) return finishFootballSeason(campaign);
     // No future matchdays but there are unfinished fixtures (past dates).
     // Advance one day to process them or continue simulation.

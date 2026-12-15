@@ -65,7 +65,8 @@ describe("footballUniverseFromDataPack", () => {
     expect(campaign.rounds.length).toBeGreaterThanOrEqual(38);
     expect(campaign.totalRounds).toBe(campaign.rounds.length);
 
-    // Serie D double round-robin groups of 8 teams -> 14 rounds (not 7), followed by knockout at round 15+
+    // Serie D double round-robin groups of 8 teams -> 14 rounds; knockout phase is deferred
+    // until the group stage finishes (no later-phase fixtures pre-generated at season start).
     const serieDFixtures = campaign.fixtures.filter((f) =>
       isFixtureOfCompetition(f.competitionId, "sample_serie_d"),
     );
@@ -73,10 +74,7 @@ describe("footballUniverseFromDataPack", () => {
       serieDFixtures.filter((f) => f.competitionId.includes("__GROUP__")).map((f) => f.round),
     );
     expect(serieDGroupRounds.size).toBe(14);
-    const serieDKoMinRound = Math.min(
-      ...serieDFixtures.filter((f) => !f.competitionId.includes("__GROUP__")).map((f) => f.round),
-    );
-    expect(serieDKoMinRound).toBe(15);
+    expect(serieDFixtures.filter((f) => !f.competitionId.includes("__GROUP__"))).toHaveLength(0);
 
     for (const groupId of groupCompIds) {
       const rows = campaign.standingsByCompetitionId[groupId] ?? [];
@@ -274,6 +272,144 @@ describe("footballUniverseFromDataPack", () => {
       // Round 7 (Final): 1 single-leg match
       const round7 = finalCupFixtures.filter((f) => f.round === 7);
       expect(round7).toHaveLength(1);
+    },
+  );
+
+  it(
+    "defers later league phases until earlier phases finish and uses real qualifiers",
+    { timeout: 30000 },
+    () => {
+      const loaded = loadDataPackFromDirectory(sampleDir);
+      expect(loaded.ok).toBe(true);
+      if (!loaded.ok) return;
+
+      const universe = footballUniverseFromDataPack(loaded.pack, { seasonYear: 2026 });
+      const campaign = createFootballCampaignFromUniverse(universe, 42, {
+        seed: 42,
+        teams: universe.participants.length,
+      });
+
+      const serieCPhase1Id = "sample_serie_c__PHASE__Primeira Fase";
+      const serieCPhase2Id = "sample_serie_c__PHASE__Quadrangular do Acesso";
+      const serieDKoId = "sample_serie_d__PHASE__Mata-Mata do Acesso";
+
+      // At season start: neither Serie C playoffs nor Serie D knockout exist yet.
+      expect(campaign.fixtures.filter((f) => f.competitionId === serieCPhase2Id)).toHaveLength(0);
+      expect(campaign.fixtures.filter((f) => f.competitionId === serieDKoId)).toHaveLength(0);
+
+      let serieCPhase2Created = false;
+      let serieDKoMaxRoundSeen = 0;
+
+      let guard = 0;
+      while (campaign.phase !== "ended" && guard < 1000) {
+        advanceFootballMatchday(campaign);
+        guard += 1;
+
+        // Invariant 1: Serie C Quadrangular never exists while Primeira Fase has unfinished matches
+        const cPhase1 = campaign.fixtures.filter((f) => f.competitionId === serieCPhase1Id);
+        const cPhase2 = campaign.fixtures.filter((f) => f.competitionId === serieCPhase2Id);
+        if (cPhase1.some((f) => !f.result)) {
+          expect(cPhase2).toHaveLength(0);
+        } else if (cPhase2.length > 0 && !serieCPhase2Created) {
+          serieCPhase2Created = true;
+          const phase1LastDate = cPhase1
+            .map((f) => f.scheduledOn ?? "")
+            .sort()
+            .at(-1)!;
+          const phase2FirstDate = cPhase2
+            .map((f) => f.scheduledOn ?? "")
+            .sort()
+            .at(0)!;
+          expect(phase2FirstDate > phase1LastDate).toBe(true);
+        }
+
+        // Invariant 2: Serie D Mata-Mata never exists while group stage has unfinished matches
+        const dGroups = campaign.fixtures.filter(
+          (f) =>
+            isFixtureOfCompetition(f.competitionId, "sample_serie_d") &&
+            f.competitionId.includes("__GROUP__"),
+        );
+        const dKo = campaign.fixtures.filter((f) => f.competitionId === serieDKoId);
+        if (dGroups.some((f) => !f.result)) {
+          expect(dKo).toHaveLength(0);
+        } else if (dKo.length > 0) {
+          const koRounds = [...new Set(dKo.map((f) => f.round))].sort((a, b) => a - b);
+          const maxKoRound = koRounds.at(-1)!;
+          // Each knockout round is generated strictly after the previous round completes
+          for (const r of koRounds) {
+            if (r < maxKoRound) {
+              const prevRoundFixtures = dKo.filter((f) => f.round === r);
+              expect(prevRoundFixtures.every((f) => Boolean(f.result))).toBe(true);
+            }
+          }
+          if (maxKoRound > serieDKoMaxRoundSeen) {
+            serieDKoMaxRoundSeen = maxKoRound;
+          }
+        }
+      }
+
+      expect(campaign.phase).toBe("ended");
+      expect(serieCPhase2Created).toBe(true);
+
+      // Serie D knockout ran all 5 rounds (15..19: R32, R16, QF, SF, Final), each starting after previous ended
+      const finalDKo = campaign.fixtures.filter((f) => f.competitionId === serieDKoId);
+      const finalDKoRounds = [...new Set(finalDKo.map((f) => f.round))].sort((a, b) => a - b);
+      expect(finalDKoRounds).toEqual([15, 16, 17, 18, 19]);
+      expect(finalDKo.every((f) => Boolean(f.result))).toBe(true);
+
+      const dGroupsLastDate = campaign.fixtures
+        .filter(
+          (f) =>
+            isFixtureOfCompetition(f.competitionId, "sample_serie_d") &&
+            f.competitionId.includes("__GROUP__"),
+        )
+        .map((f) => f.scheduledOn ?? "")
+        .sort()
+        .at(-1)!;
+      const dKoRound15FirstDate = finalDKo
+        .filter((f) => f.round === 15)
+        .map((f) => f.scheduledOn ?? "")
+        .sort()
+        .at(0)!;
+      expect(dKoRound15FirstDate > dGroupsLastDate).toBe(true);
+
+      for (let i = 1; i < finalDKoRounds.length; i += 1) {
+        const prevMax = finalDKo
+          .filter((f) => f.round === finalDKoRounds[i - 1])
+          .map((f) => f.scheduledOn ?? "")
+          .sort()
+          .at(-1)!;
+        const currMin = finalDKo
+          .filter((f) => f.round === finalDKoRounds[i])
+          .map((f) => f.scheduledOn ?? "")
+          .sort()
+          .at(0)!;
+        expect(currMin > prevMax).toBe(true);
+      }
+
+      // Legacy save repair: pre-generated unstarted later-phase fixtures are pruned on load
+      const freshUniverse = footballUniverseFromDataPack(loaded.pack, { seasonYear: 2026 });
+      const freshCampaign = createFootballCampaignFromUniverse(freshUniverse, 42, {
+        seed: 42,
+        teams: freshUniverse.participants.length,
+      });
+      const legacyPayload = footballSavePayloadFromCampaign(freshCampaign);
+      const fakeLaterFixture = {
+        ...legacyPayload.fixtures.find((f) => f.competitionId === serieCPhase1Id)!,
+        id: "legacy-serie-c-phase2-f1" as (typeof legacyPayload.fixtures)[number]["id"],
+        competitionId: serieCPhase2Id as (typeof legacyPayload.fixtures)[number]["competitionId"],
+        round: 20,
+        scheduledOn: "2026-09-20",
+      };
+      legacyPayload.fixtures = [...legacyPayload.fixtures, fakeLaterFixture];
+      legacyPayload.standingsByCompetitionId = {
+        ...legacyPayload.standingsByCompetitionId,
+        [serieCPhase2Id]: [],
+      };
+      const repaired = footballCampaignFromSavePayload(legacyPayload, 42);
+      expect(repaired).not.toBeNull();
+      expect(repaired!.fixtures.filter((f) => f.competitionId === serieCPhase2Id)).toHaveLength(0);
+      expect(repaired!.standingsByCompetitionId[serieCPhase2Id]).toBeUndefined();
     },
   );
 });

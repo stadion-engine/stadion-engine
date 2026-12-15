@@ -10,7 +10,6 @@ import {
   type Competition,
   type CompetitionId,
   type CompetitionPhaseConfig,
-  type CompetitionPhaseType,
   type CalendarConfig,
   type Fixture,
   type KnockoutRoundConfig,
@@ -229,16 +228,6 @@ function hasCalendarPhases(competition: Competition): boolean {
   );
 }
 
-/** Phase types that use round-robin format. */
-const ROUND_ROBIN_PHASE_TYPES: CompetitionPhaseType[] = [
-  "regular_season",
-  "championship_group",
-  "relegation_group",
-  "playoff_promotion",
-  "playoff_relegation",
-  "playoff_championship",
-];
-
 /** Result of generating fixtures for a single calendar phase. */
 interface PhaseFixturesResult {
   fixtures: Fixture[];
@@ -319,6 +308,7 @@ function generateGroupStageFixtures(
   participantIds: ParticipantId[],
   legs: 1 | 2,
   baseRound: number,
+  seeded = false,
 ): PhaseFixturesResult {
   const groupStage = phase.groupStage;
   if (!groupStage) {
@@ -328,17 +318,29 @@ function generateGroupStageFixtures(
   const { groupCount, teamsPerGroup, advancePerGroup } = groupStage;
   const totalTeams = groupCount * teamsPerGroup;
 
-  if (participantIds.length !== totalTeams) {
+  if (!seeded && participantIds.length !== totalTeams) {
     throw new Error(
       `Group stage requires ${totalTeams} teams (${groupCount} groups × ${teamsPerGroup}), but competition has ${participantIds.length}`,
     );
   }
 
-  // Shuffle and distribute teams into groups
-  const shuffled = shuffle([...participantIds]);
   const groups: ParticipantId[][] = [];
-  for (let g = 0; g < groupCount; g++) {
-    groups.push(shuffled.slice(g * teamsPerGroup, (g + 1) * teamsPerGroup));
+  if (seeded) {
+    // Runtime draw from real qualifiers (best first): snake seeding keeps groups balanced
+    // and deterministic even if the qualifier count differs from the configured slots.
+    for (let g = 0; g < groupCount; g++) groups.push([]);
+    participantIds.forEach((id, index) => {
+      const pass = Math.floor(index / groupCount);
+      const offset = index % groupCount;
+      const g = pass % 2 === 0 ? offset : groupCount - 1 - offset;
+      groups[g]!.push(id);
+    });
+  } else {
+    // Shuffle and distribute teams into groups
+    const shuffled = shuffle([...participantIds]);
+    for (let g = 0; g < groupCount; g++) {
+      groups.push(shuffled.slice(g * teamsPerGroup, (g + 1) * teamsPerGroup));
+    }
   }
 
   const fixtures: Fixture[] = [];
@@ -395,91 +397,156 @@ function generateGroupStageFixtures(
   return { fixtures, nextRound, qualifiedIds };
 }
 
-/** Generate fixtures for a knockout phase with multiple rounds. */
-function generateKnockoutPhaseFixtures(
-  competitionId: CompetitionId,
-  phase: CompetitionPhaseConfig,
-  participantIds: ParticipantId[],
-  baseRound: number,
-): PhaseFixturesResult {
-  const knockoutRounds = phase.knockoutRounds;
-  if (!knockoutRounds || knockoutRounds.length === 0) {
-    throw new Error(`Phase "${phase.name}" has format "knockout" but no knockoutRounds config`);
-  }
-
-  // Use phase-specific competitionId
-  // Use __PHASE__ as delimiter to allow parsing phase name from competitionId
-  // Use exact phase name (with spaces) to match phaseDateRanges keys
-  const phaseCompetitionId = phaseCompetitionIdFor(competitionId, phase);
-
-  let currentParticipants = [...participantIds];
-  const fixtures: Fixture[] = [];
-  let round = baseRound;
-  let qualifiedIds: ParticipantId[] = [];
-
-  for (const [i, roundConfig] of knockoutRounds.entries()) {
-    const { round: roundName, teams, twoLegged } = roundConfig;
-
-    // For the first knockout round, use actual participant count (bracket handles byes)
-    // For subsequent rounds, validate against configured team count
-    if (i > 0 && currentParticipants.length !== teams) {
-      throw new Error(
-        `Knockout round "${roundName}" expects ${teams} teams, but ${currentParticipants.length} are available`,
-      );
-    }
-
-    const roundFixtures = generateKnockoutBracket({
-      competitionId: phaseCompetitionId,
-      participantIds: currentParticipants,
-      legs: twoLegged ? 2 : 1,
-    });
-
-    // All fixtures in this knockout round have the same round number
-    for (const fixture of roundFixtures) {
-      fixture.round = round;
-    }
-    fixtures.push(...roundFixtures);
-
-    // Next knockout round gets next round number
-    round += 1;
-
-    // For scheduling: assume top half advance (will be determined by results at runtime)
-    // Use configured teams for next round calculation, or half of current if not configured
-    const nextTeams = teams > 0 ? teams / 2 : currentParticipants.length / 2;
-    qualifiedIds = currentParticipants.slice(0, Math.max(1, nextTeams));
-    currentParticipants = qualifiedIds;
-  }
-
-  return { fixtures, nextRound: round, qualifiedIds };
+/** Calendar phases sorted by `order`. */
+export function sortedCalendarPhases(competition: Competition): CompetitionPhaseConfig[] {
+  return competition.calendar
+    ? [...competition.calendar.phases].sort((a, b) => a.order - b.order)
+    : [];
 }
 
-/** Generate fixtures for a single-match final phase. */
-function generateSingleMatchFinalFixtures(
-  competitionId: CompetitionId,
-  phase: CompetitionPhaseConfig,
-  participantIds: ParticipantId[],
-  baseRound: number,
-): PhaseFixturesResult {
-  if (participantIds.length !== 2) {
-    throw new Error(`Single match final requires exactly 2 teams, got ${participantIds.length}`);
+/** True for multi-phase competitions whose later phases are generated at runtime (not pure cups). */
+export function isPhasedLeagueCompetition(competition: Competition): boolean {
+  return hasCalendarPhases(competition) && !isPureKnockoutCalendarCompetition(competition);
+}
+
+/** Knockout rounds of a knockout / single-match phase (single match → one-legged final). */
+export function knockoutRoundsOfPhase(phase: CompetitionPhaseConfig): KnockoutRoundConfig[] {
+  if (phase.knockoutRounds && phase.knockoutRounds.length > 0) return phase.knockoutRounds;
+  return [{ round: "final", teams: 2, twoLegged: false }];
+}
+
+/** True when a phase is played as knockout ties instead of a points table. */
+export function isKnockoutPhase(phase: CompetitionPhaseConfig): boolean {
+  return phase.format === "knockout" || phase.format === "single_match";
+}
+
+function nextPowerOfTwo(value: number): number {
+  let power = 1;
+  while (power < value) power *= 2;
+  return power;
+}
+
+/** Standard bracket order for `size` seeds (power of two): 1v8, 4v5, 2v7, 3v6 for 8. */
+function bracketSeedOrder(size: number): number[] {
+  let order = [1];
+  while (order.length < size) {
+    const total = order.length * 2 + 1;
+    order = order.flatMap((seed) => [seed, total - seed]);
   }
+  return order;
+}
 
-  // Use phase-specific competitionId
-  // Use __PHASE__ as delimiter to allow parsing phase name from competitionId
-  // Use exact phase name (with spaces) to match phaseDateRanges keys
-  const phaseCompetitionId = phaseCompetitionIdFor(competitionId, phase);
-
-  const fixtures = generateKnockoutBracket({
+/**
+ * Opening knockout round from a seeded list (best first). Power-of-two fields use a standard
+ * bracket (1 v N, ...); otherwise the top seeds get byes and the rest play best-vs-worst.
+ * Adjacent fixtures form the bracket path for later rounds.
+ */
+function generateSeededKnockoutOpening(options: {
+  phaseCompetitionId: CompetitionId;
+  seeded: readonly ParticipantId[];
+  legs: 1 | 2;
+  round: number;
+}): { fixtures: Fixture[]; byeIds: ParticipantId[] } {
+  const { phaseCompetitionId, seeded, legs, round } = options;
+  if (seeded.length < 2) return { fixtures: [], byeIds: [] };
+  const size = nextPowerOfTwo(seeded.length);
+  let ordered: ParticipantId[];
+  let byeIds: ParticipantId[] = [];
+  if (size === seeded.length) {
+    ordered = bracketSeedOrder(size).map((seed) => seeded[seed - 1]!);
+  } else {
+    const byeCount = size - seeded.length;
+    byeIds = seeded.slice(0, byeCount);
+    const playing = seeded.slice(byeCount);
+    ordered = [];
+    for (let i = 0, j = playing.length - 1; i < j; i += 1, j -= 1) {
+      ordered.push(playing[i]!, playing[j]!);
+    }
+  }
+  const fixtures = generateDirectKnockoutRoundFixtures({
     competitionId: phaseCompetitionId,
-    participantIds,
-    legs: 1,
+    participantIds: ordered,
+    legs,
+    round,
   });
+  return { fixtures, byeIds };
+}
 
-  for (const fixture of fixtures) {
-    fixture.round = baseRound;
+export interface LeaguePhaseFixtures {
+  /** Fixtures without dates. */
+  fixtures: Fixture[];
+  /** Clubs with an opening-round bye (knockout phases only). */
+  byeIds: ParticipantId[];
+}
+
+/**
+ * Generates the fixtures that open a phase for the given entrants (seeded best-first):
+ * the full round-robin / group schedule, or just the first round of a knockout phase.
+ * `seededGroups` distributes group-stage entrants by seed (snake) instead of a random draw.
+ */
+export function generateLeaguePhaseFixtures(
+  competition: Competition,
+  phase: CompetitionPhaseConfig,
+  entrants: readonly ParticipantId[],
+  baseRound: number,
+  seededGroups = false,
+): LeaguePhaseFixtures {
+  const legs = competitionLegs(competition);
+  const participants = [...entrants];
+  if (isKnockoutPhase(phase)) {
+    const firstRound = knockoutRoundsOfPhase(phase)[0]!;
+    return generateSeededKnockoutOpening({
+      phaseCompetitionId: phaseCompetitionIdFor(competition.id, phase),
+      seeded: participants,
+      legs: firstRound.twoLegged ? 2 : 1,
+      round: baseRound,
+    });
   }
+  if (phase.format === "groups") {
+    return {
+      fixtures: generateGroupStageFixtures(
+        competition.id,
+        phase,
+        participants,
+        legs,
+        baseRound,
+        seededGroups,
+      ).fixtures,
+      byeIds: [],
+    };
+  }
+  return {
+    fixtures: generateRoundRobinPhaseFixtures(competition.id, phase, participants, legs, baseRound)
+      .fixtures,
+    byeIds: [],
+  };
+}
 
-  return { fixtures, nextRound: baseRound + 1, qualifiedIds: participantIds.slice(0, 1) };
+/**
+ * How many qualifiers from `phase` enter `nextPhase` (capped by `available`), derived from
+ * the next phase's structure (group slots, first knockout round size, round-robin
+ * matches per team) and the phase's own `teamsQualify`.
+ */
+export function expectedPhaseEntrantCount(
+  competition: Competition,
+  phase: CompetitionPhaseConfig,
+  nextPhase: CompetitionPhaseConfig,
+  available: number,
+): number {
+  let count = available;
+  if (phase.teamsQualify > 0 && phase.teamsQualify < count) count = phase.teamsQualify;
+  if (nextPhase.format === "groups" && nextPhase.groupStage) {
+    const slots = nextPhase.groupStage.groupCount * nextPhase.groupStage.teamsPerGroup;
+    if (slots > 0 && slots < count) count = slots;
+  } else if (isKnockoutPhase(nextPhase)) {
+    const teams = knockoutRoundsOfPhase(nextPhase)[0]!.teams;
+    if (teams > 0 && teams < count) count = teams;
+  } else if (nextPhase.matchesPerTeam && nextPhase.matchesPerTeam > 0) {
+    const nextLegs = competition.format.kind === "roundRobin" ? competition.format.legs : 1;
+    const inferred = Math.round(nextPhase.matchesPerTeam / nextLegs) + 1;
+    if (inferred > 1 && inferred < count) count = inferred;
+  }
+  return Math.max(0, count);
 }
 
 /** Clubs already scheduled on a given ISO date. */
@@ -499,7 +566,9 @@ function fixtureConflicts(fixture: Fixture, date: string, fixtures: readonly Fix
 
 /**
  * Finds the next calendar day at or after `fromDate` where none of the fixture's
- * clubs already play, scanning forward up to `maxScan` days.
+ * clubs already play, scanning forward up to `maxScan` days (falls back to `fromDate`).
+ * Days are scanned in order, so the earliest free day inside a phase window wins; a
+ * crowded window spills over instead of double-booking a club on the window's last day.
  */
 export function findFreeMatchDate(
   fixture: Fixture,
@@ -513,6 +582,12 @@ export function findFreeMatchDate(
     candidate = addDaysIso(candidate, 1);
   }
   return fromDate;
+}
+
+function dateDifferenceInDays(fromDate: string, toDate: string): number {
+  const from = new Date(`${fromDate}T12:00:00.000Z`).getTime();
+  const to = new Date(`${toDate}T12:00:00.000Z`).getTime();
+  return Math.floor((to - from) / (1000 * 60 * 60 * 24));
 }
 
 /**
@@ -539,7 +614,7 @@ export function buildSeasonSchedule(
 
   for (const competition of competitions) {
     const compFixtures: Fixture[] = [];
-    let baseRound = 1;
+    const baseRound = 1;
 
     if (isPureKnockoutCalendarCompetition(competition) && competition.calendar) {
       // Pure knockout cup with calendar phases (e.g. Copa do Brasil, Supercopa, sample_cup):
@@ -571,144 +646,24 @@ export function buildSeasonSchedule(
         }
       }
     } else if (hasCalendarPhases(competition) && competition.calendar) {
-      // Process calendar phases in order
-      const sortedPhases = [...competition.calendar.phases].sort((a, b) => a.order - b.order);
-      let phaseParticipants: ParticipantId[] = [...competition.participantIds];
-
-      for (const phase of sortedPhases) {
-        // Filter participants if phase specifies participantTeamIds
-        if (phase.participantTeamIds && phase.participantTeamIds.length > 0) {
-          phaseParticipants = phase.participantTeamIds.map(toParticipantId);
-        }
-
-        const legs =
-          competition.format.kind === "roundRobin" || competition.format.kind === "knockout"
-            ? competition.format.legs
-            : 1;
-
-        let phaseResult: PhaseFixturesResult;
-
-        switch (phase.format) {
-          case "round_robin": {
-            if (phase.format === "round_robin" && ROUND_ROBIN_PHASE_TYPES.includes(phase.type)) {
-              phaseResult = generateRoundRobinPhaseFixtures(
-                competition.id,
-                phase,
-                phaseParticipants,
-                legs,
-                baseRound,
-              );
-            } else {
-              // Fallback for any round_robin format phase
-              phaseResult = generateRoundRobinPhaseFixtures(
-                competition.id,
-                phase,
-                phaseParticipants,
-                legs,
-                baseRound,
-              );
-            }
-            break;
-          }
-          case "groups": {
-            phaseResult = generateGroupStageFixtures(
-              competition.id,
-              phase,
-              phaseParticipants,
-              legs,
-              baseRound,
-            );
-            break;
-          }
-          case "knockout": {
-            if (phase.type === "single_match_final") {
-              phaseResult = generateSingleMatchFinalFixtures(
-                competition.id,
-                phase,
-                phaseParticipants,
-                baseRound,
-              );
-            } else {
-              phaseResult = generateKnockoutPhaseFixtures(
-                competition.id,
-                phase,
-                phaseParticipants,
-                baseRound,
-              );
-            }
-            break;
-          }
-          case "single_match": {
-            phaseResult = generateSingleMatchFinalFixtures(
-              competition.id,
-              phase,
-              phaseParticipants,
-              baseRound,
-            );
-            break;
-          }
-          default: {
-            // Fallback to simple round-robin
-            phaseResult = generateRoundRobinPhaseFixtures(
-              competition.id,
-              phase,
-              phaseParticipants,
-              legs,
-              baseRound,
-            );
-          }
-        }
-
-        // Add phase fixtures to competition fixtures
-        compFixtures.push(...phaseResult.fixtures);
-        baseRound = phaseResult.nextRound;
-
-        // Update participants for next phase
-        // Use configured teamsQualify to simulate qualified teams for scheduling
-        // Actual qualification is determined at runtime based on standings
-        let nextPhaseParticipants = phaseResult.qualifiedIds;
-        if (phase.teamsQualify > 0 && phase.teamsQualify < phaseParticipants.length) {
-          // Take first N teams as "qualified" for scheduling purposes
-          nextPhaseParticipants = phaseResult.qualifiedIds.slice(0, phase.teamsQualify);
-        }
-
-        // Also check if we can infer team count from next phase's matchesPerTeam (for round-robin playoffs)
-        // This handles cases like Serie C where playoff phase doesn't have participantTeamIds
-        const nextPhaseIndex = sortedPhases.indexOf(phase) + 1;
-        if (nextPhaseIndex < sortedPhases.length) {
-          const nextPhase = sortedPhases[nextPhaseIndex];
-          // For round-robin playoff phases, infer team count from matchesPerTeam
-          if (
-            nextPhase &&
-            nextPhase.format === "round_robin" &&
-            nextPhase.matchesPerTeam &&
-            nextPhase.matchesPerTeam > 0
-          ) {
-            const nextLegs =
-              nextPhase.format === "round_robin"
-                ? competition.format.kind === "roundRobin"
-                  ? competition.format.legs
-                  : 1
-                : 1;
-            const inferredTeams = Math.round(nextPhase.matchesPerTeam / nextLegs) + 1;
-            if (inferredTeams > 0 && inferredTeams < nextPhaseParticipants.length) {
-              nextPhaseParticipants = nextPhaseParticipants.slice(0, inferredTeams);
-            }
-          }
-        }
-
-        phaseParticipants = nextPhaseParticipants;
-
-        // Track knockout byes for first knockout phase
-        if (
-          phase.format === "knockout" &&
-          phase.knockoutRounds &&
-          phase.knockoutRounds.length > 0
-        ) {
-          const byes = listKnockoutByes(phaseParticipants);
-          if (byes.length > 0) {
-            knockoutByeIdsByCompetition[competition.id] = byes;
-          }
+      // Multi-phase league (regular season → playoffs, groups → knockout, ...):
+      // generate ONLY the opening phase upfront. Later phases (and later knockout rounds)
+      // are generated at runtime once the previous phase/round is finished, using the
+      // real qualifiers (see `planLeaguePhaseAdvance` in league-phases.ts). This keeps
+      // later-phase fixtures from being paired with placeholder clubs or dated while an
+      // earlier phase is still being played.
+      const sortedPhases = sortedCalendarPhases(competition);
+      const firstPhase = sortedPhases[0];
+      if (firstPhase) {
+        const entrants =
+          firstPhase.participantTeamIds && firstPhase.participantTeamIds.length > 0
+            ? firstPhase.participantTeamIds.map(toParticipantId)
+            : [...competition.participantIds];
+        const opening = generateLeaguePhaseFixtures(competition, firstPhase, entrants, baseRound);
+        compFixtures.push(...opening.fixtures);
+        if (opening.byeIds.length > 0) {
+          knockoutByeIdsByCompetition[phaseCompetitionIdFor(competition.id, firstPhase)] =
+            opening.byeIds;
         }
       }
     } else {
@@ -946,8 +901,61 @@ function alignToWeekday(iso: string, targetUtcDay: number): string {
   return addDaysIso(iso, delta);
 }
 
+/**
+ * Matchday anchor dates for `slotCount` slots inside `[rangeStart..rangeEnd]`.
+ * Slots are spread evenly on the target weekday, at least 7 days apart; when the window
+ * is too short for weekly matchdays, midweek (Wednesday) and weekend (Saturday) dates are
+ * combined so the phase still fits in its window whenever possible.
+ */
+function matchdayAnchors(
+  slotCount: number,
+  rangeStart: string,
+  rangeEnd: string,
+  targetDay: number,
+): string[] {
+  if (slotCount === 0) return [];
+  const totalDays = Math.max(0, dateDifferenceInDays(rangeStart, rangeEnd));
+  const weeklyFits =
+    slotCount <= 1 ||
+    alignToWeekday(addDaysIso(rangeStart, (slotCount - 1) * 7), targetDay) <= rangeEnd;
+
+  if (!weeklyFits) {
+    const candidates: string[] = [];
+    for (let d = 0; d <= totalDays; d += 1) {
+      const iso = addDaysIso(rangeStart, d);
+      const day = new Date(`${iso}T12:00:00.000Z`).getUTCDay();
+      if (day === 3 || day === 6) candidates.push(iso);
+    }
+    if (candidates.length >= slotCount) {
+      const anchors: string[] = [];
+      for (let i = 0; i < slotCount; i += 1) {
+        const index =
+          slotCount <= 1 ? 0 : Math.round((i / (slotCount - 1)) * (candidates.length - 1));
+        anchors.push(candidates[index]!);
+      }
+      return anchors;
+    }
+  }
+
+  const anchors: string[] = [];
+  let prev: string | null = null;
+  for (let i = 0; i < slotCount; i += 1) {
+    const dayOffset = slotCount <= 1 ? 0 : Math.round((i / (slotCount - 1)) * totalDays);
+    let preferred = alignToWeekday(addDaysIso(rangeStart, dayOffset), targetDay);
+    if (preferred > rangeEnd && weeklyFits) {
+      preferred = alignToWeekday(addDaysIso(rangeEnd, -6), targetDay);
+    }
+    if (prev && preferred <= addDaysIso(prev, 6)) {
+      preferred = alignToWeekday(addDaysIso(prev, 7), targetDay);
+    }
+    anchors.push(preferred);
+    prev = preferred;
+  }
+  return anchors;
+}
+
 /** Assign dates within a specific date range. */
-function assignDatesInRange(
+export function assignDatesInRange(
   phaseFixtures: Fixture[],
   rangeStart: string,
   rangeEnd: string,
@@ -972,29 +980,20 @@ function assignDatesInRange(
     }
   }
 
-  const start = new Date(`${rangeStart}T12:00:00.000Z`);
-  const end = new Date(`${rangeEnd}T12:00:00.000Z`);
-  const totalDays = Math.max(
-    0,
-    Math.floor((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)),
-  );
   const targetDay = isMidweekKnockout ? 3 : 6; // Wednesday=3, Saturday=6
+  const anchors = matchdayAnchors(slots.length, rangeStart, rangeEnd, targetDay);
 
-  let prevPreferred: string | null = null;
+  let lastUsed: string | null = null;
   for (let i = 0; i < slots.length; i++) {
     const slotFixtures = slots[i]!;
-    const dayOffset =
-      slots.length <= 1 ? 0 : Math.round((i / Math.max(1, slots.length - 1)) * totalDays);
-    let preferred = alignToWeekday(addDaysIso(rangeStart, dayOffset), targetDay);
-    if (prevPreferred && preferred <= prevPreferred) {
-      preferred = alignToWeekday(addDaysIso(prevPreferred, 7), targetDay);
-    }
-    prevPreferred = preferred;
-
+    let preferred = anchors[i]!;
+    // Never let a matchday start before the previous one has been fully placed.
+    if (lastUsed && preferred <= lastUsed) preferred = addDaysIso(lastUsed, 1);
     for (const fixture of slotFixtures) {
       const scheduled = [...existingFixtures, ...allCompFixtures];
       const date = findFreeMatchDate(fixture, preferred, scheduled);
       fixture.scheduledOn = date;
+      if (!lastUsed || date > lastUsed) lastUsed = date;
     }
   }
 }
