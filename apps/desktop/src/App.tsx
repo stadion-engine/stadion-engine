@@ -50,6 +50,7 @@ export function App() {
   const [managedClubId, setManagedClubId] = useState<string | null>(null);
   const [userData, setUserData] = useState<UserDataFolderInfo | null>(null);
   const [userDataPacks, setUserDataPacks] = useState<UserDataPackEntry[]>([]);
+  const [loadingPackPath, setLoadingPackPath] = useState<string | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
   const packInputRef = useRef<HTMLInputElement | null>(null);
   const skinInputRef = useRef<HTMLInputElement | null>(null);
@@ -296,6 +297,8 @@ export function App() {
       packInputRef.current?.click();
       return;
     }
+    setBusy(true);
+    setError(null);
     try {
       const pack = await pickDataPackFolder();
       if (!pack) return;
@@ -303,27 +306,42 @@ export function App() {
     } catch (err) {
       setDataPack(null);
       setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
     }
   }
 
   async function handlePackFiles(fileList: FileList | null) {
     if (!fileList || fileList.length === 0) return;
+    setBusy(true);
+    setError(null);
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     try {
       const pack = await packFromFileList(fileList);
       await applyLoadedPack(pack);
     } catch (err) {
       setDataPack(null);
       setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
     }
   }
 
   async function handleUseUserDataPack(path: string) {
     if (busy) return;
+    setBusy(true);
+    setLoadingPackPath(path);
+    setError(null);
+    setStatus(null);
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     try {
       const pack = await loadUserDataPack(path);
       await applyLoadedPack(pack);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+      setLoadingPackPath(null);
     }
   }
 
@@ -526,6 +544,15 @@ export function App() {
     }
   }
 
+  async function handleExit() {
+    if (isTauriRuntime()) {
+      const { getCurrentWindow } = await import("@tauri-apps/api/window");
+      await getCurrentWindow().close();
+      return;
+    }
+    window.close();
+  }
+
   function returnToLobby() {
     setScreen("lobby");
     setLobbyStep("menu");
@@ -585,6 +612,7 @@ export function App() {
         clubOptions={clubOptions}
         userDataRoot={userData?.root ?? null}
         userDataPacks={userDataPacks}
+        loadingPackPath={loadingPackPath}
         packInputRef={packInputRef}
         importInputRef={importInputRef}
         skinInputRef={skinInputRef}
@@ -608,6 +636,7 @@ export function App() {
         onPackFiles={(files) => void handlePackFiles(files)}
         onSkinFiles={(files) => void handleSkinFiles(files)}
         onImportFile={(file) => void handleImportFile(file)}
+        onExit={() => void handleExit()}
       />
     );
   }

@@ -7,10 +7,28 @@ import type { SeasonView } from "../../worker/messages";
 /** Above this many groups, switch from pill buttons to a compact stepper + dropdown combo. */
 export const COMPACT_GROUP_SELECTOR_THRESHOLD = 6;
 
+function resolveGroupLabel(
+  season: SeasonView,
+  competitionId: string,
+  fullGroupCompId: string,
+  groupNumber: string,
+): string | undefined {
+  const competition = season.competitions.find((c) => c.id === competitionId);
+  const phases = competition?.calendar?.phases;
+  if (!phases || phases.length === 0) return undefined;
+  const phaseToken = fullGroupCompId.split("__PHASE__")[1]?.split("__GROUP__")[0];
+  const phase =
+    (phaseToken ? phases.find((p) => p.name === phaseToken) : undefined) ??
+    phases.find((p) => p.groupStage?.groupNames);
+  const idx = Number(groupNumber) - 1;
+  if (!Number.isInteger(idx) || idx < 0) return undefined;
+  return phase?.groupStage?.groupNames?.[idx];
+}
+
 export function getCompetitionGroupEntries(
   season: SeasonView,
   competitionId: string | null | undefined,
-): { id: string; number: string }[] {
+): { id: string; number: string; label?: string }[] {
   if (!competitionId) return [];
   const prefix = `${competitionId}__PHASE__`;
   const byNumber = new Map<string, string>();
@@ -30,12 +48,15 @@ export function getCompetitionGroupEntries(
   }
   return [...byNumber.entries()]
     .sort(([a], [b]) => Number(a) - Number(b))
-    .map(([number, id]) => ({ id, number }));
+    .map(([number, id]) => {
+      const label = resolveGroupLabel(season, competitionId, id, number);
+      return label ? { id, number, label } : { id, number };
+    });
 }
 
 interface GroupSelectorProps {
   id: string;
-  groups: readonly { number: string }[];
+  groups: readonly { number: string; label?: string }[];
   value: string;
   onChange: (value: string) => void;
 }
@@ -48,7 +69,7 @@ export function GroupSelector({ id, groups, value, onChange }: GroupSelectorProp
       { value: "all", label: t("desktop.league.allGroups") },
       ...groups.map((entry) => ({
         value: entry.number,
-        label: t("desktop.league.groupLabel", { group: entry.number }),
+        label: entry.label ?? t("desktop.league.groupLabel", { group: entry.number }),
       })),
     ],
     [groups, t],

@@ -47,6 +47,7 @@ import type {
   ClubView,
   CompetitionCrestView,
   CompetitionView,
+  CountryView,
   MarketEventView,
   SeasonView,
   StandingView,
@@ -178,13 +179,48 @@ function competitionReputation(
   return Math.max(2_000, 10_000 - (tier - 1) * 2_000);
 }
 
-function competitionViews(campaign: FootballCampaign): CompetitionView[] {
+function crestAssetToView(
+  asset: { kind: "svg"; markup: string } | { kind: "image"; src: string } | undefined,
+): CompetitionCrestView | undefined {
+  if (!asset) return undefined;
+  return asset.kind === "svg"
+    ? { kind: "svg", markup: asset.markup }
+    : { kind: "image", src: asset.src };
+}
+
+function buildCountryViews(universe: FootballCampaign["universe"]): {
+  countries: CountryView[] | undefined;
+  byId: Map<string, CountryView>;
+} {
+  const raw = universe.countries;
+  if (!raw || raw.length === 0) {
+    return { countries: undefined, byId: new Map() };
+  }
+  const byId = new Map<string, CountryView>();
+  const countries = raw.map((country) => {
+    const flag = crestAssetToView(country.flag);
+    const view: CountryView = {
+      id: country.id,
+      name: country.name,
+      code: country.code,
+      ...(country.fullName !== undefined ? { fullName: country.fullName } : {}),
+      ...(country.shortName !== undefined ? { shortName: country.shortName } : {}),
+      ...(country.region !== undefined ? { region: country.region } : {}),
+      ...(flag !== undefined ? { flag } : {}),
+    };
+    byId.set(view.id, view);
+    return view;
+  });
+  return { countries, byId };
+}
+
+function competitionViews(
+  campaign: FootballCampaign,
+  countryById: ReadonlyMap<string, CountryView>,
+): CompetitionView[] {
   return campaign.universe.competitions.map((competition) => {
-    const logo: CompetitionCrestView | undefined = competition.logo
-      ? competition.logo.kind === "svg"
-        ? { kind: "svg", markup: competition.logo.markup }
-        : { kind: "image", src: competition.logo.src }
-      : undefined;
+    const logo = crestAssetToView(competition.logo);
+    const country = competition.countryId ? countryById.get(competition.countryId) : undefined;
 
     const calendar = competition.calendar
       ? {
@@ -204,6 +240,13 @@ function competitionViews(campaign: FootballCampaign): CompetitionView[] {
                   advancePerGroup: phase.groupStage.advancePerGroup,
                   bestRunnersUp: phase.groupStage.bestRunnersUp,
                   format: phase.groupStage.format,
+                  ...(phase.groupStage.groups?.some((g) => g.name)
+                    ? {
+                        groupNames: phase.groupStage.groups.map(
+                          (g, idx) => g.name ?? String(idx + 1),
+                        ),
+                      }
+                    : {}),
                 }
               : undefined,
             teamsQualify: phase.teamsQualify,
@@ -216,11 +259,15 @@ function competitionViews(campaign: FootballCampaign): CompetitionView[] {
     return {
       id: competition.id,
       name: competition.name,
+      ...(competition.shortName === undefined ? {} : { shortName: competition.shortName }),
+      ...(competition.code === undefined ? {} : { code: competition.code }),
       kind: competition.format.kind,
       reputation: competitionReputation(competition, campaign.universe.participants),
       participantIds: competition.participantIds.map(String),
       ...(competition.tier === undefined ? {} : { tier: competition.tier }),
       ...(logo === undefined ? {} : { logo }),
+      ...(competition.countryId === undefined ? {} : { countryId: competition.countryId }),
+      ...(country === undefined ? {} : { country }),
       ...(calendar === undefined ? {} : { calendar }),
     };
   });
@@ -323,6 +370,8 @@ function seasonViewFromCampaign(campaign: FootballCampaign): SeasonView {
     return {
       id: participant.id,
       name: participant.name,
+      ...(participant.shortName === undefined ? {} : { shortName: participant.shortName }),
+      ...(participant.code === undefined ? {} : { code: participant.code }),
       reputation: participant.reputation,
       strategyId,
       tacticsAxes: {
@@ -365,11 +414,14 @@ function seasonViewFromCampaign(campaign: FootballCampaign): SeasonView {
     };
   });
 
+  const { countries, byId: countryById } = buildCountryViews(campaign.universe);
+
   return {
     seed: campaign.seed,
     teams: campaign.teams,
     seasonYear,
-    competitions: competitionViews(campaign),
+    competitions: competitionViews(campaign, countryById),
+    ...(countries === undefined ? {} : { countries }),
     standings,
     standingsByCompetitionId,
     clubs,
@@ -513,6 +565,8 @@ function seasonViewFromEndedPayload(
     return {
       id: participant.id,
       name: participant.name,
+      ...(participant.shortName === undefined ? {} : { shortName: participant.shortName }),
+      ...(participant.code === undefined ? {} : { code: participant.code }),
       reputation: participant.reputation,
       strategyId,
       tacticsAxes: {
@@ -584,28 +638,32 @@ function seasonViewFromEndedPayload(
   const currentDate = hydrated.currentDate ?? seasonStartDate;
   const winterDate = hydrated.winterDate ?? seasonStartDate;
 
+  const { countries, byId: countryById } = buildCountryViews(hydrated.universe);
+
   return {
     season: {
       seed,
       teams,
       seasonYear: year,
       competitions: hydrated.universe.competitions.map((competition) => {
-        const logo: CompetitionCrestView | undefined = competition.logo
-          ? competition.logo.kind === "svg"
-            ? { kind: "svg", markup: competition.logo.markup }
-            : { kind: "image", src: competition.logo.src }
-          : undefined;
+        const logo = crestAssetToView(competition.logo);
+        const country = competition.countryId ? countryById.get(competition.countryId) : undefined;
 
         return {
           id: competition.id,
           name: competition.name,
+          ...(competition.shortName === undefined ? {} : { shortName: competition.shortName }),
+          ...(competition.code === undefined ? {} : { code: competition.code }),
           kind: competition.format.kind,
           reputation: competitionReputation(competition, hydrated.universe.participants),
           participantIds: competition.participantIds.map(String),
           ...(competition.tier === undefined ? {} : { tier: competition.tier }),
           ...(logo === undefined ? {} : { logo }),
+          ...(competition.countryId === undefined ? {} : { countryId: competition.countryId }),
+          ...(country === undefined ? {} : { country }),
         };
       }),
+      ...(countries === undefined ? {} : { countries }),
       standings,
       standingsByCompetitionId,
       clubs,

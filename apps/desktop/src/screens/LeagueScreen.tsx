@@ -10,6 +10,7 @@ import { competitionIdentity } from "../league/competitionIdentity";
 import type { LeagueSubId } from "../state/types";
 import { formatFixtureDate } from "../state/types";
 import { CalendarStrip } from "../widgets/CalendarStrip";
+import { getCompetitionGroupEntries } from "../widgets/catalog/GroupSelector";
 import { FixtureGrid } from "../widgets/FixtureGrid";
 import { Widget } from "../widgets/Widget";
 import type { CompetitionView, FixtureView, SeasonView, StandingView } from "../worker/messages";
@@ -65,27 +66,23 @@ export function LeagueScreen({
     );
   }, [activeCompetition]);
 
-  // Find all group-specific competition IDs for the active competition's group stage
-  const groupCompetitionIds = useMemo(() => {
+  // Find all group-specific entries for the active competition's group stage
+  const groupEntries = useMemo(() => {
     if (!hasGroupStage || !activeCompetition) return [];
-    const prefix = `${activeCompetition.id}__PHASE__`;
-    return Object.keys(season.standingsByCompetitionId)
-      .filter((id) => id.startsWith(prefix) && id.includes("__GROUP__"))
-      .sort((a, b) => {
-        // Sort by group number (extract from __GROUP__N)
-        const groupA = Number(a.split("__GROUP__")[1] ?? "0");
-        const groupB = Number(b.split("__GROUP__")[1] ?? "0");
-        return groupA - groupB;
-      });
-  }, [hasGroupStage, activeCompetition?.id, season.standingsByCompetitionId]);
+    return getCompetitionGroupEntries(season, activeCompetition.id);
+  }, [hasGroupStage, activeCompetition, season]);
 
-  const groupEntries = useMemo(
+  const groupCompetitionIds = useMemo(() => groupEntries.map((entry) => entry.id), [groupEntries]);
+
+  const groupLabelByNumber = useMemo(
     () =>
-      groupCompetitionIds.map((id, idx) => ({
-        id,
-        number: id.split("__GROUP__")[1] ?? String(idx + 1),
-      })),
-    [groupCompetitionIds],
+      new Map(
+        groupEntries.map((entry) => [
+          entry.number,
+          entry.label ?? t("desktop.league.groupLabel", { group: entry.number }),
+        ]),
+      ),
+    [groupEntries, t],
   );
 
   // Managed club's group number in this competition (if any), for a quick "My group" shortcut.
@@ -506,7 +503,9 @@ export function LeagueScreen({
                   { value: "all", label: t("desktop.league.allGroups") },
                   ...groupEntries.map((entry) => ({
                     value: entry.number,
-                    label: t("desktop.league.groupLabel", { group: entry.number }),
+                    label:
+                      groupLabelByNumber.get(entry.number) ??
+                      t("desktop.league.groupLabel", { group: entry.number }),
                   })),
                 ]}
               />
@@ -519,10 +518,15 @@ export function LeagueScreen({
                       selectedGroupFilter === managedGroupNumber ? "all" : managedGroupNumber,
                     )
                   }
-                  title={t("desktop.league.groupLabel", { group: managedGroupNumber })}
+                  title={
+                    groupLabelByNumber.get(managedGroupNumber) ??
+                    t("desktop.league.groupLabel", { group: managedGroupNumber })
+                  }
                 >
                   {t("desktop.league.myGroup")} (
-                  {t("desktop.league.groupShort", { group: managedGroupNumber })})
+                  {groupLabelByNumber.get(managedGroupNumber) ??
+                    t("desktop.league.groupShort", { group: managedGroupNumber })}
+                  )
                 </button>
               ) : null}
               {selectedGroupFilter !== "all" ? (
@@ -543,24 +547,31 @@ export function LeagueScreen({
               <span className="group-stage-toolbar-label muted">
                 {selectedGroupFilter === "all"
                   ? t("desktop.league.jumpToGroup")
-                  : t("desktop.league.groupLabel", { group: selectedGroupFilter })}
+                  : (groupLabelByNumber.get(selectedGroupFilter) ??
+                    t("desktop.league.groupLabel", { group: selectedGroupFilter }))}
               </span>
               <div className="group-jump-pills">
                 {groupEntries.map((entry) => {
                   const isFiltered = selectedGroupFilter === entry.number;
                   const isJumped = selectedGroupFilter === "all" && jumpedGroup === entry.number;
                   const isMine = managedGroupNumber === entry.number;
+                  const fullLabel =
+                    groupLabelByNumber.get(entry.number) ??
+                    t("desktop.league.groupLabel", { group: entry.number });
+                  const shortLabel = entry.label
+                    ? entry.label.replace(/^Grupo\s+|^Group\s+/i, "")
+                    : t("desktop.league.groupShort", { group: entry.number });
                   return (
                     <button
                       key={entry.id}
                       type="button"
                       className={`group-pill${isFiltered ? " is-active" : ""}${isJumped ? " is-jumped" : ""}${isMine ? " is-mine" : ""}`}
                       onClick={() => jumpToGroup(entry.number)}
-                      title={t("desktop.league.groupLabel", { group: entry.number })}
-                      aria-label={t("desktop.league.groupLabel", { group: entry.number })}
+                      title={fullLabel}
+                      aria-label={fullLabel}
                       aria-pressed={isFiltered}
                     >
-                      {t("desktop.league.groupShort", { group: entry.number })}
+                      {shortLabel}
                     </button>
                   );
                 })}
@@ -578,7 +589,9 @@ export function LeagueScreen({
                   const groupCompId = entry.id;
                   const groupNumber = entry.number;
                   const groupRows = season.standingsByCompetitionId[groupCompId] ?? [];
-                  const groupLabel = t("desktop.league.groupLabel", { group: groupNumber });
+                  const groupLabel =
+                    groupLabelByNumber.get(groupNumber) ??
+                    t("desktop.league.groupLabel", { group: groupNumber });
                   const isSolo = selectedGroupFilter === groupNumber;
                   return (
                     <section
