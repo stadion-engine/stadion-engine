@@ -1,5 +1,12 @@
 # @stadion-engine/persist
 
+## 0.8.0
+
+### Patch Changes
+
+- Updated dependencies [[`dac871c`](https://github.com/stadion-engine/stadion-engine/commit/dac871c772e793328137f1316838d9d327592652e38b89780a63a6687ef1fd6b)]:
+  - @stadion-engine/kernel@0.8.0
+
 ## 0.7.0
 
 ### Patch Changes
