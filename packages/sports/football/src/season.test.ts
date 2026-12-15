@@ -112,19 +112,29 @@ describe("observer campaign", () => {
     expect(primaryStandings(resumed!)).toEqual(full.standings);
   });
 
-  it("starts a campaign from a football data pack with two leagues and a cup", () => {
+  it("starts a campaign from a football data pack with Brazilian league system", () => {
     const loaded = loadDataPackFromDirectory(samplePackDir);
     expect(loaded.ok).toBe(true);
     if (!loaded.ok) return;
 
     const campaign = createFootballCampaignFromDataPack(loaded.pack, { seed: 42 });
     expect(campaign.phase).toBe("playing");
-    expect(campaign.teams).toBe(4);
-    expect(campaign.universe.participants).toHaveLength(4);
-    expect(campaign.universe.competitions).toHaveLength(3);
+    // 124 teams across 4 divisions (20+20+20+64) + cup
+    expect(campaign.teams).toBe(124);
+    expect(campaign.universe.participants).toHaveLength(124);
+    // 4 divisions (Serie A, B, C, D) + Copa do Brasil
+    expect(campaign.universe.competitions).toHaveLength(5);
     expect(campaign.fixtures.every((fixture) => fixture.result === undefined)).toBe(true);
 
+    // First matchday is the Copa opening round in February; advance until Serie A kicks off in April.
     advanceFootballMatchday(campaign);
+    expect(campaign.fixtures.some((fixture) => fixture.result !== undefined)).toBe(true);
+
+    let guard = 0;
+    while (guard < 25 && !primaryStandings(campaign).some((row) => row.played >= 1)) {
+      advanceFootballMatchday(campaign);
+      guard += 1;
+    }
     const primary = primaryStandings(campaign);
     expect(primary.some((row) => row.played >= 1)).toBe(true);
   });

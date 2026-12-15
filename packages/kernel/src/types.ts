@@ -84,6 +84,71 @@ export type CompetitionFormat =
 export type TieBreakCriterion =
   "points" | "scoreDifference" | "scoreFor" | "headToHead" | "participantName";
 
+/** Phase type within a competition calendar. */
+export type CompetitionPhaseType =
+  | "regular_season"
+  | "championship_group"
+  | "relegation_group"
+  | "playoff_promotion"
+  | "playoff_relegation"
+  | "playoff_championship"
+  | "group_stage"
+  | "knockout"
+  | "final_four"
+  | "two_legged_final"
+  | "single_match_final";
+
+/** Match format within a phase. */
+export type PhaseMatchFormat = "round_robin" | "groups" | "knockout" | "single_match";
+
+/** Knockout round configuration. */
+export interface KnockoutRoundConfig {
+  round: string;
+  teams: number;
+  twoLegged: boolean;
+  awayGoals?: boolean;
+  extraTime?: boolean;
+}
+
+/** Group stage configuration. */
+export interface GroupStageConfig {
+  groupCount: number;
+  teamsPerGroup: number;
+  advancePerGroup: number;
+  bestRunnersUp?: number;
+  format: "round_robin" | "single_round_robin";
+  points?: { win: number; draw: number; loss: number };
+}
+
+/** Configuration for a single competition phase. */
+export interface CompetitionPhaseConfig {
+  type: CompetitionPhaseType;
+  name: string;
+  order: number;
+  format: PhaseMatchFormat;
+  matchesPerTeam?: number;
+  groupStage?: GroupStageConfig;
+  knockoutRounds?: KnockoutRoundConfig[];
+  teamsQualify: number;
+  pointsCarryOver: boolean;
+  pointsMultiplier?: number;
+  participantTeamIds?: string[];
+  tieBreakers: string[];
+  minTeams?: number;
+}
+
+/** Calendar type for the competition season. */
+export type CalendarType = "european" | "calendar_year" | "apertura_clausura" | "split_season";
+
+/** Calendar configuration for the competition. */
+export interface CalendarConfig {
+  type: CalendarType;
+  startMonth: number;
+  endMonth: number;
+  winterBreak?: { startMonth: number; endMonth: number };
+  phases: CompetitionPhaseConfig[];
+}
+
 export interface Competition {
   id: CompetitionId;
   name: string;
@@ -98,6 +163,8 @@ export interface Competition {
   relegationSlots?: number;
   /** Optional competition logo/crest asset. */
   logo?: CrestAsset;
+  /** Calendar configuration with phases (group stage, knockout, etc.). */
+  calendar?: CalendarConfig;
 }
 
 /**
@@ -118,4 +185,34 @@ export interface Fixture {
   result?: MatchOutcome;
   /** ISO-8601 calendar date (YYYY-MM-DD), if scheduled. */
   scheduledOn?: string;
+}
+
+/** Continental qualification spots. */
+export interface ContinentalQualification {
+  /** Direct group stage spots. */
+  directSpots: number;
+  /** Preliminary/qualifying round spots. */
+  preliminarySpots?: number;
+  /** Whether eliminated teams drop to secondary competition. */
+  dropToSecondary?: boolean;
+  /** Secondary competition ID (e.g., "sudamericana" for Libertadores losers). */
+  secondaryCompetitionId?: string;
+}
+
+/** Promotion/relegation rule between tiers. */
+export interface PromotionRelegationRule {
+  /** Source tier ID (e.g., "serie_b"). */
+  fromTier: string;
+  /** Destination tier ID (e.g., "serie_a"). */
+  toTier: string;
+  /** Direct promotion/relegation spots. */
+  directSpots: number;
+  /** Playoff spots for promotion/relegation. */
+  playoffSpots: number;
+  /** Playoff format. */
+  playoffFormat?: "two_legged" | "single_match" | "final_four";
+  /** Which positions participate in playoffs (e.g., ["3rd", "4th", "5th", "6th"]). */
+  playoffParticipants?: string[];
+  /** Whether this is promotion (true) or relegation (false). */
+  isPromotion: boolean;
 }

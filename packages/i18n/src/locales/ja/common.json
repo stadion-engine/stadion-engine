@@ -219,7 +219,15 @@
       "kindLeague": "リーグ",
       "kindCup": "カップ",
       "tierLabel": "ディビジョン {{tier}}",
-      "tierShort": "D{{tier}}"
+      "tierShort": "D{{tier}}",
+      "groupLabel": "グループ {{group}}",
+      "groupShort": "G{{group}}",
+      "allGroups": "すべてのグループ",
+      "filterGroup": "表示",
+      "jumpToGroup": "移動",
+      "onlyThisGroup": "このグループのみ表示",
+      "showAllGroups": "すべてのグループを表示",
+      "myGroup": "自クラブのグループ"
     },
     "club": {
       "title": "クラブ",

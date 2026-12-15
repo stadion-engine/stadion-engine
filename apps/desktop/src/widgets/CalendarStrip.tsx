@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { baseCompetitionIdOf } from "@stadion-engine/football";
 import { useMemo } from "react";
 import { dateLocaleTag } from "../i18n/dateLocaleTag";
 import { useLocale } from "../i18n/LocaleProvider";
@@ -59,7 +60,7 @@ export function CalendarStrip({
       provisional.delete(day);
       if (!showCompetitions) continue;
       const byId = comps.get(day) ?? new Map<string, string>();
-      byId.set(fixture.competitionId, fixture.competitionName);
+      byId.set(baseCompetitionIdOf(fixture.competitionId), fixture.competitionName);
       comps.set(day, byId);
     }
 

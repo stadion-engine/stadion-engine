@@ -1,5 +1,125 @@
 id,name,reputation,balance,transferBudget,wageBudget,strategyId
 north-fc,North FC,6200,1200000,250000,90000,balanced
+west-athletic,West Athletic,6400,1350000,300000,95000,balanced
 south-united,South United,5800,980000,210000,82000,attacking
 east-rovers,East Rovers,5100,760000,180000,70000,defensive
-west-athletic,West Athletic,6400,1350000,300000,95000,balanced
+central-city,Central City FC,5500,850000,200000,75000,balanced
+mountain-fc,Mountain FC,5300,720000,180000,68000,defensive
+river-united,River United,5700,900000,220000,80000,attacking
+coastal-fc,Coastal FC,5400,780000,190000,72000,balanced
+highland-fc,Highland FC,5200,700000,170000,65000,defensive
+valley-athletic,Valley Athletic,5600,800000,210000,78000,attacking
+lake-city,Lake City FC,5300,710000,175000,68000,balanced
+desert-fc,Desert FC,5100,680000,160000,62000,defensive
+forest-united,Forest United,5400,770000,190000,72000,balanced
+island-fc,Island FC,5000,650000,150000,60000,defensive
+plain-athletic,Plain Athletic,5500,790000,185000,73000,balanced
+hill-city,Hill City FC,5200,700000,165000,65000,defensive
+bay-united,Bay United,5600,820000,215000,79000,attacking
+dune-fc,Dune FC,5000,640000,140000,58000,defensive
+glacier-fc,Glacier FC,5100,670000,155000,61000,defensive
+volcano-fc,Volcano FC,5300,710000,180000,68000,attacking
+north-fc-b,North FC B,5000,600000,130000,55000,balanced
+west-athletic-b,West Athletic B,5100,620000,135000,56000,attacking
+south-united-b,South United B,4900,580000,125000,54000,defensive
+east-rovers-b,East Rovers B,4800,560000,120000,52000,attacking
+central-city-b,Central City B,5000,600000,130000,55000,balanced
+mountain-fc-b,Mountain FC B,4900,570000,125000,53000,defensive
+river-united-b,River United B,5100,620000,135000,56000,attacking
+coastal-fc-b,Coastal FC B,5000,590000,128000,54000,balanced
+highland-fc-b,Highland FC B,4800,550000,120000,52000,defensive
+valley-athletic-b,Valley Athletic B,5000,590000,125000,53000,attacking
+lake-city-b,Lake City B,4900,560000,122000,52000,defensive
+desert-fc-b,Desert FC B,4700,530000,110000,48000,defensive
+forest-united-b,Forest United B,5000,580000,125000,53000,balanced
+island-fc-b,Island FC B,4800,540000,115000,50000,defensive
+plain-athletic-b,Plain Athletic B,4900,570000,122000,52000,balanced
+hill-city-b,Hill City B,4800,550000,118000,51000,defensive
+bay-united-b,Bay United B,5100,610000,132000,55000,attacking
+dune-fc-b,Dune FC B,4700,520000,105000,47000,defensive
+glacier-fc-b,Glacier FC B,4800,530000,110000,48000,defensive
+volcano-fc-b,Volcano FC B,5000,590000,125000,53000,attacking
+north-fc-c,North FC C,4500,500000,100000,45000,balanced
+west-athletic-c,West Athletic C,4600,520000,105000,46000,attacking
+south-united-c,South United C,4400,480000,95000,43000,defensive
+east-rovers-c,East Rovers C,4500,500000,100000,45000,attacking
+central-city-c,Central City C,4600,510000,102000,45500,balanced
+mountain-fc-c,Mountain FC C,4400,480000,95000,43000,defensive
+river-united-c,River United C,4700,520000,105000,46000,attacking
+coastal-fc-c,Coastal FC C,4500,490000,98000,44000,balanced
+highland-fc-c,Highland FC C,4300,470000,92000,42000,defensive
+valley-athletic-c,Valley Athletic C,4600,510000,102000,45500,attacking
+lake-city-c,Lake City C,4400,480000,95000,43000,defensive
+desert-fc-c,Desert FC C,4200,450000,90000,41000,defensive
+forest-united-c,Forest United C,4500,490000,98000,44000,balanced
+island-fc-c,Island FC C,4200,450000,90000,41000,defensive
+plain-athletic-c,Plain Athletic C,4500,490000,97000,43500,balanced
+hill-city-c,Hill City C,4300,470000,93000,41500,defensive
+bay-united-c,Bay United C,4700,520000,103000,46000,attacking
+dune-fc-c,Dune FC C,4100,430000,85000,39000,defensive
+glacier-fc-c,Glacier FC C,4200,440000,88000,40000,defensive
+volcano-fc-c,Volcano FC C,4400,470000,94000,42000,attacking
+d1-fc,D1 FC,4000,400000,80000,35000,balanced
+d2-fc,D2 FC,4000,400000,80000,35000,balanced
+d3-fc,D3 FC,4000,400000,80000,35000,balanced
+d4-fc,D4 FC,4000,400000,80000,35000,balanced
+d5-fc,D5 FC,4000,400000,80000,35000,balanced
+d6-fc,D6 FC,4000,400000,80000,35000,balanced
+d7-fc,D7 FC,4000,400000,80000,35000,balanced
+d8-fc,D8 FC,4000,400000,80000,35000,balanced
+d9-fc,D9 FC,4000,400000,80000,35000,balanced
+d10-fc,D10 FC,4000,400000,80000,35000,balanced
+d11-fc,D11 FC,4000,400000,80000,35000,balanced
+d12-fc,D12 FC,4000,400000,80000,35000,balanced
+d13-fc,D13 FC,4000,400000,80000,35000,balanced
+d14-fc,D14 FC,4000,400000,80000,35000,balanced
+d15-fc,D15 FC,4000,400000,80000,35000,balanced
+d16-fc,D16 FC,4000,400000,80000,35000,balanced
+d17-fc,D17 FC,4000,400000,80000,35000,balanced
+d18-fc,D18 FC,4000,400000,80000,35000,balanced
+d19-fc,D19 FC,4000,400000,80000,35000,balanced
+d20-fc,D20 FC,4000,400000,80000,35000,balanced
+d21-fc,D21 FC,4000,400000,80000,35000,balanced
+d22-fc,D22 FC,4000,400000,80000,35000,balanced
+d23-fc,D23 FC,4000,400000,80000,35000,balanced
+d24-fc,D24 FC,4000,400000,80000,35000,balanced
+d25-fc,D25 FC,4000,400000,80000,35000,balanced
+d26-fc,D26 FC,4000,400000,80000,35000,balanced
+d27-fc,D27 FC,4000,400000,80000,35000,balanced
+d28-fc,D28 FC,4000,400000,80000,35000,balanced
+d29-fc,D29 FC,4000,400000,80000,35000,balanced
+d30-fc,D30 FC,4000,400000,80000,35000,balanced
+d31-fc,D31 FC,4000,400000,80000,35000,balanced
+d32-fc,D32 FC,4000,400000,80000,35000,balanced
+d33-fc,D33 FC,4000,400000,80000,35000,balanced
+d34-fc,D34 FC,4000,400000,80000,35000,balanced
+d35-fc,D35 FC,4000,400000,80000,35000,balanced
+d36-fc,D36 FC,4000,400000,80000,35000,balanced
+d37-fc,D37 FC,4000,400000,80000,35000,balanced
+d38-fc,D38 FC,4000,400000,80000,35000,balanced
+d39-fc,D39 FC,4000,400000,80000,35000,balanced
+d40-fc,D40 FC,4000,400000,80000,35000,balanced
+d41-fc,D41 FC,4000,400000,80000,35000,balanced
+d42-fc,D42 FC,4000,400000,80000,35000,balanced
+d43-fc,D43 FC,4000,400000,80000,35000,balanced
+d44-fc,D44 FC,4000,400000,80000,35000,balanced
+d45-fc,D45 FC,4000,400000,80000,35000,balanced
+d46-fc,D46 FC,4000,400000,80000,35000,balanced
+d47-fc,D47 FC,4000,400000,80000,35000,balanced
+d48-fc,D48 FC,4000,400000,80000,35000,balanced
+d49-fc,D49 FC,4000,400000,80000,35000,balanced
+d50-fc,D50 FC,4000,400000,80000,35000,balanced
+d51-fc,D51 FC,4000,400000,80000,35000,balanced
+d52-fc,D52 FC,4000,400000,80000,35000,balanced
+d53-fc,D53 FC,4000,400000,80000,35000,balanced
+d54-fc,D54 FC,4000,400000,80000,35000,balanced
+d55-fc,D55 FC,4000,400000,80000,35000,balanced
+d56-fc,D56 FC,4000,400000,80000,35000,balanced
+d57-fc,D57 FC,4000,400000,80000,35000,balanced
+d58-fc,D58 FC,4000,400000,80000,35000,balanced
+d59-fc,D59 FC,4000,400000,80000,35000,balanced
+d60-fc,D60 FC,4000,400000,80000,35000,balanced
+d61-fc,D61 FC,4000,400000,80000,35000,balanced
+d62-fc,D62 FC,4000,400000,80000,35000,balanced
+d63-fc,D63 FC,4000,400000,80000,35000,balanced
+d64-fc,D64 FC,4000,400000,80000,35000,balanced

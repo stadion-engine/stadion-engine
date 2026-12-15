@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import type { DataPackV1 } from "@stadion-engine/data";
+import type { DataPack } from "@stadion-engine/data";
 import type { CampaignPhase, FootballSavePayload } from "@stadion-engine/football";
 
 export interface StartCampaignRequest {
@@ -9,7 +9,7 @@ export interface StartCampaignRequest {
   /** Optional strategy overrides keyed by club id. */
   strategyByClubId?: Record<string, string>;
   /** When set, starts from this validated football Data Pack instead of generated clubs. */
-  pack?: DataPackV1;
+  pack?: DataPack;
   /** Manager mode: human-controlled club id. */
   managedClubId?: string;
 }
@@ -107,6 +107,46 @@ export interface StartNextSeasonRequest {
 /** Crest rendered as inline SVG or an image URL / data URL from the pack. */
 export type CompetitionCrestView = { kind: "svg"; markup: string } | { kind: "image"; src: string };
 
+/** Simplified phase view for competition calendar. */
+export interface CompetitionPhaseView {
+  /** Phase type identifier. */
+  type: string;
+  /** Human-readable phase name. */
+  name: string;
+  /** Execution order. */
+  order: number;
+  /** Match format within this phase. */
+  format: "round_robin" | "groups" | "knockout" | "single_match";
+  /** Group stage configuration (if format === "groups"). */
+  groupStage?: {
+    groupCount: number;
+    teamsPerGroup: number;
+    advancePerGroup: number;
+    bestRunnersUp?: number;
+    format: "round_robin" | "single_round_robin";
+  };
+  /** Number of teams qualifying from this phase to the next. */
+  teamsQualify: number;
+  /** Whether points carry over to next phase. */
+  pointsCarryOver: boolean;
+  /** Points multiplier for next phase. */
+  pointsMultiplier?: number;
+}
+
+/** Simplified calendar view for competition. */
+export interface CompetitionCalendarView {
+  /** Calendar type. */
+  type: string;
+  /** Season start month (1-12). */
+  startMonth: number;
+  /** Season end month (1-12). */
+  endMonth: number;
+  /** Winter break configuration. */
+  winterBreak?: { startMonth: number; endMonth: number };
+  /** All phases in execution order. */
+  phases: CompetitionPhaseView[];
+}
+
 export interface CompetitionView {
   id: string;
   name: string;
@@ -118,6 +158,8 @@ export interface CompetitionView {
   participantIds: string[];
   /** Optional competition logo/crest. */
   logo?: CompetitionCrestView;
+  /** Optional calendar configuration. */
+  calendar?: CompetitionCalendarView;
 }
 
 export interface LineupPlayerView {

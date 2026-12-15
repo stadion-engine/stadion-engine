@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import type { DataPackV1 } from "@stadion-engine/data";
+import type { DataPack, DataPackTeamRow, DataPackAthleteRow } from "@stadion-engine/data";
 import {
   athleteId,
   competitionId,
@@ -27,7 +27,7 @@ function attributesFromRow(row: Record<string, number>): BasketballAttributes {
 
 /** Converts a validated basketball Data Pack into a playable universe. */
 export function basketballUniverseFromDataPack(
-  pack: DataPackV1,
+  pack: DataPack,
   options?: { seasonYear?: number; competitionId?: string },
 ): BasketballUniverse {
   if (pack.manifest.sport !== "basketball") {
@@ -43,10 +43,10 @@ export function basketballUniverseFromDataPack(
   }
 
   const athletes: Record<string, Athlete<BasketballAttributes>> = {};
-  const participants: Participant[] = pack.teams.map((team) => {
+  const participants: Participant[] = pack.teams.map((team: DataPackTeamRow) => {
     const squadIds = pack.athletes
-      .filter((athlete) => athlete.teamId === team.id)
-      .map((athlete) => athleteId(athlete.id));
+      .filter((athlete: DataPackAthleteRow) => athlete.teamId === team.id)
+      .map((athlete: DataPackAthleteRow) => athleteId(athlete.id));
 
     return {
       id: participantId(team.id),

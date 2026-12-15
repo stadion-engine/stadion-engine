@@ -8,6 +8,7 @@ import {
   advanceFootballMatchdays,
   advanceToManagedMatchday,
   athleteAge,
+  baseCompetitionIdOf,
   buyFootballAthlete,
   createFootballCampaign,
   createFootballCampaignFromDataPack,
@@ -15,6 +16,7 @@ import {
   footballCampaignFromSavePayload,
   footballCampaignSnapshot,
   footballSavePayloadFromCampaign,
+  isFixtureOfCompetition,
   isFootballTransferWindowOpen,
   manualFootballTransferFee,
   playFootballCampaignToEnd,
@@ -128,8 +130,22 @@ function displayStandingsFor(
     standings: rows.map((row) => ({ ...row })),
     tieBreakers: pack.competitionRules.tieBreakers,
     points: pack.competitionRules.points,
-    fixtures: campaign.fixtures.filter((fixture) => fixture.competitionId === competitionId),
+    fixtures: campaign.fixtures.filter((fixture) =>
+      competitionId.includes("__PHASE__")
+        ? fixture.competitionId === competitionId
+        : isFixtureOfCompetition(fixture.competitionId, competitionId),
+    ),
   });
+}
+
+function resolveCompetitionDisplayName(
+  fixtureCompetitionId: string,
+  competitionNameById: Readonly<Record<string, string>>,
+): string {
+  const exact = competitionNameById[fixtureCompetitionId];
+  if (exact) return exact;
+  const baseId = baseCompetitionIdOf(fixtureCompetitionId);
+  return competitionNameById[baseId] ?? fixtureCompetitionId;
 }
 
 function toStandingViews(rows: StandingRow[], nameById: Record<string, string>): StandingView[] {
@@ -170,6 +186,33 @@ function competitionViews(campaign: FootballCampaign): CompetitionView[] {
         : { kind: "image", src: competition.logo.src }
       : undefined;
 
+    const calendar = competition.calendar
+      ? {
+          type: competition.calendar.type,
+          startMonth: competition.calendar.startMonth,
+          endMonth: competition.calendar.endMonth,
+          winterBreak: competition.calendar.winterBreak,
+          phases: competition.calendar.phases.map((phase) => ({
+            type: phase.type,
+            name: phase.name,
+            order: phase.order,
+            format: phase.format,
+            groupStage: phase.groupStage
+              ? {
+                  groupCount: phase.groupStage.groupCount,
+                  teamsPerGroup: phase.groupStage.teamsPerGroup,
+                  advancePerGroup: phase.groupStage.advancePerGroup,
+                  bestRunnersUp: phase.groupStage.bestRunnersUp,
+                  format: phase.groupStage.format,
+                }
+              : undefined,
+            teamsQualify: phase.teamsQualify,
+            pointsCarryOver: phase.pointsCarryOver,
+            pointsMultiplier: phase.pointsMultiplier,
+          })),
+        }
+      : undefined;
+
     return {
       id: competition.id,
       name: competition.name,
@@ -178,6 +221,7 @@ function competitionViews(campaign: FootballCampaign): CompetitionView[] {
       participantIds: competition.participantIds.map(String),
       ...(competition.tier === undefined ? {} : { tier: competition.tier }),
       ...(logo === undefined ? {} : { logo }),
+      ...(calendar === undefined ? {} : { calendar }),
     };
   });
 }
@@ -309,7 +353,7 @@ function seasonViewFromCampaign(campaign: FootballCampaign): SeasonView {
     return {
       id: fixture.id,
       competitionId: fixture.competitionId,
-      competitionName: competitionNameById[fixture.competitionId] ?? fixture.competitionId,
+      competitionName: resolveCompetitionDisplayName(fixture.competitionId, competitionNameById),
       round: fixture.round,
       homeId,
       awayId,
@@ -504,7 +548,7 @@ function seasonViewFromEndedPayload(
     return {
       id: fixture.id,
       competitionId: fixture.competitionId,
-      competitionName: competitionNameById[fixture.competitionId] ?? fixture.competitionId,
+      competitionName: resolveCompetitionDisplayName(fixture.competitionId, competitionNameById),
       round: fixture.round,
       homeId,
       awayId,

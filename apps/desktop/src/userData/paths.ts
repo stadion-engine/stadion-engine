@@ -13,6 +13,8 @@ export const TEMPLATE_RELATIVE_FILES = [
   "competitions.json",
   "graphics.json",
   "logos/north-fc.png",
+  "logos/sample-league.svg",
+  "logos/sample-cup.svg",
 ] as const;
 
 export const TEMPLATE_BINARY_EXT = /\.(png|jpe?g|gif|webp|svg)$/i;

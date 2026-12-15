@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useMemo, useState, type CSSProperties } from "react";
-import { FOOTBALL_BENCH_SIZE } from "@stadion-engine/football";
+import {
+  baseCompetitionIdOf,
+  FOOTBALL_BENCH_SIZE,
+  isFixtureOfCompetition,
+} from "@stadion-engine/football";
 import { ClubColorChips } from "../components/ClubCrest";
 import { FixtureDateStack } from "../components/FixtureDateStack";
 import { HeroTacticsMark } from "../components/HeroTacticsMark";
@@ -106,15 +110,18 @@ export function MatchCenterScreen({
 
   const calendarBlocks = useMemo(() => {
     return clubCompetitions.map((competition) => {
-      const fixtures = season.fixtures.filter(
-        (fixture) => fixture.competitionId === competition.id,
+      const fixtures = season.fixtures.filter((fixture) =>
+        isFixtureOfCompetition(fixture.competitionId, competition.id),
       );
+      const configuredRounds = competition.calendar?.phases?.length;
       const provisionalDates =
         competition.kind === "knockout"
           ? estimateKnockoutPhaseDates(
               fixtures,
               season.currentDate,
-              competition.participantIds.length,
+              configuredRounds && configuredRounds > 0
+                ? Math.pow(2, configuredRounds)
+                : competition.participantIds.length,
             )
           : [];
       return { competition, fixtures, provisionalDates };
@@ -124,7 +131,9 @@ export function MatchCenterScreen({
   const filtered = useMemo(
     () =>
       season.fixtures.filter(
-        (fixture) => fixture.scheduledOn === day && clubCompetitionIds.has(fixture.competitionId),
+        (fixture) =>
+          fixture.scheduledOn === day &&
+          clubCompetitionIds.has(baseCompetitionIdOf(fixture.competitionId)),
       ),
     [season.fixtures, day, clubCompetitionIds],
   );

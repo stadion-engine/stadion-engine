@@ -219,7 +219,15 @@
       "kindLeague": "Liga",
       "kindCup": "Copa",
       "tierLabel": "Divisão {{tier}}",
-      "tierShort": "D{{tier}}"
+      "tierShort": "D{{tier}}",
+      "groupLabel": "Grupo {{group}}",
+      "groupShort": "G{{group}}",
+      "allGroups": "Todos os grupos",
+      "filterGroup": "Exibir",
+      "jumpToGroup": "Ir para",
+      "onlyThisGroup": "Ver só este grupo",
+      "showAllGroups": "Ver todos os grupos",
+      "myGroup": "Meu grupo"
     },
     "club": {
       "title": "Clube",

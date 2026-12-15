@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import type { DataPackV1 } from "@stadion-engine/data";
+import type { DataPack } from "@stadion-engine/data";
 import {
   advanceKnockoutAfterResults,
   applyFixtureResult,
@@ -7,8 +7,11 @@ import {
   createEmptyStandings,
   createRng,
   formatStandingsTable as formatKernelStandingsTable,
+  groupKnockoutTies,
+  isKnockoutTieComplete,
   paySquadWages,
   sortStandings,
+  winnerOfKnockoutTie,
   type Competition,
   type Fixture,
   type ParticipantId,
@@ -34,8 +37,20 @@ import {
 } from "./finance-ledger.js";
 import { runFootballTransferWindow, type MarketEvent } from "./market-ai.js";
 import { applyMatchFatigue, developAthlete, recoverDaily } from "./progression.js";
-import { buildSeasonSchedule, scheduleNewFixtures } from "./schedule.js";
+import {
+  baseCompetitionIdOf,
+  buildSeasonSchedule,
+  calculatePhaseDateRanges,
+  computeStaggeredCupEntrants,
+  flattenCupKnockoutSteps,
+  generateDirectKnockoutRoundFixtures,
+  isFixtureOfCompetition,
+  isPhasedLeagueCompetition,
+  isPureKnockoutCalendarCompetition,
+  scheduleNewFixtures,
+} from "./schedule.js";
 import { createFootballSportPack } from "./sport-pack.js";
+import { planLeaguePhaseAdvance, scheduleGeneratedLeagueFixtures } from "./league-phases.js";
 import { computeIdealTactics, preparationScore } from "./preparation.js";
 import { resolveClubTactics, type FootballTacticsAxesOverride } from "./tactics.js";
 
@@ -112,10 +127,38 @@ export function primaryLeague(universe: FootballUniverse): Competition {
   return [...leagues].sort((a, b) => (a.tier ?? 99) - (b.tier ?? 99))[0]!;
 }
 
+/**
+ * Resolves the standings key for a round-robin league's primary table
+ * (`baseId__PHASE__FirstPhase` when calendar phases exist and it is not a group stage,
+ * otherwise `baseId`).
+ */
+export function primaryPhaseStandingsIdFor(
+  competition: Competition,
+  standingsByCompetitionId: Readonly<Record<string, StandingRow[]>>,
+): string {
+  const sortedPhases = competition.calendar?.phases
+    ? [...competition.calendar.phases].sort((a, b) => a.order - b.order)
+    : [];
+  const firstPhase = sortedPhases[0];
+  if (firstPhase && firstPhase.format !== "groups") {
+    const phaseId = `${competition.id}__PHASE__${firstPhase.name}`;
+    if (standingsByCompetitionId[phaseId] !== undefined) {
+      return phaseId;
+    }
+  }
+  return competition.id;
+}
+
 export function primaryStandings(campaign: FootballCampaign): StandingRow[] {
   const league = primaryLeague(campaign.universe);
+  const standingsCompetitionId = primaryPhaseStandingsIdFor(
+    league,
+    campaign.standingsByCompetitionId,
+  );
   return (
-    campaign.standingsByCompetitionId[league.id] ?? createEmptyStandings(league.participantIds)
+    campaign.standingsByCompetitionId[standingsCompetitionId] ??
+    campaign.standingsByCompetitionId[league.id] ??
+    createEmptyStandings(league.participantIds)
   );
 }
 
@@ -139,7 +182,12 @@ function sortedStandingsFor(
   competitionId: string,
 ): StandingRow[] {
   const pack = createFootballSportPack();
-  const competitionFixtures = fixtures.filter((fixture) => fixture.competitionId === competitionId);
+  const competitionFixtures = fixtures.filter(
+    (fixture) =>
+      fixture.competitionId === competitionId ||
+      (!competitionId.includes("__PHASE__") &&
+        isFixtureOfCompetition(fixture.competitionId, competitionId)),
+  );
   return sortStandings({
     standings,
     tieBreakers: pack.competitionRules.tieBreakers,
@@ -149,16 +197,39 @@ function sortedStandingsFor(
 }
 
 function campaignToSeasonResult(campaign: FootballCampaign): SeasonResult {
-  const standingsByCompetitionId: Record<string, StandingRow[]> = {};
+  // Sort standings for all competition IDs (including phase-specific)
+  const allSortedStandings: Record<string, StandingRow[]> = {};
   for (const [id, rows] of Object.entries(campaign.standingsByCompetitionId)) {
-    standingsByCompetitionId[id] = sortedStandingsFor(rows, campaign.fixtures, id);
+    allSortedStandings[id] = sortedStandingsFor(rows, campaign.fixtures, id);
   }
+
   const primary = primaryLeague(campaign.universe);
+  const primaryStandingsCompetitionId = primaryPhaseStandingsIdFor(
+    primary,
+    campaign.standingsByCompetitionId,
+  );
+  const primaryStandingsRows =
+    allSortedStandings[primaryStandingsCompetitionId] ??
+    allSortedStandings[primary.id] ??
+    primaryStandings(campaign);
+
+  // Return only base competition IDs in standingsByCompetitionId (for backward compatibility)
+  // Phase-specific standings are internal. Only include roundRobin leagues.
+  const baseStandingsByCompetitionId: Record<string, StandingRow[]> = {};
+  for (const competition of campaign.universe.competitions) {
+    if (competition.format.kind !== "roundRobin") continue;
+    const key = primaryPhaseStandingsIdFor(competition, campaign.standingsByCompetitionId);
+    const compStandings = allSortedStandings[key] ?? allSortedStandings[competition.id];
+    if (compStandings) {
+      baseStandingsByCompetitionId[competition.id] = compStandings;
+    }
+  }
+
   return {
     universe: campaign.universe,
     fixtures: campaign.fixtures,
-    standings: standingsByCompetitionId[primary.id] ?? primaryStandings(campaign),
-    standingsByCompetitionId,
+    standings: primaryStandingsRows,
+    standingsByCompetitionId: baseStandingsByCompetitionId,
     averageCurrentAbility: averageCa(campaign.universe),
     marketEvents: campaign.marketEvents,
   };
@@ -240,6 +311,20 @@ function simulateFixture(campaign: FootballCampaign, fixture: Fixture): void {
   fixture.result = outcome;
   if (standings) {
     applyFixtureResult(standings, fixture, outcome, pack.competitionRules.points);
+    // Keep the base competition table in sync when the fixture belongs to a league's
+    // primary round-robin phase (e.g. "serie_a__PHASE__Temporada Regular" -> "serie_a").
+    if (fixture.competitionId.includes("__PHASE__")) {
+      const baseId = baseCompetitionIdOf(fixture.competitionId);
+      const baseCompetition = universe.competitions.find((c) => c.id === baseId);
+      if (
+        baseCompetition &&
+        baseCompetition.format.kind === "roundRobin" &&
+        primaryPhaseStandingsIdFor(baseCompetition, campaign.standingsByCompetitionId) ===
+          fixture.competitionId
+      ) {
+        campaign.standingsByCompetitionId[baseId] = standings.map((row) => ({ ...row }));
+      }
+    }
   }
 
   const date = fixture.scheduledOn ?? campaign.currentDate;
@@ -286,7 +371,8 @@ function syncNextRoundFromResults(campaign: FootballCampaign): void {
       (fixture) =>
         fixture.round === round &&
         campaign.universe.competitions.some(
-          (c) => c.id === fixture.competitionId && c.format.kind === "roundRobin",
+          (c) =>
+            c.format.kind === "roundRobin" && isFixtureOfCompetition(fixture.competitionId, c.id),
         ),
     );
     const allPlayed = fixtures.length > 0 && fixtures.every((fixture) => fixture.result);
@@ -325,13 +411,174 @@ function knockoutAdvanceOptions(campaign: FootballCampaign, competition: Competi
   };
 }
 
+/**
+ * Advances a calendar-phase pure-knockout cup (e.g. Copa do Brasil, sample_cup) by one step
+ * when its latest generated round is complete. Returns `{ advanced, complete }`.
+ */
+function advanceCalendarCupStep(
+  campaign: FootballCampaign,
+  competition: Competition,
+): { advanced: boolean; complete: boolean } {
+  if (!competition.calendar) return { advanced: false, complete: true };
+  const steps = flattenCupKnockoutSteps(competition);
+  if (steps.length === 0) return { advanced: false, complete: true };
+
+  const cupFixtures = campaign.fixtures.filter((f) =>
+    isFixtureOfCompetition(f.competitionId, competition.id),
+  );
+  if (cupFixtures.length === 0) {
+    return { advanced: false, complete: competition.participantIds.length < 2 };
+  }
+
+  const maxRound = Math.max(...cupFixtures.map((f) => f.round));
+  const currentStep = steps.find((s) => s.roundNumber === maxRound);
+  if (!currentStep) {
+    return { advanced: false, complete: cupFixtures.every((f) => Boolean(f.result)) };
+  }
+
+  const roundFixtures = cupFixtures.filter((f) => f.round === maxRound);
+  const currentLegs: 1 | 2 = currentStep.roundConfig.twoLegged ? 2 : 1;
+  const ties = groupKnockoutTies(roundFixtures, currentLegs);
+  if (ties.length === 0 || !ties.every((tie) => isKnockoutTieComplete(tie, currentLegs))) {
+    return { advanced: false, complete: false };
+  }
+
+  const nextStep = steps.find((s) => s.roundNumber === maxRound + 1);
+  if (!nextStep) {
+    // Final round is complete
+    return { advanced: false, complete: true };
+  }
+
+  // Avoid regenerating if next round already exists (e.g. legacy pre-generated save)
+  if (cupFixtures.some((f) => f.round === nextStep.roundNumber)) {
+    return { advanced: false, complete: false };
+  }
+
+  const winners = ties
+    .map((tie) => winnerOfKnockoutTie(tie))
+    .filter((id): id is ParticipantId => id !== undefined);
+
+  // Include odd-pool bye from current step (if any, only when maxRound === 1)
+  const oddOpeningBye =
+    maxRound === 1
+      ? (campaign.knockoutByeIdsByCompetition?.[currentStep.phaseCompetitionId] ?? [])
+      : [];
+
+  // Staggered entrants scheduled to enter at nextStep (persisted in campaign or computed from config)
+  const storedNewEntrants = campaign.knockoutByeIdsByCompetition?.[nextStep.phaseCompetitionId];
+  const computedEntrants =
+    storedNewEntrants ??
+    computeStaggeredCupEntrants(competition).entrantsByRound.get(nextStep.roundNumber) ??
+    [];
+
+  // Merge without duplicates; if nextStep.roundConfig.teams > 0 and fewer entrants exist (e.g. sample_cup 20 -> 16),
+  // cap to expected size so later bracket rounds stay power-of-two aligned.
+  const mergedSet = new Set<ParticipantId>([...computedEntrants, ...oddOpeningBye, ...winners]);
+  let nextParticipants = [...mergedSet];
+  if (nextStep.roundConfig.teams > 0 && nextParticipants.length > nextStep.roundConfig.teams) {
+    nextParticipants = nextParticipants.slice(0, nextStep.roundConfig.teams);
+  }
+
+  if (nextParticipants.length < 2) {
+    return { advanced: false, complete: true };
+  }
+
+  const nextLegs: 1 | 2 = nextStep.roundConfig.twoLegged ? 2 : 1;
+  const nextFixtures = generateDirectKnockoutRoundFixtures({
+    competitionId: nextStep.phaseCompetitionId,
+    participantIds: nextParticipants,
+    legs: nextLegs,
+    round: nextStep.roundNumber,
+    nextSerial: cupFixtures.length,
+  });
+  if (nextFixtures.length === 0) {
+    return { advanced: false, complete: true };
+  }
+
+  // Place dates inside the target phase's calendar window (never earlier than tomorrow).
+  const phaseRanges = calculatePhaseDateRanges(
+    competition.calendar,
+    campaign.universe.seasonYear,
+    campaign.seasonStartDate,
+  );
+  const phaseRange = phaseRanges.get(nextStep.phase.name);
+  const earliestAllowed = addDaysIso(campaign.currentDate, 1);
+  const notBefore =
+    phaseRange && phaseRange.start > earliestAllowed ? phaseRange.start : earliestAllowed;
+
+  scheduleNewFixtures(nextFixtures, campaign.fixtures, notBefore, phaseRange?.end);
+  campaign.fixtures.push(...nextFixtures);
+  return { advanced: true, complete: false };
+}
+
 function maybeAdvanceKnockouts(campaign: FootballCampaign): void {
   for (const competition of campaign.universe.competitions) {
     if (competition.format.kind !== "knockout") continue;
+    if (isPureKnockoutCalendarCompetition(competition)) {
+      advanceCalendarCupStep(campaign, competition);
+      continue;
+    }
+    if (competition.calendar && competition.calendar.phases.length > 0) continue;
     const result = advanceKnockoutAfterResults(knockoutAdvanceOptions(campaign, competition));
     if (result.nextFixtures.length === 0) continue;
-    scheduleNewFixtures(result.nextFixtures, campaign.fixtures, campaign.currentDate);
+    scheduleNewFixtures(
+      result.nextFixtures,
+      campaign.fixtures,
+      addDaysIso(campaign.currentDate, 1),
+    );
     campaign.fixtures.push(...result.nextFixtures);
+  }
+}
+
+function leaguePhaseState(campaign: FootballCampaign, competition: Competition) {
+  return {
+    competition,
+    fixtures: campaign.fixtures,
+    standingsByCompetitionId: campaign.standingsByCompetitionId,
+    ...(campaign.knockoutByeIdsByCompetition === undefined
+      ? {}
+      : { knockoutByeIdsByCompetition: campaign.knockoutByeIdsByCompetition }),
+  };
+}
+
+/**
+ * Multi-phase leagues: once the current phase (or knockout round) is fully played,
+ * generate and date the next one from the real qualifiers / winners.
+ */
+function maybeAdvanceLeaguePhases(campaign: FootballCampaign): void {
+  for (const competition of campaign.universe.competitions) {
+    if (!isPhasedLeagueCompetition(competition)) continue;
+    const plan = planLeaguePhaseAdvance(leaguePhaseState(campaign, competition));
+    if (plan.kind !== "generate") continue;
+
+    scheduleGeneratedLeagueFixtures({
+      competition,
+      phase: plan.phase,
+      fixtures: plan.fixtures,
+      existing: campaign.fixtures,
+      currentDate: campaign.currentDate,
+      seasonStartDate: campaign.seasonStartDate,
+      seasonYear: campaign.universe.seasonYear,
+    });
+    campaign.fixtures.push(...plan.fixtures);
+    for (const [id, rows] of Object.entries(plan.standings)) {
+      if (campaign.standingsByCompetitionId[id] === undefined) {
+        campaign.standingsByCompetitionId[id] = rows;
+      }
+    }
+    if (plan.byeIds.length > 0) {
+      const phaseId = plan.fixtures[0]!.competitionId;
+      campaign.knockoutByeIdsByCompetition = {
+        ...(campaign.knockoutByeIdsByCompetition ?? {}),
+        [phaseId]: plan.byeIds,
+      };
+    }
+    if (competition.format.kind === "roundRobin") {
+      const rounds = new Set(campaign.rounds);
+      for (const fixture of plan.fixtures) rounds.add(fixture.round);
+      campaign.rounds = [...rounds].sort((a, b) => a - b);
+      campaign.totalRounds = campaign.rounds.length;
+    }
   }
 }
 
@@ -339,9 +586,30 @@ function allCompetitionsComplete(campaign: FootballCampaign): boolean {
   const unfinished = campaign.fixtures.some((fixture) => !fixture.result);
   if (unfinished) return false;
 
-  // Cups may still need a further round that has not been generated yet.
   for (const competition of campaign.universe.competitions) {
+    if (isPhasedLeagueCompetition(competition)) {
+      const plan = planLeaguePhaseAdvance(leaguePhaseState(campaign, competition));
+      if (plan.kind !== "complete") return false;
+      continue;
+    }
     if (competition.format.kind !== "knockout") continue;
+    if (isPureKnockoutCalendarCompetition(competition)) {
+      const steps = flattenCupKnockoutSteps(competition);
+      const cupFixtures = campaign.fixtures.filter((f) =>
+        isFixtureOfCompetition(f.competitionId, competition.id),
+      );
+      if (competition.participantIds.length >= 2 && cupFixtures.length === 0) return false;
+      const maxRound = cupFixtures.length > 0 ? Math.max(...cupFixtures.map((f) => f.round)) : 0;
+      if (maxRound < steps.length) return false;
+      continue;
+    }
+    if (competition.calendar && competition.calendar.phases.length > 0) {
+      const cupFixtures = campaign.fixtures.filter((f) =>
+        isFixtureOfCompetition(f.competitionId, competition.id),
+      );
+      if (competition.participantIds.length >= 2 && cupFixtures.length === 0) return false;
+      continue;
+    }
     const result = advanceKnockoutAfterResults(knockoutAdvanceOptions(campaign, competition));
     if (result.nextFixtures.length > 0) return false;
     if (!result.complete && competition.participantIds.length >= 2) {
@@ -360,15 +628,25 @@ export function finishFootballSeason(campaign: FootballCampaign): FootballCampai
   const pack = createFootballSportPack();
   for (const competition of campaign.universe.competitions) {
     if (competition.format.kind !== "roundRobin") continue;
-    const rows = campaign.standingsByCompetitionId[competition.id];
+    const tableKey = primaryPhaseStandingsIdFor(competition, campaign.standingsByCompetitionId);
+    const rows =
+      campaign.standingsByCompetitionId[tableKey] ??
+      campaign.standingsByCompetitionId[competition.id];
     if (!rows) continue;
     const sorted = sortStandings({
       standings: rows,
       tieBreakers: pack.competitionRules.tieBreakers,
       points: pack.competitionRules.points,
-      fixtures: campaign.fixtures.filter((f) => f.competitionId === competition.id),
+      fixtures: campaign.fixtures.filter((f) =>
+        tableKey === competition.id
+          ? isFixtureOfCompetition(f.competitionId, competition.id)
+          : f.competitionId === tableKey,
+      ),
     });
-    campaign.standingsByCompetitionId[competition.id] = sorted;
+    campaign.standingsByCompetitionId[tableKey] = sorted;
+    if (tableKey !== competition.id) {
+      campaign.standingsByCompetitionId[competition.id] = sorted.map((row) => ({ ...row }));
+    }
 
     // Reputation only from the primary league table.
     if (competition.id !== primaryLeague(campaign.universe).id) continue;
@@ -414,6 +692,92 @@ function emptyStandingsMap(competitions: readonly Competition[]): Record<string,
   return map;
 }
 
+/** Participant ids appearing in fixtures, keyed by fixture competition id. */
+function fixtureParticipantsByCompetitionId(
+  fixtures: readonly Pick<Fixture, "competitionId" | "participantIds">[],
+): Map<string, Set<string>> {
+  const byCompetition = new Map<string, Set<string>>();
+  for (const fixture of fixtures) {
+    const set = byCompetition.get(fixture.competitionId) ?? new Set<string>();
+    for (const id of fixture.participantIds) set.add(id);
+    byCompetition.set(fixture.competitionId, set);
+  }
+  return byCompetition;
+}
+
+/**
+ * Drops rows from phase-specific standings (`__PHASE__` ids) for clubs that have no
+ * fixture in that phase/group. Repairs saves created when every phase/group table
+ * was seeded with all of the base competition's participants.
+ */
+export function restrictPhaseStandingsToFixtures(
+  standingsByCompetitionId: Record<string, StandingRow[]>,
+  fixtures: readonly Pick<Fixture, "competitionId" | "participantIds">[],
+): Record<string, StandingRow[]> {
+  const participantsByCompetitionId = fixtureParticipantsByCompetitionId(fixtures);
+  const result: Record<string, StandingRow[]> = {};
+  for (const [id, rows] of Object.entries(standingsByCompetitionId)) {
+    const playing = participantsByCompetitionId.get(id);
+    if (id.includes("__PHASE__") && playing) {
+      result[id] = rows.filter((row) => playing.has(row.participantId));
+    } else {
+      result[id] = rows;
+    }
+  }
+  return result;
+}
+
+/** Build standings map including phase-specific competition IDs from fixtures. */
+function buildStandingsMap(
+  competitions: readonly Competition[],
+  fixtures: readonly Fixture[],
+): Record<string, StandingRow[]> {
+  const map = emptyStandingsMap(competitions);
+
+  // Extract all unique competition IDs from fixtures (including phase-specific ones)
+  const fixtureCompetitionIds = new Set<string>();
+  for (const fixture of fixtures) {
+    fixtureCompetitionIds.add(fixture.competitionId);
+  }
+
+  const participantsByCompetitionId = fixtureParticipantsByCompetitionId(fixtures);
+
+  // Create standings ONLY for phase-specific competition IDs (not legacy knockout cups)
+  for (const compId of fixtureCompetitionIds) {
+    if (map[compId] === undefined && compId.includes("__PHASE__")) {
+      // Find the base competition to get participant IDs
+      // Phase-specific IDs use format: {baseId}__PHASE__{phaseName}[__GROUP__{n}]
+      const baseCompetition = competitions.find((c) => compId.startsWith(`${c.id}__PHASE__`));
+      if (baseCompetition) {
+        // Skip pure knockout phases (no points table needed; avoids failing when bracket byes advance)
+        const phaseName = (compId.split("__PHASE__")[1] ?? "").replace(/__GROUP__\d+$/, "");
+        const phaseCfg = baseCompetition.calendar?.phases.find((p) => p.name === phaseName);
+        if (phaseCfg?.format === "knockout" || phaseCfg?.format === "single_match") {
+          continue;
+        }
+        // Only the clubs that actually play in this phase/group belong in its table
+        // (e.g. one group out of 16), kept in the base competition's order.
+        const playing = participantsByCompetitionId.get(compId) ?? new Set<string>();
+        const ordered = baseCompetition.participantIds.filter((id) => playing.has(id));
+        const extras = [...playing]
+          .filter((id) => !baseCompetition.participantIds.includes(id as ParticipantId))
+          .map((id) => id as ParticipantId);
+        map[compId] = createEmptyStandings([...ordered, ...extras]);
+      }
+    }
+  }
+
+  // Also ensure round-robin base competition IDs have standings (for primaryStandings lookup)
+  // Pure knockout cups do not maintain a points table.
+  for (const competition of competitions) {
+    if (competition.format.kind === "roundRobin" && map[competition.id] === undefined) {
+      map[competition.id] = createEmptyStandings(competition.participantIds);
+    }
+  }
+
+  return map;
+}
+
 /**
  * Creates a pausable campaign: summer window done, fixtures scheduled, round 1 ready.
  */
@@ -428,7 +792,7 @@ export function createFootballCampaignFromUniverse(
   ];
 
   const schedule = buildSeasonSchedule(universe.competitions, universe.seasonYear);
-  const standingsByCompetitionId = emptyStandingsMap(universe.competitions);
+  const standingsByCompetitionId = buildStandingsMap(universe.competitions, schedule.fixtures);
   const rounds = schedule.leagueRounds;
   const nextRound = rounds[0] ?? 1;
 
@@ -491,7 +855,7 @@ export function createFootballCampaign(options: RunSeasonOptions): FootballCampa
 
 /** Starts a campaign from a validated football Data Pack (observer or manager). */
 export function createFootballCampaignFromDataPack(
-  pack: DataPackV1,
+  pack: DataPack,
   options: {
     seed: number;
     seasonYear?: number;
@@ -653,6 +1017,7 @@ export function advanceFootballDay(campaign: FootballCampaign): FootballCampaign
   }
 
   maybeAdvanceKnockouts(campaign);
+  maybeAdvanceLeaguePhases(campaign);
 
   campaign.rngState = seasonRng.state();
   syncNextRoundFromResults(campaign);
@@ -677,24 +1042,27 @@ export function advanceFootballDays(campaign: FootballCampaign, count: number): 
 
 /**
  * Compatibility shortcut: play the next chronological match day in one step
- * (all unfinished fixtures on the earliest scheduledOn).
+ * (all unfinished fixtures on the earliest scheduledOn >= currentDate).
  */
 export function advanceFootballMatchday(campaign: FootballCampaign): FootballCampaign {
   if (campaign.phase === "ended") return campaign;
 
   const unfinishedDates = campaign.fixtures
-    .filter((fixture) => !fixture.result && fixture.scheduledOn)
+    .filter(
+      (fixture) =>
+        !fixture.result && fixture.scheduledOn && fixture.scheduledOn >= campaign.currentDate,
+    )
     .map((fixture) => fixture.scheduledOn!)
     .sort();
   const nextDate = unfinishedDates[0];
+
   if (!nextDate) {
     maybeAdvanceKnockouts(campaign);
+    maybeAdvanceLeaguePhases(campaign);
     if (allCompetitionsComplete(campaign)) return finishFootballSeason(campaign);
-    // Newly scheduled cup round — recurse once.
-    if (campaign.fixtures.some((f) => !f.result)) {
-      return advanceFootballMatchday(campaign);
-    }
-    return finishFootballSeason(campaign);
+    // No future matchdays but there are unfinished fixtures (past dates).
+    // Advance one day to process them or continue simulation.
+    return advanceFootballDay(campaign);
   }
 
   // Jump clock to that day and play it via the day path (recovery + winter).
@@ -782,15 +1150,21 @@ export function applyPromotionRelegation(
     const slots = upper.relegationSlots ?? lower.promotionSlots ?? 0;
     if (slots <= 0) continue;
 
+    const upperKey = primaryPhaseStandingsIdFor(upper, campaign.standingsByCompetitionId);
+    const lowerKey = primaryPhaseStandingsIdFor(lower, campaign.standingsByCompetitionId);
     const upperTable = sortedStandingsFor(
-      campaign.standingsByCompetitionId[upper.id] ?? createEmptyStandings(upper.participantIds),
+      campaign.standingsByCompetitionId[upperKey] ??
+        campaign.standingsByCompetitionId[upper.id] ??
+        createEmptyStandings(upper.participantIds),
       campaign.fixtures,
-      upper.id,
+      upperKey,
     );
     const lowerTable = sortedStandingsFor(
-      campaign.standingsByCompetitionId[lower.id] ?? createEmptyStandings(lower.participantIds),
+      campaign.standingsByCompetitionId[lowerKey] ??
+        campaign.standingsByCompetitionId[lower.id] ??
+        createEmptyStandings(lower.participantIds),
       campaign.fixtures,
-      lower.id,
+      lowerKey,
     );
 
     const relegated = upperTable.slice(-slots).map((row) => row.participantId);
@@ -847,7 +1221,10 @@ export function startNextFootballSeason(campaign: FootballCampaign): FootballCam
   );
 
   campaign.fixtures = schedule.fixtures;
-  campaign.standingsByCompetitionId = emptyStandingsMap(campaign.universe.competitions);
+  campaign.standingsByCompetitionId = buildStandingsMap(
+    campaign.universe.competitions,
+    schedule.fixtures,
+  );
   campaign.marketEvents = [...campaign.marketEvents, ...summerEvents];
   if (!campaign.financeLedger) campaign.financeLedger = [];
   recordMarketTransferEvents(

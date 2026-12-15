@@ -1,5 +1,13 @@
 {
   "permissions": {
-    "allow": ["Bash(git add *)", "Bash(git commit -m 'feat: add competition logos support *)"]
+    "allow": [
+      "Bash(git add *)",
+      "Bash(git commit -m 'feat: add competition logos support *)",
+      "WebSearch",
+      "Bash(npm test *)",
+      "Bash(npx vitest *)",
+      "Bash(npm run *)",
+      "Bash(node -e ' *)"
+    ]
   }
 }

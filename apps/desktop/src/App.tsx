@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { DataPackV1 } from "@stadion-engine/data";
+import type { DataPack } from "@stadion-engine/data";
 import { createFootballSaveGame, type FootballSavePayload } from "@stadion-engine/football";
 import { type SaveMeta } from "@stadion-engine/kernel";
 import { isDevBuild } from "./dev/isDevBuild";
@@ -44,7 +44,7 @@ export function App() {
   const [strategyByClubId, setStrategyByClubId] = useState<Record<string, string>>({});
   const [selectedFixtureId, setSelectedFixtureId] = useState<string | null>(null);
   const [saves, setSaves] = useState<SaveMeta[]>([]);
-  const [dataPack, setDataPack] = useState<DataPackV1 | null>(null);
+  const [dataPack, setDataPack] = useState<DataPack | null>(null);
   const [skinName, setSkinName] = useState<string | null>(null);
   const [campaignMode, setCampaignMode] = useState<LobbyCampaignMode>("manager");
   const [managedClubId, setManagedClubId] = useState<string | null>(null);
@@ -271,7 +271,7 @@ export function App() {
     });
   }
 
-  async function applyLoadedPack(pack: DataPackV1) {
+  async function applyLoadedPack(pack: DataPack) {
     setDataPack(pack);
     setTeams(pack.teams.length);
     setCampaignMode("manager");

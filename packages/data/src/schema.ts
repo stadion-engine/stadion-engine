@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /** Data Pack schema version shipped with Milestone 5. */
-export const DATA_PACK_SCHEMA_VERSION = 1 as const;
+export const DATA_PACK_SCHEMA_VERSION = 2 as const;
 
 export type DataPackSportId = "football" | "basketball" | (string & {});
 
 export const IMPLEMENTED_DATA_PACK_SPORTS = ["football", "basketball"] as const;
 
-export interface DataPackManifestV1 {
-  schemaVersion: typeof DATA_PACK_SCHEMA_VERSION;
+export interface DataPackManifest {
+  schemaVersion: 1 | 2;
   id: string;
   name: string;
   sport: DataPackSportId;
@@ -22,6 +22,8 @@ export interface DataPackManifestV1 {
     /** Optional club branding sidecar (colors / crests / kits). */
     graphics?: string;
   };
+  /** Competition schema version used in this pack. */
+  competitionSchemaVersion?: 1 | 2;
 }
 
 /** `#RRGGBB` club palette fields (all optional in overrides). */
@@ -90,14 +92,159 @@ export interface DataPackAthleteRow {
   attributes: Record<string, number>;
 }
 
-export interface DataPackCompetitionV1 {
-  id: string;
+/** Calendar type for the competition season. */
+export type CalendarType = "european" | "calendar_year" | "apertura_clausura" | "split_season";
+
+/** Competition format types covering all major football competition structures worldwide. */
+export type CompetitionFormat =
+  | "league_round_robin" // Traditional round-robin (Premier League, La Liga, Brasileirão)
+  | "league_split" // Split into championship/relegation groups (Scotland, Belgium old)
+  | "apertura_clausura" // Two tournaments per year (Mexico Liga MX, Argentina old)
+  | "league_with_playoffs" // Regular season + playoffs (MLS, J-League, Mexico Liguilla)
+  | "group_knockout" // Group stage + knockout (Libertadores, Champions League, Série D)
+  | "pure_knockout" // Pure knockout tournament (FA Cup, Copa do Brasil)
+  | "league_cup_hybrid" // Group stage + knockout, league cup style (Copa de la Liga)
+  | "state_championship" // Regional/state championships (Brazilian estaduais)
+  | "super_cup"; // Single match or two-legged final (Supercopa)
+
+/** Phase types within a competition. */
+export type CompetitionPhaseType =
+  | "regular_season" // Main league phase
+  | "championship_group" // Top teams group (Scotland, Belgium)
+  | "relegation_group" // Bottom teams group (anti-relegation)
+  | "playoff_promotion" // Promotion playoffs
+  | "playoff_relegation" // Relegation playoffs
+  | "playoff_championship" // Championship playoffs / Liguilla
+  | "group_stage" // Group stage (continental cups)
+  | "knockout" // Knockout rounds
+  | "final_four" // Semi + final at neutral venue
+  | "two_legged_final" // Final played over two legs
+  | "single_match_final"; // Final played as single match
+
+/** Format for matches within a phase. */
+export type PhaseMatchFormat = "round_robin" | "groups" | "knockout" | "single_match";
+
+/** Knockout round configuration. */
+export interface KnockoutRoundConfig {
+  /** Round identifier (e.g., "round_of_16", "quarter", "semi", "final"). */
+  round: string;
+  /** Number of teams entering this round. */
+  teams: number;
+  /** Whether matches are two-legged. */
+  twoLegged: boolean;
+  /** Away goals rule (legacy, mostly deprecated but still used in some cups). */
+  awayGoals?: boolean;
+  /** Extra time before penalties. */
+  extraTime?: boolean;
+  /** Teams qualified from previous round (optional, for seeding). */
+  qualifiedFrom?: string[];
+}
+
+/** Group stage configuration. */
+export interface GroupStageConfig {
+  /** Number of groups. */
+  groupCount: number;
+  /** Teams per group. */
+  teamsPerGroup: number;
+  /** Teams advancing from each group. */
+  advancePerGroup: number;
+  /** Best runners-up advancing (for uneven advancement). */
+  bestRunnersUp?: number;
+  /** Match format within group. */
+  format: "round_robin" | "single_round_robin";
+  /** Points for win/draw/loss in group stage. */
+  points?: { win: number; draw: number; loss: number };
+}
+
+/** Configuration for a single competition phase. */
+export interface CompetitionPhaseConfig {
+  /** Phase type identifier. */
+  type: CompetitionPhaseType;
+  /** Human-readable phase name (e.g., "Apertura", "Championship Group", "Liguilla"). */
   name: string;
-  format: "roundRobin" | "knockout";
-  legs: 1 | 2;
-  teamIds: string[];
+  /** Execution order (1 = first phase). */
+  order: number;
+  /** Match format within this phase. */
+  format: PhaseMatchFormat;
+  /** Number of matches each team plays (for round_robin). */
+  matchesPerTeam?: number;
+  /** Group stage configuration (if format === "groups"). */
+  groupStage?: GroupStageConfig;
+  /** Knockout rounds configuration (if format === "knockout"). */
+  knockoutRounds?: KnockoutRoundConfig[];
+  /** Number of teams qualifying from this phase to the next. */
+  teamsQualify: number;
+  /** Whether points carry over to next phase (Scotland: true, Belgium: false/halved). */
+  pointsCarryOver: boolean;
+  /** Points multiplier for next phase (Belgium playoffs: 0.5). */
+  pointsMultiplier?: number;
+  /** Teams participating in this phase (empty = all from previous phase). */
+  participantTeamIds?: string[];
+  /** Tie-breaker criteria for this phase. */
   tieBreakers: string[];
-  /** Division tier (1 = top). Required on roundRobin when the pack has 2+ leagues. */
+  /** Minimum teams required for this phase to run. */
+  minTeams?: number;
+}
+
+/** Promotion/relegation rule between tiers. */
+export interface PromotionRelegationRule {
+  /** Source tier ID (e.g., "serie_b"). */
+  fromTier: string;
+  /** Destination tier ID (e.g., "serie_a"). */
+  toTier: string;
+  /** Direct promotion/relegation spots. */
+  directSpots: number;
+  /** Playoff spots for promotion/relegation. */
+  playoffSpots: number;
+  /** Playoff format. */
+  playoffFormat?: "two_legged" | "single_match" | "final_four";
+  /** Which positions participate in playoffs (e.g., ["3rd", "4th", "5th", "6th"]). */
+  playoffParticipants?: string[];
+  /** Whether this is promotion (true) or relegation (false). */
+  isPromotion: boolean;
+}
+
+/** Calendar configuration for the competition. */
+export interface CalendarConfig {
+  /** Calendar type. */
+  type: CalendarType;
+  /** Season start month (1-12). */
+  startMonth: number;
+  /** Season end month (1-12). */
+  endMonth: number;
+  /** Winter break configuration (for European calendars). */
+  winterBreak?: { startMonth: number; endMonth: number };
+  /** All phases in execution order. */
+  phases: CompetitionPhaseConfig[];
+}
+
+/** Continental qualification spots. */
+export interface ContinentalQualification {
+  /** Direct group stage spots. */
+  directSpots: number;
+  /** Preliminary/qualifying round spots. */
+  preliminarySpots?: number;
+  /** Whether eliminated teams drop to secondary competition. */
+  dropToSecondary?: boolean;
+  /** Secondary competition ID (e.g., "sudamericana" for Libertadores losers). */
+  secondaryCompetitionId?: string;
+}
+
+/** Competition configuration with full format support. */
+export interface DataPackCompetition {
+  /** Unique competition identifier. */
+  id: string;
+  /** Human-readable competition name. */
+  name: string;
+  /** Extended format type. */
+  format: CompetitionFormat;
+  /** Number of legs for knockout matches (1 or 2). */
+  legs: 1 | 2;
+  /** Team IDs participating in this competition. */
+  teamIds: string[];
+  /** Tie-breaker criteria. */
+  tieBreakers: string[];
+  /** Division tier (1 = top). Required when the pack has 2+ leagues. */
   tier?: number;
   /** Clubs promoted into this competition from the lower tier (roundRobin only). */
   promotionSlots?: number;
@@ -105,14 +252,30 @@ export interface DataPackCompetitionV1 {
   relegationSlots?: number;
   /** Optional competition logo/crest asset. */
   logo?: DataPackCrestAsset;
+  /** Calendar configuration. */
+  calendar?: CalendarConfig;
+  /** Promotion/relegation rules. */
+  promotionRelegation?: PromotionRelegationRule[];
+  /** Continental qualification configuration. */
+  continentalQualification?: Record<string, ContinentalQualification>;
+  /** Whether this competition is a cup (affects scheduling, squad rules). */
+  isCup?: boolean;
+  /** Maximum squad size for this competition. */
+  maxSquadSize?: number;
+  /** Foreign player limit. */
+  foreignPlayerLimit?: number;
+  /** U21/U23 player requirements. */
+  youthPlayerRequirements?: { minCount: number; ageLimit: number };
+  /** Competition-specific rules. */
+  rules?: Record<string, unknown>;
 }
 
-export interface DataPackV1 {
-  manifest: DataPackManifestV1;
+/** Full DataPack with extended competition support. */
+export interface DataPack {
+  manifest: DataPackManifest;
   teams: DataPackTeamRow[];
   athletes: DataPackAthleteRow[];
-  competitions: DataPackCompetitionV1[];
-  /** Optional; missing file means all clubs use procedural graphics. */
+  competitions: DataPackCompetition[];
   graphics?: DataPackGraphicsEntry[];
 }
 
@@ -123,5 +286,5 @@ export interface ValidationIssue {
 }
 
 export type ValidateDataPackResult =
-  | { ok: true; pack: DataPackV1; warnings: ValidationIssue[] }
+  | { ok: true; pack: DataPack; warnings: ValidationIssue[] }
   | { ok: false; errors: ValidationIssue[]; warnings: ValidationIssue[] };

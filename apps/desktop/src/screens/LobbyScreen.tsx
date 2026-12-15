@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { useRef, useState } from "react";
 import type { RefObject } from "react";
-import type { DataPackV1 } from "@stadion-engine/data";
+import type { DataPack } from "@stadion-engine/data";
+import { bytesToDataUrl, isImageAssetPath, loadDataPackFromFileMap, type ValidateDataPackResult } from "@stadion-engine/data";
 import type { SaveMeta } from "@stadion-engine/kernel";
 import { ClubNameCell } from "../components/ClubNameCell";
 import { isDevBuild } from "../dev/isDevBuild";
@@ -19,7 +21,7 @@ export interface LobbyScreenProps {
   step: LobbyStepId;
   seed: number;
   teams: number;
-  dataPack: DataPackV1 | null;
+  dataPack: DataPack | null;
   skinName: string | null;
   busy: boolean;
   error: string | null;
@@ -98,6 +100,57 @@ export function LobbyScreen({
   const dateLocale = dateLocaleTag(locale);
   const canStartClub =
     !busy && campaignMode === "manager" && Boolean(managedClubId && clubOptions.length > 0);
+
+  // Validation modal state
+  const [validationModal, setValidationModal] = useState<{
+    open: boolean;
+    result: ValidateDataPackResult | null;
+    loading: boolean;
+    sourcePack: DataPack | null;
+  }>({ open: false, result: null, loading: false, sourcePack: null });
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Validate files selected by user
+  async function handleValidateFiles(files: FileList | null) {
+    if (!files?.length) return;
+    setValidationModal({ open: true, result: null, loading: true, sourcePack: null });
+    try {
+      const map = new Map<string, string>();
+      for (const file of files) {
+        const relative = (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;
+        if (isImageAssetPath(file.name) || isImageAssetPath(relative)) {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          map.set(relative, bytesToDataUrl(bytes, file.type || "application/octet-stream"));
+        } else {
+          map.set(relative, await file.text());
+        }
+      }
+      const result = loadDataPackFromFileMap(map);
+      // Properly narrow the type - result.pack only exists if ok is true
+      const sourcePack = result.ok ? result.pack : null;
+      setValidationModal({ open: true, result, loading: false, sourcePack });
+    } catch (err) {
+      setValidationModal({ open: true, result: { ok: false, errors: [{ path: "files", code: "read_error", message: String(err) }], warnings: [] }, loading: false, sourcePack: null });
+    }
+  }
+
+  // Trigger file picker for validation
+  function handleOpenValidationPicker() {
+    fileInputRef.current?.click();
+  }
+
+  // Download validation report
+  function handleDownloadReport() {
+    if (!validationModal.result) return;
+    const blob = new Blob([JSON.stringify(validationModal.result, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `validacao-${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   return (
     <div className="app app-lobby">
@@ -291,7 +344,30 @@ export function LobbyScreen({
                 >
                   {isTauriRuntime() ? t("desktop.loadDataPack") : t("desktop.loadDataPackFiles")}
                 </button>
+                <button
+                  className="btn btn-outline"
+                  type="button"
+                  disabled={busy}
+                  onClick={handleOpenValidationPicker}
+                >
+                  {t("desktop.validateDataPack")}
+                </button>
               </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                multiple
+                webkitdirectory
+                // @ts-expect-error - directory is a non-standard attribute for directory picker
+                directory
+                accept=".json,.csv,.svg,.png,.jpg,.jpeg,.webp"
+                onChange={(event) => {
+                  const files = event.target.files;
+                  event.target.value = "";
+                  handleValidateFiles(files);
+                }}
+                className="visually-hidden"
+              />
             </div>
           ) : null}
 
@@ -400,6 +476,108 @@ export function LobbyScreen({
 
           {error ? <p className="status error">{error}</p> : null}
           {status ? <p className="status status-ok">{status}</p> : null}
+
+          {/* Validation Modal */}
+          {validationModal.open && (
+            <div className="modal-overlay" onClick={() => setValidationModal({ open: false, result: null, loading: false, sourcePack: null })}>
+              <div className={`modal validation-modal ${validationModal.result?.ok ? 'valid' : 'invalid'}`} onClick={(e) => e.stopPropagation()}>
+                <header className="modal-header">
+                  <h2>{validationModal.loading ? (
+                    <>⏳ {t("desktop.validatingDataPack")}</>
+                  ) : validationModal.result?.ok ? (
+                    <>✅ {t("desktop.datapackValid")}</>
+                  ) : (
+                    <>❌ {t("desktop.datapackInvalid")}</>
+                  )}</h2>
+                </header>
+
+                {validationModal.loading ? (
+                  <div className="modal-body loading">
+                    <div className="spinner" />
+                    <p>{t("desktop.validatingDataPackDesc")}</p>
+                  </div>
+                ) : validationModal.result ? (
+                  <div className="modal-body">
+                    {/* Valid datapack (result.ok === true) */}
+                    {validationModal.result.ok && validationModal.result.pack && (
+                      <div>
+                        <section className="validation-section summary">
+                          <h3>📋 {t("desktop.datapackSummary")}</h3>
+                          <table className="summary-table">
+                            <tbody>
+                              <tr><td>{t("desktop.name")}</td><td>{validationModal.result.pack.manifest.name}</td></tr>
+                              <tr><td>{t("desktop.sport")}</td><td>{validationModal.result.pack.manifest.sport}</td></tr>
+                              <tr><td>{t("desktop.teams")}</td><td>{validationModal.result.pack.teams.length}</td></tr>
+                              <tr><td>{t("desktop.athletes")}</td><td>{validationModal.result.pack.athletes.length}</td></tr>
+                              <tr><td>{t("desktop.competitions")}</td><td>{validationModal.result.pack.competitions.length}</td></tr>
+                            </tbody>
+                          </table>
+                          <details>
+                            <summary>{t("desktop.viewCompetitions")} ({validationModal.result.pack.competitions.length})</summary>
+                            <table className="competitions-table">
+                              <thead>
+                                <tr>
+                                  <th>{t("desktop.name")}</th>
+                                  <th>{t("desktop.format")}</th>
+                                  <th>{t("desktop.teams")}</th>
+                                  <th>{t("desktop.type")}</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {validationModal.result.pack.competitions.map((c, i) => (
+                                  <tr key={i}>
+                                    <td>{c.name}</td>
+                                    <td><span className="badge">{c.format}</span></td>
+                                    <td>{c.teamIds.length}</td>
+                                    <td>{("isCup" in c && c.isCup) ? t("desktop.cup") : t("desktop.league")}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </details>
+                        </section>
+
+                        <footer className="modal-footer">
+                          <button className="btn btn-outline" onClick={handleDownloadReport}>
+                            💾 {t("desktop.downloadReport")}
+                          </button>
+                          <button className="btn btn-secondary" onClick={() => setValidationModal({ open: false, result: null, loading: false, sourcePack: null })}>
+                            {t("desktop.close")}
+                          </button>
+                        </footer>
+                      </div>
+                    )}
+
+                    {/* Invalid datapack (result.ok === false) */}
+                    {!validationModal.result.ok && (
+                      <div>
+                        <section className="validation-section errors">
+                          <h3>🚨 {t("desktop.errors")} ({validationModal.result.errors.length})</h3>
+                          <ul>
+                            {validationModal.result.errors.map((e, i) => (
+                              <li key={i}>
+                                <code>{e.path}</code>
+                                <span className="badge badge-error">[{e.code}]</span>
+                                <span>{e.message}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </section>
+                        <footer className="modal-footer">
+                          <button className="btn btn-outline" onClick={handleDownloadReport}>
+                            💾 {t("desktop.downloadReport")}
+                          </button>
+                          <button className="btn btn-secondary" onClick={() => setValidationModal({ open: false, result: null, loading: false, sourcePack: null })}>
+                            {t("desktop.close")}
+                          </button>
+                        </footer>
+                      </div>
+                    )}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          )}
 
           {step === "menu" ? (
             <section className="lobby-saves panel" aria-label={t("desktop.continueSaves")}>

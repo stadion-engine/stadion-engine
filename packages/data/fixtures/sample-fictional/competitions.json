@@ -1,35 +1,189 @@
 [
   {
-    "id": "sample-league",
-    "name": "Sample League",
-    "format": "roundRobin",
+    "id": "sample_serie_a",
+    "name": "Campeonato da Primeira Divisão",
+    "format": "league_round_robin",
     "legs": 2,
-    "tier": 1,
-    "relegationSlots": 1,
-    "teamIds": ["north-fc", "west-athletic"],
+    "teamIds": ["north-fc", "west-athletic", "south-united", "east-rovers", "central-city", "mountain-fc", "river-united", "coastal-fc", "highland-fc", "valley-athletic", "lake-city", "desert-fc", "forest-united", "island-fc", "plain-athletic", "hill-city", "bay-united", "dune-fc", "glacier-fc", "volcano-fc"],
     "tieBreakers": ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"],
+    "tier": 1,
+    "relegationSlots": 4,
+    "calendar": {
+      "type": "calendar_year",
+      "startMonth": 4,
+      "endMonth": 12,
+      "phases": [
+        {
+          "type": "regular_season",
+          "name": "Temporada Regular",
+          "order": 1,
+          "format": "round_robin",
+          "matchesPerTeam": 38,
+          "teamsQualify": 20,
+          "pointsCarryOver": false,
+          "tieBreakers": ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"]
+        }
+      ]
+    },
+    "continentalQualification": {
+      "libertadores": { "directSpots": 6 },
+      "sudamericana": { "directSpots": 6 }
+    },
     "logo": {
       "kind": "ref",
       "path": "logos/sample-league.svg"
     }
   },
   {
-    "id": "sample-league-2",
-    "name": "Sample League Two",
-    "format": "roundRobin",
+    "id": "sample_serie_b",
+    "name": "Campeonato da Segunda Divisão",
+    "format": "league_round_robin",
     "legs": 2,
+    "teamIds": ["north-fc-b", "west-athletic-b", "south-united-b", "east-rovers-b", "central-city-b", "mountain-fc-b", "river-united-b", "coastal-fc-b", "highland-fc-b", "valley-athletic-b", "lake-city-b", "desert-fc-b", "forest-united-b", "island-fc-b", "plain-athletic-b", "hill-city-b", "bay-united-b", "dune-fc-b", "glacier-fc-b", "volcano-fc-b"],
+    "tieBreakers": ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"],
     "tier": 2,
-    "promotionSlots": 1,
-    "teamIds": ["south-united", "east-rovers"],
-    "tieBreakers": ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"]
+    "promotionSlots": 4,
+    "relegationSlots": 4,
+    "calendar": {
+      "type": "calendar_year",
+      "startMonth": 4,
+      "endMonth": 11,
+      "phases": [
+        {
+          "type": "regular_season",
+          "name": "Temporada Regular",
+          "order": 1,
+          "format": "round_robin",
+          "matchesPerTeam": 38,
+          "teamsQualify": 20,
+          "pointsCarryOver": false,
+          "tieBreakers": ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"]
+        }
+      ]
+    },
+    "logo": {
+      "kind": "ref",
+      "path": "logos/sample-league.svg"
+    }
   },
   {
-    "id": "sample-cup",
-    "name": "Sample Cup",
-    "format": "knockout",
+    "id": "sample_serie_c",
+    "name": "Campeonato da Terceira Divisão",
+    "format": "league_round_robin",
     "legs": 1,
-    "teamIds": ["north-fc", "south-united", "east-rovers", "west-athletic"],
+    "teamIds": ["north-fc-c", "west-athletic-c", "south-united-c", "east-rovers-c", "central-city-c", "mountain-fc-c", "river-united-c", "coastal-fc-c", "highland-fc-c", "valley-athletic-c", "lake-city-c", "desert-fc-c", "forest-united-c", "island-fc-c", "plain-athletic-c", "hill-city-c", "bay-united-c", "dune-fc-c", "glacier-fc-c", "volcano-fc-c"],
     "tieBreakers": ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"],
+    "tier": 3,
+    "promotionSlots": 4,
+    "relegationSlots": 4,
+    "calendar": {
+      "type": "calendar_year",
+      "startMonth": 5,
+      "endMonth": 10,
+      "phases": [
+        {
+          "type": "regular_season",
+          "name": "Primeira Fase",
+          "order": 1,
+          "format": "round_robin",
+          "matchesPerTeam": 19,
+          "teamsQualify": 20,
+          "pointsCarryOver": true,
+          "tieBreakers": ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"]
+        },
+        {
+          "type": "playoff_promotion",
+          "name": "Quadrangular do Acesso",
+          "order": 2,
+          "format": "round_robin",
+          "matchesPerTeam": 6,
+          "teamsQualify": 4,
+          "pointsCarryOver": true,
+          "tieBreakers": ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"]
+        }
+      ]
+    },
+    "logo": {
+      "kind": "ref",
+      "path": "logos/sample-league.svg"
+    }
+  },
+  {
+    "id": "sample_serie_d",
+    "name": "Campeonato da Quarta Divisão",
+    "format": "group_knockout",
+    "legs": 2,
+    "teamIds": ["d1-fc", "d2-fc", "d3-fc", "d4-fc", "d5-fc", "d6-fc", "d7-fc", "d8-fc", "d9-fc", "d10-fc", "d11-fc", "d12-fc", "d13-fc", "d14-fc", "d15-fc", "d16-fc", "d17-fc", "d18-fc", "d19-fc", "d20-fc", "d21-fc", "d22-fc", "d23-fc", "d24-fc", "d25-fc", "d26-fc", "d27-fc", "d28-fc", "d29-fc", "d30-fc", "d31-fc", "d32-fc", "d33-fc", "d34-fc", "d35-fc", "d36-fc", "d37-fc", "d38-fc", "d39-fc", "d40-fc", "d41-fc", "d42-fc", "d43-fc", "d44-fc", "d45-fc", "d46-fc", "d47-fc", "d48-fc", "d49-fc", "d50-fc", "d51-fc", "d52-fc", "d53-fc", "d54-fc", "d55-fc", "d56-fc", "d57-fc", "d58-fc", "d59-fc", "d60-fc", "d61-fc", "d62-fc", "d63-fc", "d64-fc"],
+    "tieBreakers": ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"],
+    "tier": 4,
+    "promotionSlots": 4,
+    "calendar": {
+      "type": "calendar_year",
+      "startMonth": 5,
+      "endMonth": 9,
+      "phases": [
+        {
+          "type": "group_stage",
+          "name": "Primeira Fase - Grupos Regionais",
+          "order": 1,
+          "format": "groups",
+          "groupStage": {
+            "groupCount": 8,
+            "teamsPerGroup": 8,
+            "advancePerGroup": 4,
+            "format": "round_robin"
+          },
+          "teamsQualify": 32,
+          "pointsCarryOver": false,
+          "tieBreakers": ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"]
+        },
+        {
+          "type": "knockout",
+          "name": "Mata-Mata do Acesso",
+          "order": 2,
+          "format": "knockout",
+          "knockoutRounds": [
+            { "round": "round_of_32", "teams": 32, "twoLegged": true },
+            { "round": "round_of_16", "teams": 16, "twoLegged": true },
+            { "round": "quarter", "teams": 8, "twoLegged": true },
+            { "round": "semi", "teams": 4, "twoLegged": true },
+            { "round": "final", "teams": 2, "twoLegged": true }
+          ],
+          "teamsQualify": 4,
+          "pointsCarryOver": false,
+          "tieBreakers": ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"]
+        }
+      ]
+    },
+    "logo": {
+      "kind": "ref",
+      "path": "logos/sample-league.svg"
+    }
+  },
+  {
+    "id": "sample_cup",
+    "name": "Copa Nacional",
+    "format": "pure_knockout",
+    "legs": 2,
+    "teamIds": ["north-fc", "west-athletic", "south-united", "east-rovers", "central-city", "mountain-fc", "river-united", "coastal-fc", "highland-fc", "valley-athletic", "lake-city", "desert-fc", "forest-united", "island-fc", "plain-athletic", "hill-city", "bay-united", "dune-fc", "glacier-fc", "volcano-fc", "north-fc-b", "west-athletic-b", "south-united-b", "east-rovers-b", "central-city-b", "mountain-fc-b", "river-united-b", "coastal-fc-b", "highland-fc-b", "valley-athletic-b", "lake-city-b", "desert-fc-b", "forest-united-b", "island-fc-b", "plain-athletic-b", "hill-city-b", "bay-united-b", "dune-fc-b", "glacier-fc-b", "volcano-fc-b", "north-fc-c", "west-athletic-c", "south-united-c", "east-rovers-c", "central-city-c", "mountain-fc-c", "river-united-c", "coastal-fc-c", "highland-fc-c", "valley-athletic-c", "lake-city-c", "desert-fc-c", "forest-united-c", "island-fc-c", "plain-athletic-c", "hill-city-c", "bay-united-c", "dune-fc-c", "glacier-fc-c", "volcano-fc-c", "d1-fc", "d2-fc", "d3-fc", "d4-fc", "d5-fc", "d6-fc", "d7-fc", "d8-fc", "d9-fc", "d10-fc", "d11-fc", "d12-fc", "d13-fc", "d14-fc", "d15-fc", "d16-fc", "d17-fc", "d18-fc", "d19-fc", "d20-fc", "d21-fc", "d22-fc", "d23-fc", "d24-fc", "d25-fc", "d26-fc", "d27-fc", "d28-fc", "d29-fc", "d30-fc", "d31-fc", "d32-fc", "d33-fc", "d34-fc", "d35-fc", "d36-fc", "d37-fc", "d38-fc", "d39-fc", "d40-fc", "d41-fc", "d42-fc", "d43-fc", "d44-fc", "d45-fc", "d46-fc", "d47-fc", "d48-fc", "d49-fc", "d50-fc", "d51-fc", "d52-fc", "d53-fc", "d54-fc", "d55-fc", "d56-fc", "d57-fc", "d58-fc", "d59-fc", "d60-fc", "d61-fc", "d62-fc", "d63-fc", "d64-fc"],
+    "tieBreakers": [],
+    "isCup": true,
+    "calendar": {
+      "type": "calendar_year",
+      "startMonth": 2,
+      "endMonth": 11,
+      "phases": [
+        { "type": "knockout", "name": "Primeira Fase", "order": 1, "format": "knockout", "knockoutRounds": [{ "round": "first", "teams": 80, "twoLegged": false }], "teamsQualify": 40, "pointsCarryOver": false, "tieBreakers": [] },
+        { "type": "knockout", "name": "Segunda Fase", "order": 2, "format": "knockout", "knockoutRounds": [{ "round": "second", "teams": 40, "twoLegged": true }], "teamsQualify": 20, "pointsCarryOver": false, "tieBreakers": [] },
+        { "type": "knockout", "name": "Oitavas", "order": 3, "format": "knockout", "knockoutRounds": [{ "round": "round_of_16", "teams": 16, "twoLegged": true }], "teamsQualify": 8, "pointsCarryOver": false, "tieBreakers": [] },
+        { "type": "knockout", "name": "Quartas", "order": 4, "format": "knockout", "knockoutRounds": [{ "round": "quarter", "teams": 8, "twoLegged": true }], "teamsQualify": 4, "pointsCarryOver": false, "tieBreakers": [] },
+        { "type": "knockout", "name": "Semis", "order": 5, "format": "knockout", "knockoutRounds": [{ "round": "semi", "teams": 4, "twoLegged": true }], "teamsQualify": 2, "pointsCarryOver": false, "tieBreakers": [] },
+        { "type": "knockout", "name": "Final", "order": 6, "format": "knockout", "knockoutRounds": [{ "round": "final", "teams": 2, "twoLegged": true }], "teamsQualify": 1, "pointsCarryOver": false, "tieBreakers": [] }
+      ]
+    },
+    "continentalQualification": {
+      "libertadores": { "directSpots": 1 }
+    },
     "logo": {
       "kind": "ref",
       "path": "logos/sample-cup.svg"
