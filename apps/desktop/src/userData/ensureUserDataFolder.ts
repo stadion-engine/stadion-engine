@@ -2,6 +2,7 @@
 import { isTauriRuntime } from "../pack/loadPackFolder";
 import {
   resolveDataPacksDir,
+  resolveSavesDir,
   resolveSkinsDir,
   resolveTemplatePackDir,
   resolveUserDataRoot,
@@ -14,6 +15,7 @@ export interface UserDataFolderInfo {
   root: string;
   dataPacks: string;
   skins: string;
+  saves: string;
   templatePack: string;
   seededTemplate: boolean;
 }
@@ -108,11 +110,13 @@ export async function ensureUserDataFolder(readmeBody: string): Promise<UserData
   const root = await resolveUserDataRoot();
   const dataPacks = await resolveDataPacksDir();
   const skins = await resolveSkinsDir();
+  const saves = await resolveSavesDir();
   const templatePack = await resolveTemplatePackDir();
 
   await ensureDir(root);
   await ensureDir(dataPacks);
   await ensureDir(skins);
+  await ensureDir(saves);
   await writeReadme(root, readmeBody);
 
   const seededTemplate = await seedTemplatePack(templatePack);
@@ -121,6 +125,7 @@ export async function ensureUserDataFolder(readmeBody: string): Promise<UserData
     root,
     dataPacks,
     skins,
+    saves,
     templatePack,
     seededTemplate,
   };

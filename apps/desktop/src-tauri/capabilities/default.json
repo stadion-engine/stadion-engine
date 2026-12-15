@@ -22,6 +22,7 @@
     "fs:allow-write-text-file",
     "fs:allow-write-file",
     "fs:allow-copy-file",
+    "fs:allow-remove",
     {
       "identifier": "fs:scope",
       "allow": [{ "path": "$DOCUMENT/Stadion Engine" }, { "path": "$DOCUMENT/Stadion Engine/**" }]
