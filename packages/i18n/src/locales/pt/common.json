@@ -93,6 +93,8 @@
     "playToEnd": "Jogar até o fim",
     "save": "Salvar",
     "export": "Exportar",
+    "close": "Fechar",
+    "cancel": "Cancelar",
     "settings": {
       "title": "Configurações",
       "short": "Cfg",
@@ -178,6 +180,7 @@
     },
     "nav": {
       "home": "Início",
+      "aria": "Navegação do jogo",
       "league": "Liga",
       "club": "Clube",
       "match": "Central de jogos",
@@ -273,6 +276,9 @@
       "financeMeta": "Contexto na liga · {{points}} pts · SG {{gd}} · {{reputation}}★",
       "lineupEditor": "XI titular",
       "age": "Idade",
+      "pos": "Pos",
+      "player": "Jogador",
+      "ca": "CA",
       "ageShort": "Id",
       "currentAbility": "Habilidade atual",
       "potentialAbility": "Habilidade potencial",
@@ -425,6 +431,138 @@
     "lineupAutoWarning": "Sem XI salvo — a seleção automática será usada.",
     "lineupSave": "Salvar escalação",
     "lineupSlot": "Vaga {{position}}",
-    "lineupBench": "Elenco / banco"
+    "lineupBench": "Elenco / banco",
+    "customScreens": {
+      "buildScreen": "Construir tela",
+      "buildScreenHint": "Criar uma nova tela personalizada com widgets no menu principal",
+      "createTitle": "Construir nova tela",
+      "nameLabel": "Nome da tela",
+      "namePlaceholder": "Ex.: Central da Série A, Radar Tático…",
+      "templateLabel": "Começar com",
+      "createConfirm": "Criar tela",
+      "templates": {
+        "blank": {
+          "title": "Em branco",
+          "description": "Comece do zero e adicione apenas os widgets que quiser."
+        },
+        "leagueHub": {
+          "title": "Painel de Liga",
+          "description": "Calendário, classificação da liga e próximos jogos."
+        },
+        "clubDashboard": {
+          "title": "Painel do Clube",
+          "description": "Resumo do clube, agenda, elenco rápido e finanças."
+        }
+      },
+      "widgetCount": "{{count}} widgets",
+      "editScreen": "Editar tela",
+      "doneEditing": "Concluir",
+      "addWidget": "Adicionar widget",
+      "addFirstWidget": "Adicionar primeiro widget",
+      "duplicate": "Duplicar",
+      "copySuffix": "(cópia)",
+      "delete": "Excluir",
+      "confirmDelete": "Confirmar exclusão",
+      "emptyTitle": "Tela vazia",
+      "emptyHint": "Adicione widgets como classificação, jogos, calendário ou finanças para montar esta tela.",
+      "addWidgetTitle": "Adicionar widget",
+      "addWidgetConfirm": "Adicionar à tela",
+      "configureWidgetTitle": "Configurar widget",
+      "searchWidgets": "Buscar widgets…",
+      "widgetTitleLabel": "Título personalizado (opcional)",
+      "widgetTitlePlaceholder": "Deixe em branco para usar o título padrão",
+      "widthLabel": "Largura no grid",
+      "span": {
+        "third": "1/3",
+        "half": "1/2",
+        "twoThirds": "2/3",
+        "full": "Total",
+        "thirdShort": "1/3",
+        "halfShort": "1/2",
+        "twoThirdsShort": "2/3",
+        "fullShort": "100%"
+      },
+      "dragHint": "Arraste para reordenar",
+      "moveBack": "Mover para trás",
+      "moveForward": "Mover para frente",
+      "configure": "Configurar widget",
+      "removeWidget": "Remover widget"
+    },
+    "widgets": {
+      "fallbackNotice": "Usando padrão do save atual",
+      "openInbox": "Abrir caixa de entrada",
+      "openMarket": "Abrir mercado",
+      "categories": {
+        "competitions": "Competições",
+        "matches": "Jogos e Calendário",
+        "club": "Clube",
+        "news": "Notícias e Mercado"
+      },
+      "catalog": {
+        "leagueStandings": {
+          "title": "Classificação da Liga",
+          "description": "Tabela de pontos de uma liga ou fase de grupos."
+        },
+        "fixturesResults": {
+          "title": "Jogos e Resultados",
+          "description": "Próximos confrontos, últimos resultados ou agenda do clube."
+        },
+        "calendarStrip": {
+          "title": "Calendário",
+          "description": "Faixa de dias de jogo da temporada ou de uma competição."
+        },
+        "clubSummary": {
+          "title": "Resumo do Clube",
+          "description": "Escudo, reputação, campanha atual, tática e saldo."
+        },
+        "clubFinances": {
+          "title": "Finanças do Clube",
+          "description": "Gráfico de saldo, orçamentos e entradas/saídas do clube."
+        },
+        "squadOverview": {
+          "title": "Elenco Rápido",
+          "description": "Lista compacta dos jogadores ordenados por habilidade ou posição."
+        },
+        "inboxFeed": {
+          "title": "Caixa de Entrada",
+          "description": "Últimas notícias e avisos gerados pela campanha."
+        },
+        "marketActivity": {
+          "title": "Mercado de Transferências",
+          "description": "Movimentações recentes de compras, vendas e renovações."
+        }
+      },
+      "fields": {
+        "competition": "Competição",
+        "compactTable": "Tabela compacta (menos colunas)",
+        "fixtureMode": "Exibir",
+        "itemLimit": "Limite de itens",
+        "calendarDays": "Dias exibidos",
+        "showCompetitions": "Mostrar nomes das competições",
+        "club": "Clube",
+        "sortBy": "Ordenar por"
+      },
+      "options": {
+        "allCompetitions": "Todas as competições",
+        "autoCompetition": "Automático (competição ativa)",
+        "autoClub": "Automático (clube em foco)",
+        "managedClub": "Meu clube gerenciado",
+        "allDays": "Todos os dias",
+        "sortOverall": "Habilidade (CA)",
+        "sortPosition": "Posição",
+        "fixtureMode": {
+          "upcoming": "Próximos jogos",
+          "results": "Últimos resultados",
+          "club": "Agenda do clube em foco"
+        }
+      },
+      "empty": {
+        "standings": "Nenhuma tabela disponível para esta competição.",
+        "fixtures": "Nenhum jogo encontrado para este filtro.",
+        "squad": "Nenhum jogador disponível neste elenco.",
+        "inbox": "Nenhuma notícia na caixa de entrada ainda.",
+        "market": "Nenhuma movimentação de mercado registrada."
+      }
+    }
   }
 }

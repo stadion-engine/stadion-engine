@@ -1,0 +1,210 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import { useCallback, useEffect, useState } from "react";
+import {
+  createCustomScreen,
+  generateId,
+  loadCustomScreensFromDisk,
+  loadCustomScreensFromLocalStorage,
+  reorderItems,
+  saveCustomScreensToDisk,
+  saveCustomScreensToLocalStorage,
+} from "./storage";
+import type { AnyWidgetInstance, CustomScreenDef, ScreenTemplateId, WidgetSpan } from "./types";
+
+export interface UseCustomScreensResult {
+  screens: CustomScreenDef[];
+  addScreen: (name: string, template?: ScreenTemplateId) => CustomScreenDef;
+  renameScreen: (screenId: string, name: string) => void;
+  duplicateScreen: (screenId: string, copySuffix: string) => CustomScreenDef | null;
+  deleteScreen: (screenId: string) => void;
+  addWidget: (screenId: string, widget: AnyWidgetInstance) => void;
+  updateWidget: (
+    screenId: string,
+    widgetId: string,
+    updater: (current: AnyWidgetInstance) => AnyWidgetInstance,
+  ) => void;
+  setWidgetSpan: (screenId: string, widgetId: string, span: WidgetSpan) => void;
+  removeWidget: (screenId: string, widgetId: string) => void;
+  reorderWidgets: (screenId: string, fromIndex: number, toIndex: number) => void;
+}
+
+export function useCustomScreens(): UseCustomScreensResult {
+  const [screens, setScreens] = useState<CustomScreenDef[]>(() =>
+    loadCustomScreensFromLocalStorage(),
+  );
+
+  // Hydrate from Tauri Layouts file on startup if localStorage was empty.
+  useEffect(() => {
+    let active = true;
+    void loadCustomScreensFromDisk().then((diskScreens) => {
+      if (!active || !diskScreens || diskScreens.length === 0) return;
+      setScreens((current) => {
+        if (current.length > 0) return current;
+        saveCustomScreensToLocalStorage(diskScreens);
+        return diskScreens;
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const commit = useCallback((updater: (prev: CustomScreenDef[]) => CustomScreenDef[]) => {
+    setScreens((prev) => {
+      const next = updater(prev);
+      saveCustomScreensToLocalStorage(next);
+      void saveCustomScreensToDisk(next);
+      return next;
+    });
+  }, []);
+
+  const addScreen = useCallback(
+    (name: string, template: ScreenTemplateId = "blank"): CustomScreenDef => {
+      const created = createCustomScreen(name, template);
+      commit((prev) => [...prev, created]);
+      return created;
+    },
+    [commit],
+  );
+
+  const renameScreen = useCallback(
+    (screenId: string, name: string) => {
+      const trimmed = name.trim();
+      if (!trimmed) return;
+      const now = new Date().toISOString();
+      commit((prev) =>
+        prev.map((screen) =>
+          screen.id === screenId ? { ...screen, name: trimmed, updatedAt: now } : screen,
+        ),
+      );
+    },
+    [commit],
+  );
+
+  const duplicateScreen = useCallback(
+    (screenId: string, copySuffix: string): CustomScreenDef | null => {
+      let created: CustomScreenDef | null = null;
+      const now = new Date().toISOString();
+      commit((prev) => {
+        const source = prev.find((s) => s.id === screenId);
+        if (!source) return prev;
+        const copy: CustomScreenDef = {
+          id: generateId("screen"),
+          name: `${source.name} ${copySuffix}`.trim(),
+          widgets: source.widgets.map((widget) => ({
+            ...widget,
+            id: generateId("w"),
+            config: { ...widget.config },
+          })) as AnyWidgetInstance[],
+          createdAt: now,
+          updatedAt: now,
+        };
+        created = copy;
+        return [...prev, copy];
+      });
+      return created;
+    },
+    [commit],
+  );
+
+  const deleteScreen = useCallback(
+    (screenId: string) => {
+      commit((prev) => prev.filter((screen) => screen.id !== screenId));
+    },
+    [commit],
+  );
+
+  const addWidget = useCallback(
+    (screenId: string, widget: AnyWidgetInstance) => {
+      const now = new Date().toISOString();
+      commit((prev) =>
+        prev.map((screen) =>
+          screen.id === screenId
+            ? { ...screen, widgets: [...screen.widgets, widget], updatedAt: now }
+            : screen,
+        ),
+      );
+    },
+    [commit],
+  );
+
+  const updateWidget = useCallback(
+    (
+      screenId: string,
+      widgetId: string,
+      updater: (current: AnyWidgetInstance) => AnyWidgetInstance,
+    ) => {
+      const now = new Date().toISOString();
+      commit((prev) =>
+        prev.map((screen) =>
+          screen.id === screenId
+            ? {
+                ...screen,
+                widgets: screen.widgets.map((widget) =>
+                  widget.id === widgetId ? updater(widget) : widget,
+                ),
+                updatedAt: now,
+              }
+            : screen,
+        ),
+      );
+    },
+    [commit],
+  );
+
+  const setWidgetSpan = useCallback(
+    (screenId: string, widgetId: string, span: WidgetSpan) => {
+      updateWidget(screenId, widgetId, (widget) => ({ ...widget, span }));
+    },
+    [updateWidget],
+  );
+
+  const removeWidget = useCallback(
+    (screenId: string, widgetId: string) => {
+      const now = new Date().toISOString();
+      commit((prev) =>
+        prev.map((screen) =>
+          screen.id === screenId
+            ? {
+                ...screen,
+                widgets: screen.widgets.filter((widget) => widget.id !== widgetId),
+                updatedAt: now,
+              }
+            : screen,
+        ),
+      );
+    },
+    [commit],
+  );
+
+  const reorderWidgets = useCallback(
+    (screenId: string, fromIndex: number, toIndex: number) => {
+      const now = new Date().toISOString();
+      commit((prev) =>
+        prev.map((screen) =>
+          screen.id === screenId
+            ? {
+                ...screen,
+                widgets: reorderItems(screen.widgets, fromIndex, toIndex),
+                updatedAt: now,
+              }
+            : screen,
+        ),
+      );
+    },
+    [commit],
+  );
+
+  return {
+    screens,
+    addScreen,
+    renameScreen,
+    duplicateScreen,
+    deleteScreen,
+    addWidget,
+    updateWidget,
+    setWidgetSpan,
+    removeWidget,
+    reorderWidgets,
+  };
+}

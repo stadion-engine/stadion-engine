@@ -61,4 +61,21 @@ describe("navHistoryReducer", () => {
     state = navHistoryReducer(state, { type: "push", location: base });
     expect(state.stack).toHaveLength(1);
   });
+
+  it("tracks distinct custom screen ids in history", () => {
+    let state = createNavHistory(base);
+    state = navHistoryReducer(state, {
+      type: "push",
+      location: { ...base, screen: "custom", customScreenId: "screen_1" },
+    });
+    state = navHistoryReducer(state, {
+      type: "push",
+      location: { ...base, screen: "custom", customScreenId: "screen_2" },
+    });
+    expect(state.stack).toHaveLength(3);
+    expect(navHistoryLocation(state).customScreenId).toBe("screen_2");
+
+    state = navHistoryReducer(state, { type: "back" });
+    expect(navHistoryLocation(state).customScreenId).toBe("screen_1");
+  });
 });

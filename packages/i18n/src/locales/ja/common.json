@@ -93,6 +93,8 @@
     "playToEnd": "最後まで進める",
     "save": "保存",
     "export": "エクスポート",
+    "close": "閉じる",
+    "cancel": "キャンセル",
     "settings": {
       "title": "設定",
       "short": "設定",
@@ -178,6 +180,7 @@
     },
     "nav": {
       "home": "ホーム",
+      "aria": "ゲームナビゲーション",
       "league": "リーグ",
       "club": "クラブ",
       "match": "試合センター",
@@ -273,6 +276,9 @@
       "financeMeta": "リーグ順位 · 勝点 {{points}} · 得失差 {{gd}} · {{reputation}}★",
       "lineupEditor": "スタメン",
       "age": "年齢",
+      "pos": "Pos",
+      "player": "選手",
+      "ca": "CA",
       "ageShort": "年齢",
       "currentAbility": "現在能力",
       "potentialAbility": "潜在能力",
@@ -425,6 +431,138 @@
     "lineupAutoWarning": "カスタムスタメンが保存されていません — 自動選択が使用されます。",
     "lineupSave": "スタメンを保存",
     "lineupSlot": "スロット {{position}}",
-    "lineupBench": "選手団 / ベンチ"
+    "lineupBench": "選手団 / ベンチ",
+    "customScreens": {
+      "buildScreen": "画面を作成",
+      "buildScreenHint": "上部メニューにウィジェットで構成されたカスタム画面を追加します",
+      "createTitle": "新しい画面を作成",
+      "nameLabel": "画面名",
+      "namePlaceholder": "例: リーグハブ、戦術モニター…",
+      "templateLabel": "テンプレート",
+      "createConfirm": "画面を作成",
+      "templates": {
+        "blank": {
+          "title": "白紙",
+          "description": "ゼロから好きなウィジェットだけを追加します。"
+        },
+        "leagueHub": {
+          "title": "リーグハブ",
+          "description": "カレンダー、順位表、今後の試合をまとめた構成。"
+        },
+        "clubDashboard": {
+          "title": "クラブダッシュボード",
+          "description": "クラブ概要、日程、スカッド、財務をまとめた構成。"
+        }
+      },
+      "widgetCount": "{{count}} ウィジェット",
+      "editScreen": "画面を編集",
+      "doneEditing": "完了",
+      "addWidget": "ウィジェットを追加",
+      "addFirstWidget": "最初のウィジェットを追加",
+      "duplicate": "複製",
+      "copySuffix": "(コピー)",
+      "delete": "削除",
+      "confirmDelete": "削除を確定",
+      "emptyTitle": "空の画面",
+      "emptyHint": "順位表、試合、カレンダー、財務などのウィジェットを追加して画面を構成できます。",
+      "addWidgetTitle": "ウィジェットを追加",
+      "addWidgetConfirm": "画面に追加",
+      "configureWidgetTitle": "ウィジェット設定",
+      "searchWidgets": "ウィジェットを検索…",
+      "widgetTitleLabel": "カスタムタイトル (任意)",
+      "widgetTitlePlaceholder": "空欄の場合は既定のタイトルを使用",
+      "widthLabel": "グリッド幅",
+      "span": {
+        "third": "1/3",
+        "half": "1/2",
+        "twoThirds": "2/3",
+        "full": "全幅",
+        "thirdShort": "1/3",
+        "halfShort": "1/2",
+        "twoThirdsShort": "2/3",
+        "fullShort": "100%"
+      },
+      "dragHint": "ドラッグして並び替え",
+      "moveBack": "前へ移動",
+      "moveForward": "後ろへ移動",
+      "configure": "ウィジェットを設定",
+      "removeWidget": "ウィジェットを削除"
+    },
+    "widgets": {
+      "fallbackNotice": "現在のセーブの既定値を使用中",
+      "openInbox": "受信箱を開く",
+      "openMarket": "移籍市場を開く",
+      "categories": {
+        "competitions": "大会",
+        "matches": "試合・カレンダー",
+        "club": "クラブ",
+        "news": "ニュース・移籍"
+      },
+      "catalog": {
+        "leagueStandings": {
+          "title": "リーグ順位表",
+          "description": "リーグ戦またはグループステージの順位表。"
+        },
+        "fixturesResults": {
+          "title": "試合日程と結果",
+          "description": "今後の試合、最新結果、または注目クラブの日程。"
+        },
+        "calendarStrip": {
+          "title": "カレンダー",
+          "description": "シーズン全体または特定大会の試合日一覧。"
+        },
+        "clubSummary": {
+          "title": "クラブ概要",
+          "description": "エンブレム、評判、戦績、戦術、残高。"
+        },
+        "clubFinances": {
+          "title": "クラブ財務",
+          "description": "残高推移グラフ、予算、収支明細。"
+        },
+        "squadOverview": {
+          "title": "スカッド一覧",
+          "description": "能力順またはポジション順の簡易選手一覧。"
+        },
+        "inboxFeed": {
+          "title": "受信箱",
+          "description": "キャンペーンの最新ニュースと通知。"
+        },
+        "marketActivity": {
+          "title": "移籍市場ログ",
+          "description": "最近の移籍、契約更新、リストアップ情報。"
+        }
+      },
+      "fields": {
+        "competition": "大会",
+        "compactTable": "コンパクト表示 (列を減らす)",
+        "fixtureMode": "表示内容",
+        "itemLimit": "表示件数",
+        "calendarDays": "表示日数",
+        "showCompetitions": "大会名を表示",
+        "club": "クラブ",
+        "sortBy": "並び順"
+      },
+      "options": {
+        "allCompetitions": "すべての大会",
+        "autoCompetition": "自動 (選択中の大会)",
+        "autoClub": "自動 (注目クラブ)",
+        "managedClub": "指揮中のクラブ",
+        "allDays": "すべての日",
+        "sortOverall": "能力 (CA)",
+        "sortPosition": "ポジション",
+        "fixtureMode": {
+          "upcoming": "今後の試合",
+          "results": "最新の結果",
+          "club": "注目クラブの日程"
+        }
+      },
+      "empty": {
+        "standings": "この大会の順位表はまだありません。",
+        "fixtures": "条件に一致する試合がありません。",
+        "squad": "表示できる選手がいません。",
+        "inbox": "ニュースはまだありません。",
+        "market": "移籍市場の動きはまだありません。"
+      }
+    }
   }
 }

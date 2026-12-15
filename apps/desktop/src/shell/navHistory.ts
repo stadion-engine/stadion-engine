@@ -4,6 +4,7 @@ import type { ClubSubId, GameScreenId, LeagueSubId } from "../state/types";
 /** Snapshot of in-game UI location for back/forward navigation. */
 export interface NavLocation {
   screen: GameScreenId;
+  customScreenId?: string | null;
   focusedClubId: string | null;
   competitionId: string | null;
   leagueSub: LeagueSubId;
@@ -24,6 +25,7 @@ export type NavHistoryAction =
 export function navLocationsEqual(a: NavLocation, b: NavLocation): boolean {
   return (
     a.screen === b.screen &&
+    (a.customScreenId ?? null) === (b.customScreenId ?? null) &&
     a.focusedClubId === b.focusedClubId &&
     a.competitionId === b.competitionId &&
     a.leagueSub === b.leagueSub &&

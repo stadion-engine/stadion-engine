@@ -8,15 +8,20 @@ import {
   resolveMatchDayFixture,
   type MatchDayFlowState,
 } from "../components/MatchDayModal";
+import { CreateScreenModal } from "../customScreens/CreateScreenModal";
+import type { ScreenTemplateId } from "../customScreens/types";
+import { useCustomScreens } from "../customScreens/useCustomScreens";
 import { useLocale } from "../i18n/LocaleProvider";
 import { deriveInbox } from "../news/deriveInbox";
 import { ClubScreen } from "../screens/ClubScreen";
+import { CustomScreenScreen } from "../screens/CustomScreenScreen";
 import { HomeScreen } from "../screens/HomeScreen";
 import { InboxScreen } from "../screens/InboxScreen";
 import { LeagueScreen } from "../screens/LeagueScreen";
 import { MarketScreen } from "../screens/MarketScreen";
 import { MatchCenterScreen } from "../screens/MatchCenterScreen";
-import type { ClubSubId, GameScreenId, LeagueSubId } from "../state/types";
+import type { BuiltinGameScreenId, ClubSubId, GameScreenId, LeagueSubId } from "../state/types";
+import type { WidgetRenderContext } from "../widgets/registry";
 import type { LineupSlotView, SeasonView } from "../worker/messages";
 import { ControlBar } from "./ControlBar";
 import {
@@ -25,8 +30,8 @@ import {
   navHistoryReducer,
   type NavLocation,
 } from "./navHistory";
-import { Sidebar } from "./Sidebar";
 import { TitleBar } from "./TitleBar";
+import { TopNav } from "./TopNav";
 
 export interface GameShellProps {
   season: SeasonView;
@@ -65,7 +70,7 @@ export interface GameShellProps {
   onSellAthlete: (athleteId: string) => void;
 }
 
-const NAV_BY_COMMAND: Partial<Record<CommandId, GameScreenId>> = {
+const NAV_BY_COMMAND: Partial<Record<CommandId, BuiltinGameScreenId>> = {
   "nav.home": "home",
   "nav.league": "league",
   "nav.club": "club",
@@ -112,7 +117,11 @@ export function GameShell({
   onSellAthlete,
 }: GameShellProps) {
   const { t, locale } = useLocale();
+  const customScreens = useCustomScreens();
   const [gameScreen, setGameScreen] = useState<GameScreenId>("home");
+  const [activeCustomScreenId, setActiveCustomScreenId] = useState<string | null>(null);
+  const [newlyCreatedScreenId, setNewlyCreatedScreenId] = useState<string | null>(null);
+  const [createScreenOpen, setCreateScreenOpen] = useState(false);
   const [leagueSub, setLeagueSub] = useState<LeagueSubId>("table");
   const [clubSub, setClubSub] = useState<ClubSubId>("squad");
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -122,6 +131,7 @@ export function GameShell({
   const [nav, dispatchNav] = useReducer(navHistoryReducer, undefined, () =>
     createNavHistory({
       screen: "home",
+      customScreenId: null,
       focusedClubId,
       competitionId: null,
       leagueSub: "table",
@@ -198,17 +208,19 @@ export function GameShell({
   const currentLocation = useCallback((): NavLocation => {
     return {
       screen: gameScreen,
+      customScreenId: activeCustomScreenId,
       focusedClubId,
       competitionId: activeCompetitionId,
       leagueSub,
       clubSub,
     };
-  }, [activeCompetitionId, clubSub, focusedClubId, gameScreen, leagueSub]);
+  }, [activeCompetitionId, activeCustomScreenId, clubSub, focusedClubId, gameScreen, leagueSub]);
 
   const applyLocation = useCallback(
     (location: NavLocation) => {
       restoringRef.current = true;
       setGameScreen(location.screen);
+      setActiveCustomScreenId(location.customScreenId ?? null);
       setLeagueSub(location.leagueSub);
       setClubSub(location.clubSub);
       setSelectedCompetitionId(location.competitionId);
@@ -228,6 +240,9 @@ export function GameShell({
       const next = { ...currentLocation(), ...overrides };
       dispatchNav({ type: mode, location: next });
       if (overrides.screen !== undefined) setGameScreen(overrides.screen);
+      if (overrides.customScreenId !== undefined) {
+        setActiveCustomScreenId(overrides.customScreenId ?? null);
+      }
       if (overrides.leagueSub !== undefined) setLeagueSub(overrides.leagueSub);
       if (overrides.clubSub !== undefined) setClubSub(overrides.clubSub);
       if (overrides.competitionId !== undefined) setSelectedCompetitionId(overrides.competitionId);
@@ -285,10 +300,53 @@ export function GameShell({
   );
 
   const setScreen = useCallback(
-    (screen: GameScreenId) => {
-      navigateTo({ screen }, "push");
+    (screen: BuiltinGameScreenId) => {
+      navigateTo({ screen, customScreenId: null }, "push");
     },
     [navigateTo],
+  );
+
+  const openCustomScreen = useCallback(
+    (screenId: string) => {
+      navigateTo({ screen: "custom", customScreenId: screenId }, "push");
+    },
+    [navigateTo],
+  );
+
+  const handleCreateCustomScreen = useCallback(
+    (name: string, template: ScreenTemplateId) => {
+      const created = customScreens.addScreen(name, template);
+      setNewlyCreatedScreenId(created.id);
+      openCustomScreen(created.id);
+    },
+    [customScreens, openCustomScreen],
+  );
+
+  const activeCustomScreen = useMemo(
+    () =>
+      activeCustomScreenId
+        ? (customScreens.screens.find((s) => s.id === activeCustomScreenId) ?? null)
+        : null,
+    [activeCustomScreenId, customScreens.screens],
+  );
+
+  // If the active custom screen was deleted (e.g. via back history), return to home.
+  useEffect(() => {
+    if (gameScreen === "custom" && !activeCustomScreen) {
+      navigateTo({ screen: "home", customScreenId: null }, "replace");
+    }
+  }, [activeCustomScreen, gameScreen, navigateTo]);
+
+  const widgetRenderCtx = useMemo<WidgetRenderContext>(
+    () => ({
+      season,
+      focusedClub,
+      activeCompetitionId,
+      inbox,
+      onOpenClub: openClub,
+      onNavigateBuiltin: setScreen,
+    }),
+    [activeCompetitionId, focusedClub, inbox, openClub, season, setScreen],
   );
 
   const openMatchDayPrep = useCallback(() => {
@@ -384,7 +442,7 @@ export function GameShell({
         setPaletteOpen(true);
         return;
       }
-      if (paletteOpen || matchDayFlow) return;
+      if (paletteOpen || matchDayFlow || createScreenOpen) return;
       if (isTypingTarget(event.target)) return;
 
       if (!meta && !event.altKey && event.key === "ArrowLeft") {
@@ -405,11 +463,10 @@ export function GameShell({
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [goBack, goForward, matchDayFlow, paletteOpen, runCommand]);
+  }, [createScreenOpen, goBack, goForward, matchDayFlow, paletteOpen, runCommand]);
 
   return (
     <div className="app app-shell">
-      <Sidebar active={gameScreen} onNavigate={setScreen} inboxCount={inbox.length} />
       <div className="shell-main">
         <TitleBar
           season={season}
@@ -428,7 +485,20 @@ export function GameShell({
           onLobby={onLobby}
         />
 
-        <div className="shell-content panel" key={`${gameScreen}-${focusedClubId ?? "none"}`}>
+        <TopNav
+          activeScreen={gameScreen}
+          activeCustomScreenId={activeCustomScreenId}
+          inboxCount={inbox.length}
+          customScreens={customScreens.screens}
+          onNavigateBuiltin={setScreen}
+          onNavigateCustom={openCustomScreen}
+          onCreateScreen={() => setCreateScreenOpen(true)}
+        />
+
+        <div
+          className="shell-content panel"
+          key={`${gameScreen}-${activeCustomScreenId ?? "builtin"}-${focusedClubId ?? "none"}`}
+        >
           {gameScreen === "home" ? (
             <HomeScreen
               season={season}
@@ -503,6 +573,39 @@ export function GameShell({
           ) : null}
 
           {gameScreen === "inbox" ? <InboxScreen season={season} /> : null}
+
+          {gameScreen === "custom" && activeCustomScreen ? (
+            <CustomScreenScreen
+              screen={activeCustomScreen}
+              ctx={widgetRenderCtx}
+              initialEditing={newlyCreatedScreenId === activeCustomScreen.id}
+              onRename={(name) => customScreens.renameScreen(activeCustomScreen.id, name)}
+              onDuplicate={() => {
+                const copy = customScreens.duplicateScreen(
+                  activeCustomScreen.id,
+                  t("desktop.customScreens.copySuffix"),
+                );
+                if (copy) openCustomScreen(copy.id);
+              }}
+              onDelete={() => {
+                customScreens.deleteScreen(activeCustomScreen.id);
+                navigateTo({ screen: "home", customScreenId: null }, "replace");
+              }}
+              onAddWidget={(widget) => customScreens.addWidget(activeCustomScreen.id, widget)}
+              onUpdateWidget={(widgetId, updated) =>
+                customScreens.updateWidget(activeCustomScreen.id, widgetId, () => updated)
+              }
+              onSetWidgetSpan={(widgetId, span) =>
+                customScreens.setWidgetSpan(activeCustomScreen.id, widgetId, span)
+              }
+              onRemoveWidget={(widgetId) =>
+                customScreens.removeWidget(activeCustomScreen.id, widgetId)
+              }
+              onReorderWidgets={(fromIndex, toIndex) =>
+                customScreens.reorderWidgets(activeCustomScreen.id, fromIndex, toIndex)
+              }
+            />
+          ) : null}
         </div>
 
         <ControlBar
@@ -533,7 +636,20 @@ export function GameShell({
         />
       ) : null}
 
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onRun={runCommand} />
+      <CreateScreenModal
+        open={createScreenOpen}
+        onClose={() => setCreateScreenOpen(false)}
+        onCreate={handleCreateCustomScreen}
+      />
+
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        onRun={runCommand}
+        customScreens={customScreens.screens}
+        onOpenCustomScreen={openCustomScreen}
+        onCreateScreen={() => setCreateScreenOpen(true)}
+      />
     </div>
   );
 }
