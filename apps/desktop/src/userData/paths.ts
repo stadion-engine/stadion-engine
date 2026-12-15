@@ -3,6 +3,8 @@
 export const USER_DATA_FOLDER_NAME = "Stadion Engine";
 export const DATA_PACKS_DIR_NAME = "Data Packs";
 export const SKINS_DIR_NAME = "Skins";
+export const LAYOUTS_DIR_NAME = "Layouts";
+export const SAVES_DIR_NAME = "Saves";
 export const TEMPLATE_PACK_ID = "sample-fictional";
 
 /** Relative paths inside the bundled template (public/datapack-template). */
@@ -33,6 +35,16 @@ export async function resolveDataPacksDir(): Promise<string> {
 export async function resolveSkinsDir(): Promise<string> {
   const { join } = await import("@tauri-apps/api/path");
   return join(await resolveUserDataRoot(), SKINS_DIR_NAME);
+}
+
+export async function resolveLayoutsDir(): Promise<string> {
+  const { join } = await import("@tauri-apps/api/path");
+  return join(await resolveUserDataRoot(), LAYOUTS_DIR_NAME);
+}
+
+export async function resolveSavesDir(): Promise<string> {
+  const { join } = await import("@tauri-apps/api/path");
+  return join(await resolveUserDataRoot(), SAVES_DIR_NAME);
 }
 
 export async function resolveTemplatePackDir(): Promise<string> {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 export type WidgetState = "normal" | "loading" | "empty" | "error";
 
@@ -13,6 +13,7 @@ interface WidgetProps {
   actions?: ReactNode;
   children?: ReactNode;
   className?: string;
+  style?: CSSProperties;
 }
 
 /** Autocontained panel shell — screens compose widgets; widgets do not import screens. */
@@ -26,10 +27,11 @@ export function Widget({
   actions,
   children,
   className,
+  style,
 }: WidgetProps) {
   const classes = ["widget", className].filter(Boolean).join(" ");
   return (
-    <section className={classes} data-widget-id={id} aria-label={title}>
+    <section className={classes} style={style} data-widget-id={id} aria-label={title}>
       <div className="widget-head">
         <h3 className="widget-title">{title}</h3>
         {actions}

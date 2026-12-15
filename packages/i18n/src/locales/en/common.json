@@ -93,6 +93,8 @@
     "playToEnd": "Play to end",
     "save": "Save",
     "export": "Export",
+    "close": "Close",
+    "cancel": "Cancel",
     "settings": {
       "title": "Settings",
       "short": "Cfg",
@@ -178,6 +180,7 @@
     },
     "nav": {
       "home": "Home",
+      "aria": "Game navigation",
       "league": "League",
       "club": "Club",
       "match": "Match Centre",
@@ -216,6 +219,8 @@
       "competition": "Competition",
       "prevCompetition": "Previous competition",
       "nextCompetition": "Next competition",
+      "prevGroup": "Previous group",
+      "nextGroup": "Next group",
       "kindLeague": "League",
       "kindCup": "Cup",
       "tierLabel": "Division {{tier}}",
@@ -273,6 +278,9 @@
       "financeMeta": "League position context · {{points}} pts · GD {{gd}} · {{reputation}}★",
       "lineupEditor": "Starting XI",
       "age": "Age",
+      "pos": "Pos",
+      "player": "Player",
+      "ca": "CA",
       "ageShort": "Age",
       "currentAbility": "Current ability",
       "potentialAbility": "Potential ability",
@@ -425,6 +433,157 @@
     "lineupAutoWarning": "No custom XI saved — auto selection will be used.",
     "lineupSave": "Save lineup",
     "lineupSlot": "Slot {{position}}",
-    "lineupBench": "Squad / bench"
+    "lineupBench": "Squad / bench",
+    "customScreens": {
+      "buildScreen": "Build screen",
+      "buildScreenHint": "Create a new custom widget screen in the top menu",
+      "createTitle": "Build new screen",
+      "nameLabel": "Screen name",
+      "namePlaceholder": "e.g. League Hub, Tactical Radar…",
+      "templateLabel": "Start with",
+      "createConfirm": "Create screen",
+      "templates": {
+        "blank": {
+          "title": "Blank",
+          "description": "Start from scratch and add only the widgets you want."
+        },
+        "leagueHub": {
+          "title": "League Hub",
+          "description": "League standings (2/3) and fixtures & results (1/3)."
+        },
+        "clubDashboard": {
+          "title": "My Club",
+          "description": "Summary, finances, fixtures, quick squad, market, and inbox (1/2 each)."
+        }
+      },
+      "defaults": {
+        "myClub": "My Club",
+        "myLeague": "My League",
+        "cups": "Cups"
+      },
+      "widgetCount": "{{count}} widgets",
+      "editScreen": "Edit screen",
+      "doneEditing": "Done",
+      "addWidget": "Add widget",
+      "addFirstWidget": "Add first widget",
+      "duplicate": "Duplicate",
+      "copySuffix": "(copy)",
+      "delete": "Delete",
+      "confirmDelete": "Confirm delete",
+      "emptyTitle": "Empty screen",
+      "emptyHint": "Add widgets like standings, fixtures, calendar, or finances to build this screen.",
+      "addWidgetTitle": "Add widget",
+      "addWidgetConfirm": "Add to screen",
+      "configureWidgetTitle": "Configure widget",
+      "searchWidgets": "Search widgets…",
+      "widgetTitleLabel": "Custom title (optional)",
+      "widgetTitlePlaceholder": "Leave blank to use default title",
+      "widthLabel": "Grid width",
+      "heightLabel": "Height",
+      "height": {
+        "auto": "Auto",
+        "sm": "S",
+        "md": "M",
+        "lg": "L"
+      },
+      "resizeHeightHint": "Drag to resize height (double-click to reset to auto)",
+      "span": {
+        "third": "1/3",
+        "half": "1/2",
+        "twoThirds": "2/3",
+        "full": "Full",
+        "thirdShort": "1/3",
+        "halfShort": "1/2",
+        "twoThirdsShort": "2/3",
+        "fullShort": "100%"
+      },
+      "dragHint": "Drag to reorder",
+      "moveBack": "Move earlier",
+      "moveForward": "Move later",
+      "configure": "Configure widget",
+      "removeWidget": "Remove widget"
+    },
+    "widgets": {
+      "fallbackNotice": "Using current save default",
+      "openInbox": "Open inbox",
+      "openMarket": "Open market",
+      "categories": {
+        "competitions": "Competitions",
+        "matches": "Matches & Calendar",
+        "club": "Club",
+        "news": "News & Market"
+      },
+      "catalog": {
+        "leagueStandings": {
+          "title": "League Standings",
+          "description": "Points table for a league or group stage."
+        },
+        "fixturesResults": {
+          "title": "Fixtures & Results",
+          "description": "Upcoming matches, latest results, or focused club schedule."
+        },
+        "calendarStrip": {
+          "title": "Calendar",
+          "description": "Matchday strip for the full season or a single competition."
+        },
+        "clubSummary": {
+          "title": "Club Summary",
+          "description": "Crest, reputation, current form, tactic preset, and balance."
+        },
+        "clubFinances": {
+          "title": "Club Finances",
+          "description": "Balance chart, budgets, and cash ledger for a club."
+        },
+        "squadOverview": {
+          "title": "Squad Overview",
+          "description": "Compact player list sorted by ability or position."
+        },
+        "inboxFeed": {
+          "title": "Inbox",
+          "description": "Latest news and campaign updates."
+        },
+        "marketActivity": {
+          "title": "Transfer Market",
+          "description": "Recent transfers, renewals, and listed players."
+        }
+      },
+      "fields": {
+        "competition": "Competition",
+        "group": "Group",
+        "compactTable": "Compact table (fewer columns)",
+        "twoColumnGroups": "Show groups in 2 columns (2/3 and full width)",
+        "showAllGroups": "Show all groups by default",
+        "fixtureMode": "Show",
+        "itemLimit": "Item limit",
+        "calendarDays": "Visible days",
+        "showCompetitions": "Show competition names",
+        "club": "Club",
+        "sortBy": "Sort by"
+      },
+      "options": {
+        "allCompetitions": "All competitions",
+        "allCups": "All cups",
+        "clubLeague": "My club's league",
+        "autoCompetition": "Auto (active competition)",
+        "groupAuto": "Widget selector (switch groups)",
+        "autoClub": "Auto (focused club)",
+        "managedClub": "My managed club",
+        "allDays": "All days",
+        "sortOverall": "Ability (CA)",
+        "sortPosition": "Position",
+        "fixtureMode": {
+          "upcoming": "Upcoming fixtures",
+          "results": "Latest results",
+          "club": "Focused club schedule"
+        }
+      },
+      "empty": {
+        "standings": "No standings table available for this competition.",
+        "fixtures": "No fixtures match this filter.",
+        "squad": "No players available in this squad.",
+        "inbox": "No inbox news yet.",
+        "market": "No market activity recorded yet."
+      }
+    }
   }
 }

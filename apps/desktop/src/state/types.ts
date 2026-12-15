@@ -9,22 +9,24 @@ export type AppScreenId = "splash" | "lobby" | "game";
 export type LobbyStepId = "menu" | "club-select" | "custom-pack" | "advanced" | "dev";
 
 /**
- * Stable in-game navigation ids (manager-ready).
+ * Stable built-in in-game navigation ids (manager-ready).
  * Future manager screens can extend this union without renaming.
  */
-export type GameScreenId = "home" | "league" | "club" | "match" | "market" | "inbox";
+export type BuiltinGameScreenId = "inbox" | "league" | "club" | "match" | "market";
+
+/** In-game screen id, including user-built custom widget screens. */
+export type GameScreenId = BuiltinGameScreenId | "custom";
 
 export type LeagueSubId = "table" | "matches";
 export type ClubSubId = "squad" | "tactics" | "finances";
 
 /** Nav ids only — labels come from i18n (`desktop.nav.*`). */
-export const GAME_NAV_IDS: readonly GameScreenId[] = [
-  "home",
+export const GAME_NAV_IDS: readonly BuiltinGameScreenId[] = [
+  "inbox",
   "league",
   "club",
   "match",
   "market",
-  "inbox",
 ] as const;
 
 export function formatMoney(value: number, locale = "en"): string {

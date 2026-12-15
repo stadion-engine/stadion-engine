@@ -308,14 +308,15 @@ export function FixtureGrid({
                     showScores && fixture.homeScore !== null
                       ? `${fixture.homeScore}–${fixture.awayScore}`
                       : null;
-                  const showDivisions = Boolean(divisionByClubId);
+                  const showDivisions =
+                    Boolean(divisionByClubId) &&
+                    (!competitionKindById || kindFor(fixture.competitionId) === "knockout");
                   const homeDivision = divisionBadge(fixture.homeId);
                   const awayDivision = divisionBadge(fixture.awayId);
                   const rowClass = [
                     "fixture-grid-row",
                     showRowDate ? "has-date" : "",
                     showCompetition ? "has-competition" : "",
-                    showDivisions ? "has-divisions" : "",
                     selected ? "is-selected" : "",
                   ]
                     .filter(Boolean)
@@ -330,15 +331,15 @@ export function FixtureGrid({
                           {fixture.competitionName}
                         </span>
                       ) : null}
-                      {showDivisions ? (
-                        <span
-                          className={`fixture-division fixture-division--home${homeDivision ? "" : " is-empty"}`}
-                          title={divisionTitle(fixture.homeId)}
-                        >
-                          {homeDivision ?? ""}
-                        </span>
-                      ) : null}
                       <span className="fixture-home">
+                        {showDivisions && homeDivision ? (
+                          <span
+                            className="fixture-division fixture-division--home"
+                            title={divisionTitle(fixture.homeId)}
+                          >
+                            {homeDivision}
+                          </span>
+                        ) : null}
                         <ClubNameCell
                           name={fixture.homeName}
                           crest={crestFor(clubs, fixture.homeId)}
@@ -358,15 +359,15 @@ export function FixtureGrid({
                           clubId={fixture.awayId}
                           onOpenClub={onOpenClub}
                         />
+                        {showDivisions && awayDivision ? (
+                          <span
+                            className="fixture-division fixture-division--away"
+                            title={divisionTitle(fixture.awayId)}
+                          >
+                            {awayDivision}
+                          </span>
+                        ) : null}
                       </span>
-                      {showDivisions ? (
-                        <span
-                          className={`fixture-division fixture-division--away${awayDivision ? "" : " is-empty"}`}
-                          title={divisionTitle(fixture.awayId)}
-                        >
-                          {awayDivision ?? ""}
-                        </span>
-                      ) : null}
                     </>
                   );
 

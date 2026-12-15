@@ -8,7 +8,7 @@ import { randomCampaignSeed } from "./dev/randomCampaignSeed";
 import { useLocale } from "./i18n/LocaleProvider";
 import { clubOptionsFromDataPack, clubOptionsFromGenerated } from "./lobby/clubOptions";
 import { isTauriRuntime, packFromFileList, pickDataPackFolder } from "./pack/loadPackFolder";
-import { LocalSaveGameRepository } from "./save/localRepository";
+import { createDefaultSaveRepository, type AsyncSaveGameRepository } from "./save/saveRepository";
 import { decodeStadionSave, encodeStadionSave, stadionDownloadName } from "./save/stadionFile";
 import { LobbyScreen, type LobbyCampaignMode } from "./screens/LobbyScreen";
 import { SplashScreen, SPLASH_MIN_MS } from "./screens/SplashScreen";
@@ -27,7 +27,7 @@ import SeasonWorker from "./worker/seasonWorker?worker";
 export function App() {
   const { t, ready: localeReady } = useLocale();
   const workerRef = useRef<Worker | null>(null);
-  const saveRepoRef = useRef(new LocalSaveGameRepository());
+  const saveRepoRef = useRef<AsyncSaveGameRepository>(createDefaultSaveRepository());
   const pendingEnterGame = useRef(false);
   const pendingMarketStatus = useRef<string | null>(null);
   const [screen, setScreen] = useState<AppScreenId>("splash");
@@ -54,8 +54,12 @@ export function App() {
   const packInputRef = useRef<HTMLInputElement | null>(null);
   const skinInputRef = useRef<HTMLInputElement | null>(null);
 
-  function refreshSaves() {
-    setSaves(saveRepoRef.current.list());
+  async function refreshSaves() {
+    try {
+      setSaves(await saveRepoRef.current.list());
+    } catch {
+      setSaves([]);
+    }
   }
 
   async function refreshUserDataPacks() {
@@ -169,7 +173,7 @@ export function App() {
       setError(event.message || "Worker failed");
     };
 
-    refreshSaves();
+    void refreshSaves();
     const restored = restorePersistedSkin();
     if (restored) setSkinName(restored.manifest.name);
     void applyDisplayMode(readStoredDisplayMode());
@@ -436,12 +440,12 @@ export function App() {
     });
   }
 
-  function handleSave() {
+  async function handleSave() {
     const game = currentSaveGame();
     if (!game) return;
     try {
-      saveRepoRef.current.save(game);
-      refreshSaves();
+      await saveRepoRef.current.save(game);
+      await refreshSaves();
       setStatus(t("desktop.status.saved", { label: game.meta.label ?? game.meta.id }));
       setError(null);
     } catch (err) {
@@ -473,8 +477,8 @@ export function App() {
     try {
       const buffer = new Uint8Array(await file.arrayBuffer());
       const game = await decodeStadionSave(buffer);
-      saveRepoRef.current.save(game);
-      refreshSaves();
+      await saveRepoRef.current.save(game);
+      await refreshSaves();
       pendingEnterGame.current = true;
       setBusy(true);
       setError(null);
@@ -490,28 +494,36 @@ export function App() {
     }
   }
 
-  function handleLoad(id: string) {
+  async function handleLoad(id: string) {
     if (!workerRef.current || busy) return;
-    const game = saveRepoRef.current.load<FootballSavePayload>(id);
-    if (!game) {
-      setError(t("desktop.status.saveNotFound"));
-      return;
+    try {
+      const game = await saveRepoRef.current.load<FootballSavePayload>(id);
+      if (!game) {
+        setError(t("desktop.status.saveNotFound"));
+        return;
+      }
+      pendingEnterGame.current = true;
+      setBusy(true);
+      setError(null);
+      setStatus(t("desktop.status.loaded", { label: game.meta.label ?? game.meta.id }));
+      workerRef.current.postMessage({
+        type: "load",
+        seed: game.meta.seed,
+        teams: game.payload.universe.participants.length,
+        payload: game.payload,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     }
-    pendingEnterGame.current = true;
-    setBusy(true);
-    setError(null);
-    setStatus(t("desktop.status.loaded", { label: game.meta.label ?? game.meta.id }));
-    workerRef.current.postMessage({
-      type: "load",
-      seed: game.meta.seed,
-      teams: game.payload.universe.participants.length,
-      payload: game.payload,
-    });
   }
 
-  function handleDelete(id: string) {
-    saveRepoRef.current.delete(id);
-    refreshSaves();
+  async function handleDelete(id: string) {
+    try {
+      await saveRepoRef.current.delete(id);
+      await refreshSaves();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
   }
 
   function returnToLobby() {
@@ -526,7 +538,7 @@ export function App() {
     setCampaignMode("manager");
     if (!isDevBuild) setSeed(randomCampaignSeed());
     pendingEnterGame.current = false;
-    refreshSaves();
+    void refreshSaves();
     void refreshUserDataPacks();
   }
 
@@ -591,8 +603,8 @@ export function App() {
         onClearDataPack={clearDataPack}
         onPickSkin={() => void handlePickSkin()}
         onClearSkin={clearSkin}
-        onLoad={handleLoad}
-        onDelete={handleDelete}
+        onLoad={(id) => void handleLoad(id)}
+        onDelete={(id) => void handleDelete(id)}
         onPackFiles={(files) => void handlePackFiles(files)}
         onSkinFiles={(files) => void handleSkinFiles(files)}
         onImportFile={(file) => void handleImportFile(file)}
@@ -626,7 +638,7 @@ export function App() {
       onSelectFixture={setSelectedFixtureId}
       onContinue={advanceDay}
       onStartNextSeason={startNextSeason}
-      onSave={handleSave}
+      onSave={() => void handleSave()}
       onExport={() => void handleExport()}
       onLobby={returnToLobby}
       onSetClubTactics={setClubTactics}

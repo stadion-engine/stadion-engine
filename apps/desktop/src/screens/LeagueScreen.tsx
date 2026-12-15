@@ -601,7 +601,19 @@ export function LeagueScreen({
                         ) : null}
                       </div>
                       <div className="table-wrap">
-                        <table className="table">
+                        <table className="table standings-table">
+                          <colgroup>
+                            <col className="col-pos" />
+                            <col className="col-club" />
+                            <col className="col-stat" />
+                            <col className="col-stat" />
+                            <col className="col-stat" />
+                            <col className="col-stat" />
+                            <col className="col-stat" />
+                            <col className="col-stat" />
+                            <col className="col-stat" />
+                            <col className="col-pts" />
+                          </colgroup>
                           <thead>
                             <tr>
                               <th>#</th>
@@ -654,7 +666,19 @@ export function LeagueScreen({
             ) : (
               // Regular league: single table (existing behavior)
               <div className="table-wrap">
-                <table className="table">
+                <table className="table standings-table">
+                  <colgroup>
+                    <col className="col-pos" />
+                    <col className="col-club" />
+                    <col className="col-stat" />
+                    <col className="col-stat" />
+                    <col className="col-stat" />
+                    <col className="col-stat" />
+                    <col className="col-stat" />
+                    <col className="col-stat" />
+                    <col className="col-stat" />
+                    <col className="col-pts" />
+                  </colgroup>
                   <thead>
                     <tr>
                       <th>#</th>

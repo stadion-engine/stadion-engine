@@ -46,6 +46,11 @@ export function TitleBar({
 
   return (
     <header className="title-bar" aria-label="Season context">
+      <div className="title-bar-brand">
+        <img className="title-bar-mark" src="/brand-mark.png" alt="" width={28} height={28} />
+        <span className="title-bar-brand-text">Stadion</span>
+      </div>
+
       <div className="title-bar-nav" role="group" aria-label={t("desktop.controlBar.navAria")}>
         <button
           type="button"
