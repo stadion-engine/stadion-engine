@@ -3,6 +3,8 @@ import { resolveLayoutsDir } from "../userData/paths";
 import {
   ALL_COMPETITIONS_ID,
   AUTO_TARGET_ID,
+  WIDGET_HEIGHT_MAX,
+  WIDGET_HEIGHT_MIN,
   WIDGET_SPANS,
   type AnyWidgetInstance,
   type CustomScreenDef,
@@ -35,6 +37,11 @@ function isValidSpan(value: unknown): value is WidgetSpan {
   return typeof value === "number" && (WIDGET_SPANS as readonly number[]).includes(value);
 }
 
+export function clampWidgetHeight(value: unknown): number | undefined {
+  if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
+  return Math.max(WIDGET_HEIGHT_MIN, Math.min(WIDGET_HEIGHT_MAX, Math.round(value)));
+}
+
 export function generateId(prefix: string): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return `${prefix}_${crypto.randomUUID().slice(0, 8)}`;
@@ -60,8 +67,17 @@ export function defaultWidgetSpan(type: WidgetTypeId): WidgetSpan {
 
 export function defaultWidgetConfig<T extends WidgetTypeId>(type: T): WidgetConfigMap[T] {
   const defaults: WidgetConfigMap = {
-    "league-standings": { competitionId: AUTO_TARGET_ID, compact: false },
-    "fixtures-results": { competitionId: ALL_COMPETITIONS_ID, mode: "upcoming", limit: 10 },
+    "league-standings": {
+      competitionId: AUTO_TARGET_ID,
+      compact: false,
+      groupFilter: AUTO_TARGET_ID,
+    },
+    "fixtures-results": {
+      competitionId: ALL_COMPETITIONS_ID,
+      mode: "upcoming",
+      limit: 10,
+      groupFilter: AUTO_TARGET_ID,
+    },
     "calendar-strip": { competitionId: ALL_COMPETITIONS_ID, maxDays: 14, showCompetitions: true },
     "club-summary": { clubId: AUTO_TARGET_ID },
     "club-finances": { clubId: AUTO_TARGET_ID },
@@ -77,17 +93,20 @@ export function createWidgetInstance<T extends WidgetTypeId>(
   overrides?: {
     title?: string;
     span?: WidgetSpan;
+    height?: number;
     config?: Partial<WidgetConfigMap[T]>;
   },
 ): AnyWidgetInstance {
   const baseConfig = defaultWidgetConfig(type);
   const mergedConfig = { ...baseConfig, ...(overrides?.config ?? {}) } as WidgetConfigMap[T];
   const trimmedTitle = overrides?.title?.trim();
+  const height = clampWidgetHeight(overrides?.height);
   return {
     id: generateId("w"),
     type,
     ...(trimmedTitle ? { title: trimmedTitle } : {}),
     span: overrides?.span ?? defaultWidgetSpan(type),
+    ...(height !== undefined ? { height } : {}),
     config: mergedConfig,
   } as AnyWidgetInstance;
 }
@@ -140,6 +159,7 @@ function sanitizeWidget(raw: unknown): AnyWidgetInstance | null {
 
   const type = raw.type as WidgetTypeId;
   const span: WidgetSpan = isValidSpan(raw.span) ? raw.span : defaultWidgetSpan(type);
+  const height = clampWidgetHeight(raw.height);
   const title = typeof raw.title === "string" && raw.title.trim() ? raw.title.trim() : undefined;
   const rawConfig = isRecord(raw.config) ? raw.config : {};
   const defaults = defaultWidgetConfig(type);
@@ -150,6 +170,7 @@ function sanitizeWidget(raw: unknown): AnyWidgetInstance | null {
     type,
     ...(title ? { title } : {}),
     span,
+    ...(height !== undefined ? { height } : {}),
     config,
   } as AnyWidgetInstance;
 }

@@ -33,6 +33,7 @@ export function AddWidgetModal({ open, season, onClose, onAdd }: AddWidgetModalP
   const [selectedType, setSelectedType] = useState<WidgetTypeId>("league-standings");
   const [title, setTitle] = useState("");
   const [span, setSpan] = useState<WidgetSpan>(() => defaultWidgetSpan("league-standings"));
+  const [height, setHeight] = useState<number | undefined>(undefined);
   const [config, setConfig] = useState<WidgetConfigMap[WidgetTypeId]>(() =>
     defaultWidgetConfig("league-standings"),
   );
@@ -43,6 +44,7 @@ export function AddWidgetModal({ open, season, onClose, onAdd }: AddWidgetModalP
     setSelectedType("league-standings");
     setTitle("");
     setSpan(defaultWidgetSpan("league-standings"));
+    setHeight(undefined);
     setConfig(defaultWidgetConfig("league-standings"));
   }, [open]);
 
@@ -74,6 +76,7 @@ export function AddWidgetModal({ open, season, onClose, onAdd }: AddWidgetModalP
     setSelectedType(type);
     setTitle("");
     setSpan(defaultWidgetSpan(type));
+    setHeight(undefined);
     setConfig(defaultWidgetConfig(type));
   }
 
@@ -81,6 +84,7 @@ export function AddWidgetModal({ open, season, onClose, onAdd }: AddWidgetModalP
     const widget = createWidgetInstance(selectedType, {
       title: title.trim() || undefined,
       span,
+      ...(height !== undefined ? { height } : {}),
       config: config as Partial<WidgetConfigMap[typeof selectedType]>,
     });
     onAdd(widget);
@@ -166,6 +170,8 @@ export function AddWidgetModal({ open, season, onClose, onAdd }: AddWidgetModalP
               onTitleChange={setTitle}
               span={span}
               onSpanChange={setSpan}
+              height={height}
+              onHeightChange={setHeight}
               config={config}
               onConfigChange={setConfig}
               season={season}

@@ -598,6 +598,9 @@ export function GameShell({
               onSetWidgetSpan={(widgetId, span) =>
                 customScreens.setWidgetSpan(activeCustomScreen.id, widgetId, span)
               }
+              onSetWidgetHeight={(widgetId, height) =>
+                customScreens.setWidgetHeight(activeCustomScreen.id, widgetId, height)
+              }
               onRemoveWidget={(widgetId) =>
                 customScreens.removeWidget(activeCustomScreen.id, widgetId)
               }

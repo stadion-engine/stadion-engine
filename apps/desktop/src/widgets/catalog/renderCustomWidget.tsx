@@ -18,12 +18,21 @@ interface CustomWidgetCardProps {
   ctx: WidgetRenderContext;
   actions?: ReactNode;
   className?: string;
+  /** Optional live height preview while dragging the resize handle. */
+  heightOverride?: number;
 }
 
-export function CustomWidgetCard({ instance, ctx, actions, className }: CustomWidgetCardProps) {
+export function CustomWidgetCard({
+  instance,
+  ctx,
+  actions,
+  className,
+  heightOverride,
+}: CustomWidgetCardProps) {
   const { t } = useLocale();
   const entry = getWidgetCatalogEntry(instance.type);
   const title = instance.title?.trim() || t(entry.titleKey);
+  const effectiveHeight = heightOverride ?? instance.height;
 
   let body: ReactNode;
   switch (instance.type) {
@@ -53,8 +62,18 @@ export function CustomWidgetCard({ instance, ctx, actions, className }: CustomWi
       break;
   }
 
+  const classes = [className, effectiveHeight !== undefined ? "widget--fixed-height" : undefined]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <Widget id={instance.id} title={title} actions={actions} className={className}>
+    <Widget
+      id={instance.id}
+      title={title}
+      actions={actions}
+      className={classes || undefined}
+      style={effectiveHeight !== undefined ? { height: `${effectiveHeight}px` } : undefined}
+    >
       {body}
     </Widget>
   );

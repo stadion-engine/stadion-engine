@@ -66,7 +66,7 @@ export function SquadOverviewWidgetBody({ config, ctx }: SquadOverviewWidgetBody
       </div>
 
       <div className="table-wrap cw-table-wrap">
-        <table className="standings-table standings-table--compact">
+        <table className="table cw-table table--compact">
           <thead>
             <tr>
               <th>{t("desktop.club.pos")}</th>

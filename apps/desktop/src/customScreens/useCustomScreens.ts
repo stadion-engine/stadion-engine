@@ -24,6 +24,7 @@ export interface UseCustomScreensResult {
     updater: (current: AnyWidgetInstance) => AnyWidgetInstance,
   ) => void;
   setWidgetSpan: (screenId: string, widgetId: string, span: WidgetSpan) => void;
+  setWidgetHeight: (screenId: string, widgetId: string, height: number | undefined) => void;
   removeWidget: (screenId: string, widgetId: string) => void;
   reorderWidgets: (screenId: string, fromIndex: number, toIndex: number) => void;
 }
@@ -159,6 +160,21 @@ export function useCustomScreens(): UseCustomScreensResult {
     [updateWidget],
   );
 
+  const setWidgetHeight = useCallback(
+    (screenId: string, widgetId: string, height: number | undefined) => {
+      updateWidget(screenId, widgetId, (widget) => {
+        const next = { ...widget };
+        if (height === undefined) {
+          delete next.height;
+        } else {
+          next.height = height;
+        }
+        return next;
+      });
+    },
+    [updateWidget],
+  );
+
   const removeWidget = useCallback(
     (screenId: string, widgetId: string) => {
       const now = new Date().toISOString();
@@ -204,6 +220,7 @@ export function useCustomScreens(): UseCustomScreensResult {
     addWidget,
     updateWidget,
     setWidgetSpan,
+    setWidgetHeight,
     removeWidget,
     reorderWidgets,
   };

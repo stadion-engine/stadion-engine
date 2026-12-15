@@ -5,6 +5,17 @@ export type WidgetSpan = 4 | 6 | 8 | 12;
 
 export const WIDGET_SPANS: readonly WidgetSpan[] = [4, 6, 8, 12] as const;
 
+export const WIDGET_HEIGHT_MIN = 160;
+export const WIDGET_HEIGHT_MAX = 1200;
+export const WIDGET_HEIGHT_STEP = 16;
+
+export const WIDGET_HEIGHT_PRESETS: readonly { id: "auto" | "sm" | "md" | "lg"; px?: number }[] = [
+  { id: "auto" },
+  { id: "sm", px: 240 },
+  { id: "md", px: 380 },
+  { id: "lg", px: 540 },
+] as const;
+
 export type WidgetTypeId =
   | "league-standings"
   | "fixtures-results"
@@ -27,6 +38,10 @@ export interface LeagueStandingsWidgetConfig {
   competitionId: string;
   /** Compact table omits extra stat columns. */
   compact: boolean;
+  /** Group selection: `"auto"` (interactive pills), `"all"` (all groups), or group number `"1"`, `"2"`, … to pin. */
+  groupFilter?: string;
+  /** @deprecated Legacy alias for `groupFilter: "all"`. */
+  showAllGroups?: boolean;
 }
 
 export interface FixturesResultsWidgetConfig {
@@ -36,6 +51,8 @@ export interface FixturesResultsWidgetConfig {
   mode: "upcoming" | "results" | "club";
   /** Maximum fixtures rendered. */
   limit: number;
+  /** Optional group number (`"1"`, `"2"`, …) to pin for group-stage competitions, or `"all"`. */
+  groupFilter?: string;
 }
 
 export interface CalendarStripWidgetConfig {
@@ -93,6 +110,8 @@ export interface WidgetInstanceDef<T extends WidgetTypeId = WidgetTypeId> {
   /** Optional user-defined title override. */
   title?: string;
   span: WidgetSpan;
+  /** Optional fixed height in pixels; when omitted, the widget fits its content automatically. */
+  height?: number;
   config: WidgetConfigMap[T];
 }
 

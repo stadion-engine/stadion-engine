@@ -6,6 +6,7 @@ import {
   ALL_COMPETITIONS_ID,
   AUTO_TARGET_ID,
   MANAGED_CLUB_TARGET_ID,
+  WIDGET_HEIGHT_PRESETS,
   WIDGET_SPANS,
   type WidgetConfigMap,
   type WidgetSpan,
@@ -18,6 +19,8 @@ interface WidgetConfigFieldsProps<T extends WidgetTypeId> {
   onTitleChange: (title: string) => void;
   span: WidgetSpan;
   onSpanChange: (span: WidgetSpan) => void;
+  height: number | undefined;
+  onHeightChange: (height: number | undefined) => void;
   config: WidgetConfigMap[T];
   onConfigChange: (config: WidgetConfigMap[T]) => void;
   season: SeasonView;
@@ -30,12 +33,21 @@ const SPAN_LABEL_KEY: Record<WidgetSpan, string> = {
   12: "desktop.customScreens.span.full",
 };
 
+const HEIGHT_LABEL_KEY: Record<"auto" | "sm" | "md" | "lg", string> = {
+  auto: "desktop.customScreens.height.auto",
+  sm: "desktop.customScreens.height.sm",
+  md: "desktop.customScreens.height.md",
+  lg: "desktop.customScreens.height.lg",
+};
+
 export function WidgetConfigFields<T extends WidgetTypeId>({
   type,
   title,
   onTitleChange,
   span,
   onSpanChange,
+  height,
+  onHeightChange,
   config,
   onConfigChange,
   season,
@@ -83,6 +95,40 @@ export function WidgetConfigFields<T extends WidgetTypeId>({
     onConfigChange({ ...config, ...partial } as WidgetConfigMap[T]);
   };
 
+  const groupNumbersFor = (competitionId: string): string[] => {
+    if (
+      !competitionId ||
+      competitionId === ALL_COMPETITIONS_ID ||
+      competitionId === AUTO_TARGET_ID
+    ) {
+      return [];
+    }
+    const prefix = `${competitionId}__PHASE__`;
+    const fromStandings = Object.keys(season.standingsByCompetitionId)
+      .filter((id) => id.startsWith(prefix) && id.includes("__GROUP__"))
+      .map((id) => id.split("__GROUP__")[1] ?? "")
+      .filter(Boolean);
+    if (fromStandings.length > 0) {
+      return [...new Set(fromStandings)].sort((a, b) => Number(a) - Number(b));
+    }
+    const comp = season.competitions.find((c) => c.id === competitionId);
+    const groupPhase = comp?.calendar?.phases.find((p) => p.format === "groups" && p.groupStage);
+    if (groupPhase?.groupStage?.groupCount) {
+      return Array.from({ length: groupPhase.groupStage.groupCount }, (_, i) => String(i + 1));
+    }
+    return [];
+  };
+
+  const standingsGroups =
+    type === "league-standings"
+      ? groupNumbersFor((config as WidgetConfigMap["league-standings"]).competitionId)
+      : [];
+
+  const fixturesGroups =
+    type === "fixtures-results"
+      ? groupNumbersFor((config as WidgetConfigMap["fixtures-results"]).competitionId)
+      : [];
+
   return (
     <div className="cs-config-fields">
       <div className="field">
@@ -113,6 +159,28 @@ export function WidgetConfigFields<T extends WidgetTypeId>({
         </div>
       </div>
 
+      <div className="field">
+        <span className="cs-field-label">
+          {t("desktop.customScreens.heightLabel")}
+          {height !== undefined ? ` (${height}px)` : ""}
+        </span>
+        <div className="cs-span-pills" role="group">
+          {WIDGET_HEIGHT_PRESETS.map((preset) => {
+            const isActive = preset.px === undefined ? height === undefined : height === preset.px;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                className={`cs-span-pill${isActive ? " active" : ""}`}
+                onClick={() => onHeightChange(preset.px)}
+              >
+                {t(HEIGHT_LABEL_KEY[preset.id])}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {type === "league-standings" ? (
         <>
           <div className="field">
@@ -121,9 +189,34 @@ export function WidgetConfigFields<T extends WidgetTypeId>({
               id="cw-cfg-comp"
               value={(config as WidgetConfigMap["league-standings"]).competitionId}
               options={competitionOptions(false)}
-              onChange={(value) => patch({ competitionId: value })}
+              onChange={(value) => patch({ competitionId: value, groupFilter: AUTO_TARGET_ID })}
             />
           </div>
+          {standingsGroups.length > 1 ? (
+            <div className="field">
+              <label htmlFor="cw-cfg-group">{t("desktop.widgets.fields.group")}</label>
+              <Select
+                id="cw-cfg-group"
+                value={
+                  (config as WidgetConfigMap["league-standings"]).groupFilter ??
+                  ((config as WidgetConfigMap["league-standings"]).showAllGroups
+                    ? ALL_COMPETITIONS_ID
+                    : AUTO_TARGET_ID)
+                }
+                options={[
+                  { value: AUTO_TARGET_ID, label: t("desktop.widgets.options.groupAuto") },
+                  { value: ALL_COMPETITIONS_ID, label: t("desktop.league.allGroups") },
+                  ...standingsGroups.map((num) => ({
+                    value: num,
+                    label: t("desktop.league.groupLabel", { group: num }),
+                  })),
+                ]}
+                onChange={(value) =>
+                  patch({ groupFilter: value, showAllGroups: value === ALL_COMPETITIONS_ID })
+                }
+              />
+            </div>
+          ) : null}
           <label className="cs-checkbox">
             <input
               type="checkbox"
@@ -143,9 +236,29 @@ export function WidgetConfigFields<T extends WidgetTypeId>({
               id="cw-cfg-comp"
               value={(config as WidgetConfigMap["fixtures-results"]).competitionId}
               options={competitionOptions(true)}
-              onChange={(value) => patch({ competitionId: value })}
+              onChange={(value) => patch({ competitionId: value, groupFilter: AUTO_TARGET_ID })}
             />
           </div>
+          {fixturesGroups.length > 1 ? (
+            <div className="field">
+              <label htmlFor="cw-cfg-group">{t("desktop.widgets.fields.group")}</label>
+              <Select
+                id="cw-cfg-group"
+                value={
+                  (config as WidgetConfigMap["fixtures-results"]).groupFilter ?? AUTO_TARGET_ID
+                }
+                options={[
+                  { value: AUTO_TARGET_ID, label: t("desktop.widgets.options.groupAuto") },
+                  { value: ALL_COMPETITIONS_ID, label: t("desktop.league.allGroups") },
+                  ...fixturesGroups.map((num) => ({
+                    value: num,
+                    label: t("desktop.league.groupLabel", { group: num }),
+                  })),
+                ]}
+                onChange={(value) => patch({ groupFilter: value })}
+              />
+            </div>
+          ) : null}
           <div className="field">
             <label htmlFor="cw-cfg-mode">{t("desktop.widgets.fields.fixtureMode")}</label>
             <Select

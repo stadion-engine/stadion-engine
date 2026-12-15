@@ -472,6 +472,14 @@
       "widgetTitleLabel": "Custom title (optional)",
       "widgetTitlePlaceholder": "Leave blank to use default title",
       "widthLabel": "Grid width",
+      "heightLabel": "Height",
+      "height": {
+        "auto": "Auto",
+        "sm": "S",
+        "md": "M",
+        "lg": "L"
+      },
+      "resizeHeightHint": "Drag to resize height (double-click to reset to auto)",
       "span": {
         "third": "1/3",
         "half": "1/2",
@@ -534,7 +542,9 @@
       },
       "fields": {
         "competition": "Competition",
+        "group": "Group",
         "compactTable": "Compact table (fewer columns)",
+        "showAllGroups": "Show all groups by default",
         "fixtureMode": "Show",
         "itemLimit": "Item limit",
         "calendarDays": "Visible days",
@@ -545,6 +555,7 @@
       "options": {
         "allCompetitions": "All competitions",
         "autoCompetition": "Auto (active competition)",
+        "groupAuto": "Widget selector (switch groups)",
         "autoClub": "Auto (focused club)",
         "managedClub": "My managed club",
         "allDays": "All days",

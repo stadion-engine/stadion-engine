@@ -17,12 +17,14 @@ export function WidgetConfigModal({ widget, season, onClose, onSave }: WidgetCon
   const { t } = useLocale();
   const [title, setTitle] = useState("");
   const [span, setSpan] = useState<WidgetSpan>(6);
+  const [height, setHeight] = useState<number | undefined>(undefined);
   const [config, setConfig] = useState<WidgetConfigMap[WidgetTypeId] | null>(null);
 
   useEffect(() => {
     if (!widget) return;
     setTitle(widget.title ?? "");
     setSpan(widget.span);
+    setHeight(widget.height);
     setConfig({ ...widget.config });
   }, [widget]);
 
@@ -54,6 +56,11 @@ export function WidgetConfigModal({ widget, season, onClose, onSave }: WidgetCon
       updated.title = trimmed;
     } else {
       delete updated.title;
+    }
+    if (height !== undefined) {
+      updated.height = height;
+    } else {
+      delete updated.height;
     }
     onSave(updated);
     onClose();
@@ -94,6 +101,8 @@ export function WidgetConfigModal({ widget, season, onClose, onSave }: WidgetCon
             onTitleChange={setTitle}
             span={span}
             onSpanChange={setSpan}
+            height={height}
+            onHeightChange={setHeight}
             config={config}
             onConfigChange={setConfig}
             season={season}

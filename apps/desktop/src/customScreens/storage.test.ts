@@ -37,6 +37,7 @@ describe("customScreens storage", () => {
       createWidgetInstance("league-standings", {
         title: "Serie A",
         span: 8,
+        height: 380,
         config: { competitionId: "serie_a", compact: true },
       }),
     );
@@ -47,6 +48,7 @@ describe("customScreens storage", () => {
     expect(parsed[0]?.name).toBe("Central");
     expect(parsed[0]?.widgets[0]?.title).toBe("Serie A");
     expect(parsed[0]?.widgets[0]?.span).toBe(8);
+    expect(parsed[0]?.widgets[0]?.height).toBe(380);
 
     // Invalid widget type and invalid span are handled gracefully
     const dirty = parseCustomScreensDocument({

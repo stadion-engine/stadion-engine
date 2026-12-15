@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AddWidgetModal } from "../customScreens/AddWidgetModal";
 import {
+  WIDGET_HEIGHT_MAX,
+  WIDGET_HEIGHT_MIN,
+  WIDGET_HEIGHT_STEP,
   WIDGET_SPANS,
   type AnyWidgetInstance,
   type CustomScreenDef,
@@ -22,6 +25,7 @@ interface CustomScreenScreenProps {
   onAddWidget: (widget: AnyWidgetInstance) => void;
   onUpdateWidget: (widgetId: string, updated: AnyWidgetInstance) => void;
   onSetWidgetSpan: (widgetId: string, span: WidgetSpan) => void;
+  onSetWidgetHeight: (widgetId: string, height: number | undefined) => void;
   onRemoveWidget: (widgetId: string) => void;
   onReorderWidgets: (fromIndex: number, toIndex: number) => void;
 }
@@ -33,6 +37,142 @@ const SPAN_SHORT_KEY: Record<WidgetSpan, string> = {
   12: "desktop.customScreens.span.fullShort",
 };
 
+const MASONRY_ROW_UNIT_PX = 4;
+const MASONRY_ROW_GAP_PX = 16;
+
+interface MasonryWidgetSlotProps {
+  className: string;
+  draggable: boolean;
+  editing: boolean;
+  hasFixedHeight: boolean;
+  resizeHint: string;
+  onResizeHeight: (height: number | undefined) => void;
+  onDragStart: (event: React.DragEvent<HTMLDivElement>) => void;
+  onDragOver: (event: React.DragEvent<HTMLDivElement>) => void;
+  onDragLeave: () => void;
+  onDrop: (event: React.DragEvent<HTMLDivElement>) => void;
+  onDragEnd: () => void;
+  renderCard: (heightOverride?: number) => ReactNode;
+}
+
+/**
+ * Measures the widget's natural height so CSS Grid (`grid-auto-flow: dense` +
+ * fine-grained `grid-auto-rows`) packs shorter siblings tightly underneath
+ * without leaving blank gaps next to taller widgets.
+ */
+function MasonryWidgetSlot({
+  className,
+  draggable,
+  editing,
+  hasFixedHeight,
+  resizeHint,
+  onResizeHeight,
+  onDragStart,
+  onDragOver,
+  onDragLeave,
+  onDrop,
+  onDragEnd,
+  renderCard,
+}: MasonryWidgetSlotProps) {
+  const measureRef = useRef<HTMLDivElement | null>(null);
+  const [rowSpan, setRowSpan] = useState<number | null>(null);
+  const [resizingHeight, setResizingHeight] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    const el = measureRef.current;
+    if (!el) return;
+
+    const update = () => {
+      const height = el.getBoundingClientRect().height;
+      if (height <= 0) return;
+      const next = Math.max(1, Math.ceil((height + MASONRY_ROW_GAP_PX) / MASONRY_ROW_UNIT_PX));
+      setRowSpan((prev) => (prev === next ? prev : next));
+    };
+
+    update();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  function startResize(event: React.PointerEvent<HTMLButtonElement>) {
+    event.preventDefault();
+    event.stopPropagation();
+    const el = measureRef.current;
+    if (!el) return;
+
+    const startY = event.clientY;
+    const widgetEl = el.querySelector<HTMLElement>(".widget");
+    const startHeight = widgetEl
+      ? widgetEl.getBoundingClientRect().height
+      : el.getBoundingClientRect().height;
+    let latestHeight = Math.max(
+      WIDGET_HEIGHT_MIN,
+      Math.min(
+        WIDGET_HEIGHT_MAX,
+        Math.round(startHeight / WIDGET_HEIGHT_STEP) * WIDGET_HEIGHT_STEP,
+      ),
+    );
+    setResizingHeight(latestHeight);
+
+    const onPointerMove = (moveEvent: PointerEvent) => {
+      const delta = moveEvent.clientY - startY;
+      const snapped = Math.round((startHeight + delta) / WIDGET_HEIGHT_STEP) * WIDGET_HEIGHT_STEP;
+      latestHeight = Math.max(WIDGET_HEIGHT_MIN, Math.min(WIDGET_HEIGHT_MAX, snapped));
+      setResizingHeight(latestHeight);
+    };
+
+    const onPointerUp = () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+      setResizingHeight(null);
+      onResizeHeight(latestHeight);
+    };
+
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
+  }
+
+  return (
+    <div
+      className={`${className}${resizingHeight !== null ? " is-resizing" : ""}`}
+      style={rowSpan !== null ? { gridRowEnd: `span ${rowSpan}` } : undefined}
+      draggable={draggable && resizingHeight === null}
+      onDragStart={onDragStart}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
+      onDragEnd={onDragEnd}
+    >
+      <div ref={measureRef} className="cs-widget-measure">
+        {renderCard(resizingHeight ?? undefined)}
+        {editing ? (
+          <button
+            type="button"
+            className={`cs-resize-handle${hasFixedHeight ? " has-fixed" : ""}`}
+            title={resizeHint}
+            aria-label={resizeHint}
+            onPointerDown={startResize}
+            onDoubleClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              onResizeHeight(undefined);
+            }}
+          >
+            <span className="cs-resize-bar" aria-hidden="true" />
+            {resizingHeight !== null ? (
+              <span className="cs-resize-badge">{resizingHeight}px</span>
+            ) : null}
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 export function CustomScreenScreen({
   screen,
   ctx,
@@ -43,6 +183,7 @@ export function CustomScreenScreen({
   onAddWidget,
   onUpdateWidget,
   onSetWidgetSpan,
+  onSetWidgetHeight,
   onRemoveWidget,
   onReorderWidgets,
 }: CustomScreenScreenProps) {
@@ -242,7 +383,7 @@ export function CustomScreenScreen({
             ) : undefined;
 
             return (
-              <div
+              <MasonryWidgetSlot
                 key={widget.id}
                 className={[
                   "cs-widget-slot",
@@ -253,6 +394,10 @@ export function CustomScreenScreen({
                   .filter(Boolean)
                   .join(" ")}
                 draggable={editing}
+                editing={editing}
+                hasFixedHeight={widget.height !== undefined}
+                resizeHint={t("desktop.customScreens.resizeHeightHint")}
+                onResizeHeight={(height) => onSetWidgetHeight(widget.id, height)}
                 onDragStart={(event) => {
                   if (!editing) return;
                   setDragIndex(index);
@@ -281,14 +426,16 @@ export function CustomScreenScreen({
                   setDragIndex(null);
                   setDragOverIndex(null);
                 }}
-              >
-                <CustomWidgetCard
-                  instance={widget}
-                  ctx={ctx}
-                  actions={editActions}
-                  className={editing ? "widget--editing" : undefined}
-                />
-              </div>
+                renderCard={(heightOverride) => (
+                  <CustomWidgetCard
+                    instance={widget}
+                    ctx={ctx}
+                    actions={editActions}
+                    heightOverride={heightOverride}
+                    className={editing ? "widget--editing" : undefined}
+                  />
+                )}
+              />
             );
           })}
         </div>

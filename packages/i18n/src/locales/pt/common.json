@@ -472,6 +472,14 @@
       "widgetTitleLabel": "Título personalizado (opcional)",
       "widgetTitlePlaceholder": "Deixe em branco para usar o título padrão",
       "widthLabel": "Largura no grid",
+      "heightLabel": "Altura",
+      "height": {
+        "auto": "Auto",
+        "sm": "P",
+        "md": "M",
+        "lg": "G"
+      },
+      "resizeHeightHint": "Arraste para ajustar a altura (duplo clique para voltar ao automático)",
       "span": {
         "third": "1/3",
         "half": "1/2",
@@ -534,7 +542,9 @@
       },
       "fields": {
         "competition": "Competição",
+        "group": "Grupo",
         "compactTable": "Tabela compacta (menos colunas)",
+        "showAllGroups": "Mostrar todos os grupos por padrão",
         "fixtureMode": "Exibir",
         "itemLimit": "Limite de itens",
         "calendarDays": "Dias exibidos",
@@ -545,6 +555,7 @@
       "options": {
         "allCompetitions": "Todas as competições",
         "autoCompetition": "Automático (competição ativa)",
+        "groupAuto": "Seletor no widget (alternar grupos)",
         "autoClub": "Automático (clube em foco)",
         "managedClub": "Meu clube gerenciado",
         "allDays": "Todos os dias",
