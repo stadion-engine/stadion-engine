@@ -1,5 +1,19 @@
 # @stadion-engine/desktop
 
+## 0.8.0
+
+### Minor Changes
+
+- [#65](https://github.com/stadion-engine/stadion-engine/pull/65) [`dac871c`](https://github.com/stadion-engine/stadion-engine/commit/dac871c772e793328137f1316838d9d327592652e38b89780a63a6687ef1fd6b) Thanks [@adrianoanschau](https://github.com/adrianoanschau)! - lobby redesign, campaign setup wizard, countries, and fixed group stages
+
+### Patch Changes
+
+- Updated dependencies [[`dac871c`](https://github.com/stadion-engine/stadion-engine/commit/dac871c772e793328137f1316838d9d327592652e38b89780a63a6687ef1fd6b)]:
+  - @stadion-engine/data@0.8.0
+  - @stadion-engine/football@0.8.0
+  - @stadion-engine/i18n@0.8.0
+  - @stadion-engine/kernel@0.8.0
+
 ## 0.7.0
 
 ### Minor Changes
