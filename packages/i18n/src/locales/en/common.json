@@ -145,9 +145,75 @@
     "worldBuilder": {
       "title": "World Builder",
       "subtitle": "Select the geographic Default World, other Data Packs, or start a 100% fictional universe.",
+      "subtitleFlow": "Start from the real world, tune each layer, then pick your club.",
       "defaultWorldBadge": "Default World (geographic)",
       "defaultWorldHint": "Official universe with real countries and geographic clubs (cities, regions, municipalities). CC BY-SA 4.0 — no club trademarks.",
       "fictionalShortcut": "100% Fictional Universe",
+      "nextLayer": "Next",
+      "prevLayer": "Back",
+      "advanced": "Advanced",
+      "layer": {
+        "empty": "No modules in this layer.",
+        "universe": {
+          "nav": "Universe",
+          "title": "Choose your universe",
+          "hint": "The default already ships the world as we know it. Data packs only replace pieces or alternate realities.",
+          "defaultTitle": "Real world (default)",
+          "fictionalTitle": "Generate fictional universe",
+          "fictionalHint": "A 100% procedural world. Select it here, then press Next to pick your club.",
+          "altAtlas": "Alternate atlas"
+        },
+        "international": {
+          "nav": "International",
+          "title": "International competitions",
+          "hint": "Keep or remove world and continental cups/rankings from the baseline. Packs from your folder are listed separately and labeled.",
+          "worldHeading": "World level",
+          "continentalHeading": "Continental",
+          "worldBuiltin": "World level (built-in)",
+          "worldCustom": "World level (your packs)",
+          "continentalBuiltin": "Continental (built-in)",
+          "continentalCustom": "Continental (your packs)"
+        },
+        "nations": {
+          "nav": "Nations",
+          "title": "Countries",
+          "hint": "Grouped by continent. Use flags to scan quickly; remove what you do not want to play.",
+          "search": "Search country…",
+          "selectAll": "Include all",
+          "clearAll": "Remove all",
+          "selectedCount": "{{count}} of {{total}} countries included",
+          "continentCount": "{{selected}}/{{total}}",
+          "includeContinent": "Include continent",
+          "excludeContinent": "Remove continent",
+          "otherContinent": "Other / no continent"
+        },
+        "regional": {
+          "nav": "Regional",
+          "title": "Regional structure",
+          "hint": "States and local leagues for included countries (e.g. RS with mesoregions). Remove what you do not want.",
+          "filterCountry": "Filter by country",
+          "allCountries": "All included countries",
+          "needCountries": "Include at least one country in the previous step.",
+          "empty": "No regions available for the selected countries."
+        },
+        "summary": {
+          "international": "{{count}} international module(s)",
+          "nations": "{{count}} country(ies)",
+          "regions": "{{count}} region(s)"
+        }
+      },
+      "packOrigin": {
+        "builtinShort": "Game",
+        "customShort": "Your pack",
+        "builtinTitle": "{{name}} — built-in Stadion Engine module",
+        "customTitle": "{{name}} — pack from your folder (license: {{license}}). Not official game content.",
+        "customHint": "From your Data Packs folder — not shipped with the game.",
+        "customSectionHint": "These modules come from your user folder. Brands, names, and data belong to the pack author — not Stadion Engine.",
+        "customCountries": "Countries from your packs",
+        "customRegions": "Regions from your packs",
+        "legend": "«Game» = official built-in content. «Your pack» = your folder (not official).",
+        "selectedCustom": "{{count}} custom pack(s) selected — not official game content"
+      },
       "addFolder": "Add pack...",
       "atlasLayer": "Geographic Atlas",
       "atlasHint": "Optional. Does not create leagues or clubs — only countries, flags, and nationalities. Recommended with the Default World; you can play without it.",

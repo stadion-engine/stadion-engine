@@ -182,6 +182,62 @@ export function collectSubtreePaths(node: WorldBuilderTreeNode): string[] {
   return paths;
 }
 
+/** Valid v0.9 entries filtered by pack type. */
+export function entriesOfType(
+  entries: readonly UserDataPackEntry[],
+  type: DataPackType,
+): UserDataPackEntry[] {
+  return entries.filter((e) => e.validManifest && e.type === type && e.scope).sort(compareEntries);
+}
+
+/** Region/local packs whose scope sits under a country code (parentScope or countryCode). */
+export function entriesUnderCountry(
+  entries: readonly UserDataPackEntry[],
+  countryCode: string,
+  types: readonly DataPackType[] = ["region", "local"],
+): UserDataPackEntry[] {
+  const typeSet = new Set(types);
+  return entries
+    .filter((e) => {
+      if (!e.validManifest || !e.type || !e.scope || !typeSet.has(e.type)) return false;
+      return e.scope.countryCode === countryCode || e.scope.parentScope === countryCode;
+    })
+    .sort(compareEntries);
+}
+
+/** Local packs under a region scope code (e.g. BRA-RIOG). */
+export function entriesUnderRegion(
+  entries: readonly UserDataPackEntry[],
+  regionScope: string,
+): UserDataPackEntry[] {
+  return entries
+    .filter((e) => {
+      if (!e.validManifest || e.type !== "local" || !e.scope) return false;
+      return e.scope.parentScope === regionScope || e.scope.regionCode === regionScope;
+    })
+    .sort(compareEntries);
+}
+
+/**
+ * Toggle inclusion of `target` and optional related paths into a selection set.
+ * When turning off, also drops `relatedWhenOff` (e.g. country → its regions).
+ */
+export function withPackToggle(
+  selected: ReadonlySet<string>,
+  targetPaths: readonly string[],
+  relatedWhenOff: readonly string[] = [],
+): Set<string> {
+  const next = new Set(selected);
+  const allOn = targetPaths.length > 0 && targetPaths.every((p) => next.has(p));
+  if (allOn) {
+    for (const p of targetPaths) next.delete(p);
+    for (const p of relatedWhenOff) next.delete(p);
+  } else {
+    for (const p of targetPaths) next.add(p);
+  }
+  return next;
+}
+
 export type SubtreeSelectionState = "none" | "partial" | "all";
 
 /** Selection state of a node relative to `selectedPaths` (for cascading checkboxes). */

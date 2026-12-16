@@ -402,6 +402,12 @@ export function App() {
     });
   }
 
+  function setSelectedWorldPackPaths(paths: readonly string[]) {
+    setResolveErrors([]);
+    setError(null);
+    setSelectedPackPaths(new Set(paths));
+  }
+
   async function resolveSelectedWorld(pathsOverride?: string[]) {
     if (!workerRef.current || busy) return;
     const paths = pathsOverride ?? [...selectedPackPaths];
@@ -905,6 +911,7 @@ export function App() {
         onCampaignModeChange={setCampaignMode}
         onManagedClubChange={setManagedClubId}
         onToggleWorldPack={toggleWorldPackSelection}
+        onSetSelectedWorldPacks={setSelectedWorldPackPaths}
         onAutoGenerateChange={setAutoGenerateMissing}
         onContinueWorldBuilder={() => void resolveSelectedWorld()}
         onPlayFictional={handlePlayFictionalFromWorldBuilder}

@@ -145,9 +145,75 @@
     "worldBuilder": {
       "title": "ワールド構築",
       "subtitle": "地理デフォルトワールド、他のData Pack、または完全架空ワールドを選択します。",
+      "subtitleFlow": "現実世界から始め、各レイヤーを整え、クラブを選びます。",
       "defaultWorldBadge": "デフォルトワールド（地理）",
       "defaultWorldHint": "実在の国と地理クラブ（都市・地域・自治体）の公式ユニバース。CC BY-SA 4.0 — クラブ商標なし。",
       "fictionalShortcut": "完全架空ワールド",
+      "nextLayer": "次へ",
+      "prevLayer": "戻る",
+      "advanced": "詳細設定",
+      "layer": {
+        "empty": "このレイヤーにモジュールがありません。",
+        "universe": {
+          "nav": "ユニバース",
+          "title": "ユニバースを選ぶ",
+          "hint": "デフォルトは既知の世界です。Data Packは部品の置換や別世界用です。",
+          "defaultTitle": "現実世界（デフォルト）",
+          "fictionalTitle": "架空ワールドを生成",
+          "fictionalHint": "完全手続き型の世界です。ここで選び、「次へ」でクラブ選択に進みます。",
+          "altAtlas": "代替アトラス"
+        },
+        "international": {
+          "nav": "国際",
+          "title": "国際大会",
+          "hint": "世界・大陸カップ／ランキングを残すか外します。ユーザーフォルダのパックは分けて表示されます。",
+          "worldHeading": "世界レベル",
+          "continentalHeading": "大陸",
+          "worldBuiltin": "世界レベル（ゲーム内蔵）",
+          "worldCustom": "世界レベル（ユーザーパック）",
+          "continentalBuiltin": "大陸（ゲーム内蔵）",
+          "continentalCustom": "大陸（ユーザーパック）"
+        },
+        "nations": {
+          "nav": "国家",
+          "title": "国",
+          "hint": "大陸ごとに分類。旗で素早く探し、不要な国を外します。",
+          "search": "国を検索…",
+          "selectAll": "すべて含める",
+          "clearAll": "すべて外す",
+          "selectedCount": "{{count}} / {{total}} か国",
+          "continentCount": "{{selected}}/{{total}}",
+          "includeContinent": "大陸を含める",
+          "excludeContinent": "大陸を外す",
+          "otherContinent": "その他／大陸なし"
+        },
+        "regional": {
+          "nav": "地域",
+          "title": "地域構造",
+          "hint": "含めた国の州・地域リーグ（例: RSのメソレジョン）。不要なものを外します。",
+          "filterCountry": "国で絞り込み",
+          "allCountries": "含めたすべての国",
+          "needCountries": "前の手順で国を1つ以上含めてください。",
+          "empty": "選択した国に地域がありません。"
+        },
+        "summary": {
+          "international": "国際モジュール {{count}}",
+          "nations": "国 {{count}}",
+          "regions": "地域 {{count}}"
+        }
+      },
+      "packOrigin": {
+        "builtinShort": "ゲーム",
+        "customShort": "ユーザー",
+        "builtinTitle": "{{name}} — Stadion Engine 内蔵モジュール",
+        "customTitle": "{{name}} — ユーザーフォルダのパック（ライセンス: {{license}}）。公式コンテンツではありません。",
+        "customHint": "Data Packs フォルダの内容 — ゲーム内蔵ではありません。",
+        "customSectionHint": "これらはユーザーフォルダのモジュールです。名称・データはパック作者の責任であり、Stadion Engine のものではありません。",
+        "customCountries": "ユーザーパックの国",
+        "customRegions": "ユーザーパックの地域",
+        "legend": "「ゲーム」= 公式内蔵。「ユーザー」= あなたのフォルダ（非公式）。",
+        "selectedCustom": "カスタムパック {{count}} 件選択中 — 公式コンテンツではありません"
+      },
       "addFolder": "パックを追加...",
       "atlasLayer": "地理アトラス",
       "atlasHint": "任意。リーグやクラブは作りません。国・国旗・国籍のカタログだけです。デフォルトワールドでは推奨ですが、なしでもプレイできます。",

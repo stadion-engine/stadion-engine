@@ -145,9 +145,75 @@
     "worldBuilder": {
       "title": "Montagem do Mundo",
       "subtitle": "Selecione o Mundo Padrão (geográfico), outros Data Packs, ou jogue um universo 100% fictício.",
+      "subtitleFlow": "Parta do mundo real, ajuste camadas e só então escolha o clube.",
       "defaultWorldBadge": "Mundo padrão (geográfico)",
       "defaultWorldHint": "Universo oficial com países reais e clubes geográficos (cidades, regiões, municípios). Licença CC BY-SA 4.0 — sem marcas de clubes.",
       "fictionalShortcut": "Universo 100% Fictício",
+      "nextLayer": "Próximo",
+      "prevLayer": "Anterior",
+      "advanced": "Avançado",
+      "layer": {
+        "empty": "Nenhum módulo nesta camada.",
+        "universe": {
+          "nav": "Universo",
+          "title": "Escolha o universo",
+          "hint": "O padrão já traz o mundo como conhecemos. Datapacks só trocam peças ou realidades alternativas.",
+          "defaultTitle": "Mundo real (padrão)",
+          "fictionalTitle": "Gerar universo fictício",
+          "fictionalHint": "Mundo 100% procedural. Selecione aqui e avance com Próximo para ir à escolha do clube.",
+          "altAtlas": "Atlas alternativo"
+        },
+        "international": {
+          "nav": "Internacional",
+          "title": "Competições internacionais",
+          "hint": "Mantenha ou remova copas e rankings mundiais e continentais do baseline. Packs da sua pasta aparecem separados e identificados.",
+          "worldHeading": "Nível mundial",
+          "continentalHeading": "Continentais",
+          "worldBuiltin": "Nível mundial (do jogo)",
+          "worldCustom": "Nível mundial (packs do usuário)",
+          "continentalBuiltin": "Continentais (do jogo)",
+          "continentalCustom": "Continentais (packs do usuário)"
+        },
+        "nations": {
+          "nav": "Nações",
+          "title": "Países do mundo",
+          "hint": "Agrupados por continente. Use as bandeiras para achar rápido; remova o que não quiser jogar.",
+          "search": "Buscar país…",
+          "selectAll": "Incluir todos",
+          "clearAll": "Remover todos",
+          "selectedCount": "{{count}} de {{total}} países incluídos",
+          "continentCount": "{{selected}}/{{total}}",
+          "includeContinent": "Incluir continente",
+          "excludeContinent": "Remover continente",
+          "otherContinent": "Outros / sem continente"
+        },
+        "regional": {
+          "nav": "Regional",
+          "title": "Estrutura regional",
+          "hint": "Estados e ligas locais dos países incluídos (ex.: RS com mesorregiões). Remova o que não quiser.",
+          "filterCountry": "Filtrar por país",
+          "allCountries": "Todos os países incluídos",
+          "needCountries": "Inclua pelo menos um país na etapa anterior.",
+          "empty": "Nenhuma região disponível para os países selecionados."
+        },
+        "summary": {
+          "international": "{{count}} módulo(s) internacional(is)",
+          "nations": "{{count}} país(es)",
+          "regions": "{{count}} região(ões)"
+        }
+      },
+      "packOrigin": {
+        "builtinShort": "Jogo",
+        "customShort": "Seu pack",
+        "builtinTitle": "{{name}} — módulo embutido do Stadion Engine",
+        "customTitle": "{{name}} — pack da sua pasta (licença: {{license}}). Não faz parte do conteúdo oficial do jogo.",
+        "customHint": "Conteúdo da sua pasta Data Packs — não é embutido no jogo.",
+        "customSectionHint": "Estes módulos vêm da pasta do usuário. Marcas, nomes e dados são responsabilidade do autor do pack — não do Stadion Engine.",
+        "customCountries": "Países de packs do usuário",
+        "customRegions": "Regiões de packs do usuário",
+        "legend": "Badge «Jogo» = conteúdo oficial embutido. Badge «Seu pack» = pasta do usuário (não é conteúdo oficial).",
+        "selectedCustom": "{{count}} pack(s) personalizado(s) selecionado(s) — não são oficiais do jogo"
+      },
       "addFolder": "Adicionar pack...",
       "atlasLayer": "Atlas Geográfico",
       "atlasHint": "Opcional. Não cria ligas nem clubes — só catálogo de países, bandeiras e nacionalidades. Recomendado com o Mundo Padrão; dá para jogar sem ele.",

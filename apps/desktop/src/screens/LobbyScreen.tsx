@@ -56,6 +56,7 @@ export interface LobbyScreenProps {
   onCampaignModeChange: (mode: LobbyCampaignMode) => void;
   onManagedClubChange: (id: string) => void;
   onToggleWorldPack: (paths: readonly string[]) => void;
+  onSetSelectedWorldPacks: (paths: readonly string[]) => void;
   onAutoGenerateChange: (enabled: boolean) => void;
   onContinueWorldBuilder: () => void;
   onPlayFictional: () => void;
@@ -109,6 +110,7 @@ export function LobbyScreen({
   onCampaignModeChange,
   onManagedClubChange,
   onToggleWorldPack,
+  onSetSelectedWorldPacks,
   onAutoGenerateChange,
   onContinueWorldBuilder,
   onPlayFictional,
@@ -210,14 +212,18 @@ export function LobbyScreen({
     URL.revokeObjectURL(url);
   }
 
+  const wizardFullscreen = step === "world-builder" || step === "club-select";
+
   return (
-    <div className="app app-lobby">
-      <div className="lobby-locale">
-        <LanguageSelect id="lobby-language" />
-      </div>
+    <div className={`app app-lobby${wizardFullscreen ? " app-lobby-fullscreen" : ""}`}>
+      {!wizardFullscreen ? (
+        <div className="lobby-locale">
+          <LanguageSelect id="lobby-language" />
+        </div>
+      ) : null}
 
       {step === "world-builder" ? (
-        <div className="lobby-wizard-shell">
+        <div className="lobby-wizard-shell lobby-wizard-shell-fullscreen">
           <WorldBuilderStep
             entries={availableWorldPacks}
             selectedPaths={selectedPackPaths}
@@ -228,6 +234,7 @@ export function LobbyScreen({
             resolveProgress={resolveProgress}
             resolveErrors={resolveErrors}
             onTogglePack={onToggleWorldPack}
+            onSetSelectedPaths={onSetSelectedWorldPacks}
             onAutoGenerateChange={onAutoGenerateChange}
             onSeedChange={onSeedChange}
             onRandomizeSeed={onRandomizeSeed}
@@ -242,11 +249,11 @@ export function LobbyScreen({
             }}
             onContinue={onContinueWorldBuilder}
           />
-          {error ? <p className="status error">{error}</p> : null}
-          {status ? <p className="status status-ok">{status}</p> : null}
+          {error ? <p className="status error wb-status-banner">{error}</p> : null}
+          {status ? <p className="status status-ok wb-status-banner">{status}</p> : null}
         </div>
       ) : step === "club-select" ? (
-        <div className="lobby-wizard-shell">
+        <div className="lobby-wizard-shell lobby-wizard-shell-fullscreen">
           <CampaignSetupWizard
             dataPack={dataPack}
             resolvedPacks={resolvedPacks}
@@ -259,8 +266,8 @@ export function LobbyScreen({
             onBack={onBackFromClubSelect}
             onConfirmStart={onConfirmClubStart}
           />
-          {error ? <p className="status error">{error}</p> : null}
-          {status ? <p className="status status-ok">{status}</p> : null}
+          {error ? <p className="status error wb-status-banner">{error}</p> : null}
+          {status ? <p className="status status-ok wb-status-banner">{status}</p> : null}
         </div>
       ) : (
         <div className="lobby-split" aria-label="Lobby">
