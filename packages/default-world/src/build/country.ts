@@ -36,7 +36,7 @@ export function countryRegionLinks(countryCode: string): DataPackSlotLink[] {
       targetScope: scope,
       slots: 1,
       mode: "qualification",
-      source: { kind: "champion", competitionId: `${scope.toLowerCase()}_a1` },
+      source: { kind: "champion", competitionId: `${scope.toLowerCase()}_a` },
       initialResolution: "exports",
     });
   }

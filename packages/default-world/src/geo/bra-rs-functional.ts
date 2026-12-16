@@ -27,6 +27,14 @@ export interface RsFunctionalRegionDef {
 export const BRA_RS_REGION_CODE = "RIOG";
 export const BRA_RS_REGION_SCOPE = `BRA-${BRA_RS_REGION_CODE}`;
 
+/** Canon: Gauchão A/B/C — 3 divisions × 12 city clubs. */
+export const BRA_RS_STATE_DIVISIONS = 3;
+export const BRA_RS_STATE_CLUBS_PER_DIV = 12;
+/** Canon: each mesorregião / RF liga has 10 city clubs. */
+export const BRA_RS_MESO_CLUBS = 10;
+/** Access/relegation between Gauchão A↔B↔C. */
+export const BRA_RS_RELEGATION_SLOTS = 2;
+
 function slugifyCity(value: string): string {
   return value
     .normalize("NFD")

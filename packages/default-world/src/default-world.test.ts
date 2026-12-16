@@ -68,26 +68,35 @@ describe("default-world builders", () => {
     expect(local.teams.every((t) => t.name.length > 0)).toBe(true);
   });
 
-  it("builds Rio Grande do Sul with 9 functional planning regions and city clubs by population", () => {
+  it("builds Rio Grande do Sul canon: Gauchão 3×12 + Copa + 9 mesos (liga 10) with links", () => {
     const regions = listRegionScopesForCountry("BRA");
     expect(regions).toContain("BRA-RIOG");
 
     const rs = buildRegionPack("BRA-RIOG", 7);
     expect(validateDataPack(rs).ok).toBe(true);
     expect(rs.manifest.shortName).toBe("RS");
-    expect(rs.competitions.some((c) => c.shortName === "Gauchão A")).toBe(true);
-    expect(rs.competitions.some((c) => c.shortName === "Gauchão B")).toBe(true);
-    expect(rs.competitions.some((c) => c.name === "Copa do Rio Grande do Sul")).toBe(true);
+
+    const gauchaoA = rs.competitions.find((c) => c.shortName === "Gauchão A");
+    const gauchaoB = rs.competitions.find((c) => c.shortName === "Gauchão B");
+    const gauchaoC = rs.competitions.find((c) => c.shortName === "Gauchão C");
+    const copa = rs.competitions.find((c) => c.name === "Copa do Rio Grande do Sul");
+    expect(gauchaoA?.teamIds).toHaveLength(12);
+    expect(gauchaoB?.teamIds).toHaveLength(12);
+    expect(gauchaoC?.teamIds).toHaveLength(12);
+    expect(copa?.teamIds).toHaveLength(36);
     expect(rs.competitions.some((c) => /FGF/i.test(c.name) || /FGF/i.test(c.shortName ?? ""))).toBe(
       false,
     );
-    // RF leagues/cups live on the RS pack so they appear when browsing the state
-    expect(rs.competitions.filter((c) => c.name.startsWith("Liga "))).toHaveLength(9);
+
+    const mesos = rs.competitions.filter((c) => c.name.startsWith("Liga "));
+    expect(mesos).toHaveLength(9);
+    expect(mesos.every((c) => c.teamIds.length === 10)).toBe(true);
+    // Mesos are leagues only — no per-meso cups in the canon
     expect(
       rs.competitions.filter(
         (c) => c.name.startsWith("Copa ") && c.name !== "Copa do Rio Grande do Sul",
       ),
-    ).toHaveLength(9);
+    ).toHaveLength(0);
     expect(rs.territories?.map((t) => t.id)).toEqual([
       "BRA-RIOG-RF1",
       "BRA-RIOG-RF2",
@@ -99,20 +108,23 @@ describe("default-world builders", () => {
       "BRA-RIOG-RF8",
       "BRA-RIOG-RF9",
     ]);
-    // Official names only — no abbreviated shortNames
+    expect(rs.manifest.links).toHaveLength(9);
+    expect(rs.manifest.links?.every((l) => l.competitionId === "bra-riog_c")).toBe(true);
+
     expect(rs.teams.every((t) => t.shortName === t.name)).toBe(true);
     expect(rs.teams.some((t) => t.name === "Porto Alegre")).toBe(true);
     expect(rs.teams.some((t) => t.name === "Caxias do Sul")).toBe(true);
     expect(rs.teams.some((t) => t.name === "Capão da Canoa")).toBe(true);
     expect(rs.teams.some((t) => t.name === "Novo Hamburgo")).toBe(true);
     expect(rs.teams.some((t) => t.name === "Santa Cruz do Sul")).toBe(true);
-    // One club id per city (no Porto Alegre / Caxias duplicates)
     const porto = rs.teams.filter((t) => t.name === "Porto Alegre");
     const caxias = rs.teams.filter((t) => t.name === "Caxias do Sul");
     expect(porto).toHaveLength(1);
     expect(caxias).toHaveLength(1);
     expect(porto[0]?.id).toBe("bra_rs_porto_alegre");
     expect(caxias[0]?.id).toBe("bra_rs_caxias_do_sul");
+    // Top city by population leads Gauchão A
+    expect(gauchaoA?.teamIds[0]).toBe("bra_rs_porto_alegre");
 
     const locals = listLocalScopesForRegion("BRA-RIOG");
     expect(locals).toHaveLength(9);
@@ -120,11 +132,14 @@ describe("default-world builders", () => {
     const metro = buildLocalPack("BRA-RIOG-RF1", 7);
     expect(validateDataPack(metro).ok).toBe(true);
     expect(metro.competitions.some((c) => c.name === "Liga Metropolitana")).toBe(true);
+    expect(metro.competitions).toHaveLength(1);
+    expect(metro.teams).toHaveLength(10);
     expect(metro.teams[0]?.name).toBe("Porto Alegre");
     expect(metro.teams[0]?.id).toBe("bra_rs_porto_alegre");
     expect(metro.teams.every((t) => t.shortName === t.name)).toBe(true);
 
     const serra = buildLocalPack("BRA-RIOG-RF3", 7);
+    expect(serra.teams).toHaveLength(10);
     expect(serra.teams[0]?.name).toBe("Caxias do Sul");
     expect(serra.teams[0]?.id).toBe("bra_rs_caxias_do_sul");
   });

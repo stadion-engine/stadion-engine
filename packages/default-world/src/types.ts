@@ -62,7 +62,7 @@ export interface ClubSeedDef {
   name: string;
   shortName: string;
   code: string;
-  tier: 1 | 2;
+  tier: 1 | 2 | 3;
   reputation: number;
   regionName?: string;
 }
