@@ -2,11 +2,13 @@
 export { buildPackDag, scopeKeyOf, type PackDagResult } from "./dag.js";
 export { buildFallbackSquad } from "./fallbacks.js";
 export { mergeGeography, type MergedGeography } from "./territories.js";
-export { hashSeed, resolveDataPacks } from "./resolve.js";
+export { deriveScopeSeed, hashSeed, resolveDataPacks } from "./resolve.js";
 export type {
   GeneratedScopeRecord,
   LinkBinding,
   ResolvedPacksResult,
   ResolvePacksOptions,
+  ResolveProgressEvent,
   ScopePackGenerator,
+  ScopePackGeneratorOptions,
 } from "./types.js";

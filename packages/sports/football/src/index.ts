@@ -32,6 +32,14 @@ export {
   generateFootballUniverse,
   type FootballUniverse,
 } from "./generate.js";
+export {
+  calibrateAbilityFromReputation,
+  calibrateScopeReputation,
+  deriveScopeSeed,
+  generateScopePack,
+  type GenerateScopePackOptions,
+  type ScopeReputationProfile,
+} from "./generate-scope.js";
 export { footballUniverseFromDataPack } from "./from-datapack.js";
 export {
   clampHiddenTrait,

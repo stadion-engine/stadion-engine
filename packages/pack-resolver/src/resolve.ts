@@ -9,11 +9,12 @@ import {
 import { buildPackDag, scopeKeyOf } from "./dag.js";
 import { resolvePackLinks } from "./links.js";
 import { mergePlayableEntities } from "./merge.js";
-import { mergeGeography } from "./territories.js";
+import { mergeGeography, type MergedGeography } from "./territories.js";
 import type {
   GeneratedScopeRecord,
   ResolvedPacksResult,
   ResolvePacksOptions,
+  ResolveProgressEvent,
   ScopePackGenerator,
 } from "./types.js";
 import { validateMergedCompetitions } from "./validate-cross.js";
@@ -26,6 +27,15 @@ export function hashSeed(input: string): number {
     hash = Math.imul(hash, 0x01000193);
   }
   return hash >>> 0;
+}
+
+/** Derives a deterministic 32-bit seed for an auto-generated scope module. */
+export function deriveScopeSeed(
+  saveSeed: number | string,
+  scopeType: Exclude<DataPackType, "atlas">,
+  scopeCode: string,
+): number {
+  return hashSeed(`${saveSeed}:scope:${scopeType}:${scopeCode}`);
 }
 
 function buildCompositeManifest(
@@ -66,10 +76,46 @@ function buildCompositeManifest(
   };
 }
 
+function findTerritoryName(geography: MergedGeography, scopeCode: string): string | undefined {
+  const needle = scopeCode.trim().toLowerCase();
+  const fromTerritory = geography.territories.find(
+    (t) => t.id.toLowerCase() === needle || t.code.toLowerCase() === needle,
+  );
+  if (fromTerritory) return fromTerritory.name;
+  const fromCountry = geography.countries.find(
+    (c) => c.id.toLowerCase() === needle || c.code.toLowerCase() === needle,
+  );
+  if (fromCountry) return fromCountry.name;
+  const fromRegion = geography.regions.find(
+    (r) => r.id.toLowerCase() === needle || r.code.toLowerCase() === needle,
+  );
+  return fromRegion?.name;
+}
+
+function hasMissingLinkedScope(packs: readonly DataPack[]): boolean {
+  const existingKeys = new Set(
+    packs.map((p) => scopeKeyOf(p.manifest.type, p.manifest.scope.code)),
+  );
+  const existingCodes = new Set(packs.map((p) => p.manifest.scope.code));
+  for (const pack of packs) {
+    for (const link of pack.manifest.links ?? []) {
+      const targetType: Exclude<DataPackType, "atlas"> = link.targetType ?? "custom";
+      const key = scopeKeyOf(targetType, link.targetScope);
+      if (!existingKeys.has(key) && (link.targetType || !existingCodes.has(link.targetScope))) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 function autoGenerateMissingScopes(
   initialPacks: readonly DataPack[],
   saveSeed: number | string,
+  seasonYear: number,
+  geography: MergedGeography,
   scopeGenerator: ScopePackGenerator,
+  onProgress: ((event: ResolveProgressEvent) => void) | undefined,
   errors: ValidationIssue[],
   warnings: ValidationIssue[],
   infos: ValidationIssue[],
@@ -119,14 +165,24 @@ function autoGenerateMissingScopes(
   }
 
   const sortedMissing = [...missingRequests.entries()].sort(([a], [b]) => a.localeCompare(b));
-  for (const [key, req] of sortedMissing) {
-    const seed = hashSeed(`${saveSeed}:scope:${req.scopeType}:${req.scopeCode}`);
+  sortedMissing.forEach(([key, req], index) => {
+    onProgress?.({
+      phase: "generating_scope",
+      scopeType: req.scopeType,
+      scopeCode: req.scopeCode,
+      current: index + 1,
+      total: sortedMissing.length,
+    });
+    const seed = deriveScopeSeed(saveSeed, req.scopeType, req.scopeCode);
+    const territoryName = findTerritoryName(geography, req.scopeCode);
     const generatedPack = scopeGenerator({
       scopeType: req.scopeType,
       scopeCode: req.scopeCode,
       ...(req.parentScopeCode !== undefined ? { parentScopeCode: req.parentScopeCode } : {}),
+      ...(territoryName !== undefined ? { territoryName } : {}),
       seed,
       requestedSlots: req.requestedSlots,
+      seasonYear,
       detailLevel: "basic",
     });
 
@@ -134,7 +190,7 @@ function autoGenerateMissingScopes(
     warnings.push(...validation.warnings);
     if (!validation.ok) {
       errors.push(...validation.errors);
-      continue;
+      return;
     }
 
     packs.push(generatedPack);
@@ -156,7 +212,7 @@ function autoGenerateMissingScopes(
       code: "GENERATED_FICTIONAL_SCOPE",
       message: `Generated 100% fictional module for scope "${req.scopeCode}" (${req.scopeType})`,
     });
-  }
+  });
 
   return { packs, generatedScopes, generatedScopeKeys };
 }
@@ -240,7 +296,10 @@ export function resolveDataPacks(
     const gen = autoGenerateMissingScopes(
       playablePacks,
       options.saveSeed ?? baseSeed,
+      seasonYear,
+      geography,
       options.scopeGenerator,
+      options.onProgress,
       errors,
       warnings,
       infos,
@@ -282,6 +341,17 @@ export function resolveDataPacks(
         };
       }
     }
+  } else if (
+    options.autoGenerateMissing &&
+    !options.scopeGenerator &&
+    hasMissingLinkedScope(playablePacks)
+  ) {
+    warnings.push({
+      path: "options.scopeGenerator",
+      code: "MISSING_SCOPE_GENERATOR",
+      message:
+        "autoGenerateMissing is enabled but no scopeGenerator was supplied; falling back to fallbackTeams",
+    });
   }
 
   const merged = mergePlayableEntities(dag.orderedPacks);

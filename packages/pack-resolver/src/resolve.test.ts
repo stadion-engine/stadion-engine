@@ -7,7 +7,8 @@ import type {
   DataPackType,
 } from "@stadion-engine/data";
 import { describe, expect, it } from "vitest";
-import { resolveDataPacks } from "./resolve.js";
+import { deriveScopeSeed, resolveDataPacks } from "./resolve.js";
+import type { ResolveProgressEvent } from "./types.js";
 
 function makeTeam(
   id: string,
@@ -457,7 +458,18 @@ describe("@stadion-engine/pack-resolver", () => {
     expect(result.mergedPack?.athletes.filter((a) => a.teamId === "arc_fb_1")).toHaveLength(18);
   });
 
-  it("invokes Pass 1.5 scopeGenerator when autoGenerateMissing is enabled", () => {
+  it("invokes Pass 1.5 scopeGenerator with territoryName, seasonYear, onProgress, and cross-ID export fallbacks", () => {
+    const atlasPack = makePack({
+      id: "atlas.meridia",
+      name: "Atlas Meridia",
+      type: "atlas",
+      code: "mrd-atlas",
+      teams: [],
+      athletes: [],
+      competitions: [],
+      territories: [{ id: "GEN", kind: "country", name: "Genesia", code: "GEN" }],
+    });
+
     const continentalPack = makePack({
       id: "cont.meridia",
       name: "Copa Meridia",
@@ -470,28 +482,49 @@ describe("@stadion-engine/pack-resolver", () => {
           competitionId: "copa_mrd",
           targetType: "country",
           targetScope: "GEN",
-          slots: 2,
-          source: { kind: "ranking" },
+          slots: 1,
+          source: { kind: "ranking", competitionId: "expected_missing_league", offset: 1 },
+        },
+        {
+          competitionId: "copa_mrd",
+          targetType: "country",
+          targetScope: "GEN",
+          slots: 1,
+          source: { kind: "cupWinner", competitionId: "expected_missing_cup" },
         },
       ],
     });
 
-    const result = resolveDataPacks([continentalPack], {
+    const progressEvents: ResolveProgressEvent[] = [];
+    let capturedTerritoryName: string | undefined;
+    let capturedSeasonYear: number | undefined;
+    let capturedSeed: number | undefined;
+
+    const result = resolveDataPacks([atlasPack, continentalPack], {
       autoGenerateMissing: true,
       saveSeed: 42,
+      seasonYear: 2027,
+      onProgress: (ev) => progressEvents.push(ev),
       scopeGenerator: (opts) => {
+        capturedTerritoryName = opts.territoryName;
+        capturedSeasonYear = opts.seasonYear;
+        capturedSeed = opts.seed;
         const genTeams = [
           makeTeam(`${opts.scopeCode.toLowerCase()}_1`, `Fictional ${opts.scopeCode} 1`),
           makeTeam(`${opts.scopeCode.toLowerCase()}_2`, `Fictional ${opts.scopeCode} 2`),
+          makeTeam(`${opts.scopeCode.toLowerCase()}_3`, `Fictional ${opts.scopeCode} 3`),
         ];
         return makePack({
           id: `generated.${opts.scopeCode.toLowerCase()}`,
-          name: `Fictional ${opts.scopeCode}`,
+          name: opts.territoryName ?? `Fictional ${opts.scopeCode}`,
           type: opts.scopeType,
           code: opts.scopeCode,
           countryCode: opts.scopeCode,
           teams: genTeams,
-          exports: { ranking: genTeams.map((t) => t.id) },
+          exports: {
+            ranking: genTeams.map((t) => t.id),
+            cupWinners: { gen_cup: "gen_3" },
+          },
           competitions: [
             makeLeague(
               `gen_${opts.scopeCode}`,
@@ -504,14 +537,26 @@ describe("@stadion-engine/pack-resolver", () => {
     });
 
     expect(result.ok).toBe(true);
+    expect(capturedTerritoryName).toBe("Genesia");
+    expect(capturedSeasonYear).toBe(2027);
+    expect(capturedSeed).toBe(deriveScopeSeed(42, "country", "GEN"));
+    expect(progressEvents).toEqual([
+      { phase: "generating_scope", scopeType: "country", scopeCode: "GEN", current: 1, total: 1 },
+    ]);
     expect(result.generatedScopes).toHaveLength(1);
     expect(result.generatedScopes[0]?.scopeCode).toBe("GEN");
     expect(result.infos.some((i) => i.code === "GENERATED_FICTIONAL_SCOPE")).toBe(true);
     expect(result.linkBindings[0]?.resolution).toBe("auto_generated");
     expect(result.mergedPack?.competitions.find((c) => c.id === "copa_mrd")?.teamIds).toEqual([
-      "gen_1",
       "gen_2",
+      "gen_3",
     ]);
+
+    // When autoGenerateMissing is enabled without a scopeGenerator, emit clear warning
+    const warnOnly = resolveDataPacks([continentalPack], {
+      autoGenerateMissing: true,
+    });
+    expect(warnOnly.warnings.some((w) => w.code === "MISSING_SCOPE_GENERATOR")).toBe(true);
   });
 
   it("rejects cycles, duplicate playable scopes, insufficient fallbacks, and disambiguates raw team IDs", () => {

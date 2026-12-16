@@ -170,6 +170,9 @@ importers:
       "@stadion-engine/data":
         specifier: workspace:*
         version: link:../../data
+      "@stadion-engine/graphics":
+        specifier: workspace:*
+        version: link:../../graphics
       "@stadion-engine/kernel":
         specifier: workspace:*
         version: link:../../kernel

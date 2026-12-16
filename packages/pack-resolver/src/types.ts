@@ -33,15 +33,29 @@ export interface GeneratedScopeRecord {
   detailLevel: "basic";
 }
 
-/** Injectable sport-specific scope pack generator for Pass 1.5 auto-generation. */
-export type ScopePackGenerator = (opts: {
+/** Options passed to an injectable scope pack generator during Pass 1.5. */
+export interface ScopePackGeneratorOptions {
   scopeType: Exclude<DataPackType, "atlas">;
   scopeCode: string;
   parentScopeCode?: string;
+  territoryName?: string;
   seed: number;
   requestedSlots: number;
+  seasonYear?: number;
   detailLevel: "basic";
-}) => DataPack;
+}
+
+/** Injectable sport-specific scope pack generator for Pass 1.5 auto-generation. */
+export type ScopePackGenerator = (opts: ScopePackGeneratorOptions) => DataPack;
+
+/** Progress notification emitted while Pass 1.5 synthesizes missing scopes. */
+export interface ResolveProgressEvent {
+  phase: "generating_scope";
+  scopeType: Exclude<DataPackType, "atlas">;
+  scopeCode: string;
+  current: number;
+  total: number;
+}
 
 /** Options controlling modular pack resolution. */
 export interface ResolvePacksOptions {
@@ -49,6 +63,7 @@ export interface ResolvePacksOptions {
   saveSeed?: number | string;
   seasonYear?: number;
   scopeGenerator?: ScopePackGenerator;
+  onProgress?: (event: ResolveProgressEvent) => void;
 }
 
 /** Unified world output produced by `@stadion-engine/pack-resolver`. */

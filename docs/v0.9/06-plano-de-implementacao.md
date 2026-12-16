@@ -90,13 +90,13 @@ Este plano divide a reconstrução modular dos Data Packs na **v0.9** em **7 fas
 
 **Pacotes:** `@stadion-engine/football`, `@stadion-engine/pack-resolver`, `@stadion-engine/graphics`
 
-- [ ] **4.1 — Utilitário de seed determinística e calibração por vagas** (`packages/sports/football/src/generate-scope.ts`)
+- [x] **4.1 — Utilitário de seed determinística e calibração por vagas** (`packages/sports/football/src/generate-scope.ts`)
   - Implementar `deriveScopeSeed(saveSeed, scopeType, scopeCode)` e curva de reputação calibrada por `requestedSlots`.
-- [ ] **4.2 — Implementar `generateScopePack` (modo `basic`, 100% fictício)** (`packages/sports/football/src/generate-scope.ts`)
+- [x] **4.2 — Implementar `generateScopePack` (modo `basic`, 100% fictício)** (`packages/sports/football/src/generate-scope.ts`)
   - Gerar módulos `local`/`custom`, `region` (1–2 divisões + copa opcional) e `country` (2 divisões com acesso/rebaixamento + copa nacional), com clubes, atletas e escudos/cores 100% procedurais e `exports` populados.
-- [ ] **4.3 — Conectar gerador injetável ao Passe 1.5 do `@stadion-engine/pack-resolver`** (`packages/pack-resolver/src/resolve.ts`)
+- [x] **4.3 — Conectar gerador injetável ao Passe 1.5 do `@stadion-engine/pack-resolver`** (`packages/pack-resolver/src/resolve.ts`)
   - Adicionar hook opcional `scopeGenerator?: (opts) => DataPack` para manter `@stadion-engine/pack-resolver` desacoplado de esporte específico.
-- [ ] **4.4 — Testes de determinismo e integridade do pack gerado** (`packages/sports/football/src/generate-scope.test.ts`, `packages/pack-resolver/src/resolve.test.ts`)
+- [x] **4.4 — Testes de determinismo e integridade do pack gerado** (`packages/sports/football/src/generate-scope.test.ts`, `packages/pack-resolver/src/resolve.test.ts`)
   - Verificar que a mesma seed produz saída byte-a-byte equivalente, passa em `validateDataPack` sem erros e alimenta corretamente links superiores.
   - **Gate da Fase 4:** `pnpm -r typecheck && pnpm test && pnpm lint` com exit code `0`.
 

@@ -38,26 +38,24 @@ function candidatesFromChild(
   let rawIds: string[] = [];
 
   if (source.kind === "cupWinner") {
-    const id = source.competitionId
-      ? exp?.cupWinners?.[source.competitionId]
-      : exp?.cupWinners
-        ? Object.values(exp.cupWinners)[0]
-        : undefined;
+    const id =
+      (source.competitionId ? exp?.cupWinners?.[source.competitionId] : undefined) ??
+      (exp?.cupWinners ? Object.values(exp.cupWinners)[0] : undefined);
     if (id) rawIds = [id];
   } else if (source.kind === "champion") {
-    const id = source.competitionId
-      ? exp?.champions?.[source.competitionId]
-      : exp?.champions
-        ? Object.values(exp.champions)[0]
-        : undefined;
+    const id =
+      (source.competitionId ? exp?.champions?.[source.competitionId] : undefined) ??
+      (exp?.champions ? Object.values(exp.champions)[0] : undefined);
     if (id) rawIds = [id];
   } else {
     const offset = source.offset ?? 0;
-    const list = source.competitionId
-      ? (exp?.rankingsByCompetition?.[source.competitionId] ??
-        child.competitions.find((c) => c.id === source.competitionId)?.teamIds)
-      : (exp?.ranking ??
-        (exp?.rankingsByCompetition ? Object.values(exp.rankingsByCompetition)[0] : undefined));
+    const list =
+      (source.competitionId
+        ? (exp?.rankingsByCompetition?.[source.competitionId] ??
+          child.competitions.find((c) => c.id === source.competitionId)?.teamIds)
+        : undefined) ??
+      exp?.ranking ??
+      (exp?.rankingsByCompetition ? Object.values(exp.rankingsByCompetition)[0] : undefined);
     if (list && list.length > 0) {
       rawIds = list.slice(offset);
     }
@@ -65,7 +63,8 @@ function candidatesFromChild(
 
   if (rawIds.length === 0) {
     const topLeague = [...child.competitions].sort((a, b) => (a.tier ?? 99) - (b.tier ?? 99))[0];
-    rawIds = topLeague?.teamIds ?? child.teams.map((t) => t.id);
+    const offset = source.kind === "ranking" ? (source.offset ?? 0) : 0;
+    rawIds = (topLeague?.teamIds ?? child.teams.map((t) => t.id)).slice(offset);
   }
 
   return rawIds.map((id) => childTeamMap.get(id) ?? id);
