@@ -124,13 +124,13 @@ Este plano divide a reconstrução modular dos Data Packs na **v0.9** em **7 fas
 
 **Pacotes:** `@stadion-engine/football`, `@stadion-engine/persist`, `apps/desktop`
 
-- [ ] **6.1 — Estender schema de save com `CampaignWorldManifest`** (`packages/sports/football/src/save.ts`, `packages/persist/src/...`)
+- [x] **6.1 — Estender schema de save com `CampaignWorldManifest`** (`packages/sports/football/src/save.ts`, `packages/persist/src/...`)
   - Persistir `packSnapshots`, `generatedScopes`, `linkBindings` e `worldSeed` no payload salvo e garantir preservação na desserialização.
-- [ ] **6.2 — Computar hash SHA-256 dos packs ao criar campanha** (`apps/desktop/src/save/...`, `apps/desktop/src/pack/loadPackFolder.ts`)
+- [x] **6.2 — Computar hash SHA-256 dos packs ao criar campanha** (`apps/desktop/src/save/...`, `apps/desktop/src/pack/loadPackFolder.ts`)
   - Calcular SHA-256 sobre manifesto, CSVs/JSONs e assets de gráficos de cada pack selecionado e gravar no snapshot.
-- [ ] **6.3 — Exibir status informativo dos packs na tela de Carregar Campanha** (`apps/desktop/src/screens/LobbyScreen.tsx`)
+- [x] **6.3 — Exibir status informativo dos packs na tela de Carregar Campanha** (`apps/desktop/src/screens/LobbyScreen.tsx`)
   - Comparar snapshot com packs atualmente no disco (`Inalterado`, `Atualizado`, `Pack removido do disco`) mantendo o carregamento sempre funcional mesmo se o pack tiver mudado.
-- [ ] **6.4 — Testes de round-trip e virada de temporada sem arquivos externos** (`packages/sports/football/src/save.test.ts`, `apps/desktop/src/save/...`)
+- [x] **6.4 — Testes de round-trip e virada de temporada sem arquivos externos** (`packages/sports/football/src/save.test.ts`, `apps/desktop/src/save/...`)
   - Garantir que `linkBindings` persistidos no save conduzam novas temporadas normalmente mesmo sem acesso à pasta original dos packs.
   - **Gate da Fase 6:** `pnpm -r typecheck && pnpm test && pnpm lint` com exit code `0`.
 

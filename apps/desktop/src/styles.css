@@ -6239,3 +6239,58 @@ button.lineup-role-flag:focus-visible {
     min-width: 0;
   }
 }
+
+/* Save pack snapshot integrity badges (v0.9 phase 6) */
+
+.save-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.save-pack-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.save-pack-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.72rem;
+  color: var(--chalk);
+}
+
+.save-pack-badge--unchanged {
+  border-color: rgba(34, 197, 94, 0.4);
+  background: rgba(34, 197, 94, 0.12);
+  color: #bbf7d0;
+}
+
+.save-pack-badge--updated {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.14);
+  color: #fde68a;
+}
+
+.save-pack-badge--removed {
+  border-color: rgba(148, 163, 184, 0.4);
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--muted);
+}
+
+.save-pack-badge-status {
+  font-weight: 600;
+}
+
+.save-pack-hint {
+  margin: 2px 0 0;
+  font-size: 0.74rem;
+}

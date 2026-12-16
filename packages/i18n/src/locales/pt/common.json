@@ -659,6 +659,12 @@
         "inbox": "Nenhuma notícia na caixa de entrada ainda.",
         "market": "Nenhuma movimentação de mercado registrada."
       }
+    },
+    "saves": {
+      "packUnchanged": "Inalterado",
+      "packUpdated": "Atualizado",
+      "packRemoved": "Pack removido do disco",
+      "snapshotPlayableHint": "A campanha continua totalmente jogável usando o snapshot salvo."
     }
   }
 }

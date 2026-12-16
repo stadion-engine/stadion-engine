@@ -659,6 +659,12 @@
         "inbox": "ニュースはまだありません。",
         "market": "移籍市場の動きはまだありません。"
       }
+    },
+    "saves": {
+      "packUnchanged": "変更なし",
+      "packUpdated": "更新あり",
+      "packRemoved": "ディスクから削除済",
+      "snapshotPlayableHint": "保存時のスナップショットを使ってそのままプレイできます。"
     }
   }
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import type { DataPackType } from "@stadion-engine/data";
 import {
   athleteId,
   competitionId,
@@ -6,12 +7,16 @@ import {
   participantId,
   type Athlete,
   type Competition,
+  type Country,
   type Fixture,
   type Participant,
   type ParticipantId,
   type SaveGame,
+  type SavePackSnapshotMeta,
   type StandingRow,
+  type Territory,
 } from "@stadion-engine/kernel";
+import type { GeneratedScopeRecord, LinkBinding } from "@stadion-engine/pack-resolver";
 import type { FootballAttributes } from "./attributes.js";
 import type { FootballUniverse } from "./generate.js";
 import type { FinanceLedgerEntry } from "./finance-ledger.js";
@@ -47,6 +52,27 @@ function cloneTacticsAxes(axes: {
   };
 }
 
+/** Serializable Data Pack integrity snapshot saved alongside a campaign. */
+export interface SavePackSnapshot {
+  id: string;
+  name: string;
+  version: string;
+  type: DataPackType;
+  scopeCode: string;
+  fileHash: string;
+}
+
+/** Deterministic metadata of a procedurally generated missing scope saved in the manifest. */
+export type SaveGeneratedScopeSnapshot = GeneratedScopeRecord;
+
+/** Reproducibility manifest capturing loaded pack hashes, generated scopes, and links. */
+export interface CampaignWorldManifest {
+  packSnapshots: SavePackSnapshot[];
+  generatedScopes: SaveGeneratedScopeSnapshot[];
+  linkBindings: LinkBinding[];
+  worldSeed: number | string;
+}
+
 /** Mid-season fields — present when a campaign can still be advanced. */
 export interface FootballCampaignSaveFields {
   seasonSeed: number;
@@ -75,6 +101,7 @@ export interface FootballCampaignSaveFields {
     }
   >;
   knockoutByeIdsByCompetition?: Record<string, ParticipantId[]>;
+  linkBindings?: LinkBinding[];
 }
 
 /** Serializable crest from a datapack (SVG markup or image data URL). */
@@ -112,6 +139,8 @@ interface LegacyUniverse {
   athletes: FootballUniverse["athletes"];
   competition?: Competition;
   competitions?: Competition[];
+  countries?: Country[];
+  territories?: Territory[];
 }
 
 export interface FootballSavePayload {
@@ -151,6 +180,10 @@ export interface FootballSavePayload {
     }
   >;
   knockoutByeIdsByCompetition?: Record<string, ParticipantId[]>;
+  /** Inter-module qualification/bridge bindings carried across seasons. */
+  linkBindings?: LinkBinding[];
+  /** Modular world composition snapshot (pack SHA-256 hashes, generated scopes, links, seed). */
+  worldManifest?: CampaignWorldManifest;
   /** Datapack id/name for UI context after load. */
   packId?: string;
   packName?: string;
@@ -158,14 +191,49 @@ export interface FootballSavePayload {
   graphicsOverrides?: FootballSaveGraphicsOverride[];
 }
 
+function cloneLinkBindings(bindings: readonly LinkBinding[]): LinkBinding[] {
+  return bindings.map((binding) => ({
+    parentPackId: binding.parentPackId,
+    competitionId: binding.competitionId,
+    ...(binding.phaseName === undefined ? {} : { phaseName: binding.phaseName }),
+    ...(binding.targetType === undefined ? {} : { targetType: binding.targetType }),
+    targetScope: binding.targetScope,
+    slots: binding.slots,
+    mode: binding.mode,
+    source: { ...binding.source },
+    resolution: binding.resolution,
+    resolvedTeamIds: [...binding.resolvedTeamIds],
+  }));
+}
+
+function cloneWorldManifest(manifest: CampaignWorldManifest): CampaignWorldManifest {
+  return {
+    packSnapshots: manifest.packSnapshots.map((snap) => ({ ...snap })),
+    generatedScopes: manifest.generatedScopes.map((scope) => ({
+      scopeType: scope.scopeType,
+      scopeCode: scope.scopeCode,
+      ...(scope.parentScopeCode === undefined ? {} : { parentScopeCode: scope.parentScopeCode }),
+      seed: scope.seed,
+      requestedSlots: scope.requestedSlots,
+      detailLevel: scope.detailLevel,
+    })),
+    linkBindings: cloneLinkBindings(manifest.linkBindings),
+    worldSeed: manifest.worldSeed,
+  };
+}
+
 function rehydrateParticipant(raw: Participant): Participant {
   return {
     id: participantId(raw.id),
     name: raw.name,
+    ...(raw.shortName === undefined ? {} : { shortName: raw.shortName }),
+    ...(raw.code === undefined ? {} : { code: raw.code }),
     reputation: raw.reputation,
     squad: raw.squad.map((id) => athleteId(id)),
     finances: { ...raw.finances },
     ...(raw.defaultStrategyId === undefined ? {} : { defaultStrategyId: raw.defaultStrategyId }),
+    ...(raw.territoryId === undefined ? {} : { territoryId: raw.territoryId }),
+    ...(raw.canonicalId === undefined ? {} : { canonicalId: raw.canonicalId }),
   };
 }
 
@@ -225,6 +293,10 @@ function normalizeUniverse(raw: LegacyUniverse): FootballUniverse {
     participants: raw.participants.map(rehydrateParticipant),
     athletes: raw.athletes,
     competitions,
+    ...(raw.countries === undefined ? {} : { countries: raw.countries.map((c) => ({ ...c })) }),
+    ...(raw.territories === undefined
+      ? {}
+      : { territories: raw.territories.map((t) => ({ ...t })) }),
   };
 }
 
@@ -333,6 +405,11 @@ function campaignFieldsFromPayload(
             ]),
           ),
         }),
+    ...(payload.linkBindings !== undefined
+      ? { linkBindings: cloneLinkBindings(payload.linkBindings) }
+      : payload.worldManifest?.linkBindings !== undefined
+        ? { linkBindings: cloneLinkBindings(payload.worldManifest.linkBindings) }
+        : {}),
   };
 }
 
@@ -430,6 +507,9 @@ export function rehydrateFootballPayload(payload: FootballSavePayload): Football
       : { financeLedger: payload.financeLedger.map((entry) => ({ ...entry })) }),
     ...(payload.packId === undefined ? {} : { packId: payload.packId }),
     ...(payload.packName === undefined ? {} : { packName: payload.packName }),
+    ...(payload.worldManifest === undefined
+      ? {}
+      : { worldManifest: cloneWorldManifest(payload.worldManifest) }),
     ...(payload.graphicsOverrides === undefined
       ? {}
       : {
@@ -477,6 +557,9 @@ export function rehydrateFootballPayload(payload: FootballSavePayload): Football
           ...(campaign.knockoutByeIdsByCompetition === undefined
             ? {}
             : { knockoutByeIdsByCompetition: campaign.knockoutByeIdsByCompetition }),
+          ...(campaign.linkBindings === undefined
+            ? {}
+            : { linkBindings: cloneLinkBindings(campaign.linkBindings) }),
         }),
   };
 }
@@ -537,6 +620,9 @@ export function footballSavePayloadFromCampaign(campaign: FootballCampaign): Foo
     ...(campaign.knockoutByeIdsByCompetition === undefined
       ? {}
       : { knockoutByeIdsByCompetition: campaign.knockoutByeIdsByCompetition }),
+    ...(campaign.linkBindings === undefined
+      ? {}
+      : { linkBindings: cloneLinkBindings(campaign.linkBindings) }),
   };
 }
 
@@ -602,6 +688,9 @@ export function footballCampaignFromSavePayload(
     ...(fields.knockoutByeIdsByCompetition === undefined
       ? {}
       : { knockoutByeIdsByCompetition: fields.knockoutByeIdsByCompetition }),
+    ...(fields.linkBindings === undefined
+      ? {}
+      : { linkBindings: cloneLinkBindings(fields.linkBindings) }),
   };
 }
 
@@ -618,6 +707,18 @@ export function createFootballSaveGame(options: {
   payload?: FootballSavePayload;
 }): SaveGame<FootballSavePayload> {
   const pack = createFootballSportPack();
+  const packSnapshots: SavePackSnapshotMeta[] | undefined =
+    options.payload?.worldManifest?.packSnapshots &&
+    options.payload.worldManifest.packSnapshots.length > 0
+      ? options.payload.worldManifest.packSnapshots.map((snap) => ({
+          id: snap.id,
+          name: snap.name,
+          version: snap.version,
+          type: snap.type,
+          scopeCode: snap.scopeCode,
+          fileHash: snap.fileHash,
+        }))
+      : undefined;
   const meta = {
     id: options.id,
     createdAt: options.createdAt ?? new Date().toISOString(),
@@ -626,6 +727,7 @@ export function createFootballSaveGame(options: {
     sportVersion: pack.version,
     seed: options.seed,
     ...(options.label === undefined ? {} : { label: options.label }),
+    ...(packSnapshots === undefined ? {} : { packSnapshots }),
   };
 
   if (options.payload) {

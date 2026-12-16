@@ -17,6 +17,7 @@ import { CampaignSetupWizard } from "../lobby/CampaignSetupWizard";
 import type { LobbyClubOption } from "../lobby/clubOptions";
 import { WorldBuilderStep } from "../lobby/WorldBuilderStep";
 import { isTauriRuntime } from "../pack/loadPackFolder";
+import type { SavePackStatusEntry } from "../save/packSnapshots";
 import type { LobbyStepId } from "../state/types";
 import type { UserDataPackEntry } from "../userData/listDataPacks";
 import { DisplayModeSelect } from "../window/DisplayModeSelect";
@@ -35,6 +36,7 @@ export interface LobbyScreenProps {
   error: string | null;
   status: string | null;
   saves: SaveMeta[];
+  savePackStatusBySaveId: Readonly<Record<string, SavePackStatusEntry[]>>;
   campaignMode: LobbyCampaignMode;
   managedClubId: string | null;
   clubOptions: LobbyClubOption[];
@@ -90,6 +92,7 @@ export function LobbyScreen({
   error,
   status,
   saves,
+  savePackStatusBySaveId,
   campaignMode,
   managedClubId,
   clubOptions,
@@ -361,33 +364,79 @@ export function LobbyScreen({
                   <p className="muted">{t("desktop.noSavesYet")}</p>
                 ) : (
                   <ul className="save-list">
-                    {saves.map((entry) => (
-                      <li key={entry.id} className="save-row">
-                        <div>
-                          <strong>{entry.label ?? entry.id}</strong>
-                          <p className="muted">
-                            {new Date(entry.createdAt).toLocaleString(dateLocale)}
-                          </p>
-                        </div>
-                        <div className="save-actions">
-                          <button
-                            className="btn btn-compact"
-                            type="button"
-                            disabled={busy}
-                            onClick={() => onLoad(entry.id)}
-                          >
-                            {t("desktop.load")}
-                          </button>
-                          <button
-                            className="btn btn-compact btn-secondary"
-                            type="button"
-                            onClick={() => setPendingDeleteSave(entry)}
-                          >
-                            {t("desktop.delete")}
-                          </button>
-                        </div>
-                      </li>
-                    ))}
+                    {saves.map((entry) => {
+                      const statuses = savePackStatusBySaveId[entry.id] ?? [];
+                      const statusByPackId = new Map(
+                        statuses.map((s) => [s.snapshot.id, s.status]),
+                      );
+                      const hasChanges = statuses.some((s) => s.status !== "unchanged");
+
+                      return (
+                        <li key={entry.id} className="save-row">
+                          <div className="save-row-info">
+                            <strong>{entry.label ?? entry.id}</strong>
+                            <p className="muted">
+                              {new Date(entry.createdAt).toLocaleString(dateLocale)}
+                            </p>
+                            {entry.packSnapshots && entry.packSnapshots.length > 0 ? (
+                              <div className="save-pack-badges">
+                                {entry.packSnapshots.map((snap) => {
+                                  const st = statusByPackId.get(snap.id);
+                                  const statusLabel =
+                                    st === "unchanged"
+                                      ? t("desktop.saves.packUnchanged")
+                                      : st === "updated"
+                                        ? t("desktop.saves.packUpdated")
+                                        : st === "removed"
+                                          ? t("desktop.saves.packRemoved")
+                                          : null;
+
+                                  return (
+                                    <span
+                                      key={`${snap.id}:${snap.scopeCode}`}
+                                      className={`save-pack-badge${
+                                        st ? ` save-pack-badge--${st}` : ""
+                                      }`}
+                                    >
+                                      <span>
+                                        {snap.name} ({snap.version})
+                                      </span>
+                                      {statusLabel ? (
+                                        <span className="save-pack-badge-status">
+                                          · {statusLabel}
+                                        </span>
+                                      ) : null}
+                                    </span>
+                                  );
+                                })}
+                              </div>
+                            ) : null}
+                            {hasChanges ? (
+                              <p className="muted save-pack-hint">
+                                {t("desktop.saves.snapshotPlayableHint")}
+                              </p>
+                            ) : null}
+                          </div>
+                          <div className="save-actions">
+                            <button
+                              className="btn btn-compact"
+                              type="button"
+                              disabled={busy}
+                              onClick={() => onLoad(entry.id)}
+                            >
+                              {t("desktop.load")}
+                            </button>
+                            <button
+                              className="btn btn-compact btn-secondary"
+                              type="button"
+                              onClick={() => setPendingDeleteSave(entry)}
+                            >
+                              {t("desktop.delete")}
+                            </button>
+                          </div>
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </div>

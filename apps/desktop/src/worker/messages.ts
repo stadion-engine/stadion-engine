@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { DataPack } from "@stadion-engine/data";
-import type { CampaignPhase, FootballSavePayload } from "@stadion-engine/football";
+import type {
+  CampaignPhase,
+  FootballSavePayload,
+  SavePackSnapshot,
+} from "@stadion-engine/football";
 import type { ResolvedPacksResult, ResolveProgressEvent } from "@stadion-engine/pack-resolver";
 
 export interface ResolvePacksRequest {
@@ -21,6 +25,10 @@ export interface StartCampaignRequest {
   pack?: DataPack;
   /** When set, starts from a multi-pack resolved world bundle preserving `linkBindings`. */
   resolvedPacks?: ResolvedPacksResult;
+  /** SHA-256 pack snapshots captured when creating the campaign. */
+  packSnapshots?: SavePackSnapshot[];
+  /** Seed used when building/auto-generating the modular world. */
+  worldSeed?: number | string;
   /** Manager mode: human-controlled club id. */
   managedClubId?: string;
 }

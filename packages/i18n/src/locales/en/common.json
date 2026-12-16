@@ -659,6 +659,12 @@
         "inbox": "No inbox news yet.",
         "market": "No market activity recorded yet."
       }
+    },
+    "saves": {
+      "packUnchanged": "Unchanged",
+      "packUpdated": "Updated",
+      "packRemoved": "Pack removed from disk",
+      "snapshotPlayableHint": "Campaign remains fully playable using its saved snapshot."
     }
   }
 }

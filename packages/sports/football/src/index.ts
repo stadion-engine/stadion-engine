@@ -186,10 +186,13 @@ export {
   footballCampaignFromSavePayload,
   footballSavePayloadFromCampaign,
   rehydrateFootballPayload,
+  type CampaignWorldManifest,
   type FootballCampaignSaveFields,
   type FootballSaveCrest,
   type FootballSaveGraphicsOverride,
   type FootballSavePayload,
+  type SaveGeneratedScopeSnapshot,
+  type SavePackSnapshot,
 } from "./save.js";
 export {
   applyTacticsToStrength,

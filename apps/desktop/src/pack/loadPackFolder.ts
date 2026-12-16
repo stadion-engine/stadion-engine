@@ -7,6 +7,13 @@ import {
   mimeForAssetPath,
   type DataPack,
 } from "@stadion-engine/data";
+import { computeFileMapSha256 } from "../save/packSnapshots";
+
+export interface LoadedPackWithHash {
+  pack: DataPack;
+  fileHash: string;
+  directory?: string;
+}
 
 function isTauriRuntime(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -54,31 +61,60 @@ function packFromFileMap(map: Map<string, string>): DataPack {
   return result.pack;
 }
 
-/** Load and validate a football data pack from an absolute directory (Tauri). */
-export async function loadDataPackFromDirectory(directory: string): Promise<DataPack> {
+/** Computes the deterministic SHA-256 digest of all files inside a Data Pack directory. */
+export async function computeDirectoryPackHash(directory: string): Promise<string> {
+  if (!isTauriRuntime()) {
+    throw new Error("Computing pack folder hash requires the Tauri desktop runtime.");
+  }
+  const map = await readDirectoryAsFileMap(directory);
+  return computeFileMapSha256(map);
+}
+
+/** Load, validate, and compute SHA-256 hash of a football data pack directory (Tauri). */
+export async function loadDataPackWithHashFromDirectory(
+  directory: string,
+): Promise<LoadedPackWithHash> {
   if (!isTauriRuntime()) {
     throw new Error(
       "Loading a pack folder needs the Tauri app. Run with `pnpm desktop:tauri dev`, or select the pack files manually.",
     );
   }
   const map = await readDirectoryAsFileMap(directory);
-  return packFromFileMap(map);
+  const [fileHash, pack] = await Promise.all([
+    computeFileMapSha256(map),
+    Promise.resolve(packFromFileMap(map)),
+  ]);
+  return { pack, fileHash, directory };
+}
+
+/** Load and validate a football data pack from an absolute directory (Tauri). */
+export async function loadDataPackFromDirectory(directory: string): Promise<DataPack> {
+  const { pack } = await loadDataPackWithHashFromDirectory(directory);
+  return pack;
+}
+
+/** Loads, validates, and hashes multiple data pack directories in order (Tauri). */
+export async function loadDataPacksWithHashesFromDirectories(
+  directories: readonly string[],
+): Promise<LoadedPackWithHash[]> {
+  const loaded: LoadedPackWithHash[] = [];
+  for (const directory of directories) {
+    try {
+      loaded.push(await loadDataPackWithHashFromDirectory(directory));
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      throw new Error(`${directory}: ${message}`, { cause: err });
+    }
+  }
+  return loaded;
 }
 
 /** Loads and validates multiple data pack directories in order (Tauri). */
 export async function loadDataPacksFromDirectories(
   directories: readonly string[],
 ): Promise<DataPack[]> {
-  const packs: DataPack[] = [];
-  for (const directory of directories) {
-    try {
-      packs.push(await loadDataPackFromDirectory(directory));
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      throw new Error(`${directory}: ${message}`, { cause: err });
-    }
-  }
-  return packs;
+  const loaded = await loadDataPacksWithHashesFromDirectories(directories);
+  return loaded.map((item) => item.pack);
 }
 
 /** Native folder picker (Tauri). Returns null if the user cancels. */
@@ -103,8 +139,8 @@ export async function pickDataPackFolder(): Promise<DataPack | null> {
   return loadDataPackFromDirectory(directory);
 }
 
-/** Browser fallback: build a pack from a multi-file selection (flat or webkitRelativePath). */
-export async function packFromFileList(fileList: FileList): Promise<DataPack> {
+/** Browser fallback: build a pack + SHA-256 hash from a multi-file selection. */
+export async function packWithHashFromFileList(fileList: FileList): Promise<LoadedPackWithHash> {
   const map = new Map<string, string>();
   for (const file of fileList) {
     const relative =
@@ -120,7 +156,17 @@ export async function packFromFileList(fileList: FileList): Promise<DataPack> {
     }
     map.set(relative, await file.text());
   }
-  return packFromFileMap(map);
+  const [fileHash, pack] = await Promise.all([
+    computeFileMapSha256(map),
+    Promise.resolve(packFromFileMap(map)),
+  ]);
+  return { pack, fileHash };
+}
+
+/** Browser fallback: build a pack from a multi-file selection (flat or webkitRelativePath). */
+export async function packFromFileList(fileList: FileList): Promise<DataPack> {
+  const { pack } = await packWithHashFromFileList(fileList);
+  return pack;
 }
 
 export { isTauriRuntime };
