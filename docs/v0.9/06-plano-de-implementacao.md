@@ -28,7 +28,7 @@ Este plano divide a reconstrução modular dos Data Packs na **v0.9** em **7 fas
 - [x] **1.2 — Definir novos tipos de Data Pack** (`packages/data/src/schema.ts`, `index.ts`)
   - Adicionar `DataPackType` (`"atlas" | "world" | "continental" | "country" | "region" | "local" | "custom"`), `DataPackScope`, `DataPackSlotLink`, `DataPackExports`, `DataPackTerritory`, `DataPackRegion` e campos `playable`, `standalone`, `links`, `exports`, `fallbackTeams`, `rulePrecedence` no `DataPackManifest`.
   - Adicionar `pyramidId?: string` e `regionId?: string` / `territoryId?: string` em `DataPackCompetition`, e colunas opcionais `countryId`, `regionId`, `territoryId`, `canonicalId` em `DataPackTeamRow`.
-- [ ] **1.3 — Atualizar parsing e leitura de arquivos opcionais** (`packages/data/src/load-contents.ts`, `io.ts`, `validate.ts`)
+- [x] **1.3 — Atualizar parsing e leitura de arquivos opcionais** (`packages/data/src/load-contents.ts`, `io.ts`, `validate.ts`)
   - Suportar leitura opcional de `territories.json` e `regions.json` (além de `countries.json`).
   - Suportar colunas opcionais em `teams.csv` (`countryId`, `regionId`, `territoryId`, `canonicalId`) e `athletes.csv` (`nationalityCountryId`).
 - [ ] **1.4 — Implementar validação estrita de manifesto e DAG intra-pack** (`packages/data/src/validate.ts`)

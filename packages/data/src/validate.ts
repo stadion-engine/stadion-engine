@@ -9,7 +9,9 @@ import {
   type DataPackGroupDefinition,
   type DataPackKitOverride,
   type DataPackManifest,
+  type DataPackRegion,
   type DataPackTeamRow,
+  type DataPackTerritory,
   type DataPack,
   type ValidateDataPackResult,
   type ValidationIssue,
@@ -178,6 +180,14 @@ export function validateManifest(raw: unknown): {
   const countriesPath = filesObj.countries;
   if (typeof countriesPath === "string" && countriesPath.trim()) {
     files.countries = countriesPath.trim();
+  }
+  const territoriesPath = filesObj.territories;
+  if (typeof territoriesPath === "string" && territoriesPath.trim()) {
+    files.territories = territoriesPath.trim();
+  }
+  const regionsPath = filesObj.regions;
+  if (typeof regionsPath === "string" && regionsPath.trim()) {
+    files.regions = regionsPath.trim();
   }
 
   const manifest: DataPackManifest = {
@@ -721,6 +731,130 @@ export function parseCountries(raw: unknown): {
   return { countries, errors };
 }
 
+/** Parses optional `territories.json` recursive nodes (`id`, `parentId`, `kind`, `name`, `code`). */
+export function parseTerritories(raw: unknown): {
+  territories: DataPackTerritory[];
+  errors: ValidationIssue[];
+} {
+  const errors: ValidationIssue[] = [];
+  const list = Array.isArray(raw)
+    ? raw
+    : raw && typeof raw === "object" && Array.isArray((raw as Record<string, unknown>).territories)
+      ? ((raw as Record<string, unknown>).territories as unknown[])
+      : null;
+
+  if (!list) {
+    return {
+      territories: [],
+      errors: [issue("territories", "invalid_array", "territories.json must be an array")],
+    };
+  }
+
+  const territories: DataPackTerritory[] = [];
+  const seen = new Set<string>();
+
+  list.forEach((entry, index) => {
+    const path = `territories[${index}]`;
+    if (!entry || typeof entry !== "object") {
+      errors.push(issue(path, "invalid_object", `${path} must be an object`));
+      return;
+    }
+    const obj = entry as Record<string, unknown>;
+    const id = requireString(obj.id, `${path}.id`, errors);
+    const kind = requireString(obj.kind, `${path}.kind`, errors);
+    const name = requireString(obj.name, `${path}.name`, errors);
+    if (!id || !kind || !name) return;
+
+    if (seen.has(id)) {
+      errors.push(issue(`${path}.id`, "duplicate_territory", `Duplicate territory id "${id}"`));
+      return;
+    }
+    seen.add(id);
+
+    const parentId =
+      typeof obj.parentId === "string" && obj.parentId.trim() ? obj.parentId.trim() : undefined;
+    const rawCode = typeof obj.code === "string" && obj.code.trim() ? obj.code.trim() : undefined;
+    const code = (rawCode ?? id.slice(0, 3)).toUpperCase();
+    const fullName =
+      typeof obj.fullName === "string" && obj.fullName.trim() ? obj.fullName.trim() : undefined;
+    const shortName =
+      typeof obj.shortName === "string" && obj.shortName.trim() ? obj.shortName.trim() : undefined;
+    const flag = parseCrest(obj.flag, `${path}.flag`, errors);
+
+    territories.push({
+      id,
+      ...(parentId !== undefined ? { parentId } : {}),
+      kind,
+      name,
+      ...(shortName !== undefined ? { shortName } : {}),
+      ...(fullName !== undefined ? { fullName } : {}),
+      code,
+      ...(flag !== undefined ? { flag } : {}),
+    });
+  });
+
+  return { territories, errors };
+}
+
+/** Parses optional `regions.json` entries (`id`, `countryId`, `name`, `code`). */
+export function parseRegions(raw: unknown): {
+  regions: DataPackRegion[];
+  errors: ValidationIssue[];
+} {
+  const errors: ValidationIssue[] = [];
+  const list = Array.isArray(raw)
+    ? raw
+    : raw && typeof raw === "object" && Array.isArray((raw as Record<string, unknown>).regions)
+      ? ((raw as Record<string, unknown>).regions as unknown[])
+      : null;
+
+  if (!list) {
+    return {
+      regions: [],
+      errors: [issue("regions", "invalid_array", "regions.json must be an array")],
+    };
+  }
+
+  const regions: DataPackRegion[] = [];
+  const seen = new Set<string>();
+
+  list.forEach((entry, index) => {
+    const path = `regions[${index}]`;
+    if (!entry || typeof entry !== "object") {
+      errors.push(issue(path, "invalid_object", `${path} must be an object`));
+      return;
+    }
+    const obj = entry as Record<string, unknown>;
+    const id = requireString(obj.id, `${path}.id`, errors);
+    const countryId = requireString(obj.countryId, `${path}.countryId`, errors);
+    const name = requireString(obj.name, `${path}.name`, errors);
+    if (!id || !countryId || !name) return;
+
+    if (seen.has(id)) {
+      errors.push(issue(`${path}.id`, "duplicate_region", `Duplicate region id "${id}"`));
+      return;
+    }
+    seen.add(id);
+
+    const rawCode = typeof obj.code === "string" && obj.code.trim() ? obj.code.trim() : undefined;
+    const code = (rawCode ?? id.slice(0, 3)).toUpperCase();
+    const shortName =
+      typeof obj.shortName === "string" && obj.shortName.trim() ? obj.shortName.trim() : undefined;
+    const flag = parseCrest(obj.flag, `${path}.flag`, errors);
+
+    regions.push({
+      id,
+      countryId,
+      name,
+      ...(shortName !== undefined ? { shortName } : {}),
+      code,
+      ...(flag !== undefined ? { flag } : {}),
+    });
+  });
+
+  return { regions, errors };
+}
+
 export function parseGraphics(raw: unknown): {
   graphics: DataPackGraphicsEntry[];
   errors: ValidationIssue[];
@@ -833,6 +967,10 @@ export function parseTeamRows(rows: Array<Record<string, string>>): {
     seen.add(id);
     const shortName = row.shortName?.trim() || undefined;
     const code = row.code?.trim().toUpperCase() || undefined;
+    const countryId = row.countryId?.trim() || undefined;
+    const regionId = row.regionId?.trim() || undefined;
+    const territoryId = row.territoryId?.trim() || undefined;
+    const canonicalId = row.canonicalId?.trim() || undefined;
     teams.push({
       id,
       name,
@@ -843,6 +981,10 @@ export function parseTeamRows(rows: Array<Record<string, string>>): {
       transferBudget,
       wageBudget,
       strategyId,
+      ...(countryId !== undefined ? { countryId } : {}),
+      ...(regionId !== undefined ? { regionId } : {}),
+      ...(territoryId !== undefined ? { territoryId } : {}),
+      ...(canonicalId !== undefined ? { canonicalId } : {}),
     });
   });
 
@@ -859,6 +1001,7 @@ const CORE_ATHLETE_KEYS = new Set([
   "potentialAbility",
   "wage",
   "contractExpires",
+  "nationalityCountryId",
 ]);
 
 export function parseAthleteRows(rows: Array<Record<string, string>>): {
@@ -944,6 +1087,7 @@ export function parseAthleteRows(rows: Array<Record<string, string>>): {
       attributes[key] = num;
     }
 
+    const nationalityCountryId = row.nationalityCountryId?.trim() || undefined;
     athletes.push({
       id,
       teamId,
@@ -957,6 +1101,7 @@ export function parseAthleteRows(rows: Array<Record<string, string>>): {
       potentialAbility,
       wage,
       contractExpires,
+      ...(nationalityCountryId !== undefined ? { nationalityCountryId } : {}),
       attributes,
     });
   });
@@ -1096,6 +1241,14 @@ export function parseCompetitions(raw: unknown): {
       typeof obj.countryId === "string" && obj.countryId.trim() ? obj.countryId.trim() : undefined;
     const country =
       typeof obj.country === "string" && obj.country.trim() ? obj.country.trim() : undefined;
+    const regionId =
+      typeof obj.regionId === "string" && obj.regionId.trim() ? obj.regionId.trim() : undefined;
+    const territoryId =
+      typeof obj.territoryId === "string" && obj.territoryId.trim()
+        ? obj.territoryId.trim()
+        : undefined;
+    const pyramidId =
+      typeof obj.pyramidId === "string" && obj.pyramidId.trim() ? obj.pyramidId.trim() : undefined;
     const maxSquadSize =
       obj.maxSquadSize !== undefined
         ? (requireNumber(obj.maxSquadSize, `${path}.maxSquadSize`, errors, { min: 11 }) ??
@@ -1228,6 +1381,9 @@ export function parseCompetitions(raw: unknown): {
       ...(isCup !== undefined ? { isCup } : {}),
       ...(countryId !== undefined ? { countryId } : {}),
       ...(country !== undefined ? { country } : {}),
+      ...(regionId !== undefined ? { regionId } : {}),
+      ...(territoryId !== undefined ? { territoryId } : {}),
+      ...(pyramidId !== undefined ? { pyramidId } : {}),
       ...(maxSquadSize !== undefined ? { maxSquadSize } : {}),
       ...(foreignPlayerLimit !== undefined ? { foreignPlayerLimit } : {}),
       ...(youthPlayerRequirements !== undefined ? { youthPlayerRequirements } : {}),

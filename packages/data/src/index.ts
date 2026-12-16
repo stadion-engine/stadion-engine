@@ -46,7 +46,9 @@ export {
   parseCompetitions,
   parseCountries,
   parseGraphics,
+  parseRegions,
   parseTeamRows,
+  parseTerritories,
   validateDataPack,
   validateManifest,
 } from "./validate.js";
