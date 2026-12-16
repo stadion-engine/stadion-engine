@@ -22,7 +22,7 @@ Este plano divide a reconstrução modular dos Data Packs na **v0.9** em **7 fas
 
 **Pacotes:** `@stadion-engine/kernel`, `@stadion-engine/data`
 
-- [ ] **1.1 — Estender tipos do Kernel** (`packages/kernel/src/types.ts`, `index.ts`)
+- [x] **1.1 — Estender tipos do Kernel** (`packages/kernel/src/types.ts`, `index.ts`)
   - Adicionar interface `Territory` (árvore recursiva com `id`, `parentId?`, `kind`, `name`, `shortName?`, `fullName?`, `code`, `flag?`).
   - Adicionar `pyramidId?: string` e `territoryId?: string` / `regionId?: string` em `Competition`, além de `territoryId?: string` / `canonicalId?: string` opcionais em `Participant`.
 - [ ] **1.2 — Definir novos tipos de Data Pack** (`packages/data/src/schema.ts`, `index.ts`)

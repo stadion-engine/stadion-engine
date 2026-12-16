@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it } from "vitest";
 import { athleteId, competitionId, fixtureId, participantId } from "./ids.js";
-import type { Athlete, Competition, Fixture, MatchOutcome, Participant } from "./types.js";
+import type {
+  Athlete,
+  Competition,
+  Fixture,
+  MatchOutcome,
+  Participant,
+  Territory,
+} from "./types.js";
 
 function roundTrip<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
@@ -92,5 +99,65 @@ describe("agnostic kernel types", () => {
     };
 
     expect(roundTrip(outcome).winner).toBe("draw");
+  });
+
+  it("models recursive territories, pyramidId, and canonical participant fields", () => {
+    const country: Territory = {
+      id: "terr-country",
+      kind: "country",
+      name: "Vesperia",
+      shortName: "VSP",
+      code: "VSP",
+    };
+    const region: Territory = {
+      id: "terr-region",
+      parentId: country.id,
+      kind: "region",
+      name: "Valemonte",
+      code: "VLM",
+    };
+    const city: Territory = {
+      id: "terr-city",
+      parentId: region.id,
+      kind: "city",
+      name: "Porto Sol",
+      code: "PSL",
+    };
+
+    const clubId = participantId("psl-fc");
+    const participant: Participant = {
+      id: clubId,
+      name: "Porto Sol FC",
+      reputation: 3_200,
+      squad: [],
+      territoryId: city.id,
+      canonicalId: "VSP:psl-fc",
+      finances: {
+        balance: 500_000,
+        transferBudget: 100_000,
+        wageBudget: 25_000,
+      },
+    };
+
+    const competition: Competition = {
+      id: competitionId("city-div-1"),
+      name: "Liga de Porto Sol",
+      format: { kind: "roundRobin", legs: 2 },
+      participantIds: [clubId],
+      tieBreakers: ["points", "scoreDifference", "scoreFor", "headToHead"],
+      tier: 1,
+      regionId: region.id,
+      territoryId: city.id,
+      pyramidId: "local:PSL",
+    };
+
+    const restored = roundTrip({ country, region, city, participant, competition });
+    expect(restored.city.parentId).toBe("terr-region");
+    expect(restored.region.parentId).toBe("terr-country");
+    expect(restored.participant.territoryId).toBe("terr-city");
+    expect(restored.participant.canonicalId).toBe("VSP:psl-fc");
+    expect(restored.competition.pyramidId).toBe("local:PSL");
+    expect(restored.competition.regionId).toBe("terr-region");
+    expect(restored.competition.territoryId).toBe("terr-city");
   });
 });

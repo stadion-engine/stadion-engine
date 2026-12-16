@@ -31,6 +31,7 @@ export type {
   MatchOutcome,
   Participant,
   PromotionRelegationRule,
+  Territory,
   TieBreakCriterion,
 } from "./types.js";
 export type {
