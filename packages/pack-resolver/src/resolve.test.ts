@@ -695,4 +695,106 @@ describe("@stadion-engine/pack-resolver", () => {
     expect(pyramids.has("country:FIC")).toBe(true);
     expect(pyramids.has("region:FIC-NTH")).toBe(true);
   });
+
+  it("chains 3 levels (world -> continental with empty teams -> country) and respects fallbackTeams under autoGenerateMissing", () => {
+    const countryA = makePack({
+      id: "country.a",
+      name: "Country A",
+      type: "country",
+      code: "AAA",
+      countryCode: "AAA",
+      teams: [makeTeam("a1", "Alpha 1"), makeTeam("a2", "Alpha 2")],
+      competitions: [makeLeague("league_a", "Liga A", ["a1", "a2"])],
+      exports: { ranking: ["a1", "a2"] },
+    });
+
+    const continental = makePack({
+      id: "cont.north",
+      name: "Continental North",
+      type: "continental",
+      code: "NRTH",
+      teams: [],
+      competitions: [makeCup("north_cup", "North Cup", [], 4)],
+      links: [
+        {
+          competitionId: "north_cup",
+          targetType: "country",
+          targetScope: "AAA",
+          slots: 2,
+          source: { kind: "ranking" },
+        },
+        {
+          competitionId: "north_cup",
+          targetType: "country",
+          targetScope: "BBB",
+          slots: 2,
+          source: { kind: "ranking" },
+        },
+      ],
+      fallbackTeams: {
+        BBB: [
+          makeTeam("bbb_fb_1", "Beta Fallback 1", 4000, { countryId: "BBB" }),
+          makeTeam("bbb_fb_2", "Beta Fallback 2", 3900, { countryId: "BBB" }),
+        ],
+      },
+    });
+
+    const world = makePack({
+      id: "world.clubs",
+      name: "World Clubs Cup",
+      type: "world",
+      code: "WORLD",
+      teams: [],
+      competitions: [makeCup("world_cup", "World Clubs Cup", [], 4)],
+      links: [
+        {
+          competitionId: "world_cup",
+          targetType: "continental",
+          targetScope: "NRTH",
+          slots: 4,
+          source: { kind: "ranking", competitionId: "north_cup" },
+        },
+      ],
+    });
+
+    const resolved = resolveDataPacks([world, continental, countryA], {
+      autoGenerateMissing: true,
+      saveSeed: 99,
+      scopeGenerator: (opts) => {
+        throw new Error(`Should not auto-generate covered fallback scope ${opts.scopeCode}`);
+      },
+    });
+
+    expect(resolved.ok).toBe(true);
+    expect(resolved.errors).toEqual([]);
+    expect(resolved.generatedScopes).toEqual([]);
+    expect(resolved.usedFallbacks).toContain("BBB");
+    const worldComp = resolved.mergedPack?.competitions.find((c) => c.id === "world_cup");
+    expect(worldComp?.teamIds).toEqual(["a1", "a2", "bbb_fb_1", "bbb_fb_2"]);
+  });
+
+  it("uses a compact composite name and deduped license when many packs are merged", () => {
+    const many = Array.from({ length: 8 }, (_, i) => {
+      const code = `C${String(i).padStart(2, "0")}`;
+      const t1 = makeTeam(`${code.toLowerCase()}1`, `Club ${code} 1`);
+      const t2 = makeTeam(`${code.toLowerCase()}2`, `Club ${code} 2`);
+      return makePack({
+        id: `country.${code.toLowerCase()}`,
+        name: `Country ${code} Full Official Name`,
+        type: "country",
+        code,
+        countryCode: code,
+        standalone: true,
+        teams: [t1, t2],
+        competitions: [makeLeague(`league_${code.toLowerCase()}`, `Liga ${code}`, [t1.id, t2.id])],
+      });
+    });
+
+    const resolved = resolveDataPacks(many);
+    expect(resolved.ok).toBe(true);
+    expect(resolved.sourcePackCount).toBe(8);
+    expect(resolved.mergedPack?.manifest.name).toBe("Assembled World (8 modules)");
+    expect(resolved.mergedPack?.manifest.name.includes(" + ")).toBe(false);
+    expect(resolved.mergedPack?.manifest.license).toBe("Procedural");
+  });
 });

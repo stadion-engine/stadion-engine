@@ -48,13 +48,15 @@ export interface ScopePackGeneratorOptions {
 /** Injectable sport-specific scope pack generator for Pass 1.5 auto-generation. */
 export type ScopePackGenerator = (opts: ScopePackGeneratorOptions) => DataPack;
 
-/** Progress notification emitted while Pass 1.5 synthesizes missing scopes. */
+/** Progress notification emitted while materializing built-ins or Pass 1.5 scopes. */
 export interface ResolveProgressEvent {
-  phase: "generating_scope";
-  scopeType: Exclude<DataPackType, "atlas">;
-  scopeCode: string;
+  phase: "materializing_builtin" | "generating_scope";
+  scopeType?: Exclude<DataPackType, "atlas"> | "atlas";
+  scopeCode?: string;
+  packId?: string;
   current: number;
   total: number;
+  message?: string;
 }
 
 /** Options controlling modular pack resolution. */
@@ -70,6 +72,8 @@ export interface ResolvePacksOptions {
 export interface ResolvedPacksResult {
   ok: boolean;
   mergedPack?: DataPack;
+  /** Number of input packs passed to the resolver (selection size). */
+  sourcePackCount?: number;
   territories: DataPackTerritory[];
   countries: DataPackCountry[];
   regions: DataPackRegion[];

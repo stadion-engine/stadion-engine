@@ -776,4 +776,91 @@ describe("modular data pack schema (v0.9)", () => {
       expect(collidingTiers.errors.some((e) => e.code === "duplicate_tier")).toBe(true);
     }
   });
+
+  it("validates a linked continental module with empty teams.csv and deferred group_knockout rounds", () => {
+    const res = validateDataPack({
+      manifest: {
+        schemaVersion: 2,
+        id: "cont-test",
+        name: "Continental Cup",
+        type: "continental",
+        scope: { code: "EU", parentScope: "WORLD" },
+        sport: "football",
+        license: "CC-BY-SA-4.0",
+        author: "Test",
+        links: [
+          {
+            competitionId: "eu_cup",
+            targetType: "country",
+            targetScope: "ESP",
+            slots: 4,
+            source: { kind: "ranking" },
+          },
+          {
+            competitionId: "eu_cup",
+            targetType: "country",
+            targetScope: "FRA",
+            slots: 4,
+            source: { kind: "ranking" },
+          },
+        ],
+        files: {
+          teams: "teams.csv",
+          athletes: "athletes.csv",
+          competitions: "competitions.json",
+        },
+        competitionSchemaVersion: 2,
+      },
+      teams: [],
+      athletes: [],
+      competitions: [
+        {
+          id: "eu_cup",
+          name: "Continental Champions Cup",
+          format: "group_knockout",
+          legs: 2,
+          isCup: true,
+          teamIds: [],
+          tieBreakers: ["points", "scoreDifference"],
+          calendar: {
+            type: "european",
+            startMonth: 9,
+            endMonth: 5,
+            phases: [
+              {
+                type: "group_stage",
+                name: "Grupos",
+                order: 1,
+                format: "groups",
+                groupStage: {
+                  groupCount: 2,
+                  teamsPerGroup: 4,
+                  advancePerGroup: 2,
+                  format: "round_robin",
+                },
+                teamsQualify: 4,
+                pointsCarryOver: false,
+                tieBreakers: ["points", "scoreDifference"],
+              },
+              {
+                type: "knockout",
+                name: "Mata-mata",
+                order: 2,
+                format: "knockout",
+                knockoutRounds: [
+                  { round: "semi", teams: 4, twoLegged: true },
+                  { round: "final", teams: 2, twoLegged: false },
+                ],
+                teamsQualify: 1,
+                pointsCarryOver: false,
+                tieBreakers: [],
+              },
+            ],
+          },
+        },
+      ],
+    });
+    expect(res.ok).toBe(true);
+    if (!res.ok) throw new Error(formatValidationIssues(res.errors));
+  });
 });

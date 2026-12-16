@@ -38,6 +38,35 @@ export function deriveScopeSeed(
   return hashSeed(`${saveSeed}:scope:${scopeType}:${scopeCode}`);
 }
 
+const MAX_JOINED_PACK_NAMES = 3;
+
+function packDisplayName(pack: DataPack): string {
+  return pack.manifest.shortName ?? pack.manifest.name;
+}
+
+/** Compact label for multi-module worlds — never join hundreds of names. */
+function composeResolvedWorldName(orderedPacks: readonly DataPack[]): string {
+  if (orderedPacks.length <= MAX_JOINED_PACK_NAMES) {
+    return orderedPacks.map(packDisplayName).join(" + ");
+  }
+  return `Assembled World (${orderedPacks.length} modules)`;
+}
+
+/** Deduplicate licenses so the subtitle does not repeat the same string N times. */
+function composeResolvedLicense(orderedPacks: readonly DataPack[]): string {
+  const unique = [
+    ...new Set(
+      orderedPacks
+        .map((p) => p.manifest.license?.trim())
+        .filter((license): license is string => Boolean(license)),
+    ),
+  ];
+  if (unique.length === 0) return "Unknown";
+  if (unique.length === 1) return unique[0]!;
+  if (unique.length <= 3) return unique.join(" | ");
+  return "Multiple licenses";
+}
+
 function buildCompositeManifest(
   orderedPacks: readonly DataPack[],
   merged: ReturnType<typeof mergePlayableEntities>,
@@ -54,15 +83,17 @@ function buildCompositeManifest(
   }
 
   const root = orderedPacks[orderedPacks.length - 1]!;
+  const name = composeResolvedWorldName(orderedPacks);
   return {
     schemaVersion: 2,
     id: "resolved-world",
-    name: orderedPacks.map((p) => p.manifest.shortName ?? p.manifest.name).join(" + "),
+    name,
+    shortName: name,
     type: root.manifest.type,
     scope: root.manifest.scope,
     ...(root.manifest.standalone !== undefined ? { standalone: root.manifest.standalone } : {}),
     sport: root.manifest.sport,
-    license: orderedPacks.map((p) => p.manifest.license).join(" | "),
+    license: composeResolvedLicense(orderedPacks),
     author: "Stadion Engine Resolver",
     ...(Object.keys(merged.effectiveRulePrecedence).length > 0
       ? { rulePrecedence: merged.effectiveRulePrecedence }
@@ -150,6 +181,11 @@ function autoGenerateMissingScopes(
       if (existingKeys.has(key) || (!link.targetType && existingCodes.has(link.targetScope))) {
         continue;
       }
+      // Respect parent fallbackTeams when already sufficient for the requested slots.
+      const fbCount = pack.manifest.fallbackTeams?.[link.targetScope]?.length ?? 0;
+      if (fbCount >= link.slots) {
+        continue;
+      }
       const prev = missingRequests.get(key);
       if (prev) {
         prev.requestedSlots = Math.max(prev.requestedSlots, link.slots);
@@ -225,6 +261,7 @@ export function resolveDataPacks(
   packs: readonly DataPack[],
   options: ResolvePacksOptions = {},
 ): ResolvedPacksResult {
+  const sourcePackCount = packs.length;
   const errors: ValidationIssue[] = [];
   const warnings: ValidationIssue[] = [];
   const infos: ValidationIssue[] = [];
@@ -256,6 +293,7 @@ export function resolveDataPacks(
   if (errors.length > 0) {
     return {
       ok: false,
+      sourcePackCount,
       territories: geography.territories,
       countries: geography.countries,
       regions: geography.regions,
@@ -272,6 +310,7 @@ export function resolveDataPacks(
   if (dag.errors.length > 0) {
     return {
       ok: false,
+      sourcePackCount,
       territories: geography.territories,
       countries: geography.countries,
       regions: geography.regions,
@@ -311,6 +350,7 @@ export function resolveDataPacks(
     if (errors.length > 0) {
       return {
         ok: false,
+        sourcePackCount,
         territories: geography.territories,
         countries: geography.countries,
         regions: geography.regions,
@@ -329,6 +369,7 @@ export function resolveDataPacks(
       if (dag.errors.length > 0) {
         return {
           ok: false,
+          sourcePackCount,
           territories: geography.territories,
           countries: geography.countries,
           regions: geography.regions,
@@ -386,6 +427,7 @@ export function resolveDataPacks(
   return {
     ok: errors.length === 0,
     ...(errors.length === 0 ? { mergedPack } : {}),
+    sourcePackCount,
     territories: geography.territories,
     countries: geography.countries,
     regions: geography.regions,

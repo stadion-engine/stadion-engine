@@ -160,7 +160,9 @@ export function mergePlayableEntities(orderedPacks: readonly DataPack[]): MergeE
     }
   }
 
-  // 3. Merge competitions, qualifying IDs on collision and assigning `pyramidId`.
+  // 3. Merge competitions. Identical ids across packs are deduped (first wins) so
+  // curated pyramids that embed the same league in parent+child don't double up.
+  // Distinct accidental collisions still get a scope-qualified id.
   const compIdUsageCount = new Map<string, number>();
   for (const pack of orderedPacks) {
     for (const comp of pack.competitions) {
@@ -170,6 +172,7 @@ export function mergePlayableEntities(orderedPacks: readonly DataPack[]): MergeE
 
   const competitions: DataPackCompetition[] = [];
   const compIdMapByPackId = new Map<string, Map<string, string>>();
+  const firstFinalIdByCompId = new Map<string, string>();
   const effectiveRulePrecedence: DataPackRulePrecedence = {};
 
   for (const pack of orderedPacks) {
@@ -200,8 +203,16 @@ export function mergePlayableEntities(orderedPacks: readonly DataPack[]): MergeE
     }
 
     for (const comp of pack.competitions) {
+      const already = firstFinalIdByCompId.get(comp.id);
+      if (already) {
+        // Same competition embedded in parent + child (e.g. RS RF leagues).
+        compMap.set(comp.id, already);
+        continue;
+      }
+      // Accidental id reuse across unrelated packs still gets a scoped id.
       const collides = (compIdUsageCount.get(comp.id) ?? 0) > 1;
       const finalCompId = collides ? `${pack.manifest.scope.code}:${comp.id}` : comp.id;
+      firstFinalIdByCompId.set(comp.id, finalCompId);
       compMap.set(comp.id, finalCompId);
       const remapped = remapCompetitionTeams(comp, packTeamMap);
       competitions.push({

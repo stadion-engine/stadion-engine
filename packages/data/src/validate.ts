@@ -1903,6 +1903,8 @@ export function validateDataPack(pack: DataPack): ValidateDataPackResult {
   validateManifestInvariants(pack, errors);
 
   const isAtlas = pack.manifest.type === "atlas" || pack.manifest.playable === false;
+  const linkedCompIds = new Set((pack.manifest.links ?? []).map((link) => link.competitionId));
+  const hasLinks = linkedCompIds.size > 0;
   const teamIds = new Set(pack.teams.map((team) => team.id));
   if (isAtlas) {
     const hasGeography =
@@ -1918,7 +1920,7 @@ export function validateDataPack(pack: DataPack): ValidateDataPackResult {
         ),
       );
     }
-  } else if (pack.teams.length < 2) {
+  } else if (!hasLinks && pack.teams.length < 2) {
     errors.push(issue("teams", "too_few_teams", "A Data Pack needs at least 2 teams"));
   }
 
@@ -2203,8 +2205,8 @@ export function validateDataPack(pack: DataPack): ValidateDataPackResult {
             );
           }
 
-          // Validate group stage totals don't exceed competition teams
-          if (phase.groupStage) {
+          // Validate group stage totals don't exceed competition teams (skip linked upper comps; resolver checks post-merge)
+          if (phase.groupStage && !linkedCompIds.has(comp.id)) {
             const totalGroupTeams = phase.groupStage.groupCount * phase.groupStage.teamsPerGroup;
             if (totalGroupTeams > comp.teamIds.length) {
               errors.push(
@@ -2217,8 +2219,8 @@ export function validateDataPack(pack: DataPack): ValidateDataPackResult {
             }
           }
 
-          // Validate knockout rounds
-          if (phase.knockoutRounds) {
+          // Validate knockout rounds (skip linked upper comps; resolver checks post-merge)
+          if (phase.knockoutRounds && !linkedCompIds.has(comp.id)) {
             for (const round of phase.knockoutRounds) {
               if (round.teams > comp.teamIds.length) {
                 errors.push(

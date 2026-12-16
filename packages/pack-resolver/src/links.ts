@@ -33,6 +33,8 @@ function candidatesFromChild(
   child: DataPack,
   source: DataPackSlotLink["source"],
   childTeamMap: ReadonlyMap<string, string>,
+  mergedCompById: ReadonlyMap<string, DataPackCompetition>,
+  childCompMap: ReadonlyMap<string, string> | undefined,
 ): string[] {
   const exp = child.manifest.exports;
   let rawIds: string[] = [];
@@ -62,9 +64,21 @@ function candidatesFromChild(
   }
 
   if (rawIds.length === 0) {
-    const topLeague = [...child.competitions].sort((a, b) => (a.tier ?? 99) - (b.tier ?? 99))[0];
     const offset = source.kind === "ranking" ? (source.offset ?? 0) : 0;
+    const topLeague = [...child.competitions].sort((a, b) => (a.tier ?? 99) - (b.tier ?? 99))[0];
     rawIds = (topLeague?.teamIds ?? child.teams.map((t) => t.id)).slice(offset);
+
+    if (rawIds.length === 0 && childCompMap) {
+      const targetCompId =
+        (source.kind === "ranking" && source.competitionId
+          ? childCompMap.get(source.competitionId)
+          : undefined) ?? childCompMap.values().next().value;
+      const mergedComp = targetCompId ? mergedCompById.get(targetCompId) : undefined;
+      if (mergedComp && mergedComp.teamIds.length > 0) {
+        // Already canonical IDs populated earlier in Pass 2's leaves-to-roots order.
+        return mergedComp.teamIds.slice(offset);
+      }
+    }
   }
 
   return rawIds.map((id) => childTeamMap.get(id) ?? id);
@@ -149,7 +163,14 @@ export function resolvePackLinks(ctx: ResolveLinksContext): ResolveLinksOutput {
         }
 
         const childTeamMap = ctx.merged.teamIdMapByPackId.get(child.manifest.id) ?? new Map();
-        const candidates = candidatesFromChild(child, link.source, childTeamMap);
+        const childCompMap = ctx.merged.compIdMapByPackId.get(child.manifest.id);
+        const candidates = candidatesFromChild(
+          child,
+          link.source,
+          childTeamMap,
+          compById,
+          childCompMap,
+        );
         const picked: string[] = [];
         for (const teamId of candidates) {
           if (picked.length >= link.slots) break;
