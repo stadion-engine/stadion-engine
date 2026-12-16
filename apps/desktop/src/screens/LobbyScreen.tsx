@@ -55,8 +55,7 @@ export interface LobbyScreenProps {
   onTeamsChange: (value: number) => void;
   onCampaignModeChange: (mode: LobbyCampaignMode) => void;
   onManagedClubChange: (id: string) => void;
-  onToggleWorldPack: (path: string) => void;
-  onPlayStandaloneOnly: (path: string) => void;
+  onToggleWorldPack: (paths: readonly string[]) => void;
   onAutoGenerateChange: (enabled: boolean) => void;
   onContinueWorldBuilder: () => void;
   onPlayFictional: () => void;
@@ -110,7 +109,6 @@ export function LobbyScreen({
   onCampaignModeChange,
   onManagedClubChange,
   onToggleWorldPack,
-  onPlayStandaloneOnly,
   onAutoGenerateChange,
   onContinueWorldBuilder,
   onPlayFictional,
@@ -230,7 +228,6 @@ export function LobbyScreen({
             resolveProgress={resolveProgress}
             resolveErrors={resolveErrors}
             onTogglePack={onToggleWorldPack}
-            onPlayStandaloneOnly={onPlayStandaloneOnly}
             onAutoGenerateChange={onAutoGenerateChange}
             onSeedChange={onSeedChange}
             onRandomizeSeed={onRandomizeSeed}

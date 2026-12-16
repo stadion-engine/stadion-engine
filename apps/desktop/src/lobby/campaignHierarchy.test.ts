@@ -243,7 +243,8 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
     });
 
     expect(tree).toHaveLength(1);
-    expect(tree[0]?.name).toBe("Copa 2026");
+    expect(tree[0]?.name).toBe("Copa do Mundo 2026");
+    expect(tree[0]?.shortName).toBe("Copa 2026");
     expect(tree[0]?.divisions).toHaveLength(1);
     expect(tree[0]?.divisions[0]?.clubs).toHaveLength(4);
     expect(tree[0]?.children).toEqual([]);
@@ -266,9 +267,15 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
       teams: [],
       athletes: [],
       territories: [
-        { id: "WORLD", kind: "world", name: "Terra", code: "WLD" },
-        { id: "SA", parentId: "WORLD", kind: "continent", name: "América do Sul", code: "SA" },
-        { id: "BRA", parentId: "SA", kind: "country", name: "Brasil", code: "BRA" },
+        { id: "WORLD", kind: "world", name: "Mundo", code: "WORLD" },
+        {
+          id: "cont_SA",
+          parentId: "WORLD",
+          kind: "continent",
+          name: "América do Sul",
+          code: "SA",
+        },
+        { id: "BRA", parentId: "cont_SA", kind: "country", name: "Brasil", code: "BRA" },
         {
           id: "BR-SP",
           parentId: "BRA",
@@ -287,6 +294,26 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
       ],
       competitions: [
         {
+          id: "world_clubs",
+          name: "World Clubs Cup",
+          format: "league_cup_hybrid",
+          legs: 1,
+          pyramidId: "world:WORLD",
+          territoryId: "WORLD",
+          teamIds: ["clube-a"],
+          tieBreakers: ["points"],
+        },
+        {
+          id: "sa_continental",
+          name: "Copa América Sul",
+          format: "league_cup_hybrid",
+          legs: 1,
+          pyramidId: "continental:SA",
+          territoryId: "cont_SA",
+          teamIds: ["clube-a"],
+          tieBreakers: ["points"],
+        },
+        {
           id: "br_serie_a",
           name: "Série A",
           format: "league_round_robin",
@@ -298,6 +325,17 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
           tieBreakers: ["points"],
         },
         {
+          id: "br_cup",
+          name: "Copa do Brasil",
+          format: "pure_knockout",
+          legs: 1,
+          isCup: true,
+          pyramidId: "country:BRA",
+          countryId: "BRA",
+          teamIds: ["clube-a", "clube-b"],
+          tieBreakers: ["points"],
+        },
+        {
           id: "sp_a1",
           name: "Paulistão Série A1",
           format: "state_championship",
@@ -305,6 +343,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
           tier: 1,
           pyramidId: "region:BR-SP",
           regionId: "BR-SP",
+          countryId: "BRA",
           teamIds: ["clube-a", "clube-b"],
           tieBreakers: ["points"],
         },
@@ -316,6 +355,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
           tier: 2,
           pyramidId: "region:BR-SP",
           regionId: "BR-SP",
+          countryId: "BRA",
           teamIds: ["clube-c", "clube-d"],
           tieBreakers: ["points"],
         },
@@ -327,6 +367,8 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
           tier: 1,
           pyramidId: "local:BR-SP-CPS",
           territoryId: "BR-SP-CPS",
+          regionId: "BR-SP",
+          countryId: "BRA",
           teamIds: ["campinas-fc"],
           tieBreakers: ["points"],
         },
@@ -341,11 +383,22 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
       otherClubsDivisionLabel: "Outros clubes",
     });
 
-    // Empty WORLD and SA ancestors collapse directly onto Brasil
+    // Full pyramid: World → Continent → Country → Region → Local
     expect(tree).toHaveLength(1);
-    const brasil = tree[0]!;
+    const world = tree[0]!;
+    expect(world.id).toBe("WORLD");
+    expect(world.kind).toBe("world");
+    expect(world.divisions.map((d) => d.name)).toEqual(["World Clubs Cup"]);
+    expect(world.children.map((c) => c.id)).toEqual(["cont_SA"]);
+
+    const sa = world.children[0]!;
+    expect(sa.kind).toBe("continent");
+    expect(sa.divisions.map((d) => d.name)).toEqual(["Copa América Sul"]);
+    expect(sa.children.map((c) => c.id)).toEqual(["BRA"]);
+
+    const brasil = sa.children[0]!;
     expect(brasil.id).toBe("BRA");
-    expect(brasil.divisions.map((d) => d.name)).toEqual(["Série A"]);
+    expect(brasil.divisions.map((d) => d.name)).toEqual(["Série A", "Copa do Brasil"]);
     expect(brasil.children).toHaveLength(1);
 
     const sp = brasil.children[0]!;
@@ -357,5 +410,263 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
     expect(campinas.id).toBe("BR-SP-CPS");
     expect(campinas.divisions.map((d) => d.name)).toEqual(["Liga de Campinas"]);
     expect(campinas.divisions[0]?.clubs.map((c) => c.name)).toEqual(["Campinas FC"]);
+  });
+
+  it("keeps a lone region nested under its country instead of promoting it to the root", () => {
+    const clubs = makeClubs(["Boca", "River", "Quilmes"]);
+    const pack = {
+      manifest: {
+        schemaVersion: 2,
+        id: "resolved-world",
+        name: "Argentina",
+        type: "country",
+        scope: { code: "ARG" },
+        sport: "football",
+        license: "Procedural",
+        author: "Test",
+        files: { teams: "teams.csv", athletes: "athletes.csv", competitions: "competitions.json" },
+      },
+      teams: [],
+      athletes: [],
+      territories: [
+        { id: "ARG", kind: "country", name: "Argentina", code: "ARG" },
+        {
+          id: "ARG-BA",
+          parentId: "ARG",
+          kind: "region",
+          name: "Buenos Aires",
+          shortName: "Buenos Aires",
+          code: "ARG-BA",
+        },
+      ],
+      competitions: [
+        {
+          id: "arg_div_1",
+          name: "Argentina First Division",
+          format: "league_round_robin",
+          legs: 2,
+          tier: 1,
+          pyramidId: "country:ARG",
+          countryId: "ARG",
+          territoryId: "ARG",
+          teamIds: ["boca", "river"],
+          tieBreakers: ["points"],
+        },
+        {
+          id: "arg_ba_a1",
+          name: "Buenos Aires A1",
+          format: "state_championship",
+          legs: 1,
+          tier: 1,
+          pyramidId: "region:ARG-BA",
+          countryId: "ARG",
+          regionId: "ARG-BA",
+          territoryId: "ARG-BA",
+          teamIds: ["quilmes"],
+          tieBreakers: ["points"],
+        },
+      ],
+    } as unknown as DataPack;
+
+    const tree = buildAdaptiveCampaignHierarchy({
+      dataPack: pack,
+      clubOptions: clubs,
+      fallbackTerritoryLabel: "Mundo",
+      fallbackDivisionLabel: "Liga Principal",
+      otherClubsDivisionLabel: "Outros clubes",
+    });
+
+    expect(tree.map((n) => n.id)).toEqual(["ARG"]);
+    expect(tree[0]?.divisions.map((d) => d.name)).toEqual(["Argentina First Division"]);
+    expect(tree[0]?.children.map((c) => c.id)).toEqual(["ARG-BA"]);
+    expect(tree[0]?.children[0]?.name).toBe("Buenos Aires");
+    expect(tree[0]?.children[0]?.divisions.map((d) => d.name)).toEqual(["Buenos Aires A1"]);
+  });
+
+  it("keeps functional locals nested under their state instead of lifting them to the country", () => {
+    const clubs = makeClubs(["Porto Alegre", "Canoas", "Caxias do Sul"]);
+    clubs[0]!.id = "bra_rs_porto_alegre";
+    clubs[1]!.id = "bra_rs_canoas";
+    clubs[2]!.id = "bra_rs_caxias_do_sul";
+
+    const pack = {
+      manifest: {
+        schemaVersion: 2,
+        id: "resolved-world",
+        name: "Brasil",
+        type: "country",
+        scope: { code: "BRA", countryCode: "BRA", territoryId: "BRA" },
+        sport: "football",
+        license: "Procedural",
+        author: "Test",
+        files: { teams: "teams.csv", athletes: "athletes.csv", competitions: "competitions.json" },
+      },
+      teams: [],
+      athletes: [],
+      territories: [
+        { id: "BRA", kind: "country", name: "Brasil", code: "BRA" },
+        {
+          id: "BRA-RIOG",
+          parentId: "BRA",
+          kind: "region",
+          name: "Rio Grande do Sul",
+          shortName: "RS",
+          code: "RIOG",
+        },
+        {
+          id: "BRA-RIOG-RF1",
+          parentId: "BRA-RIOG",
+          kind: "local",
+          name: "Metropolitana",
+          code: "RF1",
+        },
+        {
+          id: "BRA-RIOG-RF3",
+          parentId: "BRA-RIOG",
+          kind: "local",
+          name: "Serra",
+          code: "RF3",
+        },
+      ],
+      competitions: [
+        {
+          id: "bra_a",
+          name: "Brasileirão",
+          format: "league_round_robin",
+          legs: 2,
+          tier: 1,
+          pyramidId: "country:BRA",
+          countryId: "BRA",
+          territoryId: "BRA",
+          teamIds: ["bra_rs_porto_alegre"],
+          tieBreakers: ["points"],
+        },
+        {
+          id: "bra-riog_a",
+          name: "Gauchão Série A",
+          format: "league_round_robin",
+          legs: 2,
+          tier: 1,
+          pyramidId: "region:BRA-RIOG",
+          countryId: "BRA",
+          regionId: "BRA-RIOG",
+          territoryId: "BRA-RIOG",
+          teamIds: ["bra_rs_porto_alegre", "bra_rs_caxias_do_sul"],
+          tieBreakers: ["points"],
+        },
+        {
+          id: "bra-riog-rf1_div1",
+          name: "Liga Metropolitana",
+          format: "league_round_robin",
+          legs: 2,
+          tier: 1,
+          pyramidId: "local:BRA-RIOG-RF1",
+          countryId: "BRA",
+          regionId: "BRA-RIOG",
+          territoryId: "BRA-RIOG-RF1",
+          teamIds: ["bra_rs_porto_alegre", "bra_rs_canoas"],
+          tieBreakers: ["points"],
+        },
+        {
+          id: "bra-riog-rf3_div1",
+          name: "Liga Serra",
+          format: "league_round_robin",
+          legs: 2,
+          tier: 1,
+          pyramidId: "local:BRA-RIOG-RF3",
+          countryId: "BRA",
+          regionId: "BRA-RIOG",
+          territoryId: "BRA-RIOG-RF3",
+          teamIds: ["bra_rs_caxias_do_sul"],
+          tieBreakers: ["points"],
+        },
+      ],
+    } as unknown as DataPack;
+
+    const tree = buildAdaptiveCampaignHierarchy({
+      dataPack: pack,
+      clubOptions: clubs,
+      fallbackTerritoryLabel: "Mundo",
+      fallbackDivisionLabel: "Liga Principal",
+      otherClubsDivisionLabel: "Outros clubes",
+    });
+
+    expect(tree.map((n) => n.id)).toEqual(["BRA"]);
+    const bra = tree[0]!;
+    expect(bra.children.map((c) => c.id)).toEqual(["BRA-RIOG"]);
+    const rs = bra.children[0]!;
+    expect(rs.divisions.map((d) => d.name)).toEqual(["Gauchão Série A"]);
+    expect(rs.children.map((c) => c.id)).toEqual(["BRA-RIOG-RF1", "BRA-RIOG-RF3"]);
+    expect(rs.children[0]?.divisions.map((d) => d.name)).toEqual(["Liga Metropolitana"]);
+    expect(rs.children[1]?.divisions.map((d) => d.name)).toEqual(["Liga Serra"]);
+    // RF clubs must not dump into "Outros clubes" on the state node
+    expect(rs.divisions.some((d) => d.id === "other-clubs")).toBe(false);
+  });
+
+  it("reparents an orphan region root under its country when parent link was missing", () => {
+    const clubs = makeClubs(["Lanus"]);
+    const pack = {
+      manifest: {
+        schemaVersion: 2,
+        id: "resolved-world",
+        name: "Argentina",
+        type: "country",
+        scope: { code: "ARG" },
+        sport: "football",
+        license: "Procedural",
+        author: "Test",
+        files: { teams: "teams.csv", athletes: "athletes.csv", competitions: "competitions.json" },
+      },
+      teams: [],
+      athletes: [],
+      territories: [
+        { id: "ARG", kind: "country", name: "Argentina", code: "ARG" },
+        // Deliberately missing parentId — should still nest via competition countryId / id prefix
+        {
+          id: "ARG-BA",
+          kind: "region",
+          name: "Buenos Aires",
+          code: "ARG-BA",
+        },
+      ],
+      competitions: [
+        {
+          id: "arg_div_1",
+          name: "Argentina Div 1",
+          format: "league_round_robin",
+          legs: 2,
+          tier: 1,
+          pyramidId: "country:ARG",
+          countryId: "ARG",
+          territoryId: "ARG",
+          teamIds: ["lanus"],
+          tieBreakers: ["points"],
+        },
+        {
+          id: "arg_ba_a1",
+          name: "Buenos Aires A1",
+          format: "state_championship",
+          legs: 1,
+          tier: 1,
+          pyramidId: "region:ARG-BA",
+          countryId: "ARG",
+          regionId: "ARG-BA",
+          territoryId: "ARG-BA",
+          teamIds: ["lanus"],
+          tieBreakers: ["points"],
+        },
+      ],
+    } as unknown as DataPack;
+
+    const tree = buildAdaptiveCampaignHierarchy({
+      dataPack: pack,
+      clubOptions: clubs,
+      fallbackTerritoryLabel: "Mundo",
+      fallbackDivisionLabel: "Liga Principal",
+      otherClubsDivisionLabel: "Outros clubes",
+    });
+
+    expect(tree.map((n) => n.id)).toEqual(["ARG"]);
+    expect(tree[0]?.children.map((c) => c.id)).toEqual(["ARG-BA"]);
   });
 });

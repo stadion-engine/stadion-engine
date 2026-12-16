@@ -76,6 +76,9 @@ function sortClubsByName(clubs: readonly LobbyClubOption[]): LobbyClubOption[] {
 
 function sortDivisions(divisions: readonly WizardDivisionNode[]): WizardDivisionNode[] {
   return [...divisions].sort((a, b) => {
+    // Leagues before cups within the same territory.
+    const cupDiff = Number(Boolean(a.isCup)) - Number(Boolean(b.isCup));
+    if (cupDiff !== 0) return cupDiff;
     const pyrA = a.pyramidId ?? "";
     const pyrB = b.pyramidId ?? "";
     const pyrDiff = pyrA.localeCompare(pyrB, undefined, { sensitivity: "base" });
@@ -341,13 +344,24 @@ function collectUnifiedTerritories(
   return [...map.values()];
 }
 
-function formatPyramidLabel(comp: DataPackCompetition, territory: InternalTerritoryRecord): string {
-  if (comp.pyramidId) {
-    const colon = comp.pyramidId.indexOf(":");
-    const rawCode = colon >= 0 ? comp.pyramidId.slice(colon + 1) : comp.pyramidId;
-    if (rawCode) return territory.shortName ?? rawCode;
+/** Prefer readable names; never promote a scope/ISO code over a real place name. */
+export function territoryDisplayName(territory: {
+  name: string;
+  shortName?: string;
+  code?: string;
+}): string {
+  const short = territory.shortName?.trim();
+  if (short && (!territory.code || short.toUpperCase() !== territory.code.toUpperCase())) {
+    return short;
   }
-  return territory.shortName ?? territory.name;
+  return territory.name;
+}
+
+function formatPyramidLabel(
+  _comp: DataPackCompetition,
+  territory: InternalTerritoryRecord,
+): string {
+  return territoryDisplayName(territory);
 }
 
 /**
@@ -399,6 +413,29 @@ export function buildAdaptiveCampaignHierarchy({
   };
   for (const rec of records) registerKeys(rec);
 
+  // Single-module packs often omit countries/territories; use the manifest name
+  // so the picker shows "Afeganistão" instead of bare "AFG".
+  if (pack.manifest.id !== "resolved-world") {
+    const scope = pack.manifest.scope;
+    const manifestTerritoryId = scope?.territoryId ?? scope?.code ?? pack.manifest.code;
+    if (manifestTerritoryId) {
+      const existing = byKey.get(manifestTerritoryId.toLowerCase());
+      if (!existing || existing.name === existing.code) {
+        registerKeys({
+          id: manifestTerritoryId,
+          kind:
+            pack.manifest.type === "continental" ? "continent" : (pack.manifest.type ?? "country"),
+          name: pack.manifest.name,
+          ...(pack.manifest.shortName !== undefined ? { shortName: pack.manifest.shortName } : {}),
+          code: pack.manifest.code ?? scope?.code ?? manifestTerritoryId,
+          ...(existing?.parentId !== undefined ? { parentId: existing.parentId } : {}),
+          ...(existing?.flag !== undefined ? { flag: existing.flag } : {}),
+          ...(existing?.fullName !== undefined ? { fullName: existing.fullName } : {}),
+        });
+      }
+    }
+  }
+
   const ensureRecord = (ref: string, defaultKind = "country"): InternalTerritoryRecord => {
     const hit = byKey.get(ref.toLowerCase());
     if (hit) return hit;
@@ -421,11 +458,29 @@ export function buildAdaptiveCampaignHierarchy({
     return created;
   };
 
+  /** Keep region/local nodes under their country (or region) so they never float as roots. */
+  const ensureParentLink = (
+    child: InternalTerritoryRecord,
+    parentRef: string | undefined,
+    parentKind: string,
+  ) => {
+    if (!parentRef || !parentRef.trim() || parentRef === child.id) return;
+    if (child.parentId) {
+      const existingParent = byId.get(child.parentId) ?? byKey.get(child.parentId.toLowerCase());
+      if (existingParent) return;
+    }
+    const parent = ensureRecord(parentRef.trim(), parentKind);
+    if (parent.id === child.id) return;
+    child.parentId = parent.id;
+    byId.set(child.id, child);
+  };
+
   const singleRecord = records.length === 1 ? records[0] : undefined;
   const manifestScopeRef =
     pack.manifest.scope?.territoryId ??
     pack.manifest.scope?.regionCode ??
     pack.manifest.scope?.countryCode ??
+    pack.manifest.scope?.code ??
     pack.manifest.countryId ??
     pack.manifest.country;
   const defaultTerritory: InternalTerritoryRecord = manifestScopeRef
@@ -464,14 +519,28 @@ export function buildAdaptiveCampaignHierarchy({
   };
 
   const clubById = new Map(clubOptions.map((club) => [club.id, club]));
-  const nonCup = pack.competitions.filter((comp) => !isCupCompetition(comp));
-  const eligible = nonCup.length > 0 ? nonCup : pack.competitions;
+  // Full pyramid: national/continental/world leagues AND cups at every level.
+  const eligible = pack.competitions;
 
   const divisionsByTerritoryId = new Map<string, WizardDivisionNode[]>();
   const assignedClubIds = new Set<string>();
 
   for (const comp of eligible) {
     const territory = resolveTerritoryForComp(comp);
+    // National comps stay on the country; regional/local comps nest under country → region.
+    if (
+      comp.territoryId &&
+      comp.regionId &&
+      territory.id === comp.territoryId &&
+      comp.territoryId !== comp.regionId
+    ) {
+      ensureParentLink(territory, comp.regionId, "region");
+      const region = byId.get(comp.regionId) ?? byKey.get(comp.regionId.toLowerCase());
+      if (region) ensureParentLink(region, comp.countryId, "country");
+    } else if (comp.regionId && territory.id === comp.regionId) {
+      ensureParentLink(territory, comp.countryId, "country");
+    }
+
     const seen = new Set<string>();
     const clubs: LobbyClubOption[] = [];
 
@@ -486,6 +555,10 @@ export function buildAdaptiveCampaignHierarchy({
     if (clubs.length === 0) continue;
 
     const list = divisionsByTerritoryId.get(territory.id) ?? [];
+    if (list.some((d) => d.id === comp.id || d.name === comp.name)) {
+      // Guard against duplicate league/cup rows for the same territory.
+      continue;
+    }
     list.push({
       id: comp.id,
       name: comp.name,
@@ -539,15 +612,15 @@ export function buildAdaptiveCampaignHierarchy({
   };
 
   const visiting = new Set<string>();
-  const buildAndCollapse = (rec: InternalTerritoryRecord): WizardTerritoryNode | null => {
+  const buildNode = (rec: InternalTerritoryRecord): WizardTerritoryNode | null => {
     if (visiting.has(rec.id)) return null;
     visiting.add(rec.id);
 
     const rawChildren = (childrenByParentId.get(rec.id) ?? [])
-      .map(buildAndCollapse)
+      .map(buildNode)
       .filter((n): n is WizardTerritoryNode => n !== null)
       .sort((a, b) =>
-        (a.shortName ?? a.name).localeCompare(b.shortName ?? b.name, undefined, {
+        territoryDisplayName(a).localeCompare(territoryDisplayName(b), undefined, {
           sensitivity: "base",
         }),
       );
@@ -555,12 +628,10 @@ export function buildAdaptiveCampaignHierarchy({
     const divisions = sortDivisions(divisionsByTerritoryId.get(rec.id) ?? []);
     visiting.delete(rec.id);
 
+    // Keep every pyramid level that has competitions or deeper structure:
+    // World → Continent → Country → Region → Local.
     if (divisions.length === 0 && rawChildren.length === 0) {
       return null;
-    }
-    // Skip redundant empty intermediate territory wrappers
-    if (divisions.length === 0 && rawChildren.length === 1) {
-      return rawChildren[0]!;
     }
 
     const node: WizardTerritoryNode = {
@@ -582,15 +653,70 @@ export function buildAdaptiveCampaignHierarchy({
     return node;
   };
 
-  let roots = rootRecords.map(buildAndCollapse).filter((n): n is WizardTerritoryNode => n !== null);
+  let roots = rootRecords.map(buildNode).filter((n): n is WizardTerritoryNode => n !== null);
 
-  // If top-level wrapper has no direct divisions and expands cleanly, promote its children.
-  while (roots.length === 1 && roots[0]!.divisions.length === 0 && roots[0]!.children.length > 0) {
-    roots = roots[0]!.children;
+  // Prefer a single WORLD root when present among peers.
+  const worldRoot = roots.find((r) => r.kind === "world" || r.id === "WORLD");
+  if (worldRoot) {
+    const others = roots.filter((r) => r !== worldRoot);
+    if (others.length > 0) {
+      worldRoot.children = [...worldRoot.children, ...others].sort((a, b) =>
+        territoryDisplayName(a).localeCompare(territoryDisplayName(b), undefined, {
+          sensitivity: "base",
+        }),
+      );
+      const uniqueClubs = new Set<string>();
+      collectClubIds(worldRoot, uniqueClubs);
+      worldRoot.totalClubCount = uniqueClubs.size;
+    }
+    roots = [worldRoot];
   }
 
+  // Re-home only *floating* region/local roots under their country.
+  // Never steal locals already nested under a state/region (e.g. RS → RF1).
+  const indexCountries = (nodes: WizardTerritoryNode[], into: Map<string, WizardTerritoryNode>) => {
+    for (const node of nodes) {
+      if (node.kind === "country") into.set(node.id, node);
+      indexCountries(node.children, into);
+    }
+  };
+  const countriesById = new Map<string, WizardTerritoryNode>();
+  indexCountries(roots, countriesById);
+
+  const rehomeOrphans = (
+    nodes: WizardTerritoryNode[],
+    parentKind?: string,
+  ): WizardTerritoryNode[] => {
+    const kept: WizardTerritoryNode[] = [];
+    const parentIsStructural =
+      parentKind === undefined || parentKind === "world" || parentKind === "continent";
+    for (const node of nodes) {
+      node.children = rehomeOrphans(node.children, node.kind);
+      if (parentIsStructural && (node.kind === "region" || node.kind === "local")) {
+        const countryId =
+          (node.id.includes("-") ? node.id.slice(0, node.id.indexOf("-")) : undefined) ??
+          node.code?.split("-")[0];
+        const country = countryId ? countriesById.get(countryId) : undefined;
+        if (country && !country.children.some((c) => c.id === node.id)) {
+          country.children = [...country.children, node].sort((a, b) =>
+            territoryDisplayName(a).localeCompare(territoryDisplayName(b), undefined, {
+              sensitivity: "base",
+            }),
+          );
+          const uniqueClubs = new Set<string>();
+          collectClubIds(country, uniqueClubs);
+          country.totalClubCount = uniqueClubs.size;
+          continue;
+        }
+      }
+      kept.push(node);
+    }
+    return kept;
+  };
+  roots = rehomeOrphans(roots);
+
   return roots.sort((a, b) =>
-    (a.shortName ?? a.name).localeCompare(b.shortName ?? b.name, undefined, {
+    territoryDisplayName(a).localeCompare(territoryDisplayName(b), undefined, {
       sensitivity: "base",
     }),
   );

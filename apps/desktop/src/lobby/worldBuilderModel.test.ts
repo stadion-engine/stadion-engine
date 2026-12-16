@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import { parseUserDataPackManifestEntry, type UserDataPackEntry } from "../userData/listDataPacks";
 import {
   buildWorldPackTree,
+  collectSubtreePaths,
   evaluateWorldSelection,
   isRestrictiveLicense,
+  subtreeSelectionState,
 } from "./worldBuilderModel";
 
 function makeEntry(overrides: Partial<UserDataPackEntry> = {}): UserDataPackEntry {
@@ -128,6 +130,17 @@ describe("worldBuilderModel", () => {
     expect(tree.playableRoots[0]?.children[0]?.children[0]?.children[0]?.entry.id).toBe(
       "br-sp-cps",
     );
+
+    const root = tree.playableRoots[0]!;
+    expect(collectSubtreePaths(root)).toEqual([
+      "/packs/conmebol",
+      "/packs/bra",
+      "/packs/br-sp",
+      "/packs/br-sp-cps",
+    ]);
+    expect(subtreeSelectionState(root, new Set())).toBe("none");
+    expect(subtreeSelectionState(root, new Set([root.entry.path]))).toBe("partial");
+    expect(subtreeSelectionState(root, new Set(collectSubtreePaths(root)))).toBe("all");
   });
 
   it("detects duplicate scopes, cycles, and missing link coverage in real-time preview", () => {

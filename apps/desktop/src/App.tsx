@@ -35,10 +35,18 @@ import { pickSkinFolder, skinPackFromFileList } from "./skin/loadSkinFolder";
 import { seasonMetaParams, type AppScreenId, type LobbyStepId } from "./state/types";
 import { ensureUserDataFolder, type UserDataFolderInfo } from "./userData/ensureUserDataFolder";
 import {
+  catalogItemByPath,
+  defaultWorldSelectionPaths,
+  isBuiltinDefaultWorldPath,
+  packIdFromBuiltinPath,
+} from "@stadion-engine/default-world";
+import {
   entryFromLoadedPack,
+  listAvailableWorldPacks,
   listUserDataPacks,
   type UserDataPackEntry,
 } from "./userData/listDataPacks";
+import { TEMPLATE_PACK_ID } from "./userData/paths";
 import { openUserDataFolder } from "./userData/openUserDataFolder";
 import { applyDisplayMode, readStoredDisplayMode } from "./window/displayMode";
 import type { LineupSlotView, SeasonView, WorkerResponse } from "./worker/messages";
@@ -98,10 +106,24 @@ export function App() {
 
   async function refreshUserDataPacks() {
     try {
-      const packs = await listUserDataPacks();
+      const packs = await listAvailableWorldPacks();
       setUserDataPacks(packs);
     } catch {
-      setUserDataPacks([]);
+      try {
+        setUserDataPacks(await listUserDataPacks());
+      } catch {
+        setUserDataPacks([]);
+      }
+    }
+  }
+
+  function applyDefaultWorldSelection(diskPacks: UserDataPackEntry[]) {
+    const custom = diskPacks.filter((entry) => {
+      const id = entry.manifestId ?? entry.id;
+      return id !== TEMPLATE_PACK_ID && !isBuiltinDefaultWorldPath(entry.path);
+    });
+    if (custom.length === 0) {
+      setSelectedPackPaths(new Set(defaultWorldSelectionPaths()));
     }
   }
 
@@ -265,8 +287,11 @@ export function App() {
         const folder = await ensureUserDataFolder(t("desktop.userDataReadme"));
         if (!cancelled && folder) {
           setUserData(folder);
-          const packs = await listUserDataPacks();
-          if (!cancelled) setUserDataPacks(packs);
+        }
+        const packs = await listAvailableWorldPacks();
+        if (!cancelled) {
+          setUserDataPacks(packs);
+          applyDefaultWorldSelection(packs);
         }
       } catch (err) {
         if (!cancelled) {
@@ -338,7 +363,15 @@ export function App() {
     setSeed(randomCampaignSeed());
     setError(null);
     setStatus(null);
-    void refreshUserDataPacks();
+    void (async () => {
+      try {
+        const packs = await listAvailableWorldPacks();
+        setUserDataPacks(packs);
+        applyDefaultWorldSelection(packs);
+      } catch {
+        setUserDataPacks([]);
+      }
+    })();
     setClubSelectReturnStep("world-builder");
     setLobbyStep("world-builder");
   }
@@ -352,13 +385,19 @@ export function App() {
     setLobbyStep("club-select");
   }
 
-  function toggleWorldPackSelection(path: string) {
+  /** Toggle a pack and its World Builder subtree: select all if incomplete, clear all if complete. */
+  function toggleWorldPackSelection(paths: readonly string[]) {
+    if (paths.length === 0) return;
     setResolveErrors([]);
     setError(null);
     setSelectedPackPaths((prev) => {
       const next = new Set(prev);
-      if (next.has(path)) next.delete(path);
-      else next.add(path);
+      const allSelected = paths.every((path) => prev.has(path));
+      if (allSelected) {
+        for (const path of paths) next.delete(path);
+      } else {
+        for (const path of paths) next.add(path);
+      }
       return next;
     });
   }
@@ -396,7 +435,46 @@ export function App() {
       const manualPacks: DataPack[] = [];
       const snapshots: SavePackSnapshot[] = [];
       const diskPaths: string[] = [];
+      const builtinPackIds: string[] = [];
       for (const path of paths) {
+        if (isBuiltinDefaultWorldPath(path)) {
+          const id = packIdFromBuiltinPath(path);
+          if (id) {
+            builtinPackIds.push(id);
+            const catalog = catalogItemByPath(path);
+            if (catalog) {
+              const hash = await computeDataPackContentHash({
+                manifest: {
+                  schemaVersion: 2,
+                  id: catalog.id,
+                  name: catalog.name,
+                  shortName: catalog.shortName,
+                  version: "1.0.0",
+                  type: catalog.type,
+                  scope: catalog.scope,
+                  playable: catalog.playable,
+                  standalone: catalog.standalone,
+                  sport: "football",
+                  license: catalog.license,
+                  author: "Stadion Engine",
+                  files: {},
+                },
+                teams: [],
+                athletes: [],
+                competitions: [],
+              });
+              snapshots.push({
+                id: catalog.id,
+                name: catalog.name,
+                version: "1.0.0",
+                type: catalog.type,
+                scopeCode: catalog.scope.code,
+                fileHash: hash,
+              });
+            }
+          }
+          continue;
+        }
         const manual = manualPacksByPath[path];
         if (manual) {
           manualPacks.push(manual);
@@ -416,6 +494,7 @@ export function App() {
       workerRef.current.postMessage({
         type: "resolvePacks",
         packs,
+        ...(builtinPackIds.length > 0 ? { builtinPackIds } : {}),
         autoGenerateMissing,
         saveSeed: seed,
         seasonYear: 2026,
@@ -425,11 +504,6 @@ export function App() {
       setResolveProgress(null);
       setError(err instanceof Error ? err.message : String(err));
     }
-  }
-
-  function handlePlayStandaloneOnly(path: string) {
-    setSelectedPackPaths(new Set([path]));
-    void resolveSelectedWorld([path]);
   }
 
   function handlePlayFictionalFromWorldBuilder() {
@@ -831,7 +905,6 @@ export function App() {
         onCampaignModeChange={setCampaignMode}
         onManagedClubChange={setManagedClubId}
         onToggleWorldPack={toggleWorldPackSelection}
-        onPlayStandaloneOnly={handlePlayStandaloneOnly}
         onAutoGenerateChange={setAutoGenerateMissing}
         onContinueWorldBuilder={() => void resolveSelectedWorld()}
         onPlayFictional={handlePlayFictionalFromWorldBuilder}

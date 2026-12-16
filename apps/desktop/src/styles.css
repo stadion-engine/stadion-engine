@@ -5628,11 +5628,22 @@ button.lineup-role-flag:focus-visible {
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  min-width: 0;
+  flex: 1;
+}
+
+.lobby-wizard-header-copy {
+  min-width: 0;
+  flex: 1;
 }
 
 .lobby-wizard-subtitle {
   margin: var(--space-1) 0 0;
   font-size: 0.85rem;
+  max-width: min(36rem, 100%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .lobby-wizard-steps {
@@ -5950,11 +5961,31 @@ button.lineup-role-flag:focus-visible {
   background: rgba(255, 255, 255, 0.03);
 }
 
+/* Constrain the world-builder panel so the catalog scrolls inside the box. */
+.lobby-wizard.world-builder {
+  flex: 1;
+  min-height: 0;
+  max-height: min(88vh, 56rem);
+  overflow: hidden;
+}
+
+.lobby-wizard.world-builder > .lobby-wizard-header,
+.lobby-wizard.world-builder > .world-builder-toolbar,
+.lobby-wizard.world-builder > .world-builder-path,
+.lobby-wizard.world-builder > .lobby-wizard-footer {
+  flex-shrink: 0;
+}
+
 .world-builder-toolbar {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   flex-wrap: wrap;
+}
+
+.world-builder-toolbar-spacer {
+  flex: 1;
+  min-width: 0.5rem;
 }
 
 .world-builder-path {
@@ -5976,8 +6007,16 @@ button.lineup-role-flag:focus-visible {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(17rem, 1fr);
   gap: var(--space-4);
-  min-height: 19rem;
+  flex: 1;
+  min-height: 12rem;
   max-height: 54vh;
+  overflow: hidden;
+  align-items: stretch;
+}
+
+.lobby-wizard.world-builder .world-builder-grid {
+  /* Parent already caps height; let the grid fill remaining space. */
+  max-height: none;
 }
 
 .world-builder-catalog {
@@ -5985,7 +6024,11 @@ button.lineup-role-flag:focus-visible {
   border-radius: var(--radius-sm);
   background: rgba(8, 12, 18, 0.55);
   padding: var(--space-3);
+  min-height: 0;
+  max-height: 100%;
+  overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -5997,13 +6040,44 @@ button.lineup-role-flag:focus-visible {
   gap: var(--space-2);
 }
 
+.world-builder-section-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0.2rem 0.15rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.world-builder-section-toggle:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.world-builder-section-toggle:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
 .world-builder-section-title {
   margin: 0;
+  flex: 1;
+  min-width: 0;
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+.world-builder-section-count {
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .world-builder-tree,
@@ -6016,12 +6090,66 @@ button.lineup-role-flag:focus-visible {
   gap: 4px;
 }
 
+.world-builder-twistie {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--chalk);
+  cursor: pointer;
+  position: relative;
+}
+
+.world-builder-section-toggle .world-builder-twistie {
+  pointer-events: none;
+}
+
+.world-builder-twistie::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.38rem;
+  height: 0.38rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translate(-60%, -55%) rotate(-45deg);
+  transition: transform 0.12s ease;
+}
+
+.world-builder-twistie.open::before,
+.world-builder-section-toggle.open .world-builder-twistie::before {
+  transform: translate(-50%, -70%) rotate(45deg);
+}
+
+.world-builder-twistie:hover:not(:disabled),
+.world-builder-section-toggle:hover .world-builder-twistie {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.world-builder-twistie:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.world-builder-twistie-spacer {
+  flex-shrink: 0;
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
 .world-builder-node {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: 0.45rem 0.65rem;
+  padding: 0.45rem 0.65rem 0.45rem 0.35rem;
   border: 1px solid transparent;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.025);
@@ -6132,7 +6260,11 @@ button.lineup-role-flag:focus-visible {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  min-height: 0;
+  max-height: 100%;
+  overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .world-builder-card {
@@ -6157,6 +6289,19 @@ button.lineup-role-flag:focus-visible {
 .world-builder-hint {
   margin: 0;
   font-size: 0.78rem;
+}
+
+.world-builder-atlas-hint {
+  margin: -0.15rem 0 0.15rem 1.7rem;
+  line-height: 1.35;
+  max-width: 42rem;
+}
+
+.world-builder-type-badge.atlas-optional {
+  text-transform: none;
+  letter-spacing: 0.02em;
+  background: rgba(59, 130, 246, 0.16);
+  color: #bfdbfe;
 }
 
 .world-builder-seed-row {
@@ -6242,6 +6387,15 @@ button.lineup-role-flag:focus-visible {
   .world-builder-grid {
     grid-template-columns: 1fr;
     max-height: none;
+  }
+
+  .lobby-wizard.world-builder .world-builder-catalog {
+    max-height: min(48vh, 28rem);
+  }
+
+  .lobby-wizard.world-builder .world-builder-sidebar {
+    max-height: none;
+    overflow: visible;
   }
 
   .miller-browser--adaptive {

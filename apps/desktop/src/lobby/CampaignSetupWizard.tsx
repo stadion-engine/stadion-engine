@@ -7,6 +7,7 @@ import { useLocale } from "../i18n/LocaleProvider";
 import type { LobbyCampaignMode } from "../screens/LobbyScreen";
 import {
   buildAdaptiveCampaignHierarchy,
+  territoryDisplayName,
   type WizardDivisionNode,
   type WizardTerritoryNode,
 } from "./campaignHierarchy";
@@ -155,6 +156,24 @@ export function CampaignSetupWizard({
   };
 
   const subtitlePack = resolvedPacks?.mergedPack ?? dataPack;
+  const sourcePackCount = resolvedPacks?.sourcePackCount ?? (subtitlePack ? 1 : 0);
+  const packSubtitle = (() => {
+    if (!subtitlePack) return t("desktop.newCampaignHint");
+    const teams = subtitlePack.teams.length;
+    const license = subtitlePack.manifest.license;
+    if (sourcePackCount > 1) {
+      return t("desktop.packReadyModules", {
+        modules: sourcePackCount,
+        teams,
+        license,
+      });
+    }
+    return t("desktop.packReady", {
+      name: subtitlePack.manifest.shortName ?? subtitlePack.manifest.name,
+      teams,
+      license,
+    });
+  })();
 
   return (
     <div className="lobby-wizard" aria-label={t("desktop.wizard.title")}>
@@ -168,16 +187,10 @@ export function CampaignSetupWizard({
           >
             {t("desktop.back")}
           </button>
-          <div>
+          <div className="lobby-wizard-header-copy">
             <h2 className="lobby-step-title">{t("desktop.wizard.title")}</h2>
-            <p className="muted lobby-wizard-subtitle">
-              {subtitlePack
-                ? t("desktop.packReady", {
-                    name: subtitlePack.manifest.name,
-                    teams: subtitlePack.teams.length,
-                    license: subtitlePack.manifest.license,
-                  })
-                : t("desktop.newCampaignHint")}
+            <p className="muted lobby-wizard-subtitle" title={packSubtitle}>
+              {packSubtitle}
             </p>
           </div>
         </div>
@@ -208,7 +221,7 @@ export function CampaignSetupWizard({
           <ul className="miller-list">
             {roots.map((node) => {
               const active = activeChain[0]?.id === node.id;
-              const displayLabel = node.shortName ?? node.name;
+              const displayLabel = territoryDisplayName(node);
               const tooltip = node.fullName ?? node.name;
               return (
                 <li key={node.id}>
@@ -247,10 +260,10 @@ export function CampaignSetupWizard({
             <section
               key={`${parentNode.id}:${depth}`}
               className="miller-col"
-              aria-label={parentNode.shortName ?? parentNode.name}
+              aria-label={territoryDisplayName(parentNode)}
             >
               <header className="miller-col-header">
-                <span>{parentNode.shortName ?? parentNode.name}</span>
+                <span>{territoryDisplayName(parentNode)}</span>
                 <span className="miller-col-count">
                   {parentNode.children.length + parentNode.divisions.length}
                 </span>
@@ -276,7 +289,9 @@ export function CampaignSetupWizard({
                         className={`miller-item${active ? " active" : ""}`}
                         onClick={() => handleSelectDivision(depth, division.id)}
                       >
-                        {division.tier !== undefined ? (
+                        {division.isCup ? (
+                          <span className="miller-tier-badge">C</span>
+                        ) : division.tier !== undefined ? (
                           <span className="miller-tier-badge">D{division.tier}</span>
                         ) : division.code ? (
                           <span className="miller-code-badge">{division.code}</span>
@@ -294,7 +309,15 @@ export function CampaignSetupWizard({
                 })}
 
                 {parentNode.children.length > 0 && parentNode.divisions.length > 0 ? (
-                  <li className="miller-group-header">{t("desktop.wizard.regionsSubHeading")}</li>
+                  <li className="miller-group-header">
+                    {parentNode.kind === "world"
+                      ? t("desktop.wizard.continentsSubHeading")
+                      : parentNode.kind === "continent"
+                        ? t("desktop.wizard.countriesSubHeading")
+                        : parentNode.kind === "country"
+                          ? t("desktop.wizard.regionsSubHeading")
+                          : t("desktop.wizard.localsSubHeading")}
+                  </li>
                 ) : null}
 
                 {parentNode.children.map((child) => {
@@ -309,7 +332,7 @@ export function CampaignSetupWizard({
                         onClick={() => handleSelectTerritoryAt(depth + 1, child.id)}
                       >
                         <TerritoryBadge territory={child} />
-                        <span className="miller-item-label">{child.shortName ?? child.name}</span>
+                        <span className="miller-item-label">{territoryDisplayName(child)}</span>
                         <span className="miller-item-meta">
                           {child.divisions.length + child.children.length}
                         </span>
@@ -377,7 +400,7 @@ export function CampaignSetupWizard({
               activeChain.map((node) => (
                 <span key={node.id} className="lobby-wizard-crumb-country">
                   <TerritoryBadge territory={node} />
-                  <span>{node.shortName ?? node.name}</span>
+                  <span>{territoryDisplayName(node)}</span>
                   <span aria-hidden="true">›</span>
                 </span>
               ))

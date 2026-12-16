@@ -10,6 +10,8 @@ import type { ResolvedPacksResult, ResolveProgressEvent } from "@stadion-engine/
 export interface ResolvePacksRequest {
   type: "resolvePacks";
   packs: DataPack[];
+  /** Built-in `@stadion-engine/default-world` pack ids to materialize inside the worker. */
+  builtinPackIds?: string[];
   autoGenerateMissing: boolean;
   saveSeed: number | string;
   seasonYear?: number;

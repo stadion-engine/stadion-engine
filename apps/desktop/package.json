@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@stadion-engine/data": "workspace:*",
+    "@stadion-engine/default-world": "workspace:*",
     "@stadion-engine/football": "workspace:*",
     "@stadion-engine/graphics": "workspace:*",
     "@stadion-engine/i18n": "workspace:*",

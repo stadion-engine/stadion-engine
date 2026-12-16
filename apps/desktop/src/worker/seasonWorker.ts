@@ -45,6 +45,10 @@ import {
 } from "@stadion-engine/football";
 import { resolveClubGraphics, type ClubGraphicsOverride } from "@stadion-engine/graphics";
 import { sortStandings, type StandingRow } from "@stadion-engine/kernel";
+import {
+  materializeDefaultWorldPacks,
+  type MaterializeProgress,
+} from "@stadion-engine/default-world";
 import { resolveDataPacks } from "@stadion-engine/pack-resolver";
 import type {
   ClubGraphicsView,
@@ -717,7 +721,30 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
   const message = event.data;
   try {
     if (message.type === "resolvePacks") {
-      const result = resolveDataPacks(message.packs, {
+      const builtinIds = message.builtinPackIds ?? [];
+      let builtinPacks: typeof message.packs = [];
+      if (builtinIds.length > 0) {
+        const onMaterialize: MaterializeProgress = (info) => {
+          const msg: WorkerResponse = {
+            type: "resolveProgress",
+            progress: {
+              phase: "materializing_builtin",
+              packId: info.packId,
+              current: info.completed,
+              total: Math.max(info.total, 1),
+              message: `Materializing ${info.packId}`,
+            },
+          };
+          self.postMessage(msg);
+        };
+        builtinPacks = materializeDefaultWorldPacks(
+          builtinIds,
+          typeof message.saveSeed === "number" ? message.saveSeed : Number(message.saveSeed) || 1,
+          onMaterialize,
+        );
+      }
+      const packs = [...message.packs, ...builtinPacks];
+      const result = resolveDataPacks(packs, {
         autoGenerateMissing: message.autoGenerateMissing,
         saveSeed: message.saveSeed,
         ...(message.seasonYear !== undefined ? { seasonYear: message.seasonYear } : {}),

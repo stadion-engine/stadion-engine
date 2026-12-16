@@ -1,14 +1,152 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ValidationIssue } from "@stadion-engine/data";
+import { isBuiltinDefaultWorldPath } from "@stadion-engine/default-world";
 import type { ResolveProgressEvent } from "@stadion-engine/pack-resolver";
 import { useLocale } from "../i18n/LocaleProvider";
 import type { UserDataPackEntry } from "../userData/listDataPacks";
 import {
   buildWorldPackTree,
+  collectSubtreePaths,
   evaluateWorldSelection,
+  subtreeSelectionState,
+  type LinkCompletenessSummary,
   type WorldBuilderTreeNode,
 } from "./worldBuilderModel";
+
+function TreePackNode({
+  node,
+  selectedPaths,
+  busy,
+  completenessByPath,
+  isExpanded,
+  toggleExpanded,
+  onTogglePack,
+  t,
+}: {
+  node: WorldBuilderTreeNode;
+  selectedPaths: ReadonlySet<string>;
+  busy: boolean;
+  completenessByPath: ReadonlyMap<string, LinkCompletenessSummary>;
+  isExpanded: (key: string) => boolean;
+  toggleExpanded: (key: string) => void;
+  onTogglePack: (paths: readonly string[]) => void;
+  t: (key: string, params?: Record<string, string | number>) => string;
+}) {
+  const { entry, children, depth } = node;
+  const checkboxRef = useRef<HTMLInputElement>(null);
+  const selection = subtreeSelectionState(node, selectedPaths);
+  const checked = selection === "all";
+  const indeterminate = selection === "partial";
+  const comp = completenessByPath.get(entry.path);
+  const hasChildren = children.length > 0;
+  const expanded = hasChildren && isExpanded(entry.path);
+  const subtreePaths = useMemo(() => collectSubtreePaths(node), [node]);
+
+  useEffect(() => {
+    if (checkboxRef.current) {
+      checkboxRef.current.indeterminate = indeterminate;
+    }
+  }, [indeterminate]);
+
+  const handleToggle = () => {
+    onTogglePack(subtreePaths);
+    // Opening the branch makes the cascade visible when selecting a parent.
+    if (hasChildren && selection !== "all" && !expanded) {
+      toggleExpanded(entry.path);
+    }
+  };
+
+  return (
+    <li className="world-builder-tree-branch">
+      <div
+        className={`world-builder-node${checked || indeterminate ? " selected" : ""}`}
+        style={{ paddingLeft: `${0.35 + depth * 1.05}rem` }}
+      >
+        {hasChildren ? (
+          <button
+            type="button"
+            className={`world-builder-twistie${expanded ? " open" : ""}`}
+            aria-expanded={expanded}
+            aria-label={
+              expanded
+                ? t("desktop.worldBuilder.collapseNode", { name: entry.shortName ?? entry.name })
+                : t("desktop.worldBuilder.expandNode", { name: entry.shortName ?? entry.name })
+            }
+            disabled={busy}
+            onClick={() => toggleExpanded(entry.path)}
+          />
+        ) : (
+          <span className="world-builder-twistie-spacer" aria-hidden="true" />
+        )}
+        <label className="world-builder-check">
+          <input
+            ref={checkboxRef}
+            type="checkbox"
+            checked={checked}
+            disabled={busy}
+            onChange={handleToggle}
+          />
+          <span className="world-builder-type-badge">{entry.type}</span>
+          {isBuiltinDefaultWorldPath(entry.path) ? (
+            <span
+              className="world-builder-type-badge builtin"
+              title={t("desktop.worldBuilder.defaultWorldHint")}
+            >
+              {t("desktop.worldBuilder.defaultWorldBadge")}
+            </span>
+          ) : null}
+          <span className="world-builder-node-text">
+            <strong>{entry.shortName ?? entry.name}</strong>
+            <span className="muted world-builder-node-meta">
+              {entry.scope?.code ?? entry.id}
+              {entry.license ? ` · ${entry.license}` : ""}
+              {hasChildren ? ` · ${children.length}` : ""}
+            </span>
+          </span>
+        </label>
+
+        <div className="world-builder-node-actions">
+          {comp ? (
+            <span
+              className={`world-builder-completeness${
+                comp.loadedTargets === comp.totalTargets ? " complete" : ""
+              }`}
+              title={t("desktop.worldBuilder.linksSummary", {
+                loaded: comp.loadedTargets,
+                total: comp.totalTargets,
+              })}
+            >
+              {comp.loadedTargets}/{comp.totalTargets}
+            </span>
+          ) : entry.links.length > 0 ? (
+            <span className="world-builder-links-hint">
+              {t("desktop.worldBuilder.linkCount", { count: entry.links.length })}
+            </span>
+          ) : null}
+        </div>
+      </div>
+
+      {hasChildren && expanded ? (
+        <ul className="world-builder-tree-children">
+          {children.map((child) => (
+            <TreePackNode
+              key={child.entry.path}
+              node={child}
+              selectedPaths={selectedPaths}
+              busy={busy}
+              completenessByPath={completenessByPath}
+              isExpanded={isExpanded}
+              toggleExpanded={toggleExpanded}
+              onTogglePack={onTogglePack}
+              t={t}
+            />
+          ))}
+        </ul>
+      ) : null}
+    </li>
+  );
+}
 
 export interface WorldBuilderStepProps {
   entries: readonly UserDataPackEntry[];
@@ -19,8 +157,8 @@ export interface WorldBuilderStepProps {
   busy: boolean;
   resolveProgress: ResolveProgressEvent | null;
   resolveErrors: readonly ValidationIssue[];
-  onTogglePack: (path: string) => void;
-  onPlayStandaloneOnly: (path: string) => void;
+  /** Toggle one pack or a whole subtree (parent first). Select-all if incomplete, clear if complete. */
+  onTogglePack: (paths: readonly string[]) => void;
   onAutoGenerateChange: (enabled: boolean) => void;
   onSeedChange: (seed: number) => void;
   onRandomizeSeed: () => void;
@@ -43,7 +181,6 @@ export function WorldBuilderStep({
   resolveProgress,
   resolveErrors,
   onTogglePack,
-  onPlayStandaloneOnly,
   onAutoGenerateChange,
   onSeedChange,
   onRandomizeSeed,
@@ -56,12 +193,42 @@ export function WorldBuilderStep({
   onContinue,
 }: WorldBuilderStepProps) {
   const { t } = useLocale();
-  const [licenseModalAction, setLicenseModalAction] = useState<
-    { kind: "continue" } | { kind: "standalone"; path: string } | null
-  >(null);
+  const [licenseModalOpen, setLicenseModalOpen] = useState(false);
   const [acknowledgedKey, setAcknowledgedKey] = useState<string>("");
+  /** Expanded node paths + section ids (`section:atlas`, `section:modules`, …). */
+  const [expandedKeys, setExpandedKeys] = useState<Set<string>>(() => new Set(["section:modules"]));
+  const [expandInitialized, setExpandInitialized] = useState(false);
 
   const tree = useMemo(() => buildWorldPackTree(entries), [entries]);
+
+  const allExpandableKeys = useMemo(() => {
+    const keys: string[] = ["section:modules"];
+    if (tree.atlas.length > 0) keys.push("section:atlas");
+    if (tree.incompatible.length > 0) keys.push("section:incompatible");
+
+    const walk = (nodes: readonly WorldBuilderTreeNode[]) => {
+      for (const node of nodes) {
+        if (node.children.length > 0) {
+          keys.push(node.entry.path);
+          walk(node.children);
+        }
+      }
+    };
+    walk(tree.playableRoots);
+    return keys;
+  }, [tree]);
+
+  // First catalog load: expand top-level sections + root modules; keep deeper branches collapsed.
+  useEffect(() => {
+    if (expandInitialized || allExpandableKeys.length === 0) return;
+    const initial = new Set<string>(["section:modules"]);
+    if (tree.atlas.length > 0) initial.add("section:atlas");
+    for (const root of tree.playableRoots) {
+      if (root.children.length > 0) initial.add(root.entry.path);
+    }
+    setExpandedKeys(initial);
+    setExpandInitialized(true);
+  }, [allExpandableKeys, expandInitialized, tree.atlas.length, tree.playableRoots]);
 
   const [debouncedKey, setDebouncedKey] = useState<string>(() =>
     JSON.stringify([[...selectedPaths].sort(), autoGenerateMissing]),
@@ -91,89 +258,41 @@ export function WorldBuilderStep({
     [validation.restrictiveLicenses],
   );
 
+  const isExpanded = (key: string) => expandedKeys.has(key);
+
+  const toggleExpanded = (key: string) => {
+    setExpandedKeys((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  const expandAll = () => setExpandedKeys(new Set(allExpandableKeys));
+  const collapseAll = () => setExpandedKeys(new Set());
+
   const triggerContinue = () => {
     if (restrictiveKey && restrictiveKey !== acknowledgedKey) {
-      setLicenseModalAction({ kind: "continue" });
+      setLicenseModalOpen(true);
       return;
     }
     onContinue();
   };
 
-  const triggerStandalone = (entry: UserDataPackEntry) => {
-    const single = evaluateWorldSelection(entries, new Set([entry.path]), autoGenerateMissing);
-    if (single.restrictiveLicenses.length > 0 && restrictiveKey !== acknowledgedKey) {
-      setLicenseModalAction({ kind: "standalone", path: entry.path });
-      return;
-    }
-    onPlayStandaloneOnly(entry.path);
-  };
-
-  const renderTreeNode = (node: WorldBuilderTreeNode) => {
-    const { entry, children, depth } = node;
-    const checked = selectedPaths.has(entry.path);
-    const comp = completenessByPath.get(entry.path);
-
-    return (
-      <li key={entry.path} className="world-builder-tree-branch">
-        <div
-          className={`world-builder-node${checked ? " selected" : ""}`}
-          style={{ paddingLeft: `${0.75 + depth * 1.15}rem` }}
-        >
-          <label className="world-builder-check">
-            <input
-              type="checkbox"
-              checked={checked}
-              disabled={busy}
-              onChange={() => onTogglePack(entry.path)}
-            />
-            <span className="world-builder-type-badge">{entry.type}</span>
-            <span className="world-builder-node-text">
-              <strong>{entry.shortName ?? entry.name}</strong>
-              <span className="muted world-builder-node-meta">
-                {entry.scope?.code ?? entry.id}
-                {entry.license ? ` · ${entry.license}` : ""}
-              </span>
-            </span>
-          </label>
-
-          <div className="world-builder-node-actions">
-            {comp ? (
-              <span
-                className={`world-builder-completeness${
-                  comp.loadedTargets === comp.totalTargets ? " complete" : ""
-                }`}
-                title={t("desktop.worldBuilder.linksSummary", {
-                  loaded: comp.loadedTargets,
-                  total: comp.totalTargets,
-                })}
-              >
-                {comp.loadedTargets}/{comp.totalTargets}
-              </span>
-            ) : entry.links.length > 0 ? (
-              <span className="world-builder-links-hint">
-                {t("desktop.worldBuilder.linkCount", { count: entry.links.length })}
-              </span>
-            ) : null}
-
-            {entry.standalone ? (
-              <button
-                type="button"
-                className="btn btn-secondary btn-compact"
-                disabled={busy}
-                onClick={() => triggerStandalone(entry)}
-              >
-                {t("desktop.worldBuilder.playThisOnly")}
-              </button>
-            ) : null}
-          </div>
-        </div>
-
-        {children.length > 0 ? (
-          <ul className="world-builder-tree-children">{children.map(renderTreeNode)}</ul>
-        ) : null}
-      </li>
-    );
-  };
+  const renderTreeNode = (node: WorldBuilderTreeNode) => (
+    <TreePackNode
+      key={node.entry.path}
+      node={node}
+      selectedPaths={selectedPaths}
+      busy={busy}
+      completenessByPath={completenessByPath}
+      isExpanded={isExpanded}
+      toggleExpanded={toggleExpanded}
+      onTogglePack={onTogglePack}
+      t={t}
+    />
+  );
 
   return (
     <div className="lobby-wizard world-builder" aria-label={t("desktop.worldBuilder.title")}>
@@ -250,6 +369,23 @@ export function WorldBuilderStep({
         >
           {t("desktop.validateDataPack")}
         </button>
+        <span className="world-builder-toolbar-spacer" aria-hidden="true" />
+        <button
+          type="button"
+          className="btn btn-secondary btn-compact"
+          disabled={busy || allExpandableKeys.length === 0}
+          onClick={expandAll}
+        >
+          {t("desktop.worldBuilder.expandAll")}
+        </button>
+        <button
+          type="button"
+          className="btn btn-secondary btn-compact"
+          disabled={busy || expandedKeys.size === 0}
+          onClick={collapseAll}
+        >
+          {t("desktop.worldBuilder.collapseAll")}
+        </button>
       </div>
 
       {userDataRoot ? (
@@ -263,72 +399,118 @@ export function WorldBuilderStep({
         <section className="world-builder-catalog" aria-label={t("desktop.worldBuilder.modules")}>
           {tree.atlas.length > 0 ? (
             <div className="world-builder-section">
-              <h3 className="world-builder-section-title">
-                {t("desktop.worldBuilder.atlasLayer")}
-              </h3>
-              <ul className="world-builder-tree">
-                {tree.atlas.map((entry) => {
-                  const checked = selectedPaths.has(entry.path);
-                  return (
-                    <li key={entry.path} className="world-builder-tree-branch">
-                      <div className={`world-builder-node${checked ? " selected" : ""}`}>
-                        <label className="world-builder-check">
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            disabled={busy}
-                            onChange={() => onTogglePack(entry.path)}
-                          />
-                          <span className="world-builder-type-badge">atlas</span>
-                          <span className="world-builder-node-text">
-                            <strong>{entry.shortName ?? entry.name}</strong>
-                            <span className="muted world-builder-node-meta">
-                              {entry.scope?.code ?? entry.id}
-                              {entry.license ? ` · ${entry.license}` : ""}
+              <button
+                type="button"
+                className={`world-builder-section-toggle${isExpanded("section:atlas") ? " open" : ""}`}
+                aria-expanded={isExpanded("section:atlas")}
+                disabled={busy}
+                onClick={() => toggleExpanded("section:atlas")}
+              >
+                <span className="world-builder-twistie" aria-hidden="true" />
+                <h3 className="world-builder-section-title">
+                  {t("desktop.worldBuilder.atlasLayer")}
+                </h3>
+                <span className="world-builder-type-badge atlas-optional">
+                  {t("desktop.worldBuilder.atlasOptionalBadge")}
+                </span>
+                <span className="muted world-builder-section-count">{tree.atlas.length}</span>
+              </button>
+              <p className="muted world-builder-hint world-builder-atlas-hint">
+                {t("desktop.worldBuilder.atlasHint")}
+              </p>
+              {isExpanded("section:atlas") ? (
+                <ul className="world-builder-tree">
+                  {tree.atlas.map((entry) => {
+                    const checked = selectedPaths.has(entry.path);
+                    return (
+                      <li key={entry.path} className="world-builder-tree-branch">
+                        <div className={`world-builder-node${checked ? " selected" : ""}`}>
+                          <span className="world-builder-twistie-spacer" aria-hidden="true" />
+                          <label className="world-builder-check">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              disabled={busy}
+                              onChange={() => onTogglePack([entry.path])}
+                            />
+                            <span className="world-builder-type-badge">atlas</span>
+                            <span className="world-builder-node-text">
+                              <strong>{entry.shortName ?? entry.name}</strong>
+                              <span className="muted world-builder-node-meta">
+                                {entry.scope?.code ?? entry.id}
+                                {entry.license ? ` · ${entry.license}` : ""}
+                              </span>
                             </span>
-                          </span>
-                        </label>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+                          </label>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
             </div>
           ) : null}
 
           <div className="world-builder-section">
-            <h3 className="world-builder-section-title">{t("desktop.worldBuilder.modules")}</h3>
-            {tree.playableRoots.length === 0 ? (
-              <p className="muted world-builder-empty">{t("desktop.worldBuilder.noModules")}</p>
-            ) : (
-              <ul className="world-builder-tree">{tree.playableRoots.map(renderTreeNode)}</ul>
-            )}
+            <button
+              type="button"
+              className={`world-builder-section-toggle${isExpanded("section:modules") ? " open" : ""}`}
+              aria-expanded={isExpanded("section:modules")}
+              disabled={busy}
+              onClick={() => toggleExpanded("section:modules")}
+            >
+              <span className="world-builder-twistie" aria-hidden="true" />
+              <h3 className="world-builder-section-title">{t("desktop.worldBuilder.modules")}</h3>
+              <span className="muted world-builder-section-count">{tree.playableRoots.length}</span>
+            </button>
+            {isExpanded("section:modules") ? (
+              tree.playableRoots.length === 0 ? (
+                <p className="muted world-builder-empty">{t("desktop.worldBuilder.noModules")}</p>
+              ) : (
+                <ul className="world-builder-tree">{tree.playableRoots.map(renderTreeNode)}</ul>
+              )
+            ) : null}
           </div>
 
           {tree.incompatible.length > 0 ? (
             <div className="world-builder-section">
-              <h3 className="world-builder-section-title">
-                {t("desktop.worldBuilder.incompatibleHeading")}
-              </h3>
-              <ul className="world-builder-tree">
-                {tree.incompatible.map((entry) => (
-                  <li key={entry.path} className="world-builder-tree-branch">
-                    <div className="world-builder-node incompatible">
-                      <div className="world-builder-check">
-                        <span className="world-builder-badge-error">
-                          {t("desktop.worldBuilder.incompatibleBadge")}
-                        </span>
-                        <span className="world-builder-node-text">
-                          <strong>{entry.name}</strong>
-                          <span className="muted world-builder-node-meta">
-                            {entry.manifestError ?? t("desktop.worldBuilder.missingTypeHint")}
+              <button
+                type="button"
+                className={`world-builder-section-toggle${isExpanded("section:incompatible") ? " open" : ""}`}
+                aria-expanded={isExpanded("section:incompatible")}
+                disabled={busy}
+                onClick={() => toggleExpanded("section:incompatible")}
+              >
+                <span className="world-builder-twistie" aria-hidden="true" />
+                <h3 className="world-builder-section-title">
+                  {t("desktop.worldBuilder.incompatibleHeading")}
+                </h3>
+                <span className="muted world-builder-section-count">
+                  {tree.incompatible.length}
+                </span>
+              </button>
+              {isExpanded("section:incompatible") ? (
+                <ul className="world-builder-tree">
+                  {tree.incompatible.map((entry) => (
+                    <li key={entry.path} className="world-builder-tree-branch">
+                      <div className="world-builder-node incompatible">
+                        <span className="world-builder-twistie-spacer" aria-hidden="true" />
+                        <div className="world-builder-check">
+                          <span className="world-builder-badge-error">
+                            {t("desktop.worldBuilder.incompatibleBadge")}
                           </span>
-                        </span>
+                          <span className="world-builder-node-text">
+                            <strong>{entry.name}</strong>
+                            <span className="muted world-builder-node-meta">
+                              {entry.manifestError ?? t("desktop.worldBuilder.missingTypeHint")}
+                            </span>
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
           ) : null}
         </section>
@@ -443,13 +625,19 @@ export function WorldBuilderStep({
             <div className="world-builder-card world-builder-progress">
               <span className="btn-spinner" aria-hidden="true" />
               <span>
-                {resolveProgress
-                  ? t("desktop.worldBuilder.generatingScope", {
-                      scope: resolveProgress.scopeCode,
+                {resolveProgress?.phase === "materializing_builtin"
+                  ? t("desktop.worldBuilder.materializingBuiltin", {
+                      pack: resolveProgress.packId ?? resolveProgress.scopeCode ?? "",
                       current: resolveProgress.current,
                       total: resolveProgress.total,
                     })
-                  : t("desktop.worldBuilder.resolving")}
+                  : resolveProgress
+                    ? t("desktop.worldBuilder.generatingScope", {
+                        scope: resolveProgress.scopeCode ?? "",
+                        current: resolveProgress.current,
+                        total: resolveProgress.total,
+                      })
+                    : t("desktop.worldBuilder.resolving")}
               </span>
             </div>
           ) : null}
@@ -480,11 +668,11 @@ export function WorldBuilderStep({
         </button>
       </footer>
 
-      {licenseModalAction ? (
+      {licenseModalOpen ? (
         <div
           className="cs-modal-backdrop"
           role="presentation"
-          onClick={() => setLicenseModalAction(null)}
+          onClick={() => setLicenseModalOpen(false)}
         >
           <div
             className="cs-modal cs-modal--sm confirm-exit-modal"
@@ -507,7 +695,7 @@ export function WorldBuilderStep({
               <button
                 type="button"
                 className="btn btn-secondary"
-                onClick={() => setLicenseModalAction(null)}
+                onClick={() => setLicenseModalOpen(false)}
               >
                 {t("desktop.cancel")}
               </button>
@@ -515,14 +703,9 @@ export function WorldBuilderStep({
                 type="button"
                 className="btn"
                 onClick={() => {
-                  const action = licenseModalAction;
                   setAcknowledgedKey(restrictiveKey);
-                  setLicenseModalAction(null);
-                  if (action.kind === "standalone") {
-                    onPlayStandaloneOnly(action.path);
-                  } else {
-                    onContinue();
-                  }
+                  setLicenseModalOpen(false);
+                  onContinue();
                 }}
               >
                 {t("desktop.worldBuilder.licenseConfirm")}

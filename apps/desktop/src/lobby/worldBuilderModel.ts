@@ -173,6 +173,32 @@ export function buildWorldPackTree(entries: readonly UserDataPackEntry[]): World
   return { atlas, playableRoots, incompatible };
 }
 
+/** Depth-first list of pack paths in a subtree (node first, then descendants). */
+export function collectSubtreePaths(node: WorldBuilderTreeNode): string[] {
+  const paths = [node.entry.path];
+  for (const child of node.children) {
+    paths.push(...collectSubtreePaths(child));
+  }
+  return paths;
+}
+
+export type SubtreeSelectionState = "none" | "partial" | "all";
+
+/** Selection state of a node relative to `selectedPaths` (for cascading checkboxes). */
+export function subtreeSelectionState(
+  node: WorldBuilderTreeNode,
+  selectedPaths: ReadonlySet<string>,
+): SubtreeSelectionState {
+  const paths = collectSubtreePaths(node);
+  let selectedCount = 0;
+  for (const path of paths) {
+    if (selectedPaths.has(path)) selectedCount += 1;
+  }
+  if (selectedCount === 0) return "none";
+  if (selectedCount === paths.length) return "all";
+  return "partial";
+}
+
 /**
  * Real-time client-side DAG & link preview validation for World Builder selection.
  */

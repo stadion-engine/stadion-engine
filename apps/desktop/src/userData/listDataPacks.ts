@@ -6,6 +6,7 @@ import {
   type DataPackSlotLink,
   type DataPackType,
 } from "@stadion-engine/data";
+import { listDefaultWorldCatalog } from "@stadion-engine/default-world";
 import { isTauriRuntime } from "../pack/loadPackFolder";
 import { resolveDataPacksDir } from "./paths";
 
@@ -141,6 +142,28 @@ async function readManifestMeta(
   }
 }
 
+/** Built-in geographic default-world catalog (always available; not on disk). */
+export function listBuiltinDefaultWorldPacks(): UserDataPackEntry[] {
+  return listDefaultWorldCatalog().map((item) => ({
+    id: item.id,
+    manifestId: item.id,
+    path: item.path,
+    name: item.name,
+    shortName: item.shortName,
+    version: "1.0.0",
+    type: item.type,
+    scope: item.scope,
+    playable: item.playable,
+    standalone: item.standalone,
+    sport: "football",
+    license: item.license,
+    links: item.links,
+    fallbackScopes: item.fallbackScopes,
+    validManifest: true,
+    teams: item.teams,
+  }));
+}
+
 /** Lists subfolders of Data Packs that contain `manifest.json` using lightweight manifest reads. */
 export async function listUserDataPacks(): Promise<UserDataPackEntry[]> {
   if (!isTauriRuntime()) return [];
@@ -161,4 +184,18 @@ export async function listUserDataPacks(): Promise<UserDataPackEntry[]> {
 
   packs.sort((a, b) => a.name.localeCompare(b.name));
   return packs;
+}
+
+/**
+ * Merges built-in default-world modules with on-disk user packs.
+ * User packs win on the same `(type, scope.code)` only at resolve-time;
+ * both remain visible in the World Builder.
+ */
+export async function listAvailableWorldPacks(): Promise<UserDataPackEntry[]> {
+  const builtin = listBuiltinDefaultWorldPacks();
+  const disk = await listUserDataPacks();
+  const byPath = new Map<string, UserDataPackEntry>();
+  for (const entry of builtin) byPath.set(entry.path, entry);
+  for (const entry of disk) byPath.set(entry.path, entry);
+  return [...byPath.values()];
 }
