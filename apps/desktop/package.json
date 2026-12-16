@@ -19,6 +19,7 @@
     "@stadion-engine/graphics": "workspace:*",
     "@stadion-engine/i18n": "workspace:*",
     "@stadion-engine/kernel": "workspace:*",
+    "@stadion-engine/pack-resolver": "workspace:*",
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-dialog": "^2.9.0",
     "@tauri-apps/plugin-fs": "^2.8.0",

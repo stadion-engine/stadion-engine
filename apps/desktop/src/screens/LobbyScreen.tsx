@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
-import type { DataPack } from "@stadion-engine/data";
+import type { DataPack, ValidationIssue } from "@stadion-engine/data";
 import {
   bytesToDataUrl,
   isImageAssetPath,
@@ -9,11 +9,13 @@ import {
   type ValidateDataPackResult,
 } from "@stadion-engine/data";
 import type { SaveMeta } from "@stadion-engine/kernel";
+import type { ResolvedPacksResult, ResolveProgressEvent } from "@stadion-engine/pack-resolver";
 import { isDevBuild } from "../dev/isDevBuild";
 import { dateLocaleTag } from "../i18n/dateLocaleTag";
 import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
 import { CampaignSetupWizard } from "../lobby/CampaignSetupWizard";
 import type { LobbyClubOption } from "../lobby/clubOptions";
+import { WorldBuilderStep } from "../lobby/WorldBuilderStep";
 import { isTauriRuntime } from "../pack/loadPackFolder";
 import type { LobbyStepId } from "../state/types";
 import type { UserDataPackEntry } from "../userData/listDataPacks";
@@ -27,6 +29,7 @@ export interface LobbyScreenProps {
   seed: number;
   teams: number;
   dataPack: DataPack | null;
+  resolvedPacks: ResolvedPacksResult | null;
   skinName: string | null;
   busy: boolean;
   error: string | null;
@@ -37,14 +40,26 @@ export interface LobbyScreenProps {
   clubOptions: LobbyClubOption[];
   userDataRoot: string | null;
   userDataPacks: UserDataPackEntry[];
+  availableWorldPacks: UserDataPackEntry[];
+  selectedPackPaths: ReadonlySet<string>;
+  autoGenerateMissing: boolean;
+  resolveProgress: ResolveProgressEvent | null;
+  resolveErrors: readonly ValidationIssue[];
   loadingPackPath: string | null;
   packInputRef: RefObject<HTMLInputElement | null>;
   importInputRef: RefObject<HTMLInputElement | null>;
   skinInputRef: RefObject<HTMLInputElement | null>;
   onStepChange: (step: LobbyStepId) => void;
   onSeedChange: (value: number) => void;
+  onRandomizeSeed: () => void;
   onTeamsChange: (value: number) => void;
+  onCampaignModeChange: (mode: LobbyCampaignMode) => void;
   onManagedClubChange: (id: string) => void;
+  onToggleWorldPack: (path: string) => void;
+  onPlayStandaloneOnly: (path: string) => void;
+  onAutoGenerateChange: (enabled: boolean) => void;
+  onContinueWorldBuilder: () => void;
+  onPlayFictional: () => void;
   onStartNewCampaign: () => void;
   onStartDevCampaign: () => void;
   onStartObserver: () => void;
@@ -69,23 +84,37 @@ export function LobbyScreen({
   seed,
   teams,
   dataPack,
+  resolvedPacks,
   skinName,
   busy,
   error,
   status,
   saves,
+  campaignMode,
   managedClubId,
   clubOptions,
   userDataRoot,
   userDataPacks,
+  availableWorldPacks,
+  selectedPackPaths,
+  autoGenerateMissing,
+  resolveProgress,
+  resolveErrors,
   loadingPackPath,
   packInputRef,
   importInputRef,
   skinInputRef,
   onStepChange,
   onSeedChange,
+  onRandomizeSeed,
   onTeamsChange,
+  onCampaignModeChange,
   onManagedClubChange,
+  onToggleWorldPack,
+  onPlayStandaloneOnly,
+  onAutoGenerateChange,
+  onContinueWorldBuilder,
+  onPlayFictional,
   onStartNewCampaign,
   onStartDevCampaign,
   onStartObserver,
@@ -191,17 +220,48 @@ export function LobbyScreen({
         <LanguageSelect id="lobby-language" />
       </div>
 
-      {step === "club-select" ? (
+      {step === "world-builder" ? (
         <div className="lobby-wizard-shell">
-          <CampaignSetupWizard
-            dataPack={dataPack}
-            clubOptions={clubOptions}
-            managedClubId={managedClubId}
+          <WorldBuilderStep
+            entries={availableWorldPacks}
+            selectedPaths={selectedPackPaths}
+            autoGenerateMissing={autoGenerateMissing}
+            seed={seed}
+            userDataRoot={userDataRoot}
             busy={busy}
-            onManagedClubChange={onManagedClubChange}
+            resolveProgress={resolveProgress}
+            resolveErrors={resolveErrors}
+            onTogglePack={onToggleWorldPack}
+            onPlayStandaloneOnly={onPlayStandaloneOnly}
+            onAutoGenerateChange={onAutoGenerateChange}
+            onSeedChange={onSeedChange}
+            onRandomizeSeed={onRandomizeSeed}
+            onRefreshPacks={() => void onRefreshUserDataPacks()}
+            onOpenDataPacksFolder={() => void onOpenUserDataFolder()}
+            onPickPackFolder={() => void onPickDataPack()}
+            onPlayFictional={onPlayFictional}
             onBack={() => {
               onClearDataPack();
               onStepChange("menu");
+            }}
+            onContinue={onContinueWorldBuilder}
+          />
+          {error ? <p className="status error">{error}</p> : null}
+          {status ? <p className="status status-ok">{status}</p> : null}
+        </div>
+      ) : step === "club-select" ? (
+        <div className="lobby-wizard-shell">
+          <CampaignSetupWizard
+            dataPack={dataPack}
+            resolvedPacks={resolvedPacks}
+            clubOptions={clubOptions}
+            campaignMode={campaignMode}
+            managedClubId={managedClubId}
+            busy={busy}
+            onCampaignModeChange={onCampaignModeChange}
+            onManagedClubChange={onManagedClubChange}
+            onBack={() => {
+              onStepChange("world-builder");
             }}
             onConfirmStart={onConfirmClubStart}
           />
@@ -379,9 +439,8 @@ export function LobbyScreen({
                               <strong>{pack.name}</strong>
                               <p className="muted">
                                 {pack.id}
-                                {pack.teams != null
-                                  ? ` · ${pack.teams} ${t("desktop.teams").toLowerCase()}`
-                                  : ""}
+                                {pack.type ? ` · ${pack.type}` : ""}
+                                {pack.scope?.code ? ` (${pack.scope.code})` : ""}
                                 {pack.license ? ` · ${pack.license}` : ""}
                               </p>
                             </div>

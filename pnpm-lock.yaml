@@ -67,6 +67,9 @@ importers:
       "@stadion-engine/kernel":
         specifier: workspace:*
         version: link:../../packages/kernel
+      "@stadion-engine/pack-resolver":
+        specifier: workspace:*
+        version: link:../../packages/pack-resolver
       "@tauri-apps/api":
         specifier: ^2
         version: 2.13.0

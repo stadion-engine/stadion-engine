@@ -1,6 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { DataPack } from "@stadion-engine/data";
 import type { CampaignPhase, FootballSavePayload } from "@stadion-engine/football";
+import type { ResolvedPacksResult, ResolveProgressEvent } from "@stadion-engine/pack-resolver";
+
+export interface ResolvePacksRequest {
+  type: "resolvePacks";
+  packs: DataPack[];
+  autoGenerateMissing: boolean;
+  saveSeed: number | string;
+  seasonYear?: number;
+}
 
 export interface StartCampaignRequest {
   type: "startCampaign";
@@ -10,6 +19,8 @@ export interface StartCampaignRequest {
   strategyByClubId?: Record<string, string>;
   /** When set, starts from this validated football Data Pack instead of generated clubs. */
   pack?: DataPack;
+  /** When set, starts from a multi-pack resolved world bundle preserving `linkBindings`. */
+  resolvedPacks?: ResolvedPacksResult;
   /** Manager mode: human-controlled club id. */
   managedClubId?: string;
 }
@@ -335,6 +346,7 @@ export interface SeasonView {
 }
 
 export type WorkerRequest =
+  | ResolvePacksRequest
   | StartCampaignRequest
   | AdvanceDayRequest
   | AdvanceDaysRequest
@@ -352,5 +364,7 @@ export type WorkerRequest =
   | SetClubMatchdaySquadRequest;
 
 export type WorkerResponse =
+  | { type: "resolveProgress"; progress: ResolveProgressEvent }
+  | { type: "packsResolved"; result: ResolvedPacksResult }
   | { type: "ok"; season: SeasonView; savePayload: FootballSavePayload }
   | { type: "error"; message: string };

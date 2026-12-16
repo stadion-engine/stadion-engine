@@ -2,7 +2,7 @@
 import type { DataPack } from "@stadion-engine/data";
 import { describe, expect, it } from "vitest";
 import type { LobbyClubOption } from "./clubOptions";
-import { buildCampaignHierarchy } from "./campaignHierarchy";
+import { buildAdaptiveCampaignHierarchy, buildCampaignHierarchy } from "./campaignHierarchy";
 
 function makeClubs(names: string[]): LobbyClubOption[] {
   return names.map((name) => ({
@@ -200,5 +200,162 @@ describe("buildCampaignHierarchy", () => {
     expect(tree).toHaveLength(1);
     expect(tree[0]?.name).toBe("Mundo Fictício");
     expect(tree[0]?.name).not.toBe("Brazilian Pack v2");
+  });
+});
+
+describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
+  it("supports standalone world tournaments directly at root level", () => {
+    const clubs = makeClubs(["Vesperia", "Nordland", "Arcadia", "Solaria"]);
+    const pack = {
+      manifest: {
+        schemaVersion: 2,
+        id: "world-wc-2026",
+        name: "Copa do Mundo 2026",
+        shortName: "Copa 2026",
+        type: "world",
+        scope: { code: "WC26" },
+        standalone: true,
+        sport: "football",
+        license: "Procedural",
+        author: "Test",
+        files: { teams: "teams.csv", athletes: "athletes.csv", competitions: "competitions.json" },
+      },
+      teams: [],
+      athletes: [],
+      competitions: [
+        {
+          id: "wc_2026",
+          name: "Copa do Mundo 2026",
+          format: "group_knockout",
+          legs: 1,
+          teamIds: ["vesperia", "nordland", "arcadia", "solaria"],
+          tieBreakers: ["points"],
+        },
+      ],
+    } as unknown as DataPack;
+
+    const tree = buildAdaptiveCampaignHierarchy({
+      dataPack: pack,
+      clubOptions: clubs,
+      fallbackTerritoryLabel: "Mundo Fictício",
+      fallbackDivisionLabel: "Liga Principal",
+      otherClubsDivisionLabel: "Outros clubes",
+    });
+
+    expect(tree).toHaveLength(1);
+    expect(tree[0]?.name).toBe("Copa 2026");
+    expect(tree[0]?.divisions).toHaveLength(1);
+    expect(tree[0]?.divisions[0]?.clubs).toHaveLength(4);
+    expect(tree[0]?.children).toEqual([]);
+  });
+
+  it("nests country -> region (multi-division A1/A2) -> local and skips empty intermediate levels", () => {
+    const clubs = makeClubs(["Clube A", "Clube B", "Clube C", "Clube D", "Campinas FC"]);
+    const pack = {
+      manifest: {
+        schemaVersion: 2,
+        id: "resolved-world",
+        name: "Brasil + SP + Campinas",
+        type: "country",
+        scope: { code: "BRA" },
+        sport: "football",
+        license: "Procedural",
+        author: "Test",
+        files: { teams: "teams.csv", athletes: "athletes.csv", competitions: "competitions.json" },
+      },
+      teams: [],
+      athletes: [],
+      territories: [
+        { id: "WORLD", kind: "world", name: "Terra", code: "WLD" },
+        { id: "SA", parentId: "WORLD", kind: "continent", name: "América do Sul", code: "SA" },
+        { id: "BRA", parentId: "SA", kind: "country", name: "Brasil", code: "BRA" },
+        {
+          id: "BR-SP",
+          parentId: "BRA",
+          kind: "region",
+          name: "São Paulo",
+          shortName: "SP",
+          code: "BR-SP",
+        },
+        {
+          id: "BR-SP-CPS",
+          parentId: "BR-SP",
+          kind: "local",
+          name: "Campinas",
+          code: "CPS",
+        },
+      ],
+      competitions: [
+        {
+          id: "br_serie_a",
+          name: "Série A",
+          format: "league_round_robin",
+          legs: 2,
+          tier: 1,
+          pyramidId: "country:BRA",
+          countryId: "BRA",
+          teamIds: ["clube-a"],
+          tieBreakers: ["points"],
+        },
+        {
+          id: "sp_a1",
+          name: "Paulistão Série A1",
+          format: "state_championship",
+          legs: 1,
+          tier: 1,
+          pyramidId: "region:BR-SP",
+          regionId: "BR-SP",
+          teamIds: ["clube-a", "clube-b"],
+          tieBreakers: ["points"],
+        },
+        {
+          id: "sp_a2",
+          name: "Paulistão Série A2",
+          format: "state_championship",
+          legs: 1,
+          tier: 2,
+          pyramidId: "region:BR-SP",
+          regionId: "BR-SP",
+          teamIds: ["clube-c", "clube-d"],
+          tieBreakers: ["points"],
+        },
+        {
+          id: "cps_div1",
+          name: "Liga de Campinas",
+          format: "league_round_robin",
+          legs: 2,
+          tier: 1,
+          pyramidId: "local:BR-SP-CPS",
+          territoryId: "BR-SP-CPS",
+          teamIds: ["campinas-fc"],
+          tieBreakers: ["points"],
+        },
+      ],
+    } as unknown as DataPack;
+
+    const tree = buildAdaptiveCampaignHierarchy({
+      dataPack: pack,
+      clubOptions: clubs,
+      fallbackTerritoryLabel: "Mundo",
+      fallbackDivisionLabel: "Liga Principal",
+      otherClubsDivisionLabel: "Outros clubes",
+    });
+
+    // Empty WORLD and SA ancestors collapse directly onto Brasil
+    expect(tree).toHaveLength(1);
+    const brasil = tree[0]!;
+    expect(brasil.id).toBe("BRA");
+    expect(brasil.divisions.map((d) => d.name)).toEqual(["Série A"]);
+    expect(brasil.children).toHaveLength(1);
+
+    const sp = brasil.children[0]!;
+    expect(sp.id).toBe("BR-SP");
+    expect(sp.divisions.map((d) => d.name)).toEqual(["Paulistão Série A1", "Paulistão Série A2"]);
+    expect(sp.children).toHaveLength(1);
+
+    const campinas = sp.children[0]!;
+    expect(campinas.id).toBe("BR-SP-CPS");
+    expect(campinas.divisions.map((d) => d.name)).toEqual(["Liga de Campinas"]);
+    expect(campinas.divisions[0]?.clubs.map((c) => c.name)).toEqual(["Campinas FC"]);
   });
 });

@@ -12,10 +12,12 @@ import {
   buyFootballAthlete,
   createFootballCampaign,
   createFootballCampaignFromDataPack,
+  createFootballCampaignFromResolvedPacks,
   createFootballSportPack,
   footballCampaignFromSavePayload,
   footballCampaignSnapshot,
   footballSavePayloadFromCampaign,
+  generateScopePack,
   isFixtureOfCompetition,
   isFootballTransferWindowOpen,
   manualFootballTransferFee,
@@ -42,6 +44,7 @@ import {
 } from "@stadion-engine/football";
 import { resolveClubGraphics, type ClubGraphicsOverride } from "@stadion-engine/graphics";
 import { sortStandings, type StandingRow } from "@stadion-engine/kernel";
+import { resolveDataPacks } from "@stadion-engine/pack-resolver";
 import type {
   ClubGraphicsView,
   ClubView,
@@ -700,7 +703,44 @@ function seasonViewFromEndedPayload(
 self.onmessage = (event: MessageEvent<WorkerRequest>) => {
   const message = event.data;
   try {
+    if (message.type === "resolvePacks") {
+      const result = resolveDataPacks(message.packs, {
+        autoGenerateMissing: message.autoGenerateMissing,
+        saveSeed: message.saveSeed,
+        ...(message.seasonYear !== undefined ? { seasonYear: message.seasonYear } : {}),
+        scopeGenerator: (opts) => generateScopePack(opts),
+        onProgress: (progress) => {
+          const msg: WorkerResponse = { type: "resolveProgress", progress };
+          self.postMessage(msg);
+        },
+      });
+      const response: WorkerResponse = { type: "packsResolved", result };
+      self.postMessage(response);
+      return;
+    }
+
     if (message.type === "startCampaign") {
+      if (message.resolvedPacks?.ok && message.resolvedPacks.mergedPack) {
+        const mergedPack = message.resolvedPacks.mergedPack;
+        if (mergedPack.manifest.sport !== "football") {
+          throw new Error(
+            `Desktop observer supports football packs only (got "${mergedPack.manifest.sport}")`,
+          );
+        }
+        activePackMeta = {
+          id: mergedPack.manifest.id,
+          name: mergedPack.manifest.name,
+        };
+        activeGraphicsOverrides = packGraphicsToOverrides(mergedPack.graphics);
+        const campaign = createFootballCampaignFromResolvedPacks(message.resolvedPacks, {
+          seed: message.seed,
+          ...(message.strategyByClubId ? { strategyByClubId: message.strategyByClubId } : {}),
+          ...(message.managedClubId === undefined ? {} : { managedClubId: message.managedClubId }),
+        });
+        self.postMessage(respondCampaign(campaign));
+        return;
+      }
+
       if (message.pack) {
         if (message.pack.manifest.sport !== "football") {
           throw new Error(

@@ -106,15 +106,15 @@ Este plano divide a reconstrução modular dos Data Packs na **v0.9** em **7 fas
 
 **Pacotes:** `apps/desktop`, `@stadion-engine/i18n`
 
-- [ ] **5.1 — Leitura leve de manifestos e carregamento multi-pack** (`apps/desktop/src/userData/listDataPacks.ts`, `apps/desktop/src/pack/loadPackFolder.ts`)
+- [x] **5.1 — Leitura leve de manifestos e carregamento multi-pack** (`apps/desktop/src/userData/listDataPacks.ts`, `apps/desktop/src/pack/loadPackFolder.ts`)
   - Expor `type`, `scope`, `links`, `license`, `playable`, `standalone` na listagem sem carregar CSVs pesados antecipadamente; carregar em lote os packs marcados.
-- [ ] **5.2 — Protocolo do Worker para resolver packs e reportar progresso** (`apps/desktop/src/worker/messages.ts`, `apps/desktop/src/worker/seasonWorker.ts`)
+- [x] **5.2 — Protocolo do Worker para resolver packs e reportar progresso** (`apps/desktop/src/worker/messages.ts`, `apps/desktop/src/worker/seasonWorker.ts`)
   - Executar `resolveDataPacks` (incluindo auto-geração fictícia no Passe 1.5) em background no worker, enviando progresso por escopo para a UI.
-- [ ] **5.3 — Criar etapa `WorldBuilderStep.tsx` (Montagem do Mundo)** (`apps/desktop/src/lobby/WorldBuilderStep.tsx`, `LobbyScreen.tsx`, `styles.css`)
+- [x] **5.3 — Criar etapa `WorldBuilderStep.tsx` (Montagem do Mundo)** (`apps/desktop/src/lobby/WorldBuilderStep.tsx`, `LobbyScreen.tsx`, `styles.css`)
   - Renderizar árvore recursiva por `parentScope` / `links`, atalho "Jogar apenas este torneio" em `standalone: true`, barras/indicadores de completude dos links, bloqueio de conflitos/packs sem `type`, aviso modal de licença, toggle de auto-geração fictícia + seed.
-- [ ] **5.4 — Adaptar `campaignHierarchy.ts` e `CampaignSetupWizard.tsx` para profundidade variável** (`apps/desktop/src/lobby/campaignHierarchy.ts`, `CampaignSetupWizard.tsx`)
+- [x] **5.4 — Adaptar `campaignHierarchy.ts` e `CampaignSetupWizard.tsx` para profundidade variável** (`apps/desktop/src/lobby/campaignHierarchy.ts`, `CampaignSetupWizard.tsx`)
   - Consumir `ResolvedPacksResult` em vez de `DataPack` único; navegar árvore territorial de profundidade variável nas colunas estilo Mac Finder (pulando níveis vazios) e agrupar ligas por `pyramidId` (ex.: `SP — Série A1`, `SP — Série A2`).
-- [ ] **5.5 — Traduções i18n e testes de hierarquia adaptativa** (`packages/i18n/src/locales/{pt,en,ja}/common.json`, `apps/desktop/src/lobby/campaignHierarchy.test.ts`)
+- [x] **5.5 — Traduções i18n e testes de hierarquia adaptativa** (`packages/i18n/src/locales/{pt,en,ja}/common.json`, `apps/desktop/src/lobby/campaignHierarchy.test.ts`)
   - Cobrir todas as chaves novas em português, inglês e japonês e testar navegação de árvore com níveis variados (`world` standalone, `country + region A1/A2`, `country + region + local`).
   - **Gate da Fase 5:** `pnpm -r typecheck && pnpm test && pnpm lint` com exit code `0`.
 

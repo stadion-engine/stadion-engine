@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import type { DataPack, DataPackCompetition, DataPackCountry } from "@stadion-engine/data";
+import type {
+  DataPack,
+  DataPackCompetition,
+  DataPackCountry,
+  DataPackRegion,
+  DataPackTerritory,
+} from "@stadion-engine/data";
+import type { ResolvedPacksResult } from "@stadion-engine/pack-resolver";
 import type { ClubCrestView } from "../worker/messages";
 import type { LobbyClubOption } from "./clubOptions";
 
@@ -9,6 +16,9 @@ export interface WizardDivisionNode {
   shortName?: string;
   code?: string;
   tier?: number;
+  pyramidId?: string;
+  pyramidLabel?: string;
+  isCup?: boolean;
   clubs: LobbyClubOption[];
 }
 
@@ -22,10 +32,32 @@ export interface WizardCountryNode {
   divisions: WizardDivisionNode[];
 }
 
+export interface WizardTerritoryNode {
+  id: string;
+  kind: string;
+  name: string;
+  fullName?: string;
+  shortName?: string;
+  code?: string;
+  flag?: ClubCrestView;
+  children: WizardTerritoryNode[];
+  divisions: WizardDivisionNode[];
+  totalClubCount: number;
+}
+
 export interface BuildCampaignHierarchyParams {
   dataPack: DataPack | null;
   clubOptions: readonly LobbyClubOption[];
   fallbackCountryLabel: string;
+  fallbackDivisionLabel: string;
+  otherClubsDivisionLabel: string;
+}
+
+export interface BuildAdaptiveHierarchyParams {
+  resolvedPacks?: ResolvedPacksResult | null;
+  dataPack?: DataPack | null;
+  clubOptions: readonly LobbyClubOption[];
+  fallbackTerritoryLabel: string;
   fallbackDivisionLabel: string;
   otherClubsDivisionLabel: string;
 }
@@ -44,6 +76,10 @@ function sortClubsByName(clubs: readonly LobbyClubOption[]): LobbyClubOption[] {
 
 function sortDivisions(divisions: readonly WizardDivisionNode[]): WizardDivisionNode[] {
   return [...divisions].sort((a, b) => {
+    const pyrA = a.pyramidId ?? "";
+    const pyrB = b.pyramidId ?? "";
+    const pyrDiff = pyrA.localeCompare(pyrB, undefined, { sensitivity: "base" });
+    if (pyrDiff !== 0) return pyrDiff;
     const tierDiff = (a.tier ?? 999) - (b.tier ?? 999);
     if (tierDiff !== 0) return tierDiff;
     return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
@@ -126,7 +162,7 @@ function buildCountryResolver(pack: DataPack, fallbackCountryLabel: string) {
 }
 
 /**
- * Builds the Country -> Division -> Club tree for the campaign setup wizard.
+ * Legacy Country -> Division -> Club tree builder (kept for direct single-pack callers).
  */
 export function buildCampaignHierarchy({
   dataPack,
@@ -222,4 +258,340 @@ export function buildCampaignHierarchy({
       ...meta,
       divisions: sortDivisions(divisions),
     }));
+}
+
+interface InternalTerritoryRecord {
+  id: string;
+  parentId?: string;
+  kind: string;
+  name: string;
+  fullName?: string;
+  shortName?: string;
+  code?: string;
+  flag?: ClubCrestView;
+}
+
+function collectUnifiedTerritories(
+  pack: DataPack,
+  resolvedPacks: ResolvedPacksResult | null | undefined,
+): InternalTerritoryRecord[] {
+  const map = new Map<string, InternalTerritoryRecord>();
+  const register = (record: InternalTerritoryRecord) => {
+    const prev = map.get(record.id);
+    map.set(record.id, {
+      ...prev,
+      ...record,
+      ...(record.parentId !== undefined ? { parentId: record.parentId } : {}),
+      ...(record.flag !== undefined ? { flag: record.flag } : {}),
+    });
+  };
+
+  const countries: readonly DataPackCountry[] = [
+    ...(resolvedPacks?.countries ?? []),
+    ...(pack.countries ?? []),
+  ];
+  for (const c of countries) {
+    const flag = toFlagView(c.flag);
+    register({
+      id: c.id,
+      kind: "country",
+      name: c.name,
+      code: c.code,
+      ...(c.fullName !== undefined ? { fullName: c.fullName } : {}),
+      ...(c.shortName !== undefined ? { shortName: c.shortName } : {}),
+      ...(flag !== undefined ? { flag } : {}),
+    });
+  }
+
+  const regions: readonly DataPackRegion[] = [
+    ...(resolvedPacks?.regions ?? []),
+    ...(pack.regions ?? []),
+  ];
+  for (const r of regions) {
+    const flag = toFlagView(r.flag);
+    register({
+      id: r.id,
+      parentId: r.countryId,
+      kind: "region",
+      name: r.name,
+      code: r.code,
+      ...(r.shortName !== undefined ? { shortName: r.shortName } : {}),
+      ...(flag !== undefined ? { flag } : {}),
+    });
+  }
+
+  const territories: readonly DataPackTerritory[] = [
+    ...(resolvedPacks?.territories ?? []),
+    ...(pack.territories ?? []),
+  ];
+  for (const t of territories) {
+    const flag = toFlagView(t.flag);
+    register({
+      id: t.id,
+      kind: t.kind,
+      name: t.name,
+      code: t.code,
+      ...(t.parentId !== undefined ? { parentId: t.parentId } : {}),
+      ...(t.fullName !== undefined ? { fullName: t.fullName } : {}),
+      ...(t.shortName !== undefined ? { shortName: t.shortName } : {}),
+      ...(flag !== undefined ? { flag } : {}),
+    });
+  }
+
+  return [...map.values()];
+}
+
+function formatPyramidLabel(comp: DataPackCompetition, territory: InternalTerritoryRecord): string {
+  if (comp.pyramidId) {
+    const colon = comp.pyramidId.indexOf(":");
+    const rawCode = colon >= 0 ? comp.pyramidId.slice(colon + 1) : comp.pyramidId;
+    if (rawCode) return territory.shortName ?? rawCode;
+  }
+  return territory.shortName ?? territory.name;
+}
+
+/**
+ * Builds an arbitrary-depth Territory -> ... -> Division -> Club tree for the
+ * v0.9 adaptive campaign setup wizard, preserving regional/local pyramids and
+ * automatically collapsing empty intermediate levels.
+ */
+export function buildAdaptiveCampaignHierarchy({
+  resolvedPacks,
+  dataPack,
+  clubOptions,
+  fallbackTerritoryLabel,
+  fallbackDivisionLabel,
+  otherClubsDivisionLabel,
+}: BuildAdaptiveHierarchyParams): WizardTerritoryNode[] {
+  const pack = resolvedPacks?.mergedPack ?? dataPack ?? null;
+
+  if (!pack) {
+    return [
+      {
+        id: "generated-world",
+        kind: "world",
+        name: fallbackTerritoryLabel,
+        children: [],
+        divisions: [
+          {
+            id: "generated-division-1",
+            name: fallbackDivisionLabel,
+            tier: 1,
+            clubs: sortClubsByName(clubOptions),
+          },
+        ],
+        totalClubCount: clubOptions.length,
+      },
+    ];
+  }
+
+  const records = collectUnifiedTerritories(pack, resolvedPacks);
+  const byId = new Map<string, InternalTerritoryRecord>();
+  const byKey = new Map<string, InternalTerritoryRecord>();
+
+  const registerKeys = (rec: InternalTerritoryRecord) => {
+    byId.set(rec.id, rec);
+    byKey.set(rec.id.toLowerCase(), rec);
+    if (rec.code) byKey.set(rec.code.toLowerCase(), rec);
+    byKey.set(rec.name.toLowerCase(), rec);
+    if (rec.shortName) byKey.set(rec.shortName.toLowerCase(), rec);
+    if (rec.fullName) byKey.set(rec.fullName.toLowerCase(), rec);
+  };
+  for (const rec of records) registerKeys(rec);
+
+  const ensureRecord = (ref: string, defaultKind = "country"): InternalTerritoryRecord => {
+    const hit = byKey.get(ref.toLowerCase());
+    if (hit) return hit;
+    const slug =
+      ref
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "territory";
+    const created: InternalTerritoryRecord = {
+      id: slug,
+      kind: defaultKind,
+      name: ref,
+      code:
+        ref
+          .replace(/[^a-zA-Z0-9]/g, "")
+          .slice(0, 4)
+          .toUpperCase() || undefined,
+    };
+    registerKeys(created);
+    return created;
+  };
+
+  const singleRecord = records.length === 1 ? records[0] : undefined;
+  const manifestScopeRef =
+    pack.manifest.scope?.territoryId ??
+    pack.manifest.scope?.regionCode ??
+    pack.manifest.scope?.countryCode ??
+    pack.manifest.countryId ??
+    pack.manifest.country;
+  const defaultTerritory: InternalTerritoryRecord = manifestScopeRef
+    ? ensureRecord(manifestScopeRef, pack.manifest.type === "atlas" ? "world" : pack.manifest.type)
+    : (singleRecord ??
+      (pack.manifest.type === "world" && pack.manifest.standalone
+        ? {
+            id: pack.manifest.scope?.code || pack.manifest.id,
+            kind: "world",
+            name: pack.manifest.shortName ?? pack.manifest.name,
+            code: pack.manifest.code ?? pack.manifest.scope?.code,
+          }
+        : {
+            id: "default-territory",
+            kind: pack.manifest.type ?? "country",
+            name: fallbackTerritoryLabel,
+          }));
+  registerKeys(defaultTerritory);
+
+  const resolveTerritoryForComp = (comp: DataPackCompetition): InternalTerritoryRecord => {
+    const directRefs = [comp.territoryId, comp.regionId, comp.countryId, comp.country];
+    for (const ref of directRefs) {
+      if (ref && ref.trim()) {
+        return ensureRecord(ref.trim());
+      }
+    }
+    if (comp.pyramidId) {
+      const idx = comp.pyramidId.indexOf(":");
+      const scopePart = idx >= 0 ? comp.pyramidId.slice(idx + 1) : comp.pyramidId;
+      if (scopePart) {
+        const hit = byKey.get(scopePart.toLowerCase());
+        if (hit) return hit;
+      }
+    }
+    return defaultTerritory;
+  };
+
+  const clubById = new Map(clubOptions.map((club) => [club.id, club]));
+  const nonCup = pack.competitions.filter((comp) => !isCupCompetition(comp));
+  const eligible = nonCup.length > 0 ? nonCup : pack.competitions;
+
+  const divisionsByTerritoryId = new Map<string, WizardDivisionNode[]>();
+  const assignedClubIds = new Set<string>();
+
+  for (const comp of eligible) {
+    const territory = resolveTerritoryForComp(comp);
+    const seen = new Set<string>();
+    const clubs: LobbyClubOption[] = [];
+
+    for (const teamId of comp.teamIds) {
+      if (seen.has(teamId)) continue;
+      const club = clubById.get(teamId);
+      if (!club) continue;
+      seen.add(teamId);
+      assignedClubIds.add(teamId);
+      clubs.push(club);
+    }
+    if (clubs.length === 0) continue;
+
+    const list = divisionsByTerritoryId.get(territory.id) ?? [];
+    list.push({
+      id: comp.id,
+      name: comp.name,
+      ...(comp.shortName !== undefined ? { shortName: comp.shortName } : {}),
+      ...(comp.code !== undefined ? { code: comp.code } : {}),
+      ...(comp.tier !== undefined ? { tier: comp.tier } : {}),
+      ...(comp.pyramidId !== undefined ? { pyramidId: comp.pyramidId } : {}),
+      pyramidLabel: formatPyramidLabel(comp, territory),
+      isCup: isCupCompetition(comp),
+      clubs: sortClubsByName(clubs),
+    });
+    divisionsByTerritoryId.set(territory.id, list);
+  }
+
+  const unassigned = sortClubsByName(clubOptions.filter((club) => !assignedClubIds.has(club.id)));
+  if (unassigned.length > 0) {
+    const list = divisionsByTerritoryId.get(defaultTerritory.id) ?? [];
+    list.push({
+      id: "other-clubs",
+      name: otherClubsDivisionLabel,
+      pyramidId: "__other__",
+      clubs: unassigned,
+    });
+    divisionsByTerritoryId.set(defaultTerritory.id, list);
+  }
+
+  // Build parent -> children map among all known territory records
+  const childrenByParentId = new Map<string, InternalTerritoryRecord[]>();
+  const rootRecords: InternalTerritoryRecord[] = [];
+  for (const rec of byId.values()) {
+    const parent =
+      rec.parentId && rec.parentId !== rec.id
+        ? (byId.get(rec.parentId) ?? byKey.get(rec.parentId.toLowerCase()))
+        : undefined;
+    if (parent && parent.id !== rec.id) {
+      const list = childrenByParentId.get(parent.id) ?? [];
+      list.push(rec);
+      childrenByParentId.set(parent.id, list);
+    } else {
+      rootRecords.push(rec);
+    }
+  }
+
+  const collectClubIds = (node: WizardTerritoryNode, acc: Set<string>) => {
+    for (const div of node.divisions) {
+      for (const club of div.clubs) acc.add(club.id);
+    }
+    for (const child of node.children) {
+      collectClubIds(child, acc);
+    }
+  };
+
+  const visiting = new Set<string>();
+  const buildAndCollapse = (rec: InternalTerritoryRecord): WizardTerritoryNode | null => {
+    if (visiting.has(rec.id)) return null;
+    visiting.add(rec.id);
+
+    const rawChildren = (childrenByParentId.get(rec.id) ?? [])
+      .map(buildAndCollapse)
+      .filter((n): n is WizardTerritoryNode => n !== null)
+      .sort((a, b) =>
+        (a.shortName ?? a.name).localeCompare(b.shortName ?? b.name, undefined, {
+          sensitivity: "base",
+        }),
+      );
+
+    const divisions = sortDivisions(divisionsByTerritoryId.get(rec.id) ?? []);
+    visiting.delete(rec.id);
+
+    if (divisions.length === 0 && rawChildren.length === 0) {
+      return null;
+    }
+    // Skip redundant empty intermediate territory wrappers
+    if (divisions.length === 0 && rawChildren.length === 1) {
+      return rawChildren[0]!;
+    }
+
+    const node: WizardTerritoryNode = {
+      id: rec.id,
+      kind: rec.kind,
+      name: rec.name,
+      ...(rec.fullName !== undefined ? { fullName: rec.fullName } : {}),
+      ...(rec.shortName !== undefined ? { shortName: rec.shortName } : {}),
+      ...(rec.code !== undefined ? { code: rec.code } : {}),
+      ...(rec.flag !== undefined ? { flag: rec.flag } : {}),
+      children: rawChildren,
+      divisions,
+      totalClubCount: 0,
+    };
+
+    const uniqueClubs = new Set<string>();
+    collectClubIds(node, uniqueClubs);
+    node.totalClubCount = uniqueClubs.size;
+    return node;
+  };
+
+  let roots = rootRecords.map(buildAndCollapse).filter((n): n is WizardTerritoryNode => n !== null);
+
+  // If top-level wrapper has no direct divisions and expands cleanly, promote its children.
+  while (roots.length === 1 && roots[0]!.divisions.length === 0 && roots[0]!.children.length > 0) {
+    roots = roots[0]!.children;
+  }
+
+  return roots.sort((a, b) =>
+    (a.shortName ?? a.name).localeCompare(b.shortName ?? b.name, undefined, {
+      sensitivity: "base",
+    }),
+  );
 }

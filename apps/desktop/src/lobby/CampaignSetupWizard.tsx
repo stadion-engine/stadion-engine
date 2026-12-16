@@ -1,27 +1,36 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useMemo, useState } from "react";
 import type { DataPack } from "@stadion-engine/data";
+import type { ResolvedPacksResult } from "@stadion-engine/pack-resolver";
 import { ClubNameCell } from "../components/ClubNameCell";
 import { useLocale } from "../i18n/LocaleProvider";
-import { buildCampaignHierarchy, type WizardCountryNode } from "./campaignHierarchy";
+import type { LobbyCampaignMode } from "../screens/LobbyScreen";
+import {
+  buildAdaptiveCampaignHierarchy,
+  type WizardDivisionNode,
+  type WizardTerritoryNode,
+} from "./campaignHierarchy";
 import type { LobbyClubOption } from "./clubOptions";
 
 export interface CampaignSetupWizardProps {
   dataPack: DataPack | null;
+  resolvedPacks?: ResolvedPacksResult | null;
   clubOptions: readonly LobbyClubOption[];
+  campaignMode?: LobbyCampaignMode;
   managedClubId: string | null;
   busy: boolean;
+  onCampaignModeChange?: (mode: LobbyCampaignMode) => void;
   onManagedClubChange: (clubId: string) => void;
   onBack: () => void;
   onConfirmStart: () => void;
 }
 
-function CountryBadge({ country }: { country: WizardCountryNode }) {
-  if (country.flag) {
-    if (country.flag.kind === "image") {
+function TerritoryBadge({ territory }: { territory: WizardTerritoryNode }) {
+  if (territory.flag) {
+    if (territory.flag.kind === "image") {
       return (
         <span className="miller-flag" aria-hidden="true">
-          <img className="miller-flag-img" src={country.flag.src} alt="" draggable={false} />
+          <img className="miller-flag-img" src={territory.flag.src} alt="" draggable={false} />
         </span>
       );
     }
@@ -29,68 +38,123 @@ function CountryBadge({ country }: { country: WizardCountryNode }) {
       <span
         className="miller-flag"
         aria-hidden="true"
-        dangerouslySetInnerHTML={{ __html: country.flag.markup }}
+        dangerouslySetInnerHTML={{ __html: territory.flag.markup }}
       />
     );
   }
-  if (country.code) {
+  if (territory.code) {
     return (
       <span className="miller-code-badge" aria-hidden="true">
-        {country.code}
+        {territory.code}
       </span>
     );
   }
   return null;
 }
 
+function findNodeIn(
+  list: readonly WizardTerritoryNode[],
+  id: string | undefined,
+): WizardTerritoryNode | null {
+  if (!id) return null;
+  return list.find((n) => n.id === id) ?? null;
+}
+
+function collectAllDivisions(roots: readonly WizardTerritoryNode[]): WizardDivisionNode[] {
+  const out: WizardDivisionNode[] = [];
+  const visit = (node: WizardTerritoryNode) => {
+    out.push(...node.divisions);
+    for (const child of node.children) visit(child);
+  };
+  for (const r of roots) visit(r);
+  return out;
+}
+
 export function CampaignSetupWizard({
   dataPack,
+  resolvedPacks = null,
   clubOptions,
+  campaignMode = "manager",
   managedClubId,
   busy,
+  onCampaignModeChange,
   onManagedClubChange,
   onBack,
   onConfirmStart,
 }: CampaignSetupWizardProps) {
   const { t } = useLocale();
-  const [selectedCountryId, setSelectedCountryId] = useState<string | null>(null);
+  const [selectedTerritoryPath, setSelectedTerritoryPath] = useState<string[]>([]);
   const [selectedDivisionId, setSelectedDivisionId] = useState<string | null>(null);
 
-  const countries = useMemo(
+  const roots = useMemo(
     () =>
-      buildCampaignHierarchy({
+      buildAdaptiveCampaignHierarchy({
+        resolvedPacks,
         dataPack,
         clubOptions,
-        fallbackCountryLabel: t("desktop.wizard.generatedWorld"),
+        fallbackTerritoryLabel: t("desktop.wizard.generatedWorld"),
         fallbackDivisionLabel: t("desktop.wizard.firstDivision"),
         otherClubsDivisionLabel: t("desktop.wizard.otherClubs"),
       }),
-    [clubOptions, dataPack, t],
+    [clubOptions, dataPack, resolvedPacks, t],
   );
 
-  const effectiveCountry =
-    countries.find((c) => c.id === selectedCountryId) ??
-    (countries.length === 1 ? countries[0] : null) ??
-    null;
-
-  const divisions = effectiveCountry?.divisions ?? [];
-  const effectiveDivision =
-    divisions.find((d) => d.id === selectedDivisionId) ??
-    (divisions.length === 1 ? divisions[0] : null) ??
-    null;
-
-  const clubs = effectiveDivision?.clubs ?? [];
-  const selectedClub = clubs.find((c) => c.id === managedClubId) ?? null;
-
-  const handleSelectCountry = (countryId: string) => {
-    setSelectedCountryId(countryId);
-    const nextCountry = countries.find((c) => c.id === countryId);
-    if (nextCountry && nextCountry.divisions.length === 1) {
-      setSelectedDivisionId(nextCountry.divisions[0]!.id);
-    } else {
-      setSelectedDivisionId(null);
+  // Resolve valid selected territory chain from roots downward
+  const activeChain = useMemo(() => {
+    const chain: WizardTerritoryNode[] = [];
+    let pool = roots;
+    for (let depth = 0; depth < 8; depth += 1) {
+      if (pool.length === 0) break;
+      const picked =
+        findNodeIn(pool, selectedTerritoryPath[depth]) ??
+        (depth === 0 && pool.length === 1 ? pool[0]! : null);
+      if (!picked) break;
+      chain.push(picked);
+      pool = picked.children;
     }
+    return chain;
+  }, [roots, selectedTerritoryPath]);
+
+  const activeLeafTerritory = activeChain[activeChain.length - 1] ?? null;
+
+  // Determine active division (within selected territory or auto-selected single division)
+  const effectiveDivision = useMemo(() => {
+    if (!activeLeafTerritory) return null;
+    if (activeLeafTerritory.divisions.length === 0 && activeLeafTerritory.children.length === 0) {
+      return null;
+    }
+    const directHit = activeLeafTerritory.divisions.find((d) => d.id === selectedDivisionId);
+    if (directHit) return directHit;
+    if (activeLeafTerritory.children.length === 0 && activeLeafTerritory.divisions.length === 1) {
+      return activeLeafTerritory.divisions[0]!;
+    }
+    // Check parent nodes in chain if user clicked a division before keeping child open
+    for (let i = activeChain.length - 1; i >= 0; i -= 1) {
+      const hit = activeChain[i]!.divisions.find((d) => d.id === selectedDivisionId);
+      if (hit) return hit;
+    }
+    return null;
+  }, [activeChain, activeLeafTerritory, selectedDivisionId]);
+
+  const allDivisions = useMemo(() => collectAllDivisions(roots), [roots]);
+  const clubs = effectiveDivision?.clubs ?? [];
+  const selectedClub =
+    clubs.find((c) => c.id === managedClubId) ??
+    (campaignMode === "manager" ? null : (allDivisions[0]?.clubs[0] ?? null));
+
+  const handleSelectTerritoryAt = (depth: number, territoryId: string) => {
+    const nextPath = [...selectedTerritoryPath.slice(0, depth), territoryId];
+    setSelectedTerritoryPath(nextPath);
+    setSelectedDivisionId(null);
   };
+
+  const handleSelectDivision = (depth: number, divisionId: string) => {
+    // Trim deeper territory selections so breadcrumb & column focus match this division's parent
+    setSelectedTerritoryPath((prev) => prev.slice(0, depth + 1));
+    setSelectedDivisionId(divisionId);
+  };
+
+  const subtitlePack = resolvedPacks?.mergedPack ?? dataPack;
 
   return (
     <div className="lobby-wizard" aria-label={t("desktop.wizard.title")}>
@@ -107,11 +171,11 @@ export function CampaignSetupWizard({
           <div>
             <h2 className="lobby-step-title">{t("desktop.wizard.title")}</h2>
             <p className="muted lobby-wizard-subtitle">
-              {dataPack
+              {subtitlePack
                 ? t("desktop.packReady", {
-                    name: dataPack.manifest.name,
-                    teams: dataPack.teams.length,
-                    license: dataPack.manifest.license,
+                    name: subtitlePack.manifest.name,
+                    teams: subtitlePack.teams.length,
+                    license: subtitlePack.manifest.license,
                   })
                 : t("desktop.newCampaignHint")}
             </p>
@@ -119,36 +183,47 @@ export function CampaignSetupWizard({
         </div>
 
         <nav className="lobby-wizard-steps" aria-label={t("desktop.wizard.title")}>
-          <span className="lobby-wizard-step active">
+          <span className="lobby-wizard-step">
             <span className="lobby-wizard-step-num">1</span>
+            {t("desktop.wizard.stepWorld")}
+          </span>
+          <span className="lobby-wizard-step active">
+            <span className="lobby-wizard-step-num">2</span>
             {t("desktop.wizard.stepClub")}
           </span>
         </nav>
       </header>
 
-      <div className="miller-browser" role="group" aria-label={t("desktop.pickClub")}>
-        <section className="miller-col" aria-label={t("desktop.wizard.countries")}>
+      <div
+        className="miller-browser miller-browser--adaptive"
+        role="group"
+        aria-label={t("desktop.pickClub")}
+      >
+        {/* Root Territory / World / Country Column */}
+        <section className="miller-col" aria-label={t("desktop.wizard.territories")}>
           <header className="miller-col-header">
-            <span>{t("desktop.wizard.countries")}</span>
-            <span className="miller-col-count">{countries.length}</span>
+            <span>{t("desktop.wizard.territories")}</span>
+            <span className="miller-col-count">{roots.length}</span>
           </header>
           <ul className="miller-list">
-            {countries.map((country) => {
-              const active = effectiveCountry?.id === country.id;
-              const displayLabel = country.shortName ?? country.name;
-              const tooltip = country.fullName ?? country.name;
+            {roots.map((node) => {
+              const active = activeChain[0]?.id === node.id;
+              const displayLabel = node.shortName ?? node.name;
+              const tooltip = node.fullName ?? node.name;
               return (
-                <li key={country.id}>
+                <li key={node.id}>
                   <button
                     type="button"
                     disabled={busy}
                     title={tooltip}
                     className={`miller-item${active ? " active" : ""}`}
-                    onClick={() => handleSelectCountry(country.id)}
+                    onClick={() => handleSelectTerritoryAt(0, node.id)}
                   >
-                    <CountryBadge country={country} />
+                    <TerritoryBadge territory={node} />
                     <span className="miller-item-label">{displayLabel}</span>
-                    <span className="miller-item-meta">{country.divisions.length}</span>
+                    <span className="miller-item-meta">
+                      {node.divisions.length + node.children.length}
+                    </span>
                     <span className="miller-chevron" aria-hidden="true">
                       ›
                     </span>
@@ -159,46 +234,107 @@ export function CampaignSetupWizard({
           </ul>
         </section>
 
-        <section className="miller-col" aria-label={t("desktop.wizard.divisions")}>
-          <header className="miller-col-header">
-            <span>{t("desktop.wizard.divisions")}</span>
-            {effectiveCountry ? <span className="miller-col-count">{divisions.length}</span> : null}
-          </header>
-          {effectiveCountry ? (
-            <ul className="miller-list">
-              {divisions.map((division) => {
-                const active = effectiveDivision?.id === division.id;
-                return (
-                  <li key={division.id}>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      title={division.name}
-                      className={`miller-item${active ? " active" : ""}`}
-                      onClick={() => setSelectedDivisionId(division.id)}
-                    >
-                      {division.tier !== undefined ? (
-                        <span className="miller-tier-badge">D{division.tier}</span>
-                      ) : division.code ? (
-                        <span className="miller-code-badge">{division.code}</span>
-                      ) : null}
-                      <span className="miller-item-label">
-                        {division.shortName ?? division.name}
-                      </span>
-                      <span className="miller-item-meta">{division.clubs.length}</span>
-                      <span className="miller-chevron" aria-hidden="true">
-                        ›
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <p className="miller-empty muted">{t("desktop.wizard.selectCountryPrompt")}</p>
-          )}
-        </section>
+        {/* Adaptive intermediate columns per selected territory */}
+        {activeChain.map((parentNode, depth) => {
+          const nextChildId = activeChain[depth + 1]?.id;
+          const uniquePyramids = new Set(
+            parentNode.divisions.map((d) => d.pyramidId).filter(Boolean),
+          );
+          const showPyramidHeaders = uniquePyramids.size > 1;
+          let lastPyramidId: string | undefined;
 
+          return (
+            <section
+              key={`${parentNode.id}:${depth}`}
+              className="miller-col"
+              aria-label={parentNode.shortName ?? parentNode.name}
+            >
+              <header className="miller-col-header">
+                <span>{parentNode.shortName ?? parentNode.name}</span>
+                <span className="miller-col-count">
+                  {parentNode.children.length + parentNode.divisions.length}
+                </span>
+              </header>
+              <ul className="miller-list">
+                {parentNode.divisions.map((division) => {
+                  const showHeader =
+                    showPyramidHeaders &&
+                    division.pyramidId !== undefined &&
+                    division.pyramidId !== lastPyramidId;
+                  if (division.pyramidId) lastPyramidId = division.pyramidId;
+                  const active = effectiveDivision?.id === division.id;
+
+                  return (
+                    <li key={division.id}>
+                      {showHeader && division.pyramidLabel ? (
+                        <div className="miller-group-header">{division.pyramidLabel}</div>
+                      ) : null}
+                      <button
+                        type="button"
+                        disabled={busy}
+                        title={division.name}
+                        className={`miller-item${active ? " active" : ""}`}
+                        onClick={() => handleSelectDivision(depth, division.id)}
+                      >
+                        {division.tier !== undefined ? (
+                          <span className="miller-tier-badge">D{division.tier}</span>
+                        ) : division.code ? (
+                          <span className="miller-code-badge">{division.code}</span>
+                        ) : null}
+                        <span className="miller-item-label">
+                          {division.shortName ?? division.name}
+                        </span>
+                        <span className="miller-item-meta">{division.clubs.length}</span>
+                        <span className="miller-chevron" aria-hidden="true">
+                          ›
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+
+                {parentNode.children.length > 0 && parentNode.divisions.length > 0 ? (
+                  <li className="miller-group-header">{t("desktop.wizard.regionsSubHeading")}</li>
+                ) : null}
+
+                {parentNode.children.map((child) => {
+                  const active = nextChildId === child.id;
+                  return (
+                    <li key={child.id}>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        title={child.fullName ?? child.name}
+                        className={`miller-item${active ? " active" : ""}`}
+                        onClick={() => handleSelectTerritoryAt(depth + 1, child.id)}
+                      >
+                        <TerritoryBadge territory={child} />
+                        <span className="miller-item-label">{child.shortName ?? child.name}</span>
+                        <span className="miller-item-meta">
+                          {child.divisions.length + child.children.length}
+                        </span>
+                        <span className="miller-chevron" aria-hidden="true">
+                          ›
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
+
+        {activeChain.length === 0 ? (
+          <section className="miller-col" aria-label={t("desktop.wizard.divisions")}>
+            <header className="miller-col-header">
+              <span>{t("desktop.wizard.divisions")}</span>
+            </header>
+            <p className="miller-empty muted">{t("desktop.wizard.selectTerritoryPrompt")}</p>
+          </section>
+        ) : null}
+
+        {/* Final column: Clubs or National Teams */}
         <section className="miller-col" aria-label={t("desktop.wizard.clubs")}>
           <header className="miller-col-header">
             <span>{t("desktop.wizard.clubs")}</span>
@@ -207,12 +343,12 @@ export function CampaignSetupWizard({
           {effectiveDivision ? (
             <ul className="miller-list">
               {clubs.map((club) => {
-                const active = selectedClub?.id === club.id;
+                const active = campaignMode === "manager" && selectedClub?.id === club.id;
                 return (
                   <li key={club.id}>
                     <button
                       type="button"
-                      disabled={busy}
+                      disabled={busy || campaignMode !== "manager"}
                       title={club.name}
                       className={`miller-item miller-item-club${active ? " active" : ""}`}
                       onClick={() => onManagedClubChange(club.id)}
@@ -237,17 +373,23 @@ export function CampaignSetupWizard({
       <footer className="lobby-wizard-footer">
         <div className="lobby-wizard-selection">
           <div className="lobby-wizard-breadcrumb">
-            <span className="lobby-wizard-crumb-country">
-              {effectiveCountry ? <CountryBadge country={effectiveCountry} /> : null}
-              <span>
-                {effectiveCountry ? (effectiveCountry.shortName ?? effectiveCountry.name) : "—"}
-              </span>
-            </span>
-            <span aria-hidden="true">›</span>
+            {activeChain.length > 0 ? (
+              activeChain.map((node) => (
+                <span key={node.id} className="lobby-wizard-crumb-country">
+                  <TerritoryBadge territory={node} />
+                  <span>{node.shortName ?? node.name}</span>
+                  <span aria-hidden="true">›</span>
+                </span>
+              ))
+            ) : (
+              <span>— ›</span>
+            )}
             <span>{effectiveDivision?.shortName ?? effectiveDivision?.name ?? "—"}</span>
             <span aria-hidden="true">›</span>
             <span className={selectedClub ? "lobby-wizard-crumb-club" : "muted"}>
-              {selectedClub ? (
+              {campaignMode === "observer" ? (
+                t("desktop.modeObserver")
+              ) : selectedClub ? (
                 <ClubNameCell
                   name={selectedClub.shortName ?? selectedClub.name}
                   crest={selectedClub.crest}
@@ -260,21 +402,48 @@ export function CampaignSetupWizard({
           </div>
         </div>
 
-        <button
-          className="btn"
-          type="button"
-          disabled={busy || !selectedClub}
-          onClick={onConfirmStart}
-        >
-          {busy ? (
-            <>
-              <span className="btn-spinner" aria-hidden="true" />
-              {t("desktop.starting")}
-            </>
-          ) : (
-            t("desktop.startCampaign")
-          )}
-        </button>
+        <div className="lobby-wizard-actions">
+          {onCampaignModeChange ? (
+            <div
+              className="lobby-wizard-mode-toggle"
+              role="group"
+              aria-label={t("desktop.wizard.modeLabel")}
+            >
+              <button
+                type="button"
+                disabled={busy}
+                className={`btn btn-compact${campaignMode === "manager" ? "" : " btn-secondary"}`}
+                onClick={() => onCampaignModeChange("manager")}
+              >
+                {t("desktop.wizard.modeManager")}
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                className={`btn btn-compact${campaignMode === "observer" ? "" : " btn-secondary"}`}
+                onClick={() => onCampaignModeChange("observer")}
+              >
+                {t("desktop.modeObserver")}
+              </button>
+            </div>
+          ) : null}
+
+          <button
+            className="btn"
+            type="button"
+            disabled={busy || (campaignMode === "manager" && !selectedClub)}
+            onClick={onConfirmStart}
+          >
+            {busy ? (
+              <>
+                <span className="btn-spinner" aria-hidden="true" />
+                {t("desktop.starting")}
+              </>
+            ) : (
+              t("desktop.startCampaign")
+            )}
+          </button>
+        </div>
       </footer>
     </div>
   );

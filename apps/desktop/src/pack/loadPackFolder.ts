@@ -46,7 +46,7 @@ function packFromFileMap(map: Map<string, string>): DataPack {
   if (!result.ok) {
     throw new Error(formatValidationIssues(result.errors) || "Invalid data pack");
   }
-  if (result.pack.manifest.sport !== "football") {
+  if (result.pack.manifest.type !== "atlas" && result.pack.manifest.sport !== "football") {
     throw new Error(
       `Only football packs are supported in the desktop app (got "${result.pack.manifest.sport}")`,
     );
@@ -63,6 +63,22 @@ export async function loadDataPackFromDirectory(directory: string): Promise<Data
   }
   const map = await readDirectoryAsFileMap(directory);
   return packFromFileMap(map);
+}
+
+/** Loads and validates multiple data pack directories in order (Tauri). */
+export async function loadDataPacksFromDirectories(
+  directories: readonly string[],
+): Promise<DataPack[]> {
+  const packs: DataPack[] = [];
+  for (const directory of directories) {
+    try {
+      packs.push(await loadDataPackFromDirectory(directory));
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      throw new Error(`${directory}: ${message}`, { cause: err });
+    }
+  }
+  return packs;
 }
 
 /** Native folder picker (Tauri). Returns null if the user cancels. */
