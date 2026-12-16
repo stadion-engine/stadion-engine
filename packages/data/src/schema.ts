@@ -7,16 +7,82 @@ export type DataPackSportId = "football" | "basketball" | (string & {});
 
 export const IMPLEMENTED_DATA_PACK_SPORTS = ["football", "basketball"] as const;
 
+export const DATA_PACK_TYPES = [
+  "atlas",
+  "world",
+  "continental",
+  "country",
+  "region",
+  "local",
+  "custom",
+] as const;
+
+export type DataPackType = (typeof DATA_PACK_TYPES)[number];
+
+/** Territorial or hierarchical scope metadata identifying a Data Pack module. */
+export interface DataPackScope {
+  code: string;
+  parentScope?: string;
+  territoryId?: string;
+  countryCode?: string;
+  regionCode?: string;
+  continentCode?: string;
+}
+
+/** Source selector within a child module's exported standings or winners. */
+export type DataPackSlotLinkSource =
+  | { kind: "ranking"; competitionId?: string; offset?: number }
+  | { kind: "champion"; competitionId?: string }
+  | { kind: "cupWinner"; competitionId?: string };
+
+/** Unidirectional slot link from an upper module to a lower module scope. */
+export interface DataPackSlotLink {
+  competitionId: string;
+  phaseName?: string;
+  targetType?: Exclude<DataPackType, "atlas">;
+  targetScope: string;
+  slots: number;
+  mode?: "qualification" | "promotion_bridge";
+  source: DataPackSlotLinkSource;
+  initialResolution?: "exports" | "seedTeamIds";
+}
+
+/** Neutral results exposed by a module so upper modules can consume slots. */
+export interface DataPackExports {
+  ranking?: string[];
+  champions?: Record<string, string>;
+  cupWinners?: Record<string, string>;
+  rankingsByCompetition?: Record<string, string[]>;
+}
+
+/** Precedence policy declared by a module for shared sport rules. */
+export interface DataPackRulePrecedence {
+  foreignPlayerLimit?: "override" | "inherit";
+  youthPlayerRequirements?: "override" | "inherit";
+  transferWindows?: "extend" | "override" | "inherit";
+}
+
 export interface DataPackManifest {
   schemaVersion: 1 | 2;
   id: string;
   name: string;
+  shortName?: string;
+  code?: string;
+  version?: string;
+  type?: DataPackType;
+  scope?: DataPackScope;
+  playable?: boolean;
+  standalone?: boolean;
   sport: DataPackSportId;
   license: string;
   author: string;
   description?: string;
   country?: string;
   countryId?: string;
+  links?: DataPackSlotLink[];
+  exports?: DataPackExports;
+  fallbackTeams?: Record<string, DataPackTeamRow[]>;
+  rulePrecedence?: DataPackRulePrecedence;
   files: {
     teams: string;
     athletes: string;
@@ -25,6 +91,10 @@ export interface DataPackManifest {
     graphics?: string;
     /** Optional countries metadata (full/short names, codes, flags). */
     countries?: string;
+    /** Optional recursive territory hierarchy (arbitrary depth). */
+    territories?: string;
+    /** Optional region/state entries linked to countries. */
+    regions?: string;
   };
   /** Competition schema version used in this pack. */
   competitionSchemaVersion?: 1 | 2;
@@ -70,6 +140,28 @@ export interface DataPackCountry {
   flag?: DataPackCrestAsset;
 }
 
+/** Recursive territory node (continent, country, region/state, city, district, etc.). */
+export interface DataPackTerritory {
+  id: string;
+  parentId?: string;
+  kind: string;
+  name: string;
+  shortName?: string;
+  fullName?: string;
+  code: string;
+  flag?: DataPackCrestAsset;
+}
+
+/** Regional/state territory entry linked to a parent country. */
+export interface DataPackRegion {
+  id: string;
+  countryId: string;
+  name: string;
+  shortName?: string;
+  code: string;
+  flag?: DataPackCrestAsset;
+}
+
 /** Per-team branding override in `graphics.json`. */
 export interface DataPackGraphicsEntry {
   teamId: string;
@@ -91,6 +183,10 @@ export interface DataPackTeamRow {
   transferBudget: number;
   wageBudget: number;
   strategyId: string;
+  countryId?: string;
+  regionId?: string;
+  territoryId?: string;
+  canonicalId?: string;
 }
 
 export interface DataPackAthleteRow {
@@ -104,6 +200,7 @@ export interface DataPackAthleteRow {
   potentialAbility: number;
   wage: number;
   contractExpires: string;
+  nationalityCountryId?: string;
   /** Sport-specific numeric attributes keyed by name. */
   attributes: Record<string, number>;
 }
@@ -294,6 +391,12 @@ export interface DataPackCompetition {
   countryId?: string;
   /** Country or region label used to organize competitions in setup wizards. */
   country?: string;
+  /** Owning region id matching an entry in `regions.json`. */
+  regionId?: string;
+  /** Owning territory id matching an entry in `territories.json`. */
+  territoryId?: string;
+  /** Optional pyramid identifier scoping promotion/relegation independently per module. */
+  pyramidId?: string;
   /** Maximum squad size for this competition. */
   maxSquadSize?: number;
   /** Foreign player limit. */
@@ -311,6 +414,8 @@ export interface DataPack {
   athletes: DataPackAthleteRow[];
   competitions: DataPackCompetition[];
   countries?: DataPackCountry[];
+  territories?: DataPackTerritory[];
+  regions?: DataPackRegion[];
   graphics?: DataPackGraphicsEntry[];
 }
 
