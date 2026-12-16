@@ -122,6 +122,8 @@ describe("data pack v1", () => {
       schemaVersion: 2,
       id: "countries-test",
       name: "Countries Pack",
+      type: "country",
+      scope: { code: "BRA", countryCode: "BRA" },
       sport: "football",
       license: "MIT",
       author: "Test",

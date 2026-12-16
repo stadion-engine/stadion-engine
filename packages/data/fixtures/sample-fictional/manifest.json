@@ -2,6 +2,11 @@
   "schemaVersion": 1,
   "id": "sample-fictional",
   "name": "Sample Fictional League",
+  "type": "country",
+  "scope": {
+    "code": "FICTIONAL",
+    "countryCode": "FICTIONAL"
+  },
   "sport": "football",
   "license": "CC-BY-SA-4.0",
   "author": "Stadion Engine",

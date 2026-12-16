@@ -1,17 +1,24 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import {
+  DATA_PACK_TYPES,
   type DataPackAthleteRow,
   type DataPackCompetition,
   type DataPackCountry,
   type DataPackCrestAsset,
+  type DataPackExports,
   type DataPackGraphicsColors,
   type DataPackGraphicsEntry,
   type DataPackGroupDefinition,
   type DataPackKitOverride,
   type DataPackManifest,
   type DataPackRegion,
+  type DataPackRulePrecedence,
+  type DataPackScope,
+  type DataPackSlotLink,
+  type DataPackSlotLinkSource,
   type DataPackTeamRow,
   type DataPackTerritory,
+  type DataPackType,
   type DataPack,
   type ValidateDataPackResult,
   type ValidationIssue,
@@ -107,6 +114,356 @@ function requireNumber(
   return parsed;
 }
 
+const PACK_TYPE_SET = new Set<string>(DATA_PACK_TYPES);
+const PLAYABLE_PACK_TYPES = new Set<string>(DATA_PACK_TYPES.filter((t) => t !== "atlas"));
+const LINK_MODES = new Set(["qualification", "promotion_bridge"]);
+const INITIAL_RESOLUTION_MODES = new Set(["exports", "seedTeamIds"]);
+
+function optionalTrimmedString(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
+function parseManifestScope(raw: unknown, errors: ValidationIssue[]): DataPackScope | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    errors.push(issue("manifest.scope", "missing_scope", "manifest.scope.code is required"));
+    return null;
+  }
+  const obj = raw as Record<string, unknown>;
+  const code = optionalTrimmedString(obj.code);
+  if (!code) {
+    errors.push(issue("manifest.scope.code", "missing_scope", "manifest.scope.code is required"));
+    return null;
+  }
+  const parentScope = optionalTrimmedString(obj.parentScope);
+  const territoryId = optionalTrimmedString(obj.territoryId);
+  const countryCode = optionalTrimmedString(obj.countryCode);
+  const regionCode = optionalTrimmedString(obj.regionCode);
+  const continentCode = optionalTrimmedString(obj.continentCode);
+  return {
+    code,
+    ...(parentScope !== undefined ? { parentScope } : {}),
+    ...(territoryId !== undefined ? { territoryId } : {}),
+    ...(countryCode !== undefined ? { countryCode } : {}),
+    ...(regionCode !== undefined ? { regionCode } : {}),
+    ...(continentCode !== undefined ? { continentCode } : {}),
+  };
+}
+
+function parseLinkSource(
+  raw: unknown,
+  path: string,
+  errors: ValidationIssue[],
+): DataPackSlotLinkSource | undefined {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    errors.push(issue(path, "invalid_object", `${path} must be an object`));
+    return undefined;
+  }
+  const obj = raw as Record<string, unknown>;
+  const kind = requireString(obj.kind, `${path}.kind`, errors);
+  if (!kind) return undefined;
+  const competitionId = optionalTrimmedString(obj.competitionId);
+  if (kind === "ranking") {
+    const offset =
+      obj.offset !== undefined
+        ? (requireNumber(obj.offset, `${path}.offset`, errors, { min: 0 }) ?? undefined)
+        : undefined;
+    return {
+      kind: "ranking",
+      ...(competitionId !== undefined ? { competitionId } : {}),
+      ...(offset !== undefined ? { offset } : {}),
+    };
+  }
+  if (kind === "champion" || kind === "cupWinner") {
+    return {
+      kind,
+      ...(competitionId !== undefined ? { competitionId } : {}),
+    };
+  }
+  errors.push(
+    issue(
+      `${path}.kind`,
+      "invalid_link_source",
+      `Link source kind must be ranking|champion|cupWinner`,
+    ),
+  );
+  return undefined;
+}
+
+function parseManifestLinks(
+  raw: unknown,
+  packType: DataPackType,
+  playable: boolean,
+  scope: DataPackScope | null,
+  errors: ValidationIssue[],
+): DataPackSlotLink[] | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (!Array.isArray(raw)) {
+    errors.push(issue("manifest.links", "invalid_array", "manifest.links must be an array"));
+    return undefined;
+  }
+  if ((packType === "atlas" || !playable) && raw.length > 0) {
+    errors.push(
+      issue(
+        "manifest.links",
+        "invalid_links_on_atlas",
+        "Atlas or non-playable packs cannot declare links",
+      ),
+    );
+    return undefined;
+  }
+  const links: DataPackSlotLink[] = [];
+  raw.forEach((entry, index) => {
+    const path = `manifest.links[${index}]`;
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+      errors.push(issue(path, "invalid_object", `${path} must be an object`));
+      return;
+    }
+    const obj = entry as Record<string, unknown>;
+    const competitionId = requireString(obj.competitionId, `${path}.competitionId`, errors);
+    const targetScope = requireString(obj.targetScope, `${path}.targetScope`, errors);
+    const slots = requireNumber(obj.slots, `${path}.slots`, errors, { min: 1 });
+    const source = parseLinkSource(obj.source, `${path}.source`, errors);
+    const phaseName = optionalTrimmedString(obj.phaseName);
+
+    let targetType: Exclude<DataPackType, "atlas"> | undefined;
+    if (obj.targetType !== undefined) {
+      const rawTargetType = optionalTrimmedString(obj.targetType);
+      if (!rawTargetType || !PLAYABLE_PACK_TYPES.has(rawTargetType)) {
+        errors.push(
+          issue(
+            `${path}.targetType`,
+            "invalid_target_type",
+            `targetType must be a playable pack type (${[...PLAYABLE_PACK_TYPES].join("|")})`,
+          ),
+        );
+      } else {
+        targetType = rawTargetType as Exclude<DataPackType, "atlas">;
+      }
+    }
+
+    let mode: DataPackSlotLink["mode"];
+    if (obj.mode !== undefined) {
+      const rawMode = optionalTrimmedString(obj.mode);
+      if (!rawMode || !LINK_MODES.has(rawMode)) {
+        errors.push(
+          issue(
+            `${path}.mode`,
+            "invalid_link_mode",
+            `Link mode must be qualification|promotion_bridge`,
+          ),
+        );
+      } else {
+        mode = rawMode as NonNullable<DataPackSlotLink["mode"]>;
+      }
+    }
+
+    let initialResolution: DataPackSlotLink["initialResolution"];
+    if (obj.initialResolution !== undefined) {
+      const rawInitial = optionalTrimmedString(obj.initialResolution);
+      if (!rawInitial || !INITIAL_RESOLUTION_MODES.has(rawInitial)) {
+        errors.push(
+          issue(
+            `${path}.initialResolution`,
+            "invalid_initial_resolution",
+            `initialResolution must be exports|seedTeamIds`,
+          ),
+        );
+      } else {
+        initialResolution = rawInitial as NonNullable<DataPackSlotLink["initialResolution"]>;
+      }
+    }
+
+    if (scope && targetScope === scope.code && (!targetType || targetType === packType)) {
+      errors.push(
+        issue(path, "self_link_forbidden", `Pack ${scope.code} cannot link to its own scope`),
+      );
+    }
+
+    if (!competitionId || !targetScope || slots === null || !source) return;
+    links.push({
+      competitionId,
+      ...(phaseName !== undefined ? { phaseName } : {}),
+      ...(targetType !== undefined ? { targetType } : {}),
+      targetScope,
+      slots,
+      ...(mode !== undefined ? { mode } : {}),
+      source,
+      ...(initialResolution !== undefined ? { initialResolution } : {}),
+    });
+  });
+  return links;
+}
+
+function parseStringRecord(raw: unknown): Record<string, string> | undefined {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof v === "string" && v.trim()) out[k] = v.trim();
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+function parseManifestExports(
+  raw: unknown,
+  errors: ValidationIssue[],
+): DataPackExports | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw !== "object" || Array.isArray(raw)) {
+    errors.push(issue("manifest.exports", "invalid_object", "manifest.exports must be an object"));
+    return undefined;
+  }
+  const obj = raw as Record<string, unknown>;
+  const ranking = Array.isArray(obj.ranking)
+    ? obj.ranking
+        .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+        .map((x) => x.trim())
+    : undefined;
+  const champions = parseStringRecord(obj.champions);
+  const cupWinners = parseStringRecord(obj.cupWinners);
+  let rankingsByCompetition: Record<string, string[]> | undefined;
+  if (
+    obj.rankingsByCompetition &&
+    typeof obj.rankingsByCompetition === "object" &&
+    !Array.isArray(obj.rankingsByCompetition)
+  ) {
+    rankingsByCompetition = {};
+    for (const [compId, list] of Object.entries(
+      obj.rankingsByCompetition as Record<string, unknown>,
+    )) {
+      if (Array.isArray(list)) {
+        rankingsByCompetition[compId] = list
+          .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+          .map((x) => x.trim());
+      }
+    }
+  }
+  return {
+    ...(ranking !== undefined ? { ranking } : {}),
+    ...(champions !== undefined ? { champions } : {}),
+    ...(cupWinners !== undefined ? { cupWinners } : {}),
+    ...(rankingsByCompetition !== undefined ? { rankingsByCompetition } : {}),
+  };
+}
+
+function parseTeamRecord(
+  row: Record<string, unknown>,
+  path: string,
+  errors: ValidationIssue[],
+): DataPackTeamRow | undefined {
+  const id = requireString(row.id, `${path}.id`, errors);
+  const name = requireString(row.name, `${path}.name`, errors);
+  const reputation = requireNumber(row.reputation, `${path}.reputation`, errors, { min: 0 });
+  const balance = requireNumber(row.balance, `${path}.balance`, errors);
+  const transferBudget = requireNumber(row.transferBudget, `${path}.transferBudget`, errors, {
+    min: 0,
+  });
+  const wageBudget = requireNumber(row.wageBudget, `${path}.wageBudget`, errors, { min: 0 });
+  const strategyId = requireString(row.strategyId ?? "balanced", `${path}.strategyId`, errors);
+  if (
+    !id ||
+    !name ||
+    reputation === null ||
+    balance === null ||
+    transferBudget === null ||
+    wageBudget === null ||
+    !strategyId
+  ) {
+    return undefined;
+  }
+  const shortName = optionalTrimmedString(row.shortName);
+  const code = optionalTrimmedString(row.code)?.toUpperCase();
+  const countryId = optionalTrimmedString(row.countryId);
+  const regionId = optionalTrimmedString(row.regionId);
+  const territoryId = optionalTrimmedString(row.territoryId);
+  const canonicalId = optionalTrimmedString(row.canonicalId);
+  return {
+    id,
+    name,
+    ...(shortName !== undefined ? { shortName } : {}),
+    ...(code !== undefined ? { code } : {}),
+    reputation,
+    balance,
+    transferBudget,
+    wageBudget,
+    strategyId,
+    ...(countryId !== undefined ? { countryId } : {}),
+    ...(regionId !== undefined ? { regionId } : {}),
+    ...(territoryId !== undefined ? { territoryId } : {}),
+    ...(canonicalId !== undefined ? { canonicalId } : {}),
+  };
+}
+
+function parseManifestFallbackTeams(
+  raw: unknown,
+  errors: ValidationIssue[],
+): Record<string, DataPackTeamRow[]> | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw !== "object" || Array.isArray(raw)) {
+    errors.push(
+      issue("manifest.fallbackTeams", "invalid_object", "manifest.fallbackTeams must be an object"),
+    );
+    return undefined;
+  }
+  const out: Record<string, DataPackTeamRow[]> = {};
+  for (const [scopeKey, list] of Object.entries(raw as Record<string, unknown>)) {
+    if (!Array.isArray(list)) {
+      errors.push(
+        issue(
+          `manifest.fallbackTeams.${scopeKey}`,
+          "invalid_array",
+          `manifest.fallbackTeams.${scopeKey} must be an array`,
+        ),
+      );
+      continue;
+    }
+    const parsedTeams: DataPackTeamRow[] = [];
+    list.forEach((entry, idx) => {
+      const path = `manifest.fallbackTeams.${scopeKey}[${idx}]`;
+      if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+        errors.push(issue(path, "invalid_object", `${path} must be an object`));
+        return;
+      }
+      const team = parseTeamRecord(entry as Record<string, unknown>, path, errors);
+      if (team) parsedTeams.push(team);
+    });
+    out[scopeKey] = parsedTeams;
+  }
+  return out;
+}
+
+function parseRulePrecedence(
+  raw: unknown,
+  errors: ValidationIssue[],
+): DataPackRulePrecedence | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw !== "object" || Array.isArray(raw)) {
+    errors.push(
+      issue(
+        "manifest.rulePrecedence",
+        "invalid_object",
+        "manifest.rulePrecedence must be an object",
+      ),
+    );
+    return undefined;
+  }
+  const obj = raw as Record<string, unknown>;
+  const out: DataPackRulePrecedence = {};
+  if (obj.foreignPlayerLimit === "override" || obj.foreignPlayerLimit === "inherit") {
+    out.foreignPlayerLimit = obj.foreignPlayerLimit;
+  }
+  if (obj.youthPlayerRequirements === "override" || obj.youthPlayerRequirements === "inherit") {
+    out.youthPlayerRequirements = obj.youthPlayerRequirements;
+  }
+  if (
+    obj.transferWindows === "extend" ||
+    obj.transferWindows === "override" ||
+    obj.transferWindows === "inherit"
+  ) {
+    out.transferWindows = obj.transferWindows;
+  }
+  return out;
+}
+
 export function validateManifest(raw: unknown): {
   manifest?: DataPackManifest;
   errors: ValidationIssue[];
@@ -121,7 +478,6 @@ export function validateManifest(raw: unknown): {
   const schemaVersion = requireNumber(obj.schemaVersion, "manifest.schemaVersion", errors, {
     min: 1,
   });
-  // Support both schema version 1 and 2 for backward compatibility
   if (schemaVersion !== null && schemaVersion !== 1 && schemaVersion !== 2) {
     errors.push(
       issue(
@@ -132,11 +488,37 @@ export function validateManifest(raw: unknown): {
     );
   }
 
+  const rawType = optionalTrimmedString(obj.type);
+  let packType: DataPackType | null = null;
+  if (!rawType) {
+    errors.push(
+      issue(
+        "manifest.type",
+        "missing_pack_type",
+        `manifest.type is required (${DATA_PACK_TYPES.join("|")})`,
+      ),
+    );
+  } else if (!PACK_TYPE_SET.has(rawType)) {
+    errors.push(
+      issue(
+        "manifest.type",
+        "invalid_pack_type",
+        `Unsupported pack type "${rawType}"; expected ${DATA_PACK_TYPES.join("|")}`,
+      ),
+    );
+  } else {
+    packType = rawType as DataPackType;
+  }
+
   const id = requireString(obj.id, "manifest.id", errors);
   const name = requireString(obj.name, "manifest.name", errors);
   const sport = requireString(obj.sport, "manifest.sport", errors);
-  const license = requireString(obj.license, "manifest.license", errors);
+  const license = optionalTrimmedString(obj.license);
+  if (!license) {
+    errors.push(issue("manifest.license", "missing_license", "manifest.license is required"));
+  }
   const author = requireString(obj.author, "manifest.author", errors);
+  const scope = parseManifestScope(obj.scope, errors);
 
   if (id && !ID_PATTERN.test(id)) {
     errors.push(
@@ -148,67 +530,116 @@ export function validateManifest(raw: unknown): {
     );
   }
 
+  const playable = typeof obj.playable === "boolean" ? obj.playable : packType !== "atlas";
+  const standalone = typeof obj.standalone === "boolean" ? obj.standalone : undefined;
+
+  const links = packType
+    ? parseManifestLinks(obj.links, packType, playable, scope, errors)
+    : undefined;
+  const exportsBlock = parseManifestExports(obj.exports, errors);
+  const fallbackTeams = parseManifestFallbackTeams(obj.fallbackTeams, errors);
+  const rulePrecedence = parseRulePrecedence(obj.rulePrecedence, errors);
+
   const filesRaw = obj.files;
   if (!filesRaw || typeof filesRaw !== "object") {
     errors.push(issue("manifest.files", "required_object", "manifest.files must be an object"));
     return { errors };
   }
   const filesObj = filesRaw as Record<string, unknown>;
-  const teams = requireString(filesObj.teams, "manifest.files.teams", errors);
-  const athletes = requireString(filesObj.athletes, "manifest.files.athletes", errors);
-  const competitions = requireString(filesObj.competitions, "manifest.files.competitions", errors);
+  const teams = optionalTrimmedString(filesObj.teams);
+  const athletes = optionalTrimmedString(filesObj.athletes);
+  const competitions = optionalTrimmedString(filesObj.competitions);
+  const graphics = optionalTrimmedString(filesObj.graphics);
+  const countries = optionalTrimmedString(filesObj.countries);
+  const territories = optionalTrimmedString(filesObj.territories);
+  const regions = optionalTrimmedString(filesObj.regions);
 
-  if (
-    errors.length > 0 ||
-    !id ||
-    !name ||
-    !sport ||
-    !license ||
-    !author ||
-    !teams ||
-    !athletes ||
-    !competitions
-  ) {
+  const isAtlas = packType === "atlas" || !playable;
+  if (isAtlas) {
+    if (!territories && !countries && !regions) {
+      errors.push(
+        issue(
+          "manifest.files",
+          "missing_required_files",
+          "Atlas packs must define at least one of files.territories, files.countries, or files.regions",
+        ),
+      );
+    }
+  } else {
+    if (!teams) {
+      errors.push(
+        issue(
+          "manifest.files.teams",
+          "missing_required_files",
+          "Playable packs require manifest.files.teams",
+        ),
+      );
+    }
+    if (!athletes) {
+      errors.push(
+        issue(
+          "manifest.files.athletes",
+          "missing_required_files",
+          "Playable packs require manifest.files.athletes",
+        ),
+      );
+    }
+    if (!competitions) {
+      errors.push(
+        issue(
+          "manifest.files.competitions",
+          "missing_required_files",
+          "Playable packs require manifest.files.competitions",
+        ),
+      );
+    }
+  }
+
+  if (errors.length > 0 || !id || !name || !sport || !license || !author || !packType || !scope) {
     return { errors };
   }
 
-  const files: DataPackManifest["files"] = { teams, athletes, competitions };
-  const graphicsPath = filesObj.graphics;
-  if (typeof graphicsPath === "string" && graphicsPath.trim()) {
-    files.graphics = graphicsPath.trim();
-  }
-  const countriesPath = filesObj.countries;
-  if (typeof countriesPath === "string" && countriesPath.trim()) {
-    files.countries = countriesPath.trim();
-  }
-  const territoriesPath = filesObj.territories;
-  if (typeof territoriesPath === "string" && territoriesPath.trim()) {
-    files.territories = territoriesPath.trim();
-  }
-  const regionsPath = filesObj.regions;
-  if (typeof regionsPath === "string" && regionsPath.trim()) {
-    files.regions = regionsPath.trim();
-  }
+  const files: DataPackManifest["files"] = {
+    ...(teams !== undefined ? { teams } : {}),
+    ...(athletes !== undefined ? { athletes } : {}),
+    ...(competitions !== undefined ? { competitions } : {}),
+    ...(graphics !== undefined ? { graphics } : {}),
+    ...(countries !== undefined ? { countries } : {}),
+    ...(territories !== undefined ? { territories } : {}),
+    ...(regions !== undefined ? { regions } : {}),
+  };
 
   const manifest: DataPackManifest = {
     schemaVersion: schemaVersion === 2 ? 2 : 1,
     id,
     name,
+    type: packType,
+    scope,
+    ...(typeof obj.playable === "boolean" ? { playable: obj.playable } : {}),
+    ...(standalone !== undefined ? { standalone } : {}),
     sport,
     license,
     author,
     files,
     competitionSchemaVersion: schemaVersion === 2 ? 2 : 1,
+    ...(links !== undefined ? { links } : {}),
+    ...(exportsBlock !== undefined ? { exports: exportsBlock } : {}),
+    ...(fallbackTeams !== undefined ? { fallbackTeams } : {}),
+    ...(rulePrecedence !== undefined ? { rulePrecedence } : {}),
   };
-  if (typeof obj.description === "string" && obj.description.trim()) {
-    manifest.description = obj.description.trim();
-  }
-  if (typeof obj.country === "string" && obj.country.trim()) {
-    manifest.country = obj.country.trim();
-  }
-  if (typeof obj.countryId === "string" && obj.countryId.trim()) {
-    manifest.countryId = obj.countryId.trim();
-  }
+  const shortName = optionalTrimmedString(obj.shortName);
+  if (shortName !== undefined) manifest.shortName = shortName;
+  const code = optionalTrimmedString(obj.code)?.toUpperCase();
+  if (code !== undefined) manifest.code = code;
+  const version = optionalTrimmedString(obj.version);
+  if (version !== undefined) manifest.version = version;
+  const description = optionalTrimmedString(obj.description);
+  if (description !== undefined) manifest.description = description;
+  const country = optionalTrimmedString(obj.country);
+  if (country !== undefined) manifest.country = country;
+  const countryId = optionalTrimmedString(obj.countryId);
+  if (countryId !== undefined) manifest.countryId = countryId;
+
   return { manifest, errors };
 }
 
@@ -939,53 +1370,14 @@ export function parseTeamRows(rows: Array<Record<string, string>>): {
 
   rows.forEach((row, index) => {
     const path = `teams[${index}]`;
-    const id = requireString(row.id, `${path}.id`, errors);
-    const name = requireString(row.name, `${path}.name`, errors);
-    const reputation = requireNumber(row.reputation, `${path}.reputation`, errors, { min: 0 });
-    const balance = requireNumber(row.balance, `${path}.balance`, errors);
-    const transferBudget = requireNumber(row.transferBudget, `${path}.transferBudget`, errors, {
-      min: 0,
-    });
-    const wageBudget = requireNumber(row.wageBudget, `${path}.wageBudget`, errors, { min: 0 });
-    const strategyId = requireString(row.strategyId ?? "balanced", `${path}.strategyId`, errors);
-
-    if (
-      !id ||
-      !name ||
-      reputation === null ||
-      balance === null ||
-      transferBudget === null ||
-      wageBudget === null ||
-      !strategyId
-    ) {
+    const team = parseTeamRecord(row, path, errors);
+    if (!team) return;
+    if (seen.has(team.id)) {
+      errors.push(issue(`${path}.id`, "duplicate_id", `Duplicate team id "${team.id}"`));
       return;
     }
-    if (seen.has(id)) {
-      errors.push(issue(`${path}.id`, "duplicate_id", `Duplicate team id "${id}"`));
-      return;
-    }
-    seen.add(id);
-    const shortName = row.shortName?.trim() || undefined;
-    const code = row.code?.trim().toUpperCase() || undefined;
-    const countryId = row.countryId?.trim() || undefined;
-    const regionId = row.regionId?.trim() || undefined;
-    const territoryId = row.territoryId?.trim() || undefined;
-    const canonicalId = row.canonicalId?.trim() || undefined;
-    teams.push({
-      id,
-      name,
-      ...(shortName !== undefined ? { shortName } : {}),
-      ...(code !== undefined ? { code } : {}),
-      reputation,
-      balance,
-      transferBudget,
-      wageBudget,
-      strategyId,
-      ...(countryId !== undefined ? { countryId } : {}),
-      ...(regionId !== undefined ? { regionId } : {}),
-      ...(territoryId !== undefined ? { territoryId } : {}),
-      ...(canonicalId !== undefined ? { canonicalId } : {}),
-    });
+    seen.add(team.id);
+    teams.push(team);
   });
 
   return { teams, errors };
@@ -1109,7 +1501,10 @@ export function parseAthleteRows(rows: Array<Record<string, string>>): {
   return { athletes, errors };
 }
 
-export function parseCompetitions(raw: unknown): {
+export function parseCompetitions(
+  raw: unknown,
+  options?: { linkedCompetitionIds?: ReadonlySet<string> },
+): {
   competitions: DataPackCompetition[];
   errors: ValidationIssue[];
 } {
@@ -1133,7 +1528,8 @@ export function parseCompetitions(raw: unknown): {
     const name = requireString(obj.name, `${path}.name`, errors);
     const format = requireString(obj.format, `${path}.format`, errors);
     const legs = requireNumber(obj.legs, `${path}.legs`, errors, { min: 1 });
-    if (!Array.isArray(obj.teamIds) || obj.teamIds.length < 2) {
+    const isLinkedCompetition = id ? Boolean(options?.linkedCompetitionIds?.has(id)) : false;
+    if (!Array.isArray(obj.teamIds) || (!isLinkedCompetition && obj.teamIds.length < 2)) {
       errors.push(
         issue(`${path}.teamIds`, "invalid_team_ids", `${path}.teamIds must list at least 2 teams`),
       );
@@ -1296,8 +1692,8 @@ export function parseCompetitions(raw: unknown): {
       );
     }
 
-    // Validate calendar phases reference correct number of teams
-    if (calendar) {
+    // Validate calendar phases reference correct number of teams (deferred for linked competitions)
+    if (calendar && !isLinkedCompetition) {
       for (const phase of calendar.phases) {
         if (phase.minTeams && teamIds.length < phase.minTeams) {
           errors.push(
@@ -1394,12 +1790,135 @@ export function parseCompetitions(raw: unknown): {
   return { competitions, errors };
 }
 
+function validateManifestInvariants(pack: DataPack, errors: ValidationIssue[]): void {
+  const { manifest } = pack;
+  const rawType = optionalTrimmedString(manifest.type);
+  if (!rawType) {
+    errors.push(
+      issue(
+        "manifest.type",
+        "missing_pack_type",
+        `manifest.type is required (${DATA_PACK_TYPES.join("|")})`,
+      ),
+    );
+  } else if (!PACK_TYPE_SET.has(rawType)) {
+    errors.push(
+      issue(
+        "manifest.type",
+        "invalid_pack_type",
+        `Unsupported pack type "${rawType}"; expected ${DATA_PACK_TYPES.join("|")}`,
+      ),
+    );
+  }
+  if (!optionalTrimmedString(manifest.license)) {
+    errors.push(issue("manifest.license", "missing_license", "manifest.license is required"));
+  }
+  if (!manifest.scope || !optionalTrimmedString(manifest.scope.code)) {
+    errors.push(issue("manifest.scope.code", "missing_scope", "manifest.scope.code is required"));
+  }
+
+  const playable = manifest.playable ?? manifest.type !== "atlas";
+  const links = manifest.links ?? [];
+  if ((manifest.type === "atlas" || !playable) && links.length > 0) {
+    errors.push(
+      issue(
+        "manifest.links",
+        "invalid_links_on_atlas",
+        "Atlas or non-playable packs cannot declare links",
+      ),
+    );
+  }
+
+  const competitionIds = new Set(pack.competitions.map((comp) => comp.id));
+  links.forEach((link, index) => {
+    const path = `manifest.links[${index}]`;
+    if (
+      manifest.scope?.code &&
+      link.targetScope === manifest.scope.code &&
+      (!link.targetType || link.targetType === manifest.type)
+    ) {
+      errors.push(
+        issue(
+          path,
+          "self_link_forbidden",
+          `Pack ${manifest.scope.code} cannot link to its own scope`,
+        ),
+      );
+    }
+    if (!competitionIds.has(link.competitionId)) {
+      errors.push(
+        issue(
+          `${path}.competitionId`,
+          "invalid_link_competition",
+          `Link references unknown competition "${link.competitionId}"`,
+        ),
+      );
+    }
+  });
+}
+
+function validateTerritoryHierarchy(
+  territories: DataPackTerritory[],
+  errors: ValidationIssue[],
+): void {
+  const byId = new Map<string, DataPackTerritory>();
+  for (const territory of territories) {
+    byId.set(territory.id, territory);
+  }
+
+  for (const territory of territories) {
+    if (territory.parentId === territory.id) {
+      errors.push(
+        issue(
+          `territories.${territory.id}.parentId`,
+          "self_parent_territory",
+          `Territory "${territory.id}" cannot reference itself as parentId`,
+        ),
+      );
+      continue;
+    }
+    const visited = new Set<string>([territory.id]);
+    let cursor = territory.parentId;
+    while (cursor) {
+      if (visited.has(cursor)) {
+        errors.push(
+          issue(
+            `territories.${territory.id}.parentId`,
+            "territory_cycle",
+            `Territory "${territory.id}" has a cycle in parentId references`,
+          ),
+        );
+        break;
+      }
+      visited.add(cursor);
+      cursor = byId.get(cursor)?.parentId;
+    }
+  }
+}
+
 export function validateDataPack(pack: DataPack): ValidateDataPackResult {
   const errors: ValidationIssue[] = [];
   const warnings: ValidationIssue[] = [];
 
+  validateManifestInvariants(pack, errors);
+
+  const isAtlas = pack.manifest.type === "atlas" || pack.manifest.playable === false;
   const teamIds = new Set(pack.teams.map((team) => team.id));
-  if (pack.teams.length < 2) {
+  if (isAtlas) {
+    const hasGeography =
+      (pack.territories?.length ?? 0) > 0 ||
+      (pack.countries?.length ?? 0) > 0 ||
+      (pack.regions?.length ?? 0) > 0;
+    if (!hasGeography) {
+      errors.push(
+        issue(
+          "territories",
+          "empty_atlas",
+          "Atlas pack must include at least one territory, country, or region",
+        ),
+      );
+    }
+  } else if (pack.teams.length < 2) {
     errors.push(issue("teams", "too_few_teams", "A Data Pack needs at least 2 teams"));
   }
 
@@ -1441,6 +1960,21 @@ export function validateDataPack(pack: DataPack): ValidateDataPackResult {
   for (const c of pack.countries ?? []) {
     countryKeys.add(c.id.toLowerCase());
     countryKeys.add(c.code.toLowerCase());
+  }
+
+  if (pack.territories && pack.territories.length > 0) {
+    validateTerritoryHierarchy(pack.territories, errors);
+  }
+  for (const region of pack.regions ?? []) {
+    if (countryKeys.size > 0 && !countryKeys.has(region.countryId.toLowerCase())) {
+      warnings.push(
+        issue(
+          `regions.${region.id}.countryId`,
+          "unknown_country",
+          `Region ${region.id} references unknown country "${region.countryId}"`,
+        ),
+      );
+    }
   }
 
   for (const competition of pack.competitions) {
@@ -1499,11 +2033,17 @@ export function validateDataPack(pack: DataPack): ValidateDataPackResult {
     }
   }
 
-  // Validate roundRobin leagues with tier info
-  const leagues = pack.competitions.filter(
-    (competition) => competition.format === "league_round_robin",
-  );
-  if (leagues.length >= 2) {
+  // Validate roundRobin leagues with tier info, scoped independently per pyramidId
+  const leaguesByPyramid = new Map<string, DataPackCompetition[]>();
+  for (const comp of pack.competitions) {
+    if (comp.format !== "league_round_robin") continue;
+    const key = comp.pyramidId ?? "__default__";
+    const group = leaguesByPyramid.get(key) ?? [];
+    group.push(comp);
+    leaguesByPyramid.set(key, group);
+  }
+  for (const leagues of leaguesByPyramid.values()) {
+    if (leagues.length < 2) continue;
     const tiers = new Map<number, DataPackCompetition>();
     for (const league of leagues) {
       if (league.tier === undefined) {
@@ -1511,7 +2051,7 @@ export function validateDataPack(pack: DataPack): ValidateDataPackResult {
           issue(
             `competitions.${league.id}.tier`,
             "missing_tier",
-            `Competition ${league.id}: tier is required when the pack has 2+ roundRobin leagues`,
+            `Competition ${league.id}: tier is required when a pyramid has 2+ roundRobin leagues`,
           ),
         );
         continue;
@@ -1551,28 +2091,32 @@ export function validateDataPack(pack: DataPack): ValidateDataPackResult {
     }
   }
 
-  // Validate competitions with promotionRelegation rules
+  // Validate competitions with promotionRelegation rules (scoped per pyramidId)
   const competitionsWithPromotionRelegation = pack.competitions.filter(
     (comp) => comp.promotionRelegation,
   );
   if (competitionsWithPromotionRelegation.length > 0) {
-    // Build tier map from competitions that have tier info
-    const tierMap = new Map<number, DataPackCompetition>();
+    const tierMapByPyramid = new Map<string, Map<number, DataPackCompetition>>();
     for (const comp of competitionsWithPromotionRelegation) {
-      if (comp.tier !== undefined) {
-        const existing = tierMap.get(comp.tier);
-        if (existing) {
-          errors.push(
-            issue(
-              `competitions.${comp.id}.tier`,
-              "duplicate_tier",
-              `Competition ${comp.id}: tier ${comp.tier} already used by ${existing.id}`,
-            ),
-          );
-          continue;
-        }
-        tierMap.set(comp.tier, comp);
+      if (comp.tier === undefined) continue;
+      const pyramidKey = comp.pyramidId ?? "__default__";
+      let tierMap = tierMapByPyramid.get(pyramidKey);
+      if (!tierMap) {
+        tierMap = new Map<number, DataPackCompetition>();
+        tierMapByPyramid.set(pyramidKey, tierMap);
       }
+      const existing = tierMap.get(comp.tier);
+      if (existing) {
+        errors.push(
+          issue(
+            `competitions.${comp.id}.tier`,
+            "duplicate_tier",
+            `Competition ${comp.id}: tier ${comp.tier} already used by ${existing.id}`,
+          ),
+        );
+        continue;
+      }
+      tierMap.set(comp.tier, comp);
     }
 
     // Validate promotion/relegation rules between tiers

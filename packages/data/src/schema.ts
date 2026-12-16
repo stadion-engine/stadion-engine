@@ -69,8 +69,8 @@ export interface DataPackManifest {
   shortName?: string;
   code?: string;
   version?: string;
-  type?: DataPackType;
-  scope?: DataPackScope;
+  type: DataPackType;
+  scope: DataPackScope;
   playable?: boolean;
   standalone?: boolean;
   sport: DataPackSportId;
@@ -84,9 +84,9 @@ export interface DataPackManifest {
   fallbackTeams?: Record<string, DataPackTeamRow[]>;
   rulePrecedence?: DataPackRulePrecedence;
   files: {
-    teams: string;
-    athletes: string;
-    competitions: string;
+    teams?: string;
+    athletes?: string;
+    competitions?: string;
     /** Optional club branding sidecar (colors / crests / kits). */
     graphics?: string;
     /** Optional countries metadata (full/short names, codes, flags). */

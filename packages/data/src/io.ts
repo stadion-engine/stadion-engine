@@ -43,15 +43,28 @@ export function loadDataPackFromDirectory(directory: string): ValidateDataPackRe
   }
   const manifest = manifestResult.manifest;
 
-  let teamsCsv: string;
-  let athletesCsv: string;
-  let competitionsRaw: unknown;
+  const isAtlas = manifest.type === "atlas" || manifest.playable === false;
+  let teamsCsv: string | undefined;
+  let athletesCsv: string | undefined;
+  let competitionsRaw: unknown | undefined;
   try {
-    teamsCsv = readFileSync(join(directory, manifest.files.teams), "utf8");
-    athletesCsv = readFileSync(join(directory, manifest.files.athletes), "utf8");
-    competitionsRaw = JSON.parse(
-      readFileSync(join(directory, manifest.files.competitions), "utf8"),
-    );
+    if (manifest.files.teams) {
+      teamsCsv = readFileSync(join(directory, manifest.files.teams), "utf8");
+    } else if (!isAtlas) {
+      throw new Error("Missing manifest.files.teams");
+    }
+    if (manifest.files.athletes) {
+      athletesCsv = readFileSync(join(directory, manifest.files.athletes), "utf8");
+    } else if (!isAtlas) {
+      throw new Error("Missing manifest.files.athletes");
+    }
+    if (manifest.files.competitions) {
+      competitionsRaw = JSON.parse(
+        readFileSync(join(directory, manifest.files.competitions), "utf8"),
+      );
+    } else if (!isAtlas) {
+      throw new Error("Missing manifest.files.competitions");
+    }
   } catch (error) {
     return {
       ok: false,
@@ -109,9 +122,9 @@ export function loadDataPackFromDirectory(directory: string): ValidateDataPackRe
 
   return loadDataPackFromContents({
     manifestRaw,
-    teamsCsv,
-    athletesCsv,
-    competitionsRaw,
+    ...(teamsCsv === undefined ? {} : { teamsCsv }),
+    ...(athletesCsv === undefined ? {} : { athletesCsv }),
+    ...(competitionsRaw === undefined ? {} : { competitionsRaw }),
     ...(countriesResult.value === undefined ? {} : { countriesRaw: countriesResult.value }),
     ...(territoriesResult.value === undefined ? {} : { territoriesRaw: territoriesResult.value }),
     ...(regionsResult.value === undefined ? {} : { regionsRaw: regionsResult.value }),
@@ -186,81 +199,91 @@ export function exportDataPackToDirectory(pack: DataPack, directory: string): vo
 
   writeFileSync(join(directory, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
 
-  const hasShortName = pack.teams.some((t) => t.shortName !== undefined);
-  const hasCode = pack.teams.some((t) => t.code !== undefined);
-  const hasCountryId = pack.teams.some((t) => t.countryId !== undefined);
-  const hasRegionId = pack.teams.some((t) => t.regionId !== undefined);
-  const hasTerritoryId = pack.teams.some((t) => t.territoryId !== undefined);
-  const hasCanonicalId = pack.teams.some((t) => t.canonicalId !== undefined);
-  const teamHeaders = [
-    "id",
-    "name",
-    ...(hasShortName ? ["shortName"] : []),
-    ...(hasCode ? ["code"] : []),
-    "reputation",
-    "balance",
-    "transferBudget",
-    "wageBudget",
-    "strategyId",
-    ...(hasCountryId ? ["countryId"] : []),
-    ...(hasRegionId ? ["regionId"] : []),
-    ...(hasTerritoryId ? ["territoryId"] : []),
-    ...(hasCanonicalId ? ["canonicalId"] : []),
-  ];
-  writeFileSync(
-    join(directory, pack.manifest.files.teams),
-    toCsv(
-      teamHeaders,
-      pack.teams.map((team: DataPackTeamRow) => ({ ...team })),
-    ),
-    "utf8",
-  );
+  if (pack.manifest.files.teams) {
+    const hasShortName = pack.teams.some((t) => t.shortName !== undefined);
+    const hasCode = pack.teams.some((t) => t.code !== undefined);
+    const hasCountryId = pack.teams.some((t) => t.countryId !== undefined);
+    const hasRegionId = pack.teams.some((t) => t.regionId !== undefined);
+    const hasTerritoryId = pack.teams.some((t) => t.territoryId !== undefined);
+    const hasCanonicalId = pack.teams.some((t) => t.canonicalId !== undefined);
+    const teamHeaders = [
+      "id",
+      "name",
+      ...(hasShortName ? ["shortName"] : []),
+      ...(hasCode ? ["code"] : []),
+      "reputation",
+      "balance",
+      "transferBudget",
+      "wageBudget",
+      "strategyId",
+      ...(hasCountryId ? ["countryId"] : []),
+      ...(hasRegionId ? ["regionId"] : []),
+      ...(hasTerritoryId ? ["territoryId"] : []),
+      ...(hasCanonicalId ? ["canonicalId"] : []),
+    ];
+    const teamsPath = join(directory, pack.manifest.files.teams);
+    mkdirSync(dirname(teamsPath), { recursive: true });
+    writeFileSync(
+      teamsPath,
+      toCsv(
+        teamHeaders,
+        pack.teams.map((team: DataPackTeamRow) => ({ ...team })),
+      ),
+      "utf8",
+    );
+  }
 
-  const attributeKeys = [
-    ...new Set(
-      pack.athletes.flatMap((athlete: DataPackAthleteRow) => Object.keys(athlete.attributes)),
-    ),
-  ].sort();
-  const hasNationalityCountryId = pack.athletes.some((a) => a.nationalityCountryId !== undefined);
-  const athleteHeaders = [
-    "id",
-    "teamId",
-    "name",
-    "birthDate",
-    "positions",
-    "currentAbility",
-    "potentialAbility",
-    "wage",
-    "contractExpires",
-    ...(hasNationalityCountryId ? ["nationalityCountryId"] : []),
-    ...attributeKeys,
-  ];
-  writeFileSync(
-    join(directory, pack.manifest.files.athletes),
-    toCsv(
-      athleteHeaders,
-      pack.athletes.map((athlete: DataPackAthleteRow) => ({
-        id: athlete.id,
-        teamId: athlete.teamId,
-        name: athlete.name,
-        birthDate: athlete.birthDate,
-        positions: athlete.positions.join("|"),
-        currentAbility: athlete.currentAbility,
-        potentialAbility: athlete.potentialAbility,
-        wage: athlete.wage,
-        contractExpires: athlete.contractExpires,
-        ...(athlete.nationalityCountryId !== undefined
-          ? { nationalityCountryId: athlete.nationalityCountryId }
-          : {}),
-        ...athlete.attributes,
-      })),
-    ),
-    "utf8",
-  );
+  if (pack.manifest.files.athletes) {
+    const attributeKeys = [
+      ...new Set(
+        pack.athletes.flatMap((athlete: DataPackAthleteRow) => Object.keys(athlete.attributes)),
+      ),
+    ].sort();
+    const hasNationalityCountryId = pack.athletes.some((a) => a.nationalityCountryId !== undefined);
+    const athleteHeaders = [
+      "id",
+      "teamId",
+      "name",
+      "birthDate",
+      "positions",
+      "currentAbility",
+      "potentialAbility",
+      "wage",
+      "contractExpires",
+      ...(hasNationalityCountryId ? ["nationalityCountryId"] : []),
+      ...attributeKeys,
+    ];
+    const athletesPath = join(directory, pack.manifest.files.athletes);
+    mkdirSync(dirname(athletesPath), { recursive: true });
+    writeFileSync(
+      athletesPath,
+      toCsv(
+        athleteHeaders,
+        pack.athletes.map((athlete: DataPackAthleteRow) => ({
+          id: athlete.id,
+          teamId: athlete.teamId,
+          name: athlete.name,
+          birthDate: athlete.birthDate,
+          positions: athlete.positions.join("|"),
+          currentAbility: athlete.currentAbility,
+          potentialAbility: athlete.potentialAbility,
+          wage: athlete.wage,
+          contractExpires: athlete.contractExpires,
+          ...(athlete.nationalityCountryId !== undefined
+            ? { nationalityCountryId: athlete.nationalityCountryId }
+            : {}),
+          ...athlete.attributes,
+        })),
+      ),
+      "utf8",
+    );
+  }
 
-  const competitionsPath = join(directory, pack.manifest.files.competitions);
-  mkdirSync(dirname(competitionsPath), { recursive: true });
-  writeFileSync(competitionsPath, `${JSON.stringify(pack.competitions, null, 2)}\n`, "utf8");
+  if (pack.manifest.files.competitions) {
+    const competitionsPath = join(directory, pack.manifest.files.competitions);
+    mkdirSync(dirname(competitionsPath), { recursive: true });
+    writeFileSync(competitionsPath, `${JSON.stringify(pack.competitions, null, 2)}\n`, "utf8");
+  }
 
   if (pack.countries && pack.countries.length > 0) {
     const countriesPath = join(directory, manifest.files.countries ?? "countries.json");

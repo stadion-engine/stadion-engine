@@ -282,9 +282,9 @@ function readOptionalJsonFromMap(
 /** Validates a Data Pack from already-read text/JSON contents (browser-safe). */
 export function loadDataPackFromContents(input: {
   manifestRaw: unknown;
-  teamsCsv: string;
-  athletesCsv: string;
-  competitionsRaw: unknown;
+  teamsCsv?: string;
+  athletesCsv?: string;
+  competitionsRaw?: unknown;
   graphicsRaw?: unknown;
   countriesRaw?: unknown;
   territoriesRaw?: unknown;
@@ -302,10 +302,34 @@ export function loadDataPackFromContents(input: {
     return { ok: false, errors, warnings };
   }
   const manifest = manifestResult.manifest;
+  const isAtlas = manifest.type === "atlas" || manifest.playable === false;
 
-  const teamsParsed = parseTeamRows(parseCsv(input.teamsCsv).rows);
-  const athletesParsed = parseAthleteRows(parseCsv(input.athletesCsv).rows);
-  const competitionsParsed = parseCompetitions(input.competitionsRaw);
+  const teamsParsed =
+    input.teamsCsv !== undefined
+      ? parseTeamRows(parseCsv(input.teamsCsv).rows)
+      : { teams: [], errors: [] };
+  const athletesParsed =
+    input.athletesCsv !== undefined
+      ? parseAthleteRows(parseCsv(input.athletesCsv).rows)
+      : { athletes: [], errors: [] };
+  const linkedCompetitionIds = new Set((manifest.links ?? []).map((link) => link.competitionId));
+  const competitionsParsed =
+    input.competitionsRaw !== undefined
+      ? parseCompetitions(input.competitionsRaw, { linkedCompetitionIds })
+      : { competitions: [], errors: [] };
+  if (!isAtlas) {
+    if (input.teamsCsv === undefined) {
+      errors.push(issue("files.teams", "missing_file", "Playable pack requires teams.csv"));
+    }
+    if (input.athletesCsv === undefined) {
+      errors.push(issue("files.athletes", "missing_file", "Playable pack requires athletes.csv"));
+    }
+    if (input.competitionsRaw === undefined) {
+      errors.push(
+        issue("files.competitions", "missing_file", "Playable pack requires competitions.json"),
+      );
+    }
+  }
   errors.push(...teamsParsed.errors, ...athletesParsed.errors, ...competitionsParsed.errors);
 
   const readRelative = input.readRelative ?? (() => undefined);
@@ -430,11 +454,21 @@ export function loadDataPackFromFileMap(
   }
   const manifest = manifestResult.manifest;
 
-  const teamsCsv = normalized.get(normalizePath(manifest.files.teams));
-  const athletesCsv = normalized.get(normalizePath(manifest.files.athletes));
-  const competitionsText = normalized.get(normalizePath(manifest.files.competitions));
+  const isAtlas = manifest.type === "atlas" || manifest.playable === false;
+  const teamsCsv = manifest.files.teams
+    ? normalized.get(normalizePath(manifest.files.teams))
+    : undefined;
+  const athletesCsv = manifest.files.athletes
+    ? normalized.get(normalizePath(manifest.files.athletes))
+    : undefined;
+  const competitionsText = manifest.files.competitions
+    ? normalized.get(normalizePath(manifest.files.competitions))
+    : undefined;
 
-  if (teamsCsv === undefined || athletesCsv === undefined || competitionsText === undefined) {
+  if (
+    !isAtlas &&
+    (teamsCsv === undefined || athletesCsv === undefined || competitionsText === undefined)
+  ) {
     const missing = [
       teamsCsv === undefined ? manifest.files.teams : null,
       athletesCsv === undefined ? manifest.files.athletes : null,
@@ -449,22 +483,43 @@ export function loadDataPackFromFileMap(
       warnings,
     };
   }
+  if (isAtlas) {
+    const missingExplicit = [
+      manifest.files.teams && teamsCsv === undefined ? manifest.files.teams : null,
+      manifest.files.athletes && athletesCsv === undefined ? manifest.files.athletes : null,
+      manifest.files.competitions && competitionsText === undefined
+        ? manifest.files.competitions
+        : null,
+    ].filter(Boolean);
+    if (missingExplicit.length > 0) {
+      return {
+        ok: false,
+        errors: [
+          ...manifestResult.errors,
+          issue("files", "missing_file", `Missing pack files: ${missingExplicit.join(", ")}`),
+        ],
+        warnings,
+      };
+    }
+  }
 
-  let competitionsRaw: unknown;
-  try {
-    competitionsRaw = JSON.parse(competitionsText);
-  } catch (error) {
-    return {
-      ok: false,
-      errors: [
-        issue(
-          manifest.files.competitions,
-          "parse_failed",
-          `Could not parse competitions (${error instanceof Error ? error.message : String(error)})`,
-        ),
-      ],
-      warnings,
-    };
+  let competitionsRaw: unknown | undefined;
+  if (competitionsText !== undefined) {
+    try {
+      competitionsRaw = JSON.parse(competitionsText);
+    } catch (error) {
+      return {
+        ok: false,
+        errors: [
+          issue(
+            manifest.files.competitions ?? "competitions.json",
+            "parse_failed",
+            `Could not parse competitions (${error instanceof Error ? error.message : String(error)})`,
+          ),
+        ],
+        warnings,
+      };
+    }
   }
 
   const graphicsResult = readOptionalJsonFromMap(
@@ -509,9 +564,9 @@ export function loadDataPackFromFileMap(
 
   return loadDataPackFromContents({
     manifestRaw,
-    teamsCsv,
-    athletesCsv,
-    competitionsRaw,
+    ...(teamsCsv === undefined ? {} : { teamsCsv }),
+    ...(athletesCsv === undefined ? {} : { athletesCsv }),
+    ...(competitionsRaw === undefined ? {} : { competitionsRaw }),
     ...(countriesResult.value === undefined ? {} : { countriesRaw: countriesResult.value }),
     ...(territoriesResult.value === undefined ? {} : { territoriesRaw: territoriesResult.value }),
     ...(regionsResult.value === undefined ? {} : { regionsRaw: regionsResult.value }),

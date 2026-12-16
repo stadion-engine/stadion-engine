@@ -31,10 +31,10 @@ Este plano divide a reconstrução modular dos Data Packs na **v0.9** em **7 fas
 - [x] **1.3 — Atualizar parsing e leitura de arquivos opcionais** (`packages/data/src/load-contents.ts`, `io.ts`, `validate.ts`)
   - Suportar leitura opcional de `territories.json` e `regions.json` (além de `countries.json`).
   - Suportar colunas opcionais em `teams.csv` (`countryId`, `regionId`, `territoryId`, `canonicalId`) e `athletes.csv` (`nationalityCountryId`).
-- [ ] **1.4 — Implementar validação estrita de manifesto e DAG intra-pack** (`packages/data/src/validate.ts`)
+- [x] **1.4 — Implementar validação estrita de manifesto e DAG intra-pack** (`packages/data/src/validate.ts`)
   - Rejeitar com erro `missing_pack_type` qualquer pack sem `type` válido (sem fallback legado).
   - Validar `missing_license`, `missing_scope`, proibição de `links` em `atlas` (`invalid_links_on_atlas`), proibição de auto-link (`self_link_forbidden`), existência de `link.competitionId` (`invalid_link_competition`) e obrigatoriedade condicional de arquivos (`teams`/`athletes`/`competitions` apenas para módulos jogáveis).
-- [ ] **1.5 — Atualizar `sample-fictional` e `datapack-template` mínimos para manter a suíte verde** (`packages/data/fixtures/sample-fictional/manifest.json`)
+- [x] **1.5 — Atualizar `sample-fictional` e `datapack-template` mínimos para manter a suíte verde** (`packages/data/fixtures/sample-fictional/manifest.json`)
   - Adicionar `type`, `license`, `scope` ao fixture/template para que os testes existentes de `validateDataPack` não quebrem na Fase 1.
 - [ ] **1.6 — Testes unitários do schema v0.9** (`packages/data/src/datapack.test.ts`)
   - Testar todos os 7 tipos (`atlas`..`custom`), rejeição de pack sem `type`, rejeição de `links` em `atlas` e de auto-link, múltiplas divisões em módulo `region`/`local`, e parsing de `territories.json` / `regions.json`.
