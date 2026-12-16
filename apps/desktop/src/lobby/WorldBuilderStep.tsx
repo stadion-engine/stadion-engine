@@ -27,6 +27,7 @@ export interface WorldBuilderStepProps {
   onRefreshPacks: () => void;
   onOpenDataPacksFolder: () => void;
   onPickPackFolder: () => void;
+  onValidatePack: () => void;
   onPlayFictional: () => void;
   onBack: () => void;
   onContinue: () => void;
@@ -49,6 +50,7 @@ export function WorldBuilderStep({
   onRefreshPacks,
   onOpenDataPacksFolder,
   onPickPackFolder,
+  onValidatePack,
   onPlayFictional,
   onBack,
   onContinue,
@@ -240,7 +242,22 @@ export function WorldBuilderStep({
             </button>
           </>
         ) : null}
+        <button
+          type="button"
+          className="btn btn-secondary btn-compact"
+          disabled={busy}
+          onClick={onValidatePack}
+        >
+          {t("desktop.validateDataPack")}
+        </button>
       </div>
+
+      {userDataRoot ? (
+        <p className="world-builder-path">
+          <span className="muted">{t("desktop.userDataPath")}:</span>
+          <code>{userDataRoot}</code>
+        </p>
+      ) : null}
 
       <div className="world-builder-grid">
         <section className="world-builder-catalog" aria-label={t("desktop.worldBuilder.modules")}>

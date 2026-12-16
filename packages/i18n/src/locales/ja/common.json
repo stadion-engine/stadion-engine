@@ -95,7 +95,7 @@
     "usePack": "このパックを使う",
     "userDataBrowserOnly": "ドキュメントフォルダはデスクトップアプリでのみ作成されます。ここではパックファイルを手動選択できます。",
     "advancedOptions": "詳細オプション",
-    "advancedOptionsHint": "オブザーバーモード、セーブのインポート、スキン。",
+    "advancedOptionsHint": "オブザーバーモード、セーブのインポート、スキン、データパック検証。",
     "devOptions": "開発モード",
     "devOptionsHint": "シードとチーム数 — 開発ビルドのみ。",
     "starting": "開始中…",

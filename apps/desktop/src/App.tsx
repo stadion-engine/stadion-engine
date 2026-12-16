@@ -39,7 +39,6 @@ import {
   listUserDataPacks,
   type UserDataPackEntry,
 } from "./userData/listDataPacks";
-import { loadUserDataPackWithHash } from "./userData/loadPackFromPath";
 import { openUserDataFolder } from "./userData/openUserDataFolder";
 import { applyDisplayMode, readStoredDisplayMode } from "./window/displayMode";
 import type { LineupSlotView, SeasonView, WorkerResponse } from "./worker/messages";
@@ -54,6 +53,9 @@ export function App() {
   const [screen, setScreen] = useState<AppScreenId>("splash");
   const [splashBootReady, setSplashBootReady] = useState(false);
   const [lobbyStep, setLobbyStep] = useState<LobbyStepId>("menu");
+  const [clubSelectReturnStep, setClubSelectReturnStep] = useState<"world-builder" | "dev">(
+    "world-builder",
+  );
   const [seed, setSeed] = useState(() => randomCampaignSeed());
   const [teams, setTeams] = useState(12);
   const [busy, setBusy] = useState(false);
@@ -82,7 +84,6 @@ export function App() {
   const [managedClubId, setManagedClubId] = useState<string | null>(null);
   const [userData, setUserData] = useState<UserDataFolderInfo | null>(null);
   const [userDataPacks, setUserDataPacks] = useState<UserDataPackEntry[]>([]);
-  const [loadingPackPath, setLoadingPackPath] = useState<string | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
   const packInputRef = useRef<HTMLInputElement | null>(null);
   const skinInputRef = useRef<HTMLInputElement | null>(null);
@@ -338,6 +339,7 @@ export function App() {
     setError(null);
     setStatus(null);
     void refreshUserDataPacks();
+    setClubSelectReturnStep("world-builder");
     setLobbyStep("world-builder");
   }
 
@@ -346,6 +348,7 @@ export function App() {
     setCampaignMode("manager");
     setError(null);
     setStatus(null);
+    setClubSelectReturnStep("dev");
     setLobbyStep("club-select");
   }
 
@@ -377,6 +380,7 @@ export function App() {
       setCampaignMode("manager");
       setError(null);
       setStatus(null);
+      setClubSelectReturnStep("world-builder");
       setLobbyStep("club-select");
       return;
     }
@@ -386,6 +390,7 @@ export function App() {
     setStatus(null);
     setResolveErrors([]);
     setResolveProgress(null);
+    setClubSelectReturnStep("world-builder");
 
     try {
       const manualPacks: DataPack[] = [];
@@ -437,6 +442,7 @@ export function App() {
     setCampaignMode("manager");
     setError(null);
     setStatus(null);
+    setClubSelectReturnStep("world-builder");
     setLobbyStep("club-select");
   }
 
@@ -484,24 +490,6 @@ export function App() {
     });
   }
 
-  async function applyLoadedPack(pack: DataPack, fileHash?: string) {
-    setResolvedPacks(null);
-    setDataPack(pack);
-    const resolvedHash = fileHash ?? (await computeDataPackContentHash(pack));
-    setActivePackSnapshots([createSavePackSnapshot(pack, resolvedHash)]);
-    setTeams(pack.teams.length);
-    setCampaignMode("manager");
-    setError(null);
-    setStatus(
-      t("desktop.status.dataPackReady", {
-        name: pack.manifest.name,
-        teams: pack.teams.length,
-      }),
-    );
-    if (!isDevBuild) setSeed(randomCampaignSeed());
-    setLobbyStep("club-select");
-  }
-
   function addManualPackToWorldBuilder(pack: DataPack, fileHash?: string) {
     const manualPath = `manual:${pack.manifest.id}`;
     setManualPacksByPath((prev) => ({ ...prev, [manualPath]: pack }));
@@ -530,13 +518,8 @@ export function App() {
       const pack = await pickDataPackFolder();
       if (!pack) return;
       const hash = await computeDataPackContentHash(pack);
-      if (lobbyStep === "world-builder") {
-        addManualPackToWorldBuilder(pack, hash);
-      } else {
-        await applyLoadedPack(pack, hash);
-      }
+      addManualPackToWorldBuilder(pack, hash);
     } catch (err) {
-      if (lobbyStep !== "world-builder") setDataPack(null);
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setBusy(false);
@@ -550,34 +533,11 @@ export function App() {
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     try {
       const { pack, fileHash } = await packWithHashFromFileList(fileList);
-      if (lobbyStep === "world-builder") {
-        addManualPackToWorldBuilder(pack, fileHash);
-      } else {
-        await applyLoadedPack(pack, fileHash);
-      }
-    } catch (err) {
-      if (lobbyStep !== "world-builder") setDataPack(null);
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleUseUserDataPack(path: string) {
-    if (busy) return;
-    setBusy(true);
-    setLoadingPackPath(path);
-    setError(null);
-    setStatus(null);
-    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-    try {
-      const { pack, fileHash } = await loadUserDataPackWithHash(path);
-      await applyLoadedPack(pack, fileHash);
+      addManualPackToWorldBuilder(pack, fileHash);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setBusy(false);
-      setLoadingPackPath(null);
     }
   }
 
@@ -855,17 +815,16 @@ export function App() {
         managedClubId={managedClubId}
         clubOptions={clubOptions}
         userDataRoot={userData?.root ?? null}
-        userDataPacks={userDataPacks}
         availableWorldPacks={availableWorldPacks}
         selectedPackPaths={selectedPackPaths}
         autoGenerateMissing={autoGenerateMissing}
         resolveProgress={resolveProgress}
         resolveErrors={resolveErrors}
-        loadingPackPath={loadingPackPath}
         packInputRef={packInputRef}
         importInputRef={importInputRef}
         skinInputRef={skinInputRef}
         onStepChange={setLobbyStep}
+        onBackFromClubSelect={() => setLobbyStep(clubSelectReturnStep)}
         onSeedChange={setSeed}
         onRandomizeSeed={() => setSeed(randomCampaignSeed())}
         onTeamsChange={setTeams}
@@ -882,7 +841,6 @@ export function App() {
         onConfirmClubStart={startCampaign}
         onOpenUserDataFolder={() => void openUserDataFolder("dataPacks")}
         onRefreshUserDataPacks={() => void refreshUserDataPacks()}
-        onUseUserDataPack={(path) => void handleUseUserDataPack(path)}
         onPickDataPack={() => void handlePickDataPack()}
         onClearDataPack={clearDataPack}
         onPickSkin={() => void handlePickSkin()}

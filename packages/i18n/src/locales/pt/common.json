@@ -95,7 +95,7 @@
     "usePack": "Usar pack",
     "userDataBrowserOnly": "A pasta em Documentos só é criada no app desktop. Aqui você pode selecionar os arquivos do pack manualmente.",
     "advancedOptions": "Opções avançadas",
-    "advancedOptionsHint": "Modo observador, importar save e skin.",
+    "advancedOptionsHint": "Modo observador, importar save, skin e validação de Data Pack.",
     "devOptions": "Modo desenvolvimento",
     "devOptionsHint": "Seed e quantidade de times — só no build de desenvolvimento.",
     "starting": "Iniciando…",

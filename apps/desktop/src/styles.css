@@ -5957,6 +5957,21 @@ button.lineup-role-flag:focus-visible {
   flex-wrap: wrap;
 }
 
+.world-builder-path {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.world-builder-path code {
+  font-size: 0.82rem;
+  word-break: break-all;
+  color: var(--chalk);
+}
+
 .world-builder-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(17rem, 1fr);

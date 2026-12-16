@@ -95,7 +95,7 @@
     "usePack": "Use pack",
     "userDataBrowserOnly": "The Documents folder is only created in the desktop app. Here you can select pack files manually.",
     "advancedOptions": "Advanced options",
-    "advancedOptionsHint": "Observer mode, import save, and skin.",
+    "advancedOptionsHint": "Observer mode, import save, skin, and Data Pack validation.",
     "devOptions": "Development mode",
     "devOptionsHint": "Seed and team count — development builds only.",
     "starting": "Starting…",

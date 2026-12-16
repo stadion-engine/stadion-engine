@@ -7,7 +7,7 @@ export type AppScreenId = "splash" | "lobby" | "game";
 
 /** Lobby sub-views (clean menu + intermediate steps). */
 export type LobbyStepId =
-  "menu" | "world-builder" | "club-select" | "load-saves" | "custom-pack" | "advanced" | "dev";
+  "menu" | "world-builder" | "club-select" | "load-saves" | "advanced" | "dev";
 
 /**
  * Stable built-in in-game navigation ids (manager-ready).

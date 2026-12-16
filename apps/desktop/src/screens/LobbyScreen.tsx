@@ -16,7 +16,6 @@ import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
 import { CampaignSetupWizard } from "../lobby/CampaignSetupWizard";
 import type { LobbyClubOption } from "../lobby/clubOptions";
 import { WorldBuilderStep } from "../lobby/WorldBuilderStep";
-import { isTauriRuntime } from "../pack/loadPackFolder";
 import type { SavePackStatusEntry } from "../save/packSnapshots";
 import type { LobbyStepId } from "../state/types";
 import type { UserDataPackEntry } from "../userData/listDataPacks";
@@ -41,17 +40,16 @@ export interface LobbyScreenProps {
   managedClubId: string | null;
   clubOptions: LobbyClubOption[];
   userDataRoot: string | null;
-  userDataPacks: UserDataPackEntry[];
   availableWorldPacks: UserDataPackEntry[];
   selectedPackPaths: ReadonlySet<string>;
   autoGenerateMissing: boolean;
   resolveProgress: ResolveProgressEvent | null;
   resolveErrors: readonly ValidationIssue[];
-  loadingPackPath: string | null;
   packInputRef: RefObject<HTMLInputElement | null>;
   importInputRef: RefObject<HTMLInputElement | null>;
   skinInputRef: RefObject<HTMLInputElement | null>;
   onStepChange: (step: LobbyStepId) => void;
+  onBackFromClubSelect: () => void;
   onSeedChange: (value: number) => void;
   onRandomizeSeed: () => void;
   onTeamsChange: (value: number) => void;
@@ -68,7 +66,6 @@ export interface LobbyScreenProps {
   onConfirmClubStart: () => void;
   onOpenUserDataFolder: () => void;
   onRefreshUserDataPacks: () => void;
-  onUseUserDataPack: (path: string) => void;
   onPickDataPack: () => void;
   onClearDataPack: () => void;
   onPickSkin: () => void;
@@ -97,17 +94,16 @@ export function LobbyScreen({
   managedClubId,
   clubOptions,
   userDataRoot,
-  userDataPacks,
   availableWorldPacks,
   selectedPackPaths,
   autoGenerateMissing,
   resolveProgress,
   resolveErrors,
-  loadingPackPath,
   packInputRef,
   importInputRef,
   skinInputRef,
   onStepChange,
+  onBackFromClubSelect,
   onSeedChange,
   onRandomizeSeed,
   onTeamsChange,
@@ -124,7 +120,6 @@ export function LobbyScreen({
   onConfirmClubStart,
   onOpenUserDataFolder,
   onRefreshUserDataPacks,
-  onUseUserDataPack,
   onPickDataPack,
   onClearDataPack,
   onPickSkin,
@@ -242,6 +237,7 @@ export function LobbyScreen({
             onRefreshPacks={() => void onRefreshUserDataPacks()}
             onOpenDataPacksFolder={() => void onOpenUserDataFolder()}
             onPickPackFolder={() => void onPickDataPack()}
+            onValidatePack={handleOpenValidationPicker}
             onPlayFictional={onPlayFictional}
             onBack={() => {
               onClearDataPack();
@@ -263,9 +259,7 @@ export function LobbyScreen({
             busy={busy}
             onCampaignModeChange={onCampaignModeChange}
             onManagedClubChange={onManagedClubChange}
-            onBack={() => {
-              onStepChange("world-builder");
-            }}
+            onBack={onBackFromClubSelect}
             onConfirmStart={onConfirmClubStart}
           />
           {error ? <p className="status error">{error}</p> : null}
@@ -311,14 +305,6 @@ export function LobbyScreen({
                   onClick={() => onStepChange("load-saves")}
                 >
                   {t("desktop.load")}
-                </button>
-                <button
-                  className="btn btn-secondary"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => onStepChange("custom-pack")}
-                >
-                  {t("desktop.customDatabase")}
                 </button>
                 <button
                   className="btn btn-secondary"
@@ -442,127 +428,6 @@ export function LobbyScreen({
               </div>
             ) : null}
 
-            {step === "custom-pack" ? (
-              <div className="lobby-step" aria-label={t("desktop.customDatabase")}>
-                <button
-                  className="btn btn-secondary btn-compact"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => onStepChange("menu")}
-                >
-                  {t("desktop.back")}
-                </button>
-                <h2 className="lobby-step-title">{t("desktop.customDatabase")}</h2>
-                <p className="muted">{t("desktop.customDatabaseHint")}</p>
-                {userDataRoot ? (
-                  <>
-                    <p className="lobby-path">
-                      <span className="muted">{t("desktop.userDataPath")}</span>
-                      <code>{userDataRoot}</code>
-                    </p>
-                    <div className="lobby-cta">
-                      <button
-                        className="btn btn-secondary"
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void onOpenUserDataFolder()}
-                      >
-                        {t("desktop.openUserDataFolder")}
-                      </button>
-                      <button
-                        className="btn btn-secondary"
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void onRefreshUserDataPacks()}
-                      >
-                        {t("desktop.refreshPacks")}
-                      </button>
-                    </div>
-                    {userDataPacks.length === 0 ? (
-                      <p className="muted">{t("desktop.noUserPacks")}</p>
-                    ) : (
-                      <ul className="save-list pack-list">
-                        {userDataPacks.map((pack) => (
-                          <li key={pack.path} className="save-row">
-                            <div>
-                              <strong>{pack.name}</strong>
-                              <p className="muted">
-                                {pack.id}
-                                {pack.type ? ` · ${pack.type}` : ""}
-                                {pack.scope?.code ? ` (${pack.scope.code})` : ""}
-                                {pack.license ? ` · ${pack.license}` : ""}
-                              </p>
-                            </div>
-                            <div className="save-actions">
-                              <button
-                                className="btn btn-compact"
-                                type="button"
-                                disabled={busy}
-                                onClick={() => void onUseUserDataPack(pack.path)}
-                              >
-                                {loadingPackPath === pack.path ? (
-                                  <>
-                                    <span className="btn-spinner" aria-hidden="true" />
-                                    {t("desktop.loadingPack")}
-                                  </>
-                                ) : (
-                                  t("desktop.usePack")
-                                )}
-                              </button>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </>
-                ) : (
-                  <p className="muted">{t("desktop.userDataBrowserOnly")}</p>
-                )}
-                <div className="lobby-cta">
-                  <button
-                    className="btn btn-secondary"
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void onPickDataPack()}
-                  >
-                    {busy && !loadingPackPath ? (
-                      <>
-                        <span className="btn-spinner" aria-hidden="true" />
-                        {t("desktop.loadingPack")}
-                      </>
-                    ) : isTauriRuntime() ? (
-                      t("desktop.loadDataPack")
-                    ) : (
-                      t("desktop.loadDataPackFiles")
-                    )}
-                  </button>
-                  <button
-                    className="btn btn-outline"
-                    type="button"
-                    disabled={busy}
-                    onClick={handleOpenValidationPicker}
-                  >
-                    {t("desktop.validateDataPack")}
-                  </button>
-                </div>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  multiple
-                  webkitdirectory
-                  // @ts-expect-error - directory is a non-standard attribute for directory picker
-                  directory
-                  accept=".json,.csv,.svg,.png,.jpg,.jpeg,.webp"
-                  onChange={(event) => {
-                    const files = event.target.files;
-                    event.target.value = "";
-                    handleValidateFiles(files);
-                  }}
-                  className="visually-hidden"
-                />
-              </div>
-            ) : null}
-
             {step === "advanced" ? (
               <div className="lobby-step" aria-label={t("desktop.advancedOptions")}>
                 <button
@@ -587,6 +452,14 @@ export function LobbyScreen({
                     onClick={() => importInputRef.current?.click()}
                   >
                     {t("desktop.importStadion")}
+                  </button>
+                  <button
+                    className="btn btn-secondary"
+                    type="button"
+                    disabled={busy}
+                    onClick={handleOpenValidationPicker}
+                  >
+                    {t("desktop.validateDataPack")}
                   </button>
                   <button
                     className="btn btn-secondary"
@@ -673,170 +546,170 @@ export function LobbyScreen({
 
             {error ? <p className="status error">{error}</p> : null}
             {status ? <p className="status status-ok">{status}</p> : null}
-
-            {/* Validation Modal */}
-            {validationModal.open && (
-              <div
-                className="modal-overlay"
-                onClick={() =>
-                  setValidationModal({
-                    open: false,
-                    result: null,
-                    loading: false,
-                    sourcePack: null,
-                  })
-                }
-              >
-                <div
-                  className={`modal validation-modal ${validationModal.result?.ok ? "valid" : "invalid"}`}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <header className="modal-header">
-                    <h2>
-                      {validationModal.loading ? (
-                        <>⏳ {t("desktop.validatingDataPack")}</>
-                      ) : validationModal.result?.ok ? (
-                        <>✅ {t("desktop.datapackValid")}</>
-                      ) : (
-                        <>❌ {t("desktop.datapackInvalid")}</>
-                      )}
-                    </h2>
-                  </header>
-
-                  {validationModal.loading ? (
-                    <div className="modal-body loading">
-                      <div className="spinner" />
-                      <p>{t("desktop.validatingDataPackDesc")}</p>
-                    </div>
-                  ) : validationModal.result ? (
-                    <div className="modal-body">
-                      {/* Valid datapack (result.ok === true) */}
-                      {validationModal.result.ok && validationModal.result.pack && (
-                        <div>
-                          <section className="validation-section summary">
-                            <h3>📋 {t("desktop.datapackSummary")}</h3>
-                            <table className="summary-table">
-                              <tbody>
-                                <tr>
-                                  <td>{t("desktop.name")}</td>
-                                  <td>{validationModal.result.pack.manifest.name}</td>
-                                </tr>
-                                <tr>
-                                  <td>{t("desktop.sport")}</td>
-                                  <td>{validationModal.result.pack.manifest.sport}</td>
-                                </tr>
-                                <tr>
-                                  <td>{t("desktop.teams")}</td>
-                                  <td>{validationModal.result.pack.teams.length}</td>
-                                </tr>
-                                <tr>
-                                  <td>{t("desktop.athletes")}</td>
-                                  <td>{validationModal.result.pack.athletes.length}</td>
-                                </tr>
-                                <tr>
-                                  <td>{t("desktop.competitions")}</td>
-                                  <td>{validationModal.result.pack.competitions.length}</td>
-                                </tr>
-                              </tbody>
-                            </table>
-                            <details>
-                              <summary>
-                                {t("desktop.viewCompetitions")} (
-                                {validationModal.result.pack.competitions.length})
-                              </summary>
-                              <table className="competitions-table">
-                                <thead>
-                                  <tr>
-                                    <th>{t("desktop.name")}</th>
-                                    <th>{t("desktop.format")}</th>
-                                    <th>{t("desktop.teams")}</th>
-                                    <th>{t("desktop.type")}</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {validationModal.result.pack.competitions.map((c, i) => (
-                                    <tr key={i}>
-                                      <td>{c.name}</td>
-                                      <td>
-                                        <span className="badge">{c.format}</span>
-                                      </td>
-                                      <td>{c.teamIds.length}</td>
-                                      <td>
-                                        {"isCup" in c && c.isCup
-                                          ? t("desktop.cup")
-                                          : t("desktop.leagueType")}
-                                      </td>
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
-                            </details>
-                          </section>
-
-                          <footer className="modal-footer">
-                            <button className="btn btn-outline" onClick={handleDownloadReport}>
-                              💾 {t("desktop.downloadReport")}
-                            </button>
-                            <button
-                              className="btn btn-secondary"
-                              onClick={() =>
-                                setValidationModal({
-                                  open: false,
-                                  result: null,
-                                  loading: false,
-                                  sourcePack: null,
-                                })
-                              }
-                            >
-                              {t("desktop.close")}
-                            </button>
-                          </footer>
-                        </div>
-                      )}
-
-                      {/* Invalid datapack (result.ok === false) */}
-                      {!validationModal.result.ok && (
-                        <div>
-                          <section className="validation-section errors">
-                            <h3>
-                              🚨 {t("desktop.errors")} ({validationModal.result.errors.length})
-                            </h3>
-                            <ul>
-                              {validationModal.result.errors.map((e, i) => (
-                                <li key={i}>
-                                  <code>{e.path}</code>
-                                  <span className="badge badge-error">[{e.code}]</span>
-                                  <span>{e.message}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </section>
-                          <footer className="modal-footer">
-                            <button className="btn btn-outline" onClick={handleDownloadReport}>
-                              💾 {t("desktop.downloadReport")}
-                            </button>
-                            <button
-                              className="btn btn-secondary"
-                              onClick={() =>
-                                setValidationModal({
-                                  open: false,
-                                  result: null,
-                                  loading: false,
-                                  sourcePack: null,
-                                })
-                              }
-                            >
-                              {t("desktop.close")}
-                            </button>
-                          </footer>
-                        </div>
-                      )}
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-            )}
           </section>
+        </div>
+      )}
+
+      {/* Validation Modal */}
+      {validationModal.open && (
+        <div
+          className="modal-overlay"
+          onClick={() =>
+            setValidationModal({
+              open: false,
+              result: null,
+              loading: false,
+              sourcePack: null,
+            })
+          }
+        >
+          <div
+            className={`modal validation-modal ${validationModal.result?.ok ? "valid" : "invalid"}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <header className="modal-header">
+              <h2>
+                {validationModal.loading ? (
+                  <>⏳ {t("desktop.validatingDataPack")}</>
+                ) : validationModal.result?.ok ? (
+                  <>✅ {t("desktop.datapackValid")}</>
+                ) : (
+                  <>❌ {t("desktop.datapackInvalid")}</>
+                )}
+              </h2>
+            </header>
+
+            {validationModal.loading ? (
+              <div className="modal-body loading">
+                <div className="spinner" />
+                <p>{t("desktop.validatingDataPackDesc")}</p>
+              </div>
+            ) : validationModal.result ? (
+              <div className="modal-body">
+                {/* Valid datapack (result.ok === true) */}
+                {validationModal.result.ok && validationModal.result.pack && (
+                  <div>
+                    <section className="validation-section summary">
+                      <h3>📋 {t("desktop.datapackSummary")}</h3>
+                      <table className="summary-table">
+                        <tbody>
+                          <tr>
+                            <td>{t("desktop.name")}</td>
+                            <td>{validationModal.result.pack.manifest.name}</td>
+                          </tr>
+                          <tr>
+                            <td>{t("desktop.sport")}</td>
+                            <td>{validationModal.result.pack.manifest.sport}</td>
+                          </tr>
+                          <tr>
+                            <td>{t("desktop.teams")}</td>
+                            <td>{validationModal.result.pack.teams.length}</td>
+                          </tr>
+                          <tr>
+                            <td>{t("desktop.athletes")}</td>
+                            <td>{validationModal.result.pack.athletes.length}</td>
+                          </tr>
+                          <tr>
+                            <td>{t("desktop.competitions")}</td>
+                            <td>{validationModal.result.pack.competitions.length}</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                      <details>
+                        <summary>
+                          {t("desktop.viewCompetitions")} (
+                          {validationModal.result.pack.competitions.length})
+                        </summary>
+                        <table className="competitions-table">
+                          <thead>
+                            <tr>
+                              <th>{t("desktop.name")}</th>
+                              <th>{t("desktop.format")}</th>
+                              <th>{t("desktop.teams")}</th>
+                              <th>{t("desktop.type")}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {validationModal.result.pack.competitions.map((c, i) => (
+                              <tr key={i}>
+                                <td>{c.name}</td>
+                                <td>
+                                  <span className="badge">{c.format}</span>
+                                </td>
+                                <td>{c.teamIds.length}</td>
+                                <td>
+                                  {"isCup" in c && c.isCup
+                                    ? t("desktop.cup")
+                                    : t("desktop.leagueType")}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </details>
+                    </section>
+
+                    <footer className="modal-footer">
+                      <button className="btn btn-outline" onClick={handleDownloadReport}>
+                        💾 {t("desktop.downloadReport")}
+                      </button>
+                      <button
+                        className="btn btn-secondary"
+                        onClick={() =>
+                          setValidationModal({
+                            open: false,
+                            result: null,
+                            loading: false,
+                            sourcePack: null,
+                          })
+                        }
+                      >
+                        {t("desktop.close")}
+                      </button>
+                    </footer>
+                  </div>
+                )}
+
+                {/* Invalid datapack (result.ok === false) */}
+                {!validationModal.result.ok && (
+                  <div>
+                    <section className="validation-section errors">
+                      <h3>
+                        🚨 {t("desktop.errors")} ({validationModal.result.errors.length})
+                      </h3>
+                      <ul>
+                        {validationModal.result.errors.map((e, i) => (
+                          <li key={i}>
+                            <code>{e.path}</code>
+                            <span className="badge badge-error">[{e.code}]</span>
+                            <span>{e.message}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                    <footer className="modal-footer">
+                      <button className="btn btn-outline" onClick={handleDownloadReport}>
+                        💾 {t("desktop.downloadReport")}
+                      </button>
+                      <button
+                        className="btn btn-secondary"
+                        onClick={() =>
+                          setValidationModal({
+                            open: false,
+                            result: null,
+                            loading: false,
+                            sourcePack: null,
+                          })
+                        }
+                      >
+                        {t("desktop.close")}
+                      </button>
+                    </footer>
+                  </div>
+                )}
+              </div>
+            ) : null}
+          </div>
         </div>
       )}
 
@@ -929,6 +802,21 @@ export function LobbyScreen({
         </div>
       ) : null}
 
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        webkitdirectory
+        // @ts-expect-error - directory is a non-standard attribute for directory picker
+        directory
+        accept=".json,.csv,.svg,.png,.jpg,.jpeg,.webp"
+        onChange={(event) => {
+          const files = event.target.files;
+          event.target.value = "";
+          handleValidateFiles(files);
+        }}
+        className="visually-hidden"
+      />
       <input
         ref={packInputRef}
         className="visually-hidden"
