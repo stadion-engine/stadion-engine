@@ -3,6 +3,7 @@ import type {
   DataPack,
   DataPackCompetition,
   DataPackCountry,
+  DataPackTerritory,
   DataPackTeamRow,
   DataPackAthleteRow,
 } from "@stadion-engine/data";
@@ -23,6 +24,7 @@ import {
   type KnockoutRoundConfig,
   type CrestAsset,
   type Participant,
+  type Territory,
   type TieBreakCriterion,
 } from "@stadion-engine/kernel";
 import { createDefaultFootballAttributes, type FootballAttributes } from "./attributes.js";
@@ -207,6 +209,25 @@ function countryFromPack(entry: DataPackCountry): Country {
   };
 }
 
+function territoryFromPack(entry: DataPackTerritory): Territory {
+  let flag: CrestAsset | undefined;
+  if (entry.flag?.kind === "svg") {
+    flag = { kind: "svg", markup: entry.flag.markup };
+  } else if (entry.flag?.kind === "image" && entry.flag.src) {
+    flag = { kind: "image", src: entry.flag.src };
+  }
+  return {
+    id: entry.id,
+    ...(entry.parentId !== undefined ? { parentId: entry.parentId } : {}),
+    kind: entry.kind,
+    name: entry.name,
+    ...(entry.shortName !== undefined ? { shortName: entry.shortName } : {}),
+    ...(entry.fullName !== undefined ? { fullName: entry.fullName } : {}),
+    code: entry.code,
+    ...(flag !== undefined ? { flag } : {}),
+  };
+}
+
 function resolvePackCountries(pack: DataPack): {
   countries: Country[];
   countryIdByCompetitionId: Map<string, string>;
@@ -262,7 +283,11 @@ function resolvePackCountries(pack: DataPack): {
   return { countries, countryIdByCompetitionId };
 }
 
-function competitionFromPack(source: DataPackCompetition, resolvedCountryId?: string): Competition {
+function competitionFromPack(
+  source: DataPackCompetition,
+  defaultPyramidId: string,
+  resolvedCountryId?: string,
+): Competition {
   const tieBreakers = source.tieBreakers.filter((value): value is TieBreakCriterion =>
     ALLOWED_TIE_BREAKERS.has(value as TieBreakCriterion),
   );
@@ -291,6 +316,7 @@ function competitionFromPack(source: DataPackCompetition, resolvedCountryId?: st
   }
 
   const calendar = source.calendar ? parseCalendarConfig(source.calendar) : undefined;
+  const effectivePyramidId = source.pyramidId ?? defaultPyramidId;
 
   return {
     id: competitionId(source.id),
@@ -308,6 +334,9 @@ function competitionFromPack(source: DataPackCompetition, resolvedCountryId?: st
     ...(source.relegationSlots === undefined ? {} : { relegationSlots: source.relegationSlots }),
     ...(source.logo === undefined ? {} : { logo: source.logo as CrestAsset }),
     ...(resolvedCountryId === undefined ? {} : { countryId: resolvedCountryId }),
+    ...(source.regionId === undefined ? {} : { regionId: source.regionId }),
+    ...(source.territoryId === undefined ? {} : { territoryId: source.territoryId }),
+    pyramidId: effectivePyramidId,
     ...(calendar ? { calendar } : {}),
   };
 }
@@ -340,6 +369,8 @@ export function footballUniverseFromDataPack(
       reputation: team.reputation,
       squad: squadIds,
       defaultStrategyId: team.strategyId,
+      ...(team.territoryId !== undefined ? { territoryId: team.territoryId } : {}),
+      ...(team.canonicalId !== undefined ? { canonicalId: team.canonicalId } : {}),
       finances: {
         balance: team.balance,
         transferBudget: team.transferBudget,
@@ -371,8 +402,10 @@ export function footballUniverseFromDataPack(
   }
 
   const { countries, countryIdByCompetitionId } = resolvePackCountries(pack);
+  const territories = (pack.territories ?? []).map(territoryFromPack);
+  const defaultPyramidId = `${pack.manifest.type}:${pack.manifest.scope.code}`;
   let competitions = pack.competitions.map((comp) =>
-    competitionFromPack(comp, countryIdByCompetitionId.get(comp.id)),
+    competitionFromPack(comp, defaultPyramidId, countryIdByCompetitionId.get(comp.id)),
   );
   // Optional filter: keep only the named competition (legacy single-league import).
   if (options?.competitionId) {
@@ -389,5 +422,6 @@ export function footballUniverseFromDataPack(
     athletes,
     competitions,
     ...(countries.length > 0 ? { countries } : {}),
+    ...(territories.length > 0 ? { territories } : {}),
   };
 }

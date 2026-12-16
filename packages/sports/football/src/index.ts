@@ -148,6 +148,7 @@ export {
   applyPromotionRelegation,
   createFootballCampaign,
   createFootballCampaignFromDataPack,
+  createFootballCampaignFromResolvedPacks,
   createFootballCampaignFromUniverse,
   finishFootballSeason,
   footballCampaignSnapshot,

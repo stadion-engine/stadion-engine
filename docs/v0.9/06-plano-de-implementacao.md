@@ -70,17 +70,17 @@ Este plano divide a reconstrução modular dos Data Packs na **v0.9** em **7 fas
 
 **Pacote:** `@stadion-engine/football`
 
-- [ ] **3.1 — Propagar territórios, `pyramidId` e `linkBindings` no conversor** (`packages/sports/football/src/from-datapack.ts`, `season.ts`)
+- [x] **3.1 — Propagar territórios, `pyramidId` e `linkBindings` no conversor** (`packages/sports/football/src/from-datapack.ts`, `season.ts`)
   - Carregar árvore territorial/regiões em `FootballUniverse` e propagar `pyramidId` para cada `Competition`.
   - Guardar `linkBindings?: LinkBinding[]` na estrutura da campanha (`FootballCampaign`).
-- [ ] **3.2 — Isolar promoção e rebaixamento por `pyramidId`** (`packages/sports/football/src/season.ts`)
+- [x] **3.2 — Isolar promoção e rebaixamento por `pyramidId`** (`packages/sports/football/src/season.ts`)
   - Refatorar `applyPromotionRelegation` e `startNextFootballSeason` para agrupar ligas estritamente por `pyramidId`, permitindo múltiplas pirâmides nacionais, estaduais (`A1/A2/A3`) e municipais/amadoras evoluírem em paralelo sem misturar divisões.
-- [ ] **3.3 — Implementar recálculo topológico de `LinkBinding[]` na virada de temporada** (`packages/sports/football/src/season.ts`)
+- [x] **3.3 — Implementar recálculo topológico de `LinkBinding[]` na virada de temporada** (`packages/sports/football/src/season.ts`)
   - Ao iniciar temporada `N + 1`, ler os classificados reais (`cupWinner`, `champion`, `ranking` com `offset`) das competições filhas concluídas em `N` (em ordem topológica base → topo) e atualizar os `participantIds` das competições superiores.
-- [ ] **3.4 — Adaptar `schedule.ts` para múltiplas camadas e torneio único `world`** (`packages/sports/football/src/schedule.ts`)
+- [x] **3.4 — Adaptar `schedule.ts` para múltiplas camadas e torneio único `world`** (`packages/sports/football/src/schedule.ts`)
   - Ordenar alocação por camada/profundidade e janela configurada (`world`, `local`/`region` em paralelo, copas nacionais, continentais, ligas nacionais), respeitando intervalo mínimo preferencial de descanso sem colisões no mesmo dia.
   - Ajustar `seasonStart..seasonEnd` estritamente para a janela das competições quando apenas torneios curtos (`world` `standalone`) estiverem ativos.
-- [ ] **3.5 — Testes multi-temporada e multi-camada** (`packages/sports/football/src/from-datapack.test.ts`, `season.test.ts`)
+- [x] **3.5 — Testes multi-temporada e multi-camada** (`packages/sports/football/src/from-datapack.test.ts`, `season.test.ts`)
   - Testar clube participando de `region` (`A1/A2`) + `country` (`Série A/B`) + `continental` com promoção/rebaixamento independente, zero jogos no mesmo dia, e renovação real de vagas via `linkBindings` entre Temporada 1 e Temporada 2.
   - **Gate da Fase 3:** `pnpm -r typecheck && pnpm test && pnpm lint` com exit code `0`.
 

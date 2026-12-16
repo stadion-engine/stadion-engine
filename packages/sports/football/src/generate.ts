@@ -8,6 +8,7 @@ import {
   type Country,
   type Participant,
   type Rng,
+  type Territory,
 } from "@stadion-engine/kernel";
 import {
   createDefaultFootballAttributes,
@@ -161,6 +162,7 @@ export interface FootballUniverse {
   athletes: Record<string, Athlete<FootballAttributes>>;
   competitions: Competition[];
   countries?: Country[];
+  territories?: Territory[];
 }
 
 const DEFAULT_TIE_BREAKERS: Competition["tieBreakers"] = [
