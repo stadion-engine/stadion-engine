@@ -2,10 +2,11 @@
 
 > [Português](data-packs.md) | **English**
 
-In **v0.9**, Data Packs act as **independent, DAG-composable modules** of arbitrary territorial depth. The engine ships zero hardcoded real-world IP — campaigns are shaped entirely by the modules the player selects (or a 100% fictional procedural universe when none are loaded or when missing scope auto-generation is enabled).
+In **v0.9**, Data Packs act as **independent, DAG-composable modules** of arbitrary territorial depth. The **engine** (`kernel`, sport packs) does not embed real club trademarks. Campaigns are shaped by selected modules — including the official **geographic Default World** (`@stadion-engine/default-world`), user packs, or 100% fictional generation.
 
 > Full v0.9 architecture docs: [docs/v0.9/README.md](v0.9/README.md).
-> Official fictional fixtures: [packages/data/fixtures/sample-fictional](file:///mnt/disco_ssd/PROJECTS/Stadion%20Engine/packages/data/fixtures/sample-fictional) (`country`), [packages/data/fixtures/sample-fictional-region](file:///mnt/disco_ssd/PROJECTS/Stadion%20Engine/packages/data/fixtures/sample-fictional-region) (`region`), and [packages/data/fixtures/sample-basketball](file:///mnt/disco_ssd/PROJECTS/Stadion%20Engine/packages/data/fixtures/sample-basketball).
+> Default World (geographic, CC BY-SA 4.0): [`packages/default-world`](../packages/default-world) — real countries, clubs = toponyms (cities/regions/municipalities), full `country` + `region` + `local` pyramid.
+> Official 100% fictional fixtures: [packages/data/fixtures/sample-fictional](../packages/data/fixtures/sample-fictional) (`country`), [packages/data/fixtures/sample-fictional-region](../packages/data/fixtures/sample-fictional-region) (`region`), and [packages/data/fixtures/sample-basketball](../packages/data/fixtures/sample-basketball).
 
 ## Module Types (`manifest.type`)
 

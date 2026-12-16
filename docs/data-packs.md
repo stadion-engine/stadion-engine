@@ -2,10 +2,11 @@
 
 > **Português** | [English](data-packs.en.md)
 
-Na **v0.9**, os Data Packs funcionam como **módulos independentes e componíveis em grafo (DAG)** de profundidade arbitrária. O motor não mantém nenhum dado real embutido — os módulos carregados pelo jogador definem integralmente o universo da campanha (ou o motor gera um universo 100% fictício quando nenhum módulo é selecionado ou quando a auto-geração de escopos ausentes está habilitada).
+Na **v0.9**, os Data Packs funcionam como **módulos independentes e componíveis em grafo (DAG)** de profundidade arbitrária. O **motor** (`kernel`, sport packs) não embute nomes/marcas de clubes reais. O universo da campanha vem dos módulos selecionados — incluindo o **Mundo Padrão geográfico** oficial (`@stadion-engine/default-world`), packs do usuário, ou geração 100% fictícia.
 
 > Especificação arquitetural completa em [docs/v0.9/README.md](v0.9/README.md).
-> Fixtures oficiais de referência: [packages/data/fixtures/sample-fictional](file:///mnt/disco_ssd/PROJECTS/Stadion%20Engine/packages/data/fixtures/sample-fictional) (`country`), [packages/data/fixtures/sample-fictional-region](file:///mnt/disco_ssd/PROJECTS/Stadion%20Engine/packages/data/fixtures/sample-fictional-region) (`region`) e [packages/data/fixtures/sample-basketball](file:///mnt/disco_ssd/PROJECTS/Stadion%20Engine/packages/data/fixtures/sample-basketball).
+> Mundo padrão (geográfico, CC BY-SA 4.0): pacote [`packages/default-world`](../packages/default-world) — países reais, clubes = topônimos (cidades/regiões/municípios), pirâmide `country` + `region` + `local`.
+> Fixtures 100% fictícias de referência: [packages/data/fixtures/sample-fictional](../packages/data/fixtures/sample-fictional) (`country`), [packages/data/fixtures/sample-fictional-region](../packages/data/fixtures/sample-fictional-region) (`region`) e [packages/data/fixtures/sample-basketball](../packages/data/fixtures/sample-basketball).
 
 ## Tipos de Módulo (`manifest.type`)
 

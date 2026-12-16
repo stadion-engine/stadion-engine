@@ -91,6 +91,7 @@ Estimativas assumem desenvolvimento solo em tempo parcial e servem como referên
 - [x] Auto-geração procedural 100% fictícia determinística por seed para escopos ausentes (`generateScopePack`)
 - [x] Montagem do Mundo (`WorldBuilderStep`) e Wizard com colunas adaptativas de profundidade livre estilo Mac Finder
 - [x] Snapshots SHA-256 nos saves (`CampaignWorldManifest`) e verificação informativa no lobby
+- [x] Mundo Padrão geográfico (`@stadion-engine/default-world`): todos os países + pirâmide `country`/`region`/`local`, clubes = topônimos, CC BY-SA 4.0
 
 ## Sustentabilidade
 

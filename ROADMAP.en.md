@@ -91,6 +91,7 @@ Estimates assume part-time solo development and are a reference, not a promise.
 - [x] Deterministic 100% fictional procedural scope generator (`generateScopePack`) for unloaded child scopes
 - [x] World Builder UI (`WorldBuilderStep`) and arbitrary-depth adaptive Mac Finder-style setup columns
 - [x] SHA-256 save pack snapshots (`CampaignWorldManifest`) with informational disk integrity checks
+- [x] Geographic Default World (`@stadion-engine/default-world`): all countries + `country`/`region`/`local` pyramid, clubs = toponyms, CC BY-SA 4.0
 
 ## Sustainability
 
