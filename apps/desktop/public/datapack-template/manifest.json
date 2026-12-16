@@ -1,22 +1,42 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "sample-fictional",
   "name": "Sample Fictional League",
+  "shortName": "Sample Fictional",
+  "code": "FIC",
+  "version": "1.0.0",
   "type": "country",
   "scope": {
-    "code": "FICTIONAL",
-    "countryCode": "FICTIONAL"
+    "code": "FIC",
+    "countryCode": "FIC",
+    "territoryId": "fictional-republic"
   },
   "sport": "football",
   "license": "CC-BY-SA-4.0",
   "author": "Stadion Engine",
-  "description": "Tiny official-style example pack for schema v1 (fictional clubs only).",
+  "description": "Official 100% fictional country pack template (schema v2) with two leagues and a cup.",
   "countryId": "fictional-republic",
+  "exports": {
+    "ranking": ["west-athletic", "north-fc", "south-united", "east-rovers"],
+    "champions": {
+      "sample-league": "west-athletic",
+      "sample-league-2": "south-united"
+    },
+    "cupWinners": {
+      "sample-cup": "north-fc"
+    },
+    "rankingsByCompetition": {
+      "sample-league": ["west-athletic", "north-fc"],
+      "sample-league-2": ["south-united", "east-rovers"]
+    }
+  },
   "files": {
     "teams": "teams.csv",
     "athletes": "athletes.csv",
     "competitions": "competitions.json",
     "countries": "countries.json",
+    "territories": "territories.json",
     "graphics": "graphics.json"
-  }
+  },
+  "competitionSchemaVersion": 2
 }

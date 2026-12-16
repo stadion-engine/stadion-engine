@@ -71,6 +71,10 @@ describe("data pack v1", () => {
         "sample-fictional/competitions.json",
         readFileSync(join(sampleDir, "competitions.json"), "utf8"),
       ],
+      [
+        "sample-fictional/territories.json",
+        readFileSync(join(sampleDir, "territories.json"), "utf8"),
+      ],
       ["sample-fictional/graphics.json", readFileSync(join(sampleDir, "graphics.json"), "utf8")],
       ["sample-fictional/logos/north-fc.png", bytesToDataUrl(logoBytes, "image/png")],
       [

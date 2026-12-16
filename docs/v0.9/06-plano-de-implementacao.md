@@ -138,12 +138,12 @@ Este plano divide a reconstrução modular dos Data Packs na **v0.9** em **7 fas
 
 ## Fase 7 — Migração de Fixtures, Documentação e Packs Locais
 
-- [ ] **7.1 — Migrar fixtures fictícios e templates do repositório** (`packages/data/fixtures/sample-fictional/`, `apps/desktop/public/datapack-template/`)
+- [x] **7.1 — Migrar fixtures fictícios e templates do repositório** (`packages/data/fixtures/sample-fictional/`, `apps/desktop/public/datapack-template/`)
   - Atualizar `sample-fictional` (100% fictício) para demonstrar módulos `country` + `region` (ou `continental`) no novo formato v0.9, e atualizar o `datapack-template` distribuído no app.
-- [ ] **7.2 — Atualizar guias públicos de Data Packs** (`docs/data-packs.md`, `docs/data-packs.en.md`, `ROADMAP.md`, `ROADMAP.en.md`)
+- [x] **7.2 — Atualizar guias públicos de Data Packs** (`docs/data-packs.md`, `docs/data-packs.en.md`, `ROADMAP.md`, `ROADMAP.en.md`)
   - Documentar o novo modelo modular v0.9 (`type` obrigatório, `scope`, `links`, `exports`, `territories.json`, `pyramidId`, zero fallback legado).
-- [ ] **7.3 — Migrar packs locais em `~/Documents/Stadion Engine/Data Packs/`** _(fora do repositório git)_
+- [x] **7.3 — Migrar packs locais em `~/Documents/Stadion Engine/Data Packs/`** _(fora do repositório git)_
   - Migrar `copa-do-mundo-2026` para `type: "world"`, `standalone: true` (schema v2).
   - Migrar `brasileirao-2026` para `type: "country"` (`scope.code: "BRA"`) e validar em conjunto com módulos `region` de exemplo (ex.: `BR-SP` com múltiplas divisões) ligados via `links`.
-- [ ] **7.4 — Bateria final de verificação e release readiness**
+- [x] **7.4 — Bateria final de verificação e release readiness**
   - Executar `pnpm -r typecheck`, `pnpm test`, `pnpm lint`, `pnpm --filter @stadion-engine/desktop build` e build Tauri (`pnpm desktop:tauri:build` quando aplicável), todos com exit code `0`.

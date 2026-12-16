@@ -1,0 +1,66 @@
+[
+  {
+    "id": "nth_a1",
+    "name": "Northland Championship Série A1",
+    "shortName": "Northland A1",
+    "code": "NA1",
+    "format": "league_round_robin",
+    "legs": 2,
+    "tier": 1,
+    "relegationSlots": 1,
+    "pyramidId": "region:FIC-NTH",
+    "countryId": "FIC",
+    "regionId": "FIC-NTH",
+    "territoryId": "FIC-NTH",
+    "teamIds": ["north-fc", "west-athletic"],
+    "tieBreakers": ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"],
+    "calendar": {
+      "type": "calendar_year",
+      "startMonth": 1,
+      "endMonth": 4,
+      "phases": [
+        {
+          "type": "regular_season",
+          "name": "Regular Season",
+          "order": 1,
+          "format": "round_robin",
+          "teamsQualify": 1,
+          "pointsCarryOver": false,
+          "tieBreakers": ["points", "scoreDifference", "scoreFor"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "nth_a2",
+    "name": "Northland Championship Série A2",
+    "shortName": "Northland A2",
+    "code": "NA2",
+    "format": "league_round_robin",
+    "legs": 2,
+    "tier": 2,
+    "promotionSlots": 1,
+    "pyramidId": "region:FIC-NTH",
+    "countryId": "FIC",
+    "regionId": "FIC-NTH",
+    "territoryId": "FIC-NTH",
+    "teamIds": ["frost-rovers", "pine-united"],
+    "tieBreakers": ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"],
+    "calendar": {
+      "type": "calendar_year",
+      "startMonth": 1,
+      "endMonth": 4,
+      "phases": [
+        {
+          "type": "regular_season",
+          "name": "Regular Season",
+          "order": 1,
+          "format": "round_robin",
+          "teamsQualify": 1,
+          "pointsCarryOver": false,
+          "tieBreakers": ["points", "scoreDifference", "scoreFor"]
+        }
+      ]
+    }
+  }
+]

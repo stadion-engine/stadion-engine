@@ -81,7 +81,16 @@ Estimates assume part-time solo development and are a reference, not a promise.
 - [x] Scheduler without same-day club conflicts; cup round advancement
 - [x] `startNextFootballSeason` with promotion/relegation
 - [x] Desktop: competition picker + “New season” CTA
-- [ ] Later: continentals, league playoffs, rich penalties, schema freeze
+- [ ] Later: rich penalties, final schema freeze
+
+## v0.9 — Modular Data Packs & World Builder
+
+- [x] Modular v0.9 schema (mandatory 7-layer `type`, `scope`, `links`, `exports`, `territories.json`, `pyramidId`, `canonicalId`)
+- [x] New `@stadion-engine/pack-resolver` package (Kahn DAG, topological entity merge, fallbacks, and link resolution)
+- [x] Multi-layer scheduler with minimum rest preference and `pyramidId`-isolated promotion/relegation
+- [x] Deterministic 100% fictional procedural scope generator (`generateScopePack`) for unloaded child scopes
+- [x] World Builder UI (`WorldBuilderStep`) and arbitrary-depth adaptive Mac Finder-style setup columns
+- [x] SHA-256 save pack snapshots (`CampaignWorldManifest`) with informational disk integrity checks
 
 ## Sustainability
 

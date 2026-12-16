@@ -14,6 +14,7 @@ export const TEMPLATE_RELATIVE_FILES = [
   "athletes.csv",
   "competitions.json",
   "countries.json",
+  "territories.json",
   "graphics.json",
   "logos/north-fc.png",
   "logos/sample-league.svg",

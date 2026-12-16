@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import type {
   DataPack,
   DataPackAthleteRow,
@@ -6,6 +8,7 @@ import type {
   DataPackTeamRow,
   DataPackType,
 } from "@stadion-engine/data";
+import { loadDataPackFromDirectory } from "@stadion-engine/data/node";
 import { describe, expect, it } from "vitest";
 import { deriveScopeSeed, resolveDataPacks } from "./resolve.js";
 import type { ResolveProgressEvent } from "./types.js";
@@ -668,5 +671,28 @@ describe("@stadion-engine/pack-resolver", () => {
     const fbErrRes = resolveDataPacks([missingNoFb]);
     expect(fbErrRes.ok).toBe(false);
     expect(fbErrRes.errors.some((e) => e.code === "INSUFFICIENT_FALLBACKS")).toBe(true);
+  });
+
+  it("resolves official fictional disk fixtures (sample-fictional + sample-fictional-region) cleanly", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const countryDir = resolve(here, "../../data/fixtures/sample-fictional");
+    const regionDir = resolve(here, "../../data/fixtures/sample-fictional-region");
+
+    const countryRes = loadDataPackFromDirectory(countryDir);
+    const regionRes = loadDataPackFromDirectory(regionDir);
+    expect(countryRes.ok).toBe(true);
+    expect(regionRes.ok).toBe(true);
+    if (!countryRes.ok || !regionRes.ok) return;
+
+    const resolved = resolveDataPacks([countryRes.pack, regionRes.pack]);
+    expect(resolved.ok).toBe(true);
+    expect(resolved.errors).toEqual([]);
+    expect(resolved.infos.some((i) => i.code === "CLUB_MERGED_ACROSS_LEVELS")).toBe(true);
+    expect(resolved.territories.map((t) => t.id)).toContain("FIC");
+    expect(resolved.territories.map((t) => t.id)).toContain("FIC-NTH");
+
+    const pyramids = new Set(resolved.mergedPack?.competitions.map((c) => c.pyramidId));
+    expect(pyramids.has("country:FIC")).toBe(true);
+    expect(pyramids.has("region:FIC-NTH")).toBe(true);
   });
 });
