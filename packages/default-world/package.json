@@ -1,0 +1,20 @@
+{
+  "name": "@stadion-engine/default-world",
+  "version": "0.8.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "cd ../.. && vitest run --config vitest.config.ts packages/default-world/src"
+  },
+  "dependencies": {
+    "@stadion-engine/data": "workspace:*",
+    "@stadion-engine/graphics": "workspace:*",
+    "@stadion-engine/kernel": "workspace:*",
+    "@stadion-engine/pack-resolver": "workspace:*"
+  }
+}

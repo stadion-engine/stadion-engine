@@ -55,6 +55,9 @@ importers:
       "@stadion-engine/data":
         specifier: workspace:*
         version: link:../../packages/data
+      "@stadion-engine/default-world":
+        specifier: workspace:*
+        version: link:../../packages/default-world
       "@stadion-engine/football":
         specifier: workspace:*
         version: link:../../packages/sports/football
@@ -130,6 +133,21 @@ importers:
         version: link:../persist
 
   packages/data: {}
+
+  packages/default-world:
+    dependencies:
+      "@stadion-engine/data":
+        specifier: workspace:*
+        version: link:../data
+      "@stadion-engine/graphics":
+        specifier: workspace:*
+        version: link:../graphics
+      "@stadion-engine/kernel":
+        specifier: workspace:*
+        version: link:../kernel
+      "@stadion-engine/pack-resolver":
+        specifier: workspace:*
+        version: link:../pack-resolver
 
   packages/graphics: {}
 
