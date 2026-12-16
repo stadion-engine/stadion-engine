@@ -1,0 +1,329 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import {
+  validateDataPack,
+  type DataPack,
+  type DataPackManifest,
+  type DataPackType,
+  type ValidationIssue,
+} from "@stadion-engine/data";
+import { buildPackDag, scopeKeyOf } from "./dag.js";
+import { resolvePackLinks } from "./links.js";
+import { mergePlayableEntities } from "./merge.js";
+import { mergeGeography } from "./territories.js";
+import type {
+  GeneratedScopeRecord,
+  ResolvedPacksResult,
+  ResolvePacksOptions,
+  ScopePackGenerator,
+} from "./types.js";
+import { validateMergedCompetitions } from "./validate-cross.js";
+
+/** Browser-safe deterministic FNV-1a 32-bit seed hash. */
+export function hashSeed(input: string): number {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return hash >>> 0;
+}
+
+function buildCompositeManifest(
+  orderedPacks: readonly DataPack[],
+  merged: ReturnType<typeof mergePlayableEntities>,
+): DataPackManifest {
+  if (orderedPacks.length === 1) {
+    const single = orderedPacks[0]!;
+    return {
+      ...single.manifest,
+      links: [],
+      ...(Object.keys(merged.effectiveRulePrecedence).length > 0
+        ? { rulePrecedence: merged.effectiveRulePrecedence }
+        : {}),
+    };
+  }
+
+  const root = orderedPacks[orderedPacks.length - 1]!;
+  return {
+    schemaVersion: 2,
+    id: "resolved-world",
+    name: orderedPacks.map((p) => p.manifest.shortName ?? p.manifest.name).join(" + "),
+    type: root.manifest.type,
+    scope: root.manifest.scope,
+    ...(root.manifest.standalone !== undefined ? { standalone: root.manifest.standalone } : {}),
+    sport: root.manifest.sport,
+    license: orderedPacks.map((p) => p.manifest.license).join(" | "),
+    author: "Stadion Engine Resolver",
+    ...(Object.keys(merged.effectiveRulePrecedence).length > 0
+      ? { rulePrecedence: merged.effectiveRulePrecedence }
+      : {}),
+    files: {
+      teams: "teams.csv",
+      athletes: "athletes.csv",
+      competitions: "competitions.json",
+    },
+    competitionSchemaVersion: 2,
+  };
+}
+
+function autoGenerateMissingScopes(
+  initialPacks: readonly DataPack[],
+  saveSeed: number | string,
+  scopeGenerator: ScopePackGenerator,
+  errors: ValidationIssue[],
+  warnings: ValidationIssue[],
+  infos: ValidationIssue[],
+): {
+  packs: DataPack[];
+  generatedScopes: GeneratedScopeRecord[];
+  generatedScopeKeys: Set<string>;
+} {
+  const packs = [...initialPacks];
+  const generatedScopes: GeneratedScopeRecord[] = [];
+  const generatedScopeKeys = new Set<string>();
+
+  const existingKeys = new Set(
+    packs.map((p) => scopeKeyOf(p.manifest.type, p.manifest.scope.code)),
+  );
+  const existingCodes = new Set(packs.map((p) => p.manifest.scope.code));
+
+  const missingRequests = new Map<
+    string,
+    {
+      scopeType: Exclude<DataPackType, "atlas">;
+      scopeCode: string;
+      parentScopeCode?: string;
+      requestedSlots: number;
+    }
+  >();
+
+  for (const pack of packs) {
+    for (const link of pack.manifest.links ?? []) {
+      const targetType: Exclude<DataPackType, "atlas"> = link.targetType ?? "custom";
+      const key = scopeKeyOf(targetType, link.targetScope);
+      if (existingKeys.has(key) || (!link.targetType && existingCodes.has(link.targetScope))) {
+        continue;
+      }
+      const prev = missingRequests.get(key);
+      if (prev) {
+        prev.requestedSlots = Math.max(prev.requestedSlots, link.slots);
+      } else {
+        missingRequests.set(key, {
+          scopeType: targetType,
+          scopeCode: link.targetScope,
+          parentScopeCode: pack.manifest.scope.code,
+          requestedSlots: link.slots,
+        });
+      }
+    }
+  }
+
+  const sortedMissing = [...missingRequests.entries()].sort(([a], [b]) => a.localeCompare(b));
+  for (const [key, req] of sortedMissing) {
+    const seed = hashSeed(`${saveSeed}:scope:${req.scopeType}:${req.scopeCode}`);
+    const generatedPack = scopeGenerator({
+      scopeType: req.scopeType,
+      scopeCode: req.scopeCode,
+      ...(req.parentScopeCode !== undefined ? { parentScopeCode: req.parentScopeCode } : {}),
+      seed,
+      requestedSlots: req.requestedSlots,
+      detailLevel: "basic",
+    });
+
+    const validation = validateDataPack(generatedPack);
+    warnings.push(...validation.warnings);
+    if (!validation.ok) {
+      errors.push(...validation.errors);
+      continue;
+    }
+
+    packs.push(generatedPack);
+    existingKeys.add(key);
+    existingCodes.add(req.scopeCode);
+    generatedScopeKeys.add(
+      scopeKeyOf(generatedPack.manifest.type, generatedPack.manifest.scope.code),
+    );
+    generatedScopes.push({
+      scopeType: req.scopeType,
+      scopeCode: req.scopeCode,
+      ...(req.parentScopeCode !== undefined ? { parentScopeCode: req.parentScopeCode } : {}),
+      seed,
+      requestedSlots: req.requestedSlots,
+      detailLevel: "basic",
+    });
+    infos.push({
+      path: `generated.${req.scopeCode}`,
+      code: "GENERATED_FICTIONAL_SCOPE",
+      message: `Generated 100% fictional module for scope "${req.scopeCode}" (${req.scopeType})`,
+    });
+  }
+
+  return { packs, generatedScopes, generatedScopeKeys };
+}
+
+/**
+ * Multi-pass resolver transforming selected Data Pack modules into one validated,
+ * unified universe ready for simulation.
+ */
+export function resolveDataPacks(
+  packs: readonly DataPack[],
+  options: ResolvePacksOptions = {},
+): ResolvedPacksResult {
+  const errors: ValidationIssue[] = [];
+  const warnings: ValidationIssue[] = [];
+  const infos: ValidationIssue[] = [];
+
+  for (const pack of packs) {
+    const check = validateDataPack(pack);
+    warnings.push(...check.warnings);
+    if (!check.ok) {
+      errors.push(...check.errors);
+    }
+  }
+
+  const atlasPacks = packs.filter(
+    (p) => p.manifest.type === "atlas" || p.manifest.playable === false,
+  );
+  let playablePacks = packs.filter(
+    (p) => p.manifest.type !== "atlas" && p.manifest.playable !== false,
+  );
+
+  let geography = mergeGeography(packs);
+  if (playablePacks.length === 0) {
+    errors.push({
+      path: "packs",
+      code: "NO_PLAYABLE_PACKS",
+      message: "Select at least one playable Data Pack module to start a campaign",
+    });
+  }
+
+  if (errors.length > 0) {
+    return {
+      ok: false,
+      territories: geography.territories,
+      countries: geography.countries,
+      regions: geography.regions,
+      linkBindings: [],
+      generatedScopes: [],
+      usedFallbacks: [],
+      errors,
+      warnings,
+      infos,
+    };
+  }
+
+  let dag = buildPackDag(playablePacks);
+  if (dag.errors.length > 0) {
+    return {
+      ok: false,
+      territories: geography.territories,
+      countries: geography.countries,
+      regions: geography.regions,
+      linkBindings: [],
+      generatedScopes: [],
+      usedFallbacks: [],
+      errors: [...errors, ...dag.errors],
+      warnings,
+      infos,
+    };
+  }
+
+  const baseSeed =
+    typeof options.saveSeed === "number"
+      ? options.saveSeed
+      : hashSeed(String(options.saveSeed ?? "stadion-default-seed"));
+  const seasonYear = options.seasonYear ?? 2026;
+
+  let generatedScopes: GeneratedScopeRecord[] = [];
+  let generatedScopeKeys = new Set<string>();
+  if (options.autoGenerateMissing && options.scopeGenerator) {
+    const gen = autoGenerateMissingScopes(
+      playablePacks,
+      options.saveSeed ?? baseSeed,
+      options.scopeGenerator,
+      errors,
+      warnings,
+      infos,
+    );
+    playablePacks = gen.packs;
+    generatedScopes = gen.generatedScopes;
+    generatedScopeKeys = gen.generatedScopeKeys;
+
+    if (errors.length > 0) {
+      return {
+        ok: false,
+        territories: geography.territories,
+        countries: geography.countries,
+        regions: geography.regions,
+        linkBindings: [],
+        generatedScopes,
+        usedFallbacks: [],
+        errors,
+        warnings,
+        infos,
+      };
+    }
+
+    if (generatedScopes.length > 0) {
+      geography = mergeGeography([...atlasPacks, ...playablePacks]);
+      dag = buildPackDag(playablePacks);
+      if (dag.errors.length > 0) {
+        return {
+          ok: false,
+          territories: geography.territories,
+          countries: geography.countries,
+          regions: geography.regions,
+          linkBindings: [],
+          generatedScopes,
+          usedFallbacks: [],
+          errors: [...errors, ...dag.errors],
+          warnings,
+          infos,
+        };
+      }
+    }
+  }
+
+  const merged = mergePlayableEntities(dag.orderedPacks);
+  infos.push(...merged.infos);
+
+  const linkOutput = resolvePackLinks({
+    orderedPacks: dag.orderedPacks,
+    childByLinkKey: dag.childByLinkKey,
+    generatedScopeKeys,
+    merged,
+    seasonYear,
+    baseSeed,
+  });
+  errors.push(...linkOutput.errors);
+  warnings.push(...linkOutput.warnings);
+  infos.push(...linkOutput.infos);
+
+  const mergedCompetitionErrors = validateMergedCompetitions(merged.competitions);
+  errors.push(...mergedCompetitionErrors);
+
+  const mergedPack: DataPack = {
+    manifest: buildCompositeManifest(dag.orderedPacks, merged),
+    teams: merged.teams,
+    athletes: merged.athletes,
+    competitions: merged.competitions,
+    ...(geography.countries.length > 0 ? { countries: geography.countries } : {}),
+    ...(geography.territories.length > 0 ? { territories: geography.territories } : {}),
+    ...(geography.regions.length > 0 ? { regions: geography.regions } : {}),
+    ...(merged.graphics.length > 0 ? { graphics: merged.graphics } : {}),
+  };
+
+  return {
+    ok: errors.length === 0,
+    ...(errors.length === 0 ? { mergedPack } : {}),
+    territories: geography.territories,
+    countries: geography.countries,
+    regions: geography.regions,
+    linkBindings: linkOutput.linkBindings,
+    generatedScopes,
+    usedFallbacks: linkOutput.usedFallbacks,
+    errors,
+    warnings,
+    infos,
+  };
+}

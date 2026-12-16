@@ -46,21 +46,21 @@ Este plano divide a reconstrução modular dos Data Packs na **v0.9** em **7 fas
 
 **Pacote:** `@stadion-engine/pack-resolver` _(novo em `packages/pack-resolver`)_
 
-- [ ] **2.1 — Criar estrutura inicial do pacote `@stadion-engine/pack-resolver`** (`packages/pack-resolver/{package.json,tsconfig.json,src/index.ts}`)
+- [x] **2.1 — Criar estrutura inicial do pacote `@stadion-engine/pack-resolver`** (`packages/pack-resolver/{package.json,tsconfig.json,src/index.ts}`)
   - Configurar workspace dependencies (`@stadion-engine/kernel`, `@stadion-engine/data`) e scripts `typecheck`/`test`.
-- [ ] **2.2 — Implementar Passe 0 (Árvore Territorial Unificada)** (`packages/pack-resolver/src/territories.ts`)
+- [x] **2.2 — Implementar Passe 0 (Árvore Territorial Unificada)** (`packages/pack-resolver/src/territories.ts`)
   - Mesclar `territories.json`, `countries.json` e `regions.json` de todos os packs `atlas` e jogáveis em ordem determinística por `manifest.id`, preservando flags e hierarquia `parentId` de profundidade livre.
-- [ ] **2.3 — Implementar grafo DAG e ordenação topológica (Kahn)** (`packages/pack-resolver/src/dag.ts`)
+- [x] **2.3 — Implementar grafo DAG e ordenação topológica (Kahn)** (`packages/pack-resolver/src/dag.ts`)
   - Construir arestas `packSuperior -> link.targetScope`, detectar escopos jogáveis duplicados (`DUPLICATE_PLAYABLE_SCOPE`) e ciclos (`CYCLE_DETECTED`), retornando a ordem topológica folhas → raízes.
-- [ ] **2.4 — Implementar Passe 1 (Merge de Entidades e Identidade Canônica)** (`packages/pack-resolver/src/merge.ts`)
+- [x] **2.4 — Implementar Passe 1 (Merge de Entidades e Identidade Canônica)** (`packages/pack-resolver/src/merge.ts`)
   - Calcular `canonicalId` para clubes compartilhados e mesclar em ordem topológica (folhas → raízes, módulo superior vence atributos de clube/orçamento).
   - Deduplicar atletas por `athlete.id`, mesclar `graphics` por `canonicalTeamId`, atribuir `pyramidId` padrão (`${pack.type}:${pack.scope.code}`) às ligas e aplicar precedência de regras (`Competition > Folha > ... > World`).
-- [ ] **2.5 — Implementar resolvedor de `fallbackTeams` e geração básica de atletas fallback** (`packages/pack-resolver/src/fallbacks.ts`)
+- [x] **2.5 — Implementar resolvedor de `fallbackTeams` e geração básica de atletas fallback** (`packages/pack-resolver/src/fallbacks.ts`)
   - Converter `fallbackTeams[targetScope]` em clubes completos com atletas procedurais calibrados por reputação quando o escopo filho não estiver carregado.
-- [ ] **2.6 — Implementar Passe 2 e Passe 3 (`resolveDataPacks` e Validação Cross-Pack)** (`packages/pack-resolver/src/resolve.ts`, `validate-cross.ts`)
+- [x] **2.6 — Implementar Passe 2 e Passe 3 (`resolveDataPacks` e Validação Cross-Pack)** (`packages/pack-resolver/src/resolve.ts`, `validate-cross.ts`)
   - Resolver `links` em ordem topológica (base → topo) usando `exports` do módulo filho, `seedTeamIds` ou `fallbackTeams`, gerando `LinkBinding[]`.
   - Emitir `errors` bloqueantes, `warnings` (`MISSING_LINKED_SCOPE`, `FALLBACK_TEAMS_USED`, `SLOTS_EXCEED_CHILD_TEAMS`) e `infos` (`CLUB_MERGED_ACROSS_LEVELS`, `GENERATED_FICTIONAL_SCOPE`).
-- [ ] **2.7 — Suíte completa de testes unitários do resolver** (`packages/pack-resolver/src/resolve.test.ts`)
+- [x] **2.7 — Suíte completa de testes unitários do resolver** (`packages/pack-resolver/src/resolve.test.ts`)
   - Cobrir todos os 6 cenários do doc `01` (`world` standalone, `region` multi-divisão standalone, `country + region`, `country + region + local`, `continental + country` com fallback parcial, `atlas + packs`) além de detecção de ciclo e duplicidade de escopo.
   - **Gate da Fase 2:** `pnpm -r typecheck && pnpm test && pnpm lint` com exit code `0`.
 
