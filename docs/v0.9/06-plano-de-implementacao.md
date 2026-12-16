@@ -36,7 +36,7 @@ Este plano divide a reconstrução modular dos Data Packs na **v0.9** em **7 fas
   - Validar `missing_license`, `missing_scope`, proibição de `links` em `atlas` (`invalid_links_on_atlas`), proibição de auto-link (`self_link_forbidden`), existência de `link.competitionId` (`invalid_link_competition`) e obrigatoriedade condicional de arquivos (`teams`/`athletes`/`competitions` apenas para módulos jogáveis).
 - [x] **1.5 — Atualizar `sample-fictional` e `datapack-template` mínimos para manter a suíte verde** (`packages/data/fixtures/sample-fictional/manifest.json`)
   - Adicionar `type`, `license`, `scope` ao fixture/template para que os testes existentes de `validateDataPack` não quebrem na Fase 1.
-- [ ] **1.6 — Testes unitários do schema v0.9** (`packages/data/src/datapack.test.ts`)
+- [x] **1.6 — Testes unitários do schema v0.9** (`packages/data/src/datapack.test.ts`)
   - Testar todos os 7 tipos (`atlas`..`custom`), rejeição de pack sem `type`, rejeição de `links` em `atlas` e de auto-link, múltiplas divisões em módulo `region`/`local`, e parsing de `territories.json` / `regions.json`.
   - **Gate da Fase 1:** `pnpm -r typecheck && pnpm test && pnpm lint` com exit code `0`.
 
