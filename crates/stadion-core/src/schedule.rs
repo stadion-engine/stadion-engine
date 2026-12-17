@@ -1,4 +1,5 @@
-//! Circle-method round-robin (port of `packages/kernel/src/calendar.ts`).
+//! Circle-method round-robin and opening knockout ties
+//! (port of `packages/kernel` / football schedule helpers).
 
 use crate::ids::{ClubId, CompetitionId, FixtureId};
 
@@ -9,6 +10,49 @@ pub struct ScheduledFixture {
     pub round: u16,
     pub home: ClubId,
     pub away: ClubId,
+}
+
+/// Pair clubs into opening-round knockout ties (1 or 2 legs).
+/// Odd participant counts give the first club a bye (skipped).
+pub fn generate_knockout_round(
+    competition_id: CompetitionId,
+    clubs: &[ClubId],
+    legs: u8,
+    round: u16,
+) -> Vec<ScheduledFixture> {
+    let legs = legs.max(1);
+    if clubs.len() < 2 {
+        return Vec::new();
+    }
+
+    let start = if clubs.len() % 2 == 1 { 1 } else { 0 };
+    let mut fixtures = Vec::new();
+    let mut serial: u32 = 0;
+    let mut i = start;
+    while i + 1 < clubs.len() {
+        let home = clubs[i];
+        let away = clubs[i + 1];
+        serial = serial.saturating_add(1);
+        fixtures.push(ScheduledFixture {
+            id: FixtureId::from_raw(serial),
+            competition_id,
+            round,
+            home,
+            away,
+        });
+        if legs >= 2 {
+            serial = serial.saturating_add(1);
+            fixtures.push(ScheduledFixture {
+                id: FixtureId::from_raw(serial),
+                competition_id,
+                round,
+                home: away,
+                away: home,
+            });
+        }
+        i += 2;
+    }
+    fixtures
 }
 
 /// Builds a circle-method round-robin schedule.
@@ -84,5 +128,21 @@ mod tests {
         // 4 teams → 3 rounds/leg × 2 matches × 2 legs = 12
         assert_eq!(fixtures.len(), 12);
         assert_eq!(fixtures.iter().map(|f| f.round).max(), Some(6));
+    }
+
+    #[test]
+    fn knockout_pairs_even_field() {
+        let clubs: Vec<_> = (0..8).map(ClubId::from_raw).collect();
+        let fixtures = generate_knockout_round(CompetitionId::from_raw(1), &clubs, 1, 1);
+        assert_eq!(fixtures.len(), 4);
+        assert!(fixtures.iter().all(|f| f.round == 1));
+    }
+
+    #[test]
+    fn knockout_bye_when_odd() {
+        let clubs: Vec<_> = (0..5).map(ClubId::from_raw).collect();
+        let fixtures = generate_knockout_round(CompetitionId::from_raw(1), &clubs, 1, 1);
+        // First club bye → 2 ties from remaining 4
+        assert_eq!(fixtures.len(), 2);
     }
 }

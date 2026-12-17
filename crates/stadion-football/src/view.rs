@@ -345,6 +345,14 @@ fn build_club(
     }
 }
 
+fn competition_kind(format: &str) -> &'static str {
+    if format.contains("knockout") {
+        "knockout"
+    } else {
+        "roundRobin"
+    }
+}
+
 fn club_is_playable(world: &WorldState, club_id: ClubId) -> bool {
     world
         .clubs
@@ -459,7 +467,7 @@ pub fn build_season_view(world: &WorldState) -> SeasonViewDto {
             CompetitionViewDto {
                 id,
                 name: c.name.clone(),
-                kind: "roundRobin".into(),
+                kind: competition_kind(&c.format).into(),
                 tier: c.tier,
                 reputation: avg_rep,
                 participant_ids: c.club_ids.iter().map(|id| club_slug(world, *id)).collect(),
@@ -635,5 +643,39 @@ mod tests {
         assert!(!view.fixtures.is_empty());
         assert_eq!(view.phase, "playing");
         assert_eq!(view.engine_backend, "rust");
+    }
+
+    #[test]
+    fn knockout_cup_exposes_kind_and_opening_fixtures() {
+        let pack = serde_json::json!({
+            "manifest": { "sport": "football", "scope": { "countryCode": "BRA" } },
+            "teams": [
+                { "id": "a", "name": "A", "countryId": "BRA" },
+                { "id": "b", "name": "B", "countryId": "BRA" },
+                { "id": "c", "name": "C", "countryId": "BRA" },
+                { "id": "d", "name": "D", "countryId": "BRA" }
+            ],
+            "athletes": [],
+            "competitions": [{
+                "id": "bra_copa",
+                "name": "Copa do Brasil",
+                "format": "pure_knockout",
+                "legs": 1,
+                "teamIds": ["a", "b", "c", "d"]
+            }]
+        });
+        let world = start_campaign(StartCampaignRequest {
+            seed: 1,
+            season_year: 2026,
+            merged_pack: Some(pack),
+            managed_club_slug: Some("a".into()),
+            playable_nation_slugs: vec!["BRA".into()],
+        })
+        .unwrap();
+        let view = build_season_view(&world);
+        assert_eq!(view.competitions[0].kind, "knockout");
+        assert_eq!(view.fixtures.len(), 2);
+        assert!(view.standings.is_empty());
+        assert!(!view.standings_by_competition_id.contains_key("bra_copa"));
     }
 }

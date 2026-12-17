@@ -2,8 +2,16 @@
 
 use crate::world::{Athlete, Club, Competition, Fixture, StandingRow, WorldState};
 use serde::Deserialize;
-use stadion_core::{generate_round_robin, IdInterner, InternError};
+use stadion_core::{generate_knockout_round, generate_round_robin, IdInterner, InternError};
 use thiserror::Error;
+
+fn format_is_round_robin(format: &str) -> bool {
+    format == "league_round_robin" || format.contains("round_robin")
+}
+
+fn format_is_knockout(format: &str) -> bool {
+    format.contains("knockout")
+}
 
 #[derive(Debug, Error)]
 pub enum PackError {
@@ -224,21 +232,23 @@ pub fn world_from_pack_json(
             name: comp.name.clone().unwrap_or_else(|| comp.id.clone()),
             format: format.to_string(),
         });
-        // Standings shell so tables exist even before fixtures are generated.
-        let rows: Vec<_> = club_ids
-            .iter()
-            .map(|&club| StandingRow {
-                club_id: club,
-                played: 0,
-                won: 0,
-                drawn: 0,
-                lost: 0,
-                goals_for: 0,
-                goals_against: 0,
-                points: 0,
-            })
-            .collect();
-        world.standings.push((id, rows));
+        // Points tables only for league formats — pure knockout cups use fixtures only.
+        if format_is_round_robin(format) {
+            let rows: Vec<_> = club_ids
+                .iter()
+                .map(|&club| StandingRow {
+                    club_id: club,
+                    played: 0,
+                    won: 0,
+                    drawn: 0,
+                    lost: 0,
+                    goals_for: 0,
+                    goals_against: 0,
+                    points: 0,
+                })
+                .collect();
+            world.standings.push((id, rows));
+        }
     }
     world.competition_slugs = comps.slugs().to_vec();
     Ok(world)
@@ -259,19 +269,24 @@ fn competition_should_schedule(world: &WorldState, comp: &Competition) -> bool {
     })
 }
 
-/// Generate round-robin fixtures for in-scope competitions (playable nations).
+/// Generate fixtures for in-scope competitions (playable nations).
+/// Round-robin leagues get a full calendar; knockout cups get the opening round only
+/// (later rounds are advanced after results — same shape as the TS campaign).
 pub fn schedule_world_competitions(world: &mut WorldState) {
     let mut fixtures = Vec::new();
     let mut serial = 0_u32;
     for comp in &world.competitions {
-        if !(comp.format == "league_round_robin" || comp.format.contains("round_robin")) {
-            continue;
-        }
         if !competition_should_schedule(world, comp) {
             continue;
         }
         let legs = if comp.legs == 0 { 2 } else { comp.legs };
-        let scheduled = generate_round_robin(comp.id, &comp.club_ids, legs);
+        let scheduled = if format_is_round_robin(&comp.format) {
+            generate_round_robin(comp.id, &comp.club_ids, legs)
+        } else if format_is_knockout(&comp.format) {
+            generate_knockout_round(comp.id, &comp.club_ids, legs, 1)
+        } else {
+            continue;
+        };
         for f in scheduled {
             fixtures.push(Fixture {
                 id: stadion_core::FixtureId::from_raw(serial.wrapping_add(f.id.raw())),
@@ -332,5 +347,36 @@ mod tests {
         schedule_world_competitions(&mut world);
         assert_eq!(world.fixtures.len(), 12);
         assert_eq!(world.nation_slugs, vec!["FIC".to_string()]);
+    }
+
+    #[test]
+    fn schedules_opening_knockout_round_without_standings() {
+        let pack = json!({
+            "manifest": { "sport": "football", "scope": { "countryCode": "BRA" } },
+            "teams": [
+                { "id": "a", "name": "A", "countryId": "BRA" },
+                { "id": "b", "name": "B", "countryId": "BRA" },
+                { "id": "c", "name": "C", "countryId": "BRA" },
+                { "id": "d", "name": "D", "countryId": "BRA" },
+                { "id": "e", "name": "E", "countryId": "BRA" },
+                { "id": "f", "name": "F", "countryId": "BRA" },
+                { "id": "g", "name": "G", "countryId": "BRA" },
+                { "id": "h", "name": "H", "countryId": "BRA" }
+            ],
+            "athletes": [],
+            "competitions": [{
+                "id": "bra_copa",
+                "name": "Copa do Brasil",
+                "format": "pure_knockout",
+                "legs": 1,
+                "tier": 1,
+                "teamIds": ["a", "b", "c", "d", "e", "f", "g", "h"]
+            }]
+        });
+        let mut world = world_from_pack_value(pack, 1, 2026).unwrap();
+        assert!(world.standings.is_empty());
+        schedule_world_competitions(&mut world);
+        assert_eq!(world.fixtures.len(), 4);
+        assert!(world.fixtures.iter().all(|f| f.round == 1));
     }
 }

@@ -15,4 +15,4 @@ pub use ids::{densify, raw, AthleteId, ClubId, CompetitionId, FixtureId, NationI
 pub use interner::{IdInterner, InternError};
 pub use poisson::sample_poisson;
 pub use rng::Rng;
-pub use schedule::{generate_round_robin, ScheduledFixture};
+pub use schedule::{generate_knockout_round, generate_round_robin, ScheduledFixture};
