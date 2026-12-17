@@ -67,6 +67,8 @@ import {
   rustSetPlayableNations,
   rustStartCampaign,
   rustStartNextSeason,
+  slimPackForRustAsync,
+  withFullClubGraphics,
 } from "./sim/rustSimBridge";
 import type {
   CampaignInitProgressEvent,
@@ -80,6 +82,7 @@ export function App() {
   const { t, ready: localeReady } = useLocale();
   const workerRef = useRef<Worker | null>(null);
   const activeSaveIdRef = useRef<string | null>(null);
+  const slimPackCacheRef = useRef<{ key: string; pack: unknown } | null>(null);
   const saveRepoRef = useRef<AsyncSaveGameRepository>(createDefaultSaveRepository());
   const pendingEnterGame = useRef(false);
   const pendingMarketStatus = useRef<string | null>(null);
@@ -267,6 +270,23 @@ export function App() {
   useEffect(() => {
     setPlayableNationSlugs(defaultPlayableNations(playableNationOptions, lockedPlayableNationSlug));
   }, [lockedPlayableNationSlug, playableNationOptions]);
+
+  // Warm a slimmed Rust pack while the user is still on the playable-nations step.
+  useEffect(() => {
+    const source = resolvedPacks?.mergedPack ?? dataPack;
+    if (!source || playableNationSlugs.length === 0) {
+      slimPackCacheRef.current = null;
+      return;
+    }
+    const key = [...playableNationSlugs].sort().join(",");
+    let cancelled = false;
+    void slimPackForRustAsync(source, playableNationSlugs).then((pack) => {
+      if (!cancelled) slimPackCacheRef.current = { key, pack };
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [dataPack, playableNationSlugs, resolvedPacks]);
 
   useEffect(() => {
     const worker = new SeasonWorker();
@@ -588,12 +608,18 @@ export function App() {
           throw new Error(t("desktop.wizard.playableNationsRequired"));
         }
         activeSaveIdRef.current = null;
-        await rustStartCampaign({
-          seed: nextSeed,
-          season_year: 2026,
-          ...(activePack ? { merged_pack: activePack } : {}),
-          playable_nation_slugs: nations,
-        });
+        const cacheKey = [...nations].sort().join(",");
+        const cached =
+          slimPackCacheRef.current?.key === cacheKey ? slimPackCacheRef.current.pack : undefined;
+        await rustStartCampaign(
+          {
+            seed: nextSeed,
+            season_year: 2026,
+            ...(cached ? {} : activePack ? { merged_pack: activePack } : {}),
+            playable_nation_slugs: nations,
+          },
+          cached !== undefined ? { preSlimmedPack: cached } : undefined,
+        );
         await applyRustSeason({ resetSelection: true });
         setStartingCampaign(false);
         setStartProgress(null);
@@ -641,15 +667,21 @@ export function App() {
           throw new Error(t("desktop.wizard.playableNationsRequired"));
         }
         activeSaveIdRef.current = null;
-        await rustStartCampaign({
-          seed,
-          season_year: 2026,
-          ...(activePack ? { merged_pack: activePack } : {}),
-          ...(campaignMode === "manager" && managedClubId
-            ? { managed_club_slug: managedClubId }
-            : {}),
-          playable_nation_slugs: nations,
-        });
+        const cacheKey = [...nations].sort().join(",");
+        const cached =
+          slimPackCacheRef.current?.key === cacheKey ? slimPackCacheRef.current.pack : undefined;
+        await rustStartCampaign(
+          {
+            seed,
+            season_year: 2026,
+            ...(cached ? {} : activePack ? { merged_pack: activePack } : {}),
+            ...(campaignMode === "manager" && managedClubId
+              ? { managed_club_slug: managedClubId }
+              : {}),
+            playable_nation_slugs: nations,
+          },
+          cached !== undefined ? { preSlimmedPack: cached } : undefined,
+        );
         setStartProgress({ phase: "building_universe", current: 2, total: 3 });
         await applyRustSeason({ resetSelection: true });
         setStartProgress({ phase: "building_universe", current: 3, total: 3 });
@@ -843,6 +875,7 @@ export function App() {
 
   function handleFocusClub(id: string) {
     setFocusedClubId(id);
+    setSeason((current) => (current ? withFullClubGraphics(current, id) : current));
   }
 
   function buyAthlete(athleteId: string) {

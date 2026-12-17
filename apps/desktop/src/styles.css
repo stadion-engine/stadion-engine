@@ -5796,6 +5796,43 @@ button.lineup-role-flag:focus-visible {
   gap: 2px;
 }
 
+.miller-list--virtual {
+  gap: 0;
+  position: relative;
+}
+
+.miller-list-spacer {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  flex: none;
+}
+
+.miller-list-window {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.miller-list-window > li {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: stretch;
+}
+
+.miller-list-window .miller-item {
+  flex: 1;
+}
+
 .miller-item {
   width: 100%;
   display: flex;

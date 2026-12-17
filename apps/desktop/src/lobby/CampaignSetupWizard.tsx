@@ -14,6 +14,7 @@ import {
 } from "./campaignHierarchy";
 import type { LobbyClubOption } from "./clubOptions";
 import { LobbyWizardShell } from "./LobbyWizardShell";
+import { VirtualClubList } from "./VirtualClubList";
 export interface CampaignSetupWizardProps {
   dataPack: DataPack | null;
   resolvedPacks?: ResolvedPacksResult | null;
@@ -366,29 +367,13 @@ export function CampaignSetupWizard({
             {effectiveDivision ? <span className="miller-col-count">{clubs.length}</span> : null}
           </header>
           {effectiveDivision ? (
-            <ul className="miller-list">
-              {clubs.map((club) => {
-                const active = campaignMode === "manager" && selectedClub?.id === club.id;
-                return (
-                  <li key={club.id}>
-                    <button
-                      type="button"
-                      disabled={busy || campaignMode !== "manager"}
-                      title={club.name}
-                      className={`miller-item miller-item-club${active ? " active" : ""}`}
-                      onClick={() => onManagedClubChange(club.id)}
-                    >
-                      <ClubNameCell
-                        name={club.shortName ?? club.name}
-                        crest={club.crest}
-                        size="sm"
-                      />
-                      {club.code ? <span className="miller-code-badge">{club.code}</span> : null}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+            <VirtualClubList
+              clubs={clubs}
+              selectedClubId={selectedClub?.id ?? null}
+              campaignMode={campaignMode}
+              busy={busy}
+              onSelect={onManagedClubChange}
+            />
           ) : (
             <p className="miller-empty muted">{t("desktop.wizard.selectDivisionPrompt")}</p>
           )}

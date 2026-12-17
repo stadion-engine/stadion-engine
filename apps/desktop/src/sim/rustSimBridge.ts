@@ -4,7 +4,7 @@
  * Desktop campaign simulation is Rust-only; the TS Worker only resolves packs.
  */
 
-import { resolveClubGraphics } from "@stadion-engine/graphics";
+import { generateClubColors, hashSeed, resolveClubGraphics } from "@stadion-engine/graphics";
 import type { ClubGraphicsView, ClubView, SeasonView } from "../worker/messages";
 
 export interface RustManagedOverview {
@@ -63,6 +63,16 @@ function nationKey(raw: unknown): string {
     .toLowerCase();
 }
 
+function yieldToMain(): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(() => resolve());
+      return;
+    }
+    setTimeout(resolve, 0);
+  });
+}
+
 /** Project only the fields Rust pack ingest needs — drop crests/calendars/graphics. */
 function slimTeam(team: PackTeam): Record<string, unknown> {
   return {
@@ -104,6 +114,8 @@ function slimCompetition(comp: PackCompetition, teamIds: string[]): Record<strin
     teamIds,
   };
 }
+
+const ATHLETE_CHUNK = 25_000;
 
 /**
  * Keep only domestic competitions for the selected playable nations.
@@ -171,13 +183,96 @@ export function slimPackForRust(
   };
 }
 
+/**
+ * Same as slimPackForRust but yields between phases / athlete chunks so the
+ * progress modal can paint while large default-world packs are filtered.
+ */
+export async function slimPackForRustAsync(
+  pack: unknown,
+  playableNationSlugs: readonly string[] = [],
+): Promise<unknown> {
+  if (!pack || typeof pack !== "object") return pack;
+  const p = pack as Record<string, unknown>;
+  const manifest = (p.manifest ?? {}) as Record<string, unknown>;
+  const scope = (manifest.scope ?? {}) as Record<string, unknown>;
+  const fallbackNation = String(
+    scope.countryCode ?? scope.code ?? manifest.countryId ?? manifest.country ?? "",
+  ).trim();
+
+  const allTeams = Array.isArray(p.teams) ? (p.teams as PackTeam[]) : [];
+  const allAthletes = Array.isArray(p.athletes) ? (p.athletes as PackAthlete[]) : [];
+  const allCompetitions = Array.isArray(p.competitions)
+    ? (p.competitions as PackCompetition[])
+    : [];
+
+  const playable = new Set(playableNationSlugs.map(nationKey).filter(Boolean));
+  await yieldToMain();
+
+  let teams = allTeams;
+  if (playable.size > 0) {
+    const seedTeamIds = new Set<string>();
+    for (const team of allTeams) {
+      const nation = nationKey(team.countryId ?? fallbackNation);
+      if (team.id && playable.has(nation)) seedTeamIds.add(team.id);
+    }
+    teams = allTeams.filter((team) => team.id !== undefined && seedTeamIds.has(team.id));
+  }
+  await yieldToMain();
+
+  const teamIds = new Set(teams.map((t) => t.id).filter(Boolean) as string[]);
+  const athletes: ReturnType<typeof slimAthlete>[] = [];
+  for (let i = 0; i < allAthletes.length; i += ATHLETE_CHUNK) {
+    const chunk = allAthletes.slice(i, i + ATHLETE_CHUNK);
+    for (const athlete of chunk) {
+      if (athlete.teamId !== undefined && teamIds.has(athlete.teamId)) {
+        athletes.push(slimAthlete(athlete));
+      }
+    }
+    if (i + ATHLETE_CHUNK < allAthletes.length) await yieldToMain();
+  }
+
+  const competitions = (
+    playable.size > 0
+      ? allCompetitions.filter((comp) => {
+          const ids = comp.teamIds ?? [];
+          return ids.length > 0 && ids.every((id) => teamIds.has(id));
+        })
+      : allCompetitions
+  ).map((comp) =>
+    slimCompetition(
+      comp,
+      (comp.teamIds ?? []).filter((id) => teamIds.has(id)),
+    ),
+  );
+
+  return {
+    manifest: {
+      sport: manifest.sport ?? "football",
+      scope:
+        scope.countryCode || scope.code
+          ? { countryCode: scope.countryCode ?? scope.code }
+          : undefined,
+    },
+    teams: teams.map(slimTeam),
+    athletes,
+    competitions,
+  };
+}
+
 export async function rustStartCampaign(
   request: RustStartCampaignRequest,
+  options?: {
+    /** Already-slimmed pack from a background warm; skips another full filter. */ preSlimmedPack?: unknown;
+  },
 ): Promise<RustManagedOverview> {
   const playable = request.playable_nation_slugs ?? [];
   const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
   const slimmedPack =
-    request.merged_pack !== undefined ? slimPackForRust(request.merged_pack, playable) : undefined;
+    options?.preSlimmedPack !== undefined
+      ? options.preSlimmedPack
+      : request.merged_pack !== undefined
+        ? await slimPackForRustAsync(request.merged_pack, playable)
+        : undefined;
   const slimmed = slimmedPack !== undefined ? { ...request, merged_pack: slimmedPack } : request;
 
   if (typeof console !== "undefined") {
@@ -214,7 +309,35 @@ export async function rustAdvanceDays(days: number): Promise<RustAdvanceSummary>
   return invoke("sim_advance_days", { days });
 }
 
-function clubGraphicsView(teamId: string, name: string): ClubGraphicsView {
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+const EMPTY_KIT =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"></svg>';
+
+/** Fast branding: palette + monogram, no kit SVG generation. */
+function lightweightClubGraphics(teamId: string, name: string): ClubGraphicsView {
+  const colors = generateClubColors(hashSeed(teamId, name));
+  const label = escapeXml((name.trim().slice(0, 3) || "?").toUpperCase());
+  return {
+    primary: colors.primary,
+    secondary: colors.secondary,
+    accent: colors.accent,
+    crest: {
+      kind: "svg",
+      markup: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img"><rect width="64" height="64" rx="10" fill="${colors.primary}"/><text x="32" y="40" text-anchor="middle" fill="${colors.secondary}" font-size="20" font-family="system-ui,sans-serif" font-weight="700">${label}</text></svg>`,
+    },
+    homeKitMarkup: EMPTY_KIT,
+    awayKitMarkup: EMPTY_KIT,
+  };
+}
+
+function fullClubGraphics(teamId: string, name: string): ClubGraphicsView {
   const resolved = resolveClubGraphics({ id: teamId, name });
   return {
     primary: resolved.colors.primary,
@@ -232,18 +355,30 @@ function clubGraphicsView(teamId: string, name: string): ClubGraphicsView {
 type RustClubWire = Omit<ClubView, "graphics"> & { graphics?: ClubGraphicsView };
 type RustSeasonWire = Omit<SeasonView, "clubs"> & { clubs: RustClubWire[] };
 
+export interface HydrateRustSeasonOptions {
+  /** Club ids that get full crest/kit generation (managed club by default). */
+  fullGraphicsClubIds?: ReadonlySet<string>;
+}
+
 /**
  * Rust SeasonView omits procedural branding; the shell crashes without `graphics`.
+ * Most clubs get a cheap monogram; managed (or opted-in) clubs get full kits.
  */
-export function hydrateRustSeasonView(season: RustSeasonWire | SeasonView): SeasonView {
+export function hydrateRustSeasonView(
+  season: RustSeasonWire | SeasonView,
+  options?: HydrateRustSeasonOptions,
+): SeasonView {
+  const fullIds = new Set(options?.fullGraphicsClubIds ?? []);
+  if (season.managedClubId) fullIds.add(season.managedClubId);
+
   const clubs: ClubView[] = season.clubs.map((club) => {
-    if (club.graphics?.crest) {
+    if (club.graphics?.crest && club.graphics.homeKitMarkup) {
       return { ...club, graphics: club.graphics };
     }
-    return {
-      ...club,
-      graphics: clubGraphicsView(club.id, club.name),
-    };
+    const graphics = fullIds.has(club.id)
+      ? fullClubGraphics(club.id, club.name)
+      : lightweightClubGraphics(club.id, club.name);
+    return { ...club, graphics };
   });
   return { ...season, clubs };
 }
@@ -251,6 +386,18 @@ export function hydrateRustSeasonView(season: RustSeasonWire | SeasonView): Seas
 export async function rustGetSeasonView(): Promise<SeasonView> {
   const season = await invoke<RustSeasonWire>("sim_get_season_view");
   return hydrateRustSeasonView(season);
+}
+
+/** Upgrade one club to full crest/kits when the player focuses it. */
+export function withFullClubGraphics(season: SeasonView, clubId: string): SeasonView {
+  const clubs = season.clubs.map((club) => {
+    if (club.id !== clubId) return club;
+    if (club.graphics?.homeKitMarkup && club.graphics.homeKitMarkup !== EMPTY_KIT) {
+      return club;
+    }
+    return { ...club, graphics: fullClubGraphics(club.id, club.name) };
+  });
+  return { ...season, clubs };
 }
 
 export async function rustSaveCampaign(path: string): Promise<void> {

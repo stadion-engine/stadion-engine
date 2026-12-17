@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it } from "vitest";
-import { hydrateRustSeasonView, slimPackForRust } from "./rustSimBridge";
+import { hydrateRustSeasonView, slimPackForRust, slimPackForRustAsync } from "./rustSimBridge";
 import type { SeasonView } from "../worker/messages";
 
 describe("slimPackForRust", () => {
@@ -148,5 +148,112 @@ describe("hydrateRustSeasonView", () => {
     expect(hydrated.clubs[0]?.graphics.crest).toBeDefined();
     expect(hydrated.clubs[0]?.graphics.primary).toMatch(/^#/);
     expect(hydrated.clubs[0]?.graphics.homeKitMarkup.length).toBeGreaterThan(10);
+  });
+
+  it("uses lightweight graphics for non-managed clubs", () => {
+    const season = {
+      seed: 1,
+      teams: 2,
+      seasonYear: 2026,
+      competitions: [],
+      standings: [],
+      standingsByCompetitionId: {},
+      clubs: [
+        {
+          id: "managed",
+          name: "Managed",
+          reputation: 5000,
+          strategyId: "balanced",
+          tacticsAxes: {
+            mentality: 0.5,
+            pressing: 0.5,
+            defensiveLine: 0.5,
+            width: 0.5,
+            verticalSpread: 0.5,
+          },
+          lineup: [],
+          preferredLineup: [],
+          hasCustomLineup: false,
+          preferredBench: [],
+          hasCustomBench: false,
+          squad: [],
+          balance: 1,
+          transferBudget: 1,
+          wageBudget: 1,
+          wageBill: 0,
+          squadValue: 0,
+        },
+        {
+          id: "other",
+          name: "Other FC",
+          reputation: 4000,
+          strategyId: "balanced",
+          tacticsAxes: {
+            mentality: 0.5,
+            pressing: 0.5,
+            defensiveLine: 0.5,
+            width: 0.5,
+            verticalSpread: 0.5,
+          },
+          lineup: [],
+          preferredLineup: [],
+          hasCustomLineup: false,
+          preferredBench: [],
+          hasCustomBench: false,
+          squad: [],
+          balance: 1,
+          transferBudget: 1,
+          wageBudget: 1,
+          wageBill: 0,
+          squadValue: 0,
+        },
+      ],
+      fixtures: [],
+      marketEvents: [],
+      financeLedger: [],
+      phase: "playing",
+      nextRound: 1,
+      totalRounds: 1,
+      lastPlayedRound: 0,
+      currentDate: "2026-01-01",
+      seasonStartDate: "2026-01-01",
+      winterDate: "2026-07-01",
+      transferWindowOpen: true,
+      managedClubId: "managed",
+    } as unknown as SeasonView;
+
+    const hydrated = hydrateRustSeasonView(season);
+    expect(hydrated.clubs[0]?.graphics.homeKitMarkup.length).toBeGreaterThan(80);
+    expect(hydrated.clubs[1]?.graphics.crest.kind).toBe("svg");
+    expect(hydrated.clubs[1]?.graphics.homeKitMarkup.length).toBeLessThan(
+      hydrated.clubs[0]!.graphics.homeKitMarkup.length,
+    );
+  });
+});
+
+describe("slimPackForRustAsync", () => {
+  it("matches sync slim output", async () => {
+    const pack = {
+      manifest: { sport: "football" },
+      teams: [
+        { id: "bra-a", name: "A", countryId: "BRA" },
+        { id: "arg-a", name: "B", countryId: "ARG" },
+      ],
+      athletes: [
+        { id: "p1", teamId: "bra-a" },
+        { id: "p2", teamId: "arg-a" },
+      ],
+      competitions: [{ id: "bra-league", teamIds: ["bra-a"] }],
+    };
+    const sync = slimPackForRust(pack, ["BRA"]) as {
+      teams: { id: string }[];
+      athletes: { teamId: string }[];
+    };
+    const asyncResult = (await slimPackForRustAsync(pack, ["BRA"])) as {
+      teams: { id: string }[];
+      athletes: { teamId: string }[];
+    };
+    expect(asyncResult.teams.map((t) => t.id)).toEqual(sync.teams.map((t) => t.id));
+    expect(asyncResult.athletes.map((a) => a.teamId)).toEqual(sync.athletes.map((a) => a.teamId));
   });
 });
