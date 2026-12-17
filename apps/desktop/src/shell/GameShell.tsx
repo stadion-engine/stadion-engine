@@ -187,10 +187,10 @@ export function GameShell({
 
   const nextFixtures = useMemo(() => {
     if (season.phase !== "playing") return [];
+    // Prefer today's unplayed card only — do not expand to the whole nextRound
+    // (that pinned "round 2" when currentDate was stuck on day 0).
     const today = season.fixtures.filter(
-      (fixture) =>
-        fixture.homeScore === null &&
-        (fixture.scheduledOn === season.currentDate || fixture.round === season.nextRound),
+      (fixture) => fixture.homeScore === null && fixture.scheduledOn === season.currentDate,
     );
     if (today.length > 0) return today;
     return season.fixtures

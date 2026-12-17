@@ -353,6 +353,17 @@ fn competition_kind(format: &str) -> &'static str {
     }
 }
 
+/// Map dense campaign day index → a display calendar date.
+/// Must stay in sync for `current_date` and fixture `scheduled_on`.
+fn calendar_date(season_year: u16, day_index: u32) -> String {
+    format!(
+        "{:04}-{:02}-{:02}",
+        season_year,
+        1 + (day_index / 30) % 12,
+        1 + day_index % 28
+    )
+}
+
 fn club_is_playable(world: &WorldState, club_id: ClubId) -> bool {
     world
         .clubs
@@ -495,13 +506,7 @@ pub fn build_season_view(world: &WorldState) -> SeasonViewDto {
                 .get(f.competition_id.index())
                 .cloned()
                 .unwrap_or_else(|| f.competition_id.to_string());
-            let day = f.day_index;
-            let scheduled = format!(
-                "{:04}-{:02}-{:02}",
-                world.season_year,
-                1 + (day / 30) % 12,
-                1 + day % 28
-            );
+            let scheduled = calendar_date(world.season_year, f.day_index);
             FixtureViewDto {
                 id: format!("fx-{}", f.id.raw()),
                 competition_id: comp_id,
@@ -611,9 +616,9 @@ pub fn build_season_view(world: &WorldState) -> SeasonViewDto {
         next_round,
         total_rounds,
         last_played_round: last_played,
-        current_date: format!("{:04}-01-01", world.season_year),
-        season_start_date: format!("{:04}-01-01", world.season_year),
-        winter_date: format!("{:04}-07-01", world.season_year),
+        current_date: calendar_date(world.season_year, world.day_index),
+        season_start_date: calendar_date(world.season_year, 0),
+        winter_date: calendar_date(world.season_year, 180),
         // MVP: keep the window open while fixtures remain so market UI works.
         transfer_window_open: phase == "playing",
         managed_club_id: managed,
@@ -643,6 +648,31 @@ mod tests {
         assert!(!view.fixtures.is_empty());
         assert_eq!(view.phase, "playing");
         assert_eq!(view.engine_backend, "rust");
+    }
+
+    #[test]
+    fn current_date_tracks_day_index_after_advance() {
+        let mut world = start_campaign(StartCampaignRequest {
+            seed: 1,
+            season_year: 2026,
+            merged_pack: None,
+            managed_club_slug: Some("bra-porto-alegre-fc".into()),
+            playable_nation_slugs: vec![],
+        })
+        .unwrap();
+        let before = build_season_view(&world);
+        assert_eq!(before.current_date, "2026-01-01");
+        crate::day::advance_days(&mut world, 1);
+        let after = build_season_view(&world);
+        assert_eq!(after.current_date, calendar_date(2026, 1));
+        assert_ne!(after.current_date, before.current_date);
+        // Next unplayed fixtures should sit on/after the new current date.
+        let next = after
+            .fixtures
+            .iter()
+            .find(|f| f.home_score.is_none())
+            .expect("fixtures remain");
+        assert!(next.scheduled_on >= after.current_date);
     }
 
     #[test]
