@@ -7,7 +7,7 @@ use stadion_core::{AthleteId, ClubId, CompetitionId, FixtureId, NationId};
 /// File magic for postcard+zstd saves (`STAD` little-endian intent).
 pub const SAVE_MAGIC: [u8; 4] = *b"STAD";
 /// Bump when `WorldState` layout changes incompatibly.
-pub const SAVE_SCHEMA_VERSION: u16 = 3;
+pub const SAVE_SCHEMA_VERSION: u16 = 4;
 
 /// Compact athlete record (attrs as u8 → ~32B + ids).
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -60,6 +60,12 @@ pub struct Competition {
     pub legs: u8,
     pub club_ids: Vec<ClubId>,
     pub name: String,
+    #[serde(default = "default_comp_format")]
+    pub format: String,
+}
+
+fn default_comp_format() -> String {
+    "league_round_robin".into()
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

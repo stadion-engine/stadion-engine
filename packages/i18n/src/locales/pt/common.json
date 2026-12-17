@@ -174,6 +174,11 @@
       "modeLabel": "Modo da campanha",
       "modeManager": "Treinador",
       "playableNations": "Países jogáveis",
+      "playableNationsHint": "Escolha em quais ligas nacionais você pode treinar e agir. O país do seu clube permanece ligado.",
+      "playableNationsCount": "{{selected}} de {{total}} selecionados",
+      "playableNationsAll": "Todos",
+      "playableNationsHomeOnly": "Só o seu",
+      "playableNationsFootnote": "Inclua mais países para ver ligas e mercado deles.",
       "playableNationLocked": "Fixado ao país do seu clube"
     },
     "worldBuilder": {

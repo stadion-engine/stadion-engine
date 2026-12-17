@@ -48,10 +48,26 @@ async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T
   return tauriInvoke<T>(cmd, args);
 }
 
+/** Drop graphics/flags/etc. — Rust only needs teams, athletes, competitions. */
+function slimPackForRust(pack: unknown): unknown {
+  if (!pack || typeof pack !== "object") return pack;
+  const p = pack as Record<string, unknown>;
+  return {
+    manifest: p.manifest,
+    teams: p.teams ?? [],
+    athletes: p.athletes ?? [],
+    competitions: p.competitions ?? [],
+  };
+}
+
 export async function rustStartCampaign(
   request: RustStartCampaignRequest,
 ): Promise<RustManagedOverview> {
-  return invoke("sim_start_campaign", { request });
+  const slimmed =
+    request.merged_pack !== undefined
+      ? { ...request, merged_pack: slimPackForRust(request.merged_pack) }
+      : request;
+  return invoke("sim_start_campaign", { request: slimmed });
 }
 
 export async function rustAdvanceDays(days: number): Promise<RustAdvanceSummary> {

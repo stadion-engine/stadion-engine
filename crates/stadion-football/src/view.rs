@@ -228,15 +228,13 @@ fn athlete_to_lineup_dto(
     })
 }
 
-fn build_club(world: &WorldState, club_id: ClubId) -> ClubViewDto {
+fn build_club(
+    world: &WorldState,
+    club_id: ClubId,
+    squad_athletes: &[&crate::world::Athlete],
+) -> ClubViewDto {
     let club = &world.clubs[club_id.index()];
     let slug = club_slug(world, club_id);
-    let mut squad_athletes: Vec<_> = world
-        .athletes
-        .iter()
-        .filter(|a| a.club_id == club_id)
-        .collect();
-    squad_athletes.sort_by_key(|a| std::cmp::Reverse(a.ability));
 
     let positions = [
         "gk", "df", "df", "df", "df", "mf", "mf", "mf", "fw", "fw", "fw",
@@ -347,13 +345,55 @@ fn build_club(world: &WorldState, club_id: ClubId) -> ClubViewDto {
     }
 }
 
+fn club_is_playable(world: &WorldState, club_id: ClubId) -> bool {
+    world
+        .clubs
+        .get(club_id.index())
+        .is_some_and(|c| world.is_nation_playable(c.nation_id))
+}
+
+fn competition_in_view(world: &WorldState, comp: &crate::world::Competition) -> bool {
+    if world.playable_nation_ids.is_empty() {
+        return true;
+    }
+    if let Some(nation) = comp.nation_id {
+        return world.is_nation_playable(nation);
+    }
+    // Continental / mixed: keep if any participant is playable.
+    comp.club_ids.iter().any(|id| club_is_playable(world, *id))
+}
+
 /// Build a UI SeasonView from the in-memory world.
+///
+/// Scoped to playable nations when set, so the IPC payload stays small enough
+/// for the desktop shell (full-world squad dumps freeze the WebView).
 pub fn build_season_view(world: &WorldState) -> SeasonViewDto {
+    let mut athletes_by_club: Vec<Vec<&crate::world::Athlete>> =
+        (0..world.clubs.len()).map(|_| Vec::new()).collect();
+    for athlete in &world.athletes {
+        if let Some(bucket) = athletes_by_club.get_mut(athlete.club_id.index()) {
+            bucket.push(athlete);
+        }
+    }
+    for squad in &mut athletes_by_club {
+        squad.sort_by_key(|a| std::cmp::Reverse(a.ability));
+    }
+
+    let scoped_comp_ids: std::collections::BTreeSet<_> = world
+        .competitions
+        .iter()
+        .filter(|c| competition_in_view(world, c))
+        .map(|c| c.id)
+        .collect();
+
     let mut standings_by = BTreeMap::new();
     let mut primary_standings = Vec::new();
     let mut primary_tier = u8::MAX;
 
     for (comp_id, rows) in &world.standings {
+        if !scoped_comp_ids.contains(comp_id) {
+            continue;
+        }
         let slug = world
             .competition_slugs
             .get(comp_id.index())
@@ -394,6 +434,7 @@ pub fn build_season_view(world: &WorldState) -> SeasonViewDto {
     let competitions: Vec<_> = world
         .competitions
         .iter()
+        .filter(|c| scoped_comp_ids.contains(&c.id))
         .map(|c| {
             let id = world
                 .competition_slugs
@@ -429,6 +470,11 @@ pub fn build_season_view(world: &WorldState) -> SeasonViewDto {
     let fixtures: Vec<_> = world
         .fixtures
         .iter()
+        .filter(|f| {
+            scoped_comp_ids.contains(&f.competition_id)
+                || club_is_playable(world, f.home)
+                || club_is_playable(world, f.away)
+        })
         .map(|f| {
             let comp_name = world
                 .competitions
@@ -464,26 +510,27 @@ pub fn build_season_view(world: &WorldState) -> SeasonViewDto {
         })
         .collect();
 
-    let last_played = world
-        .fixtures
+    let view_fixtures = &fixtures;
+    let last_played = view_fixtures
         .iter()
-        .filter(|f| f.played)
+        .filter(|f| f.home_score.is_some())
         .map(|f| f.round)
         .max()
         .unwrap_or(0);
-    let total_rounds = world.fixtures.iter().map(|f| f.round).max().unwrap_or(0);
-    let next_round = if world.fixtures.iter().all(|f| f.played) && !world.fixtures.is_empty() {
-        total_rounds
-    } else {
-        world
-            .fixtures
-            .iter()
-            .filter(|f| !f.played)
-            .map(|f| f.round)
-            .min()
-            .unwrap_or(1)
-    };
-    let phase = if world.fixtures.is_empty() || world.fixtures.iter().all(|f| f.played) {
+    let total_rounds = view_fixtures.iter().map(|f| f.round).max().unwrap_or(0);
+    let next_round =
+        if view_fixtures.iter().all(|f| f.home_score.is_some()) && !view_fixtures.is_empty() {
+            total_rounds
+        } else {
+            view_fixtures
+                .iter()
+                .filter(|f| f.home_score.is_none())
+                .map(|f| f.round)
+                .min()
+                .unwrap_or(1)
+        };
+    let phase = if view_fixtures.is_empty() || view_fixtures.iter().all(|f| f.home_score.is_some())
+    {
         "ended"
     } else {
         "playing"
@@ -493,7 +540,15 @@ pub fn build_season_view(world: &WorldState) -> SeasonViewDto {
     let countries: Vec<_> = world
         .nation_slugs
         .iter()
-        .map(|slug| CountryViewDto {
+        .enumerate()
+        .filter(|(idx, _)| {
+            world.playable_nation_ids.is_empty()
+                || world
+                    .playable_nation_ids
+                    .iter()
+                    .any(|id| id.index() == *idx)
+        })
+        .map(|(_, slug)| CountryViewDto {
             id: slug.clone(),
             name: slug.clone(),
             code: slug.clone(),
@@ -505,18 +560,27 @@ pub fn build_season_view(world: &WorldState) -> SeasonViewDto {
         .filter_map(|id| world.nation_slugs.get(id.index()).cloned())
         .collect();
 
+    let clubs: Vec<_> = world
+        .clubs
+        .iter()
+        .filter(|c| world.playable_nation_ids.is_empty() || world.is_nation_playable(c.nation_id))
+        .map(|c| {
+            let squad = athletes_by_club
+                .get(c.id.index())
+                .map(|s| s.as_slice())
+                .unwrap_or(&[]);
+            build_club(world, c.id, squad)
+        })
+        .collect();
+
     SeasonViewDto {
         seed: world.seed,
-        teams: world.clubs.len(),
+        teams: clubs.len(),
         season_year: world.season_year,
         competitions,
         standings: primary_standings,
         standings_by_competition_id: standings_by,
-        clubs: world
-            .clubs
-            .iter()
-            .map(|c| build_club(world, c.id))
-            .collect(),
+        clubs,
         fixtures,
         market_events: world
             .market_events

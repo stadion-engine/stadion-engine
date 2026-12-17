@@ -1,7 +1,7 @@
 //! Campaign bootstrap from pack JSON and managed-club playable scope.
 
 use crate::day::advance_days as advance_days_inner;
-use crate::pack::{world_from_pack_value, PackError};
+use crate::pack::{schedule_world_competitions, world_from_pack_value, PackError};
 use crate::world::WorldState;
 use serde::{Deserialize, Serialize};
 use stadion_core::{IdInterner, NationId};
@@ -109,6 +109,9 @@ pub fn start_campaign(req: StartCampaignRequest) -> Result<WorldState, CampaignE
             .ok_or(CampaignError::UnknownClub(slug))?;
         world.set_managed_club(stadion_core::ClubId::from_raw(idx as u32));
     }
+
+    // Schedule after playable nations are known so we don't build the full-world calendar.
+    schedule_world_competitions(&mut world);
 
     Ok(world)
 }

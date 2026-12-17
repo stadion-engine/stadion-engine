@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
+import { PlayableNationsPicker } from "../lobby/PlayableNationsPicker";
+import type { PlayableNationOption } from "../lobby/playableNations";
 import { DisplayModeSelect } from "../window/DisplayModeSelect";
 import type { CountryView } from "../worker/messages";
 
@@ -30,8 +32,25 @@ export function SettingsMenu({
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const menuId = useId();
+  const nationOptions = useMemo<PlayableNationOption[]>(
+    () =>
+      countries.map((country) => ({
+        slug: country.id,
+        name: country.shortName ?? country.name,
+        code: country.code,
+        ...(country.flag
+          ? {
+              flag:
+                country.flag.kind === "image"
+                  ? { kind: "image" as const, src: country.flag.src }
+                  : { kind: "svg" as const, markup: country.flag.markup },
+            }
+          : {}),
+      })),
+    [countries],
+  );
   const showPlayable =
-    Boolean(onPlayableNationsChange) && countries.length > 1 && playableNationIds.length > 0;
+    Boolean(onPlayableNationsChange) && nationOptions.length > 1 && playableNationIds.length > 0;
 
   useEffect(() => {
     if (!open) return;
@@ -78,46 +97,14 @@ export function SettingsMenu({
           <LanguageSelect id="settings-language" />
           <DisplayModeSelect id="settings-display-mode" />
           {showPlayable && onPlayableNationsChange ? (
-            <div
-              className="settings-playable-nations"
-              role="group"
-              aria-label={t("desktop.settings.playableNations")}
-            >
-              <span className="settings-playable-label">
-                {t("desktop.settings.playableNations")}
-              </span>
-              <div className="settings-playable-chips">
-                {countries.map((country) => {
-                  const slug = country.id;
-                  const locked = lockedPlayableNationId === slug;
-                  const selected = playableNationIds.includes(slug);
-                  return (
-                    <button
-                      key={slug}
-                      type="button"
-                      role="menuitemcheckbox"
-                      aria-checked={selected}
-                      disabled={busy || locked}
-                      title={
-                        locked
-                          ? t("desktop.wizard.playableNationLocked")
-                          : (country.code ?? country.name)
-                      }
-                      className={`btn btn-compact lobby-playable-chip${selected ? "" : " btn-secondary"}`}
-                      onClick={() => {
-                        if (locked) return;
-                        const next = selected
-                          ? playableNationIds.filter((s) => s !== slug)
-                          : [...playableNationIds, slug];
-                        onPlayableNationsChange([...next]);
-                      }}
-                    >
-                      {country.shortName ?? country.name}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <PlayableNationsPicker
+              compact
+              options={nationOptions}
+              selectedSlugs={playableNationIds}
+              lockedSlug={lockedPlayableNationId}
+              busy={busy}
+              onChange={onPlayableNationsChange}
+            />
           ) : null}
           <div className="settings-menu-actions">
             <button

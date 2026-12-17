@@ -1,26 +1,45 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import type { DataPack } from "@stadion-engine/data";
+import type { DataPack, DataPackCrestAsset } from "@stadion-engine/data";
+import type { ClubCrestView } from "../worker/messages";
 
 export interface PlayableNationOption {
   /** Nation slug used by the Rust sim / pack country codes. */
   slug: string;
   name: string;
   code?: string;
+  flag?: ClubCrestView;
 }
 
 function normalizeSlug(raw: string): string {
   return raw.trim();
 }
 
-function countryMeta(pack: DataPack, slug: string): { name: string; code?: string } {
+function toFlagView(flag: DataPackCrestAsset | undefined): ClubCrestView | undefined {
+  if (!flag) return undefined;
+  if (flag.kind === "image") {
+    const src = flag.src ?? flag.path;
+    if (src) return { kind: "image", src };
+  }
+  if (flag.kind === "svg" && flag.markup) {
+    return { kind: "svg", markup: flag.markup };
+  }
+  return undefined;
+}
+
+function countryMeta(
+  pack: DataPack,
+  slug: string,
+): { name: string; code?: string; flag?: ClubCrestView } {
   const lower = slug.toLowerCase();
   const hit = (pack.countries ?? []).find(
     (c) => c.id.toLowerCase() === lower || (c.code !== undefined && c.code.toLowerCase() === lower),
   );
   if (hit) {
+    const flag = toFlagView(hit.flag);
     return {
       name: hit.shortName ?? hit.name,
-      ...(hit.code !== undefined ? { code: hit.code } : {}),
+      ...(hit.code !== undefined ? { code: hit.code } : { code: slug }),
+      ...(flag ? { flag } : {}),
     };
   }
   return { name: slug, code: slug };
@@ -46,6 +65,7 @@ export function playableNationsFromPack(pack: DataPack | null | undefined): Play
       slug,
       name: meta.name,
       ...(meta.code !== undefined ? { code: meta.code } : {}),
+      ...(meta.flag ? { flag: meta.flag } : {}),
     });
   }
 
@@ -56,6 +76,7 @@ export function playableNationsFromPack(pack: DataPack | null | undefined): Play
       slug,
       name: meta.name,
       ...(meta.code !== undefined ? { code: meta.code } : {}),
+      ...(meta.flag ? { flag: meta.flag } : {}),
     });
   }
 

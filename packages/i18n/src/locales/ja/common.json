@@ -167,6 +167,11 @@
       "modeLabel": "キャンペーンモード",
       "modeManager": "監督",
       "playableNations": "プレイ可能国",
+      "playableNationsHint": "監督・操作できる国内リーグを選びます。管理クラブの国は常に有効です。",
+      "playableNationsCount": "{{selected}} / {{total}} 選択中",
+      "playableNationsAll": "すべて",
+      "playableNationsHomeOnly": "自国のみ",
+      "playableNationsFootnote": "他国を追加すると、そのリーグと移籍市場も使えます。",
       "playableNationLocked": "管理クラブの国に固定"
     },
     "worldBuilder": {

@@ -39,7 +39,9 @@ pub use match_engine::{
     MatchResult, MatchSimulateInput, MatchWinner, SimulateOptions, TeamStrength,
 };
 pub use next_season::{start_next_season, NextSeasonError, NextSeasonSummary};
-pub use pack::{world_from_pack_json, world_from_pack_value, PackError, PackJson};
+pub use pack::{
+    schedule_world_competitions, world_from_pack_json, world_from_pack_value, PackError, PackJson,
+};
 pub use progression::{
     apply_match_fatigue, athlete_age_years, develop_athlete, recover_between_matchdays,
 };

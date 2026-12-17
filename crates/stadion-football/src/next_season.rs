@@ -2,9 +2,9 @@
 
 use crate::market::run_transfer_window;
 use crate::progression::develop_athlete;
-use crate::world::{Fixture, StandingRow, WorldState};
+use crate::world::{StandingRow, WorldState};
 use serde::{Deserialize, Serialize};
-use stadion_core::{generate_round_robin, Rng};
+use stadion_core::Rng;
 use thiserror::Error;
 
 #[derive(Debug, Error, PartialEq, Eq)]
@@ -42,27 +42,9 @@ pub fn start_next_season(world: &mut WorldState) -> Result<NextSeasonSummary, Ne
 
     let market_deals = run_transfer_window(world, &mut rng, 24).len();
 
-    // Rebuild round-robin fixtures for every competition that has clubs.
-    let mut fixtures = Vec::new();
+    // Reset standings shells, then schedule only in-scope (playable) competitions.
     let mut standings = Vec::new();
-    let mut serial_base = 0_u32;
     for comp in &world.competitions {
-        let legs = if comp.legs == 0 { 2 } else { comp.legs };
-        let scheduled = generate_round_robin(comp.id, &comp.club_ids, legs);
-        for f in scheduled {
-            fixtures.push(Fixture {
-                id: stadion_core::FixtureId::from_raw(serial_base.wrapping_add(f.id.raw())),
-                competition_id: f.competition_id,
-                round: f.round,
-                day_index: u32::from(f.round.saturating_sub(1)),
-                home: f.home,
-                away: f.away,
-                played: false,
-                home_goals: 0,
-                away_goals: 0,
-            });
-        }
-        serial_base = serial_base.wrapping_add(10_000);
         let rows: Vec<_> = comp
             .club_ids
             .iter()
@@ -79,8 +61,8 @@ pub fn start_next_season(world: &mut WorldState) -> Result<NextSeasonSummary, Ne
             .collect();
         standings.push((comp.id, rows));
     }
-    world.fixtures = fixtures;
     world.standings = standings;
+    crate::pack::schedule_world_competitions(world);
 
     Ok(NextSeasonSummary {
         season_year: world.season_year,
@@ -93,7 +75,7 @@ pub fn start_next_season(world: &mut WorldState) -> Result<NextSeasonSummary, Ne
 mod tests {
     use super::*;
     use crate::day::advance_days;
-    use crate::pack::world_from_pack_value;
+    use crate::pack::{schedule_world_competitions, world_from_pack_value};
     use serde_json::json;
 
     #[test]
@@ -118,6 +100,7 @@ mod tests {
             }]
         });
         let mut world = world_from_pack_value(pack, 7, 2026).unwrap();
+        schedule_world_competitions(&mut world);
         let days = world
             .fixtures
             .iter()

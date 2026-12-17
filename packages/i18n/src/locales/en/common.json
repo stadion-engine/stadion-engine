@@ -174,6 +174,11 @@
       "modeLabel": "Campaign mode",
       "modeManager": "Manager",
       "playableNations": "Playable nations",
+      "playableNationsHint": "Choose which national leagues you can manage and act in. Your club’s country stays on.",
+      "playableNationsCount": "{{selected}} of {{total}} selected",
+      "playableNationsAll": "All",
+      "playableNationsHomeOnly": "Home only",
+      "playableNationsFootnote": "Add more countries to browse their leagues and transfer markets.",
       "playableNationLocked": "Locked to your managed club’s nation"
     },
     "worldBuilder": {

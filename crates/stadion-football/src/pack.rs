@@ -195,7 +195,6 @@ pub fn world_from_pack_json(
     }
     world.athlete_slugs = athletes.slugs().to_vec();
 
-    let mut all_fixtures = Vec::new();
     for comp in &pack.competitions {
         let format = comp.format.as_deref().unwrap_or("league_round_robin");
         let id = comps.intern_competition(&comp.id)?;
@@ -223,44 +222,72 @@ pub fn world_from_pack_json(
             club_ids: club_ids.clone(),
             legs: if comp.legs == 0 { 2 } else { comp.legs },
             name: comp.name.clone().unwrap_or_else(|| comp.id.clone()),
+            format: format.to_string(),
         });
-
-        // MVP: only schedule pure league round-robins.
-        if format == "league_round_robin" || format.contains("round_robin") {
-            let legs = if comp.legs == 0 { 2 } else { comp.legs };
-            let scheduled = generate_round_robin(id, &club_ids, legs);
-            for f in scheduled {
-                all_fixtures.push(Fixture {
-                    id: f.id,
-                    competition_id: f.competition_id,
-                    round: f.round,
-                    day_index: u32::from(f.round.saturating_sub(1)),
-                    home: f.home,
-                    away: f.away,
-                    played: false,
-                    home_goals: 0,
-                    away_goals: 0,
-                });
-            }
-            let rows: Vec<_> = club_ids
-                .iter()
-                .map(|&club| StandingRow {
-                    club_id: club,
-                    played: 0,
-                    won: 0,
-                    drawn: 0,
-                    lost: 0,
-                    goals_for: 0,
-                    goals_against: 0,
-                    points: 0,
-                })
-                .collect();
-            world.standings.push((id, rows));
-        }
+        // Standings shell so tables exist even before fixtures are generated.
+        let rows: Vec<_> = club_ids
+            .iter()
+            .map(|&club| StandingRow {
+                club_id: club,
+                played: 0,
+                won: 0,
+                drawn: 0,
+                lost: 0,
+                goals_for: 0,
+                goals_against: 0,
+                points: 0,
+            })
+            .collect();
+        world.standings.push((id, rows));
     }
     world.competition_slugs = comps.slugs().to_vec();
-    world.fixtures = all_fixtures;
     Ok(world)
+}
+
+fn competition_should_schedule(world: &WorldState, comp: &Competition) -> bool {
+    if world.playable_nation_ids.is_empty() {
+        return true;
+    }
+    if let Some(nation) = comp.nation_id {
+        return world.is_nation_playable(nation);
+    }
+    comp.club_ids.iter().any(|id| {
+        world
+            .clubs
+            .get(id.index())
+            .is_some_and(|c| world.is_nation_playable(c.nation_id))
+    })
+}
+
+/// Generate round-robin fixtures for in-scope competitions (playable nations).
+pub fn schedule_world_competitions(world: &mut WorldState) {
+    let mut fixtures = Vec::new();
+    let mut serial = 0_u32;
+    for comp in &world.competitions {
+        if !(comp.format == "league_round_robin" || comp.format.contains("round_robin")) {
+            continue;
+        }
+        if !competition_should_schedule(world, comp) {
+            continue;
+        }
+        let legs = if comp.legs == 0 { 2 } else { comp.legs };
+        let scheduled = generate_round_robin(comp.id, &comp.club_ids, legs);
+        for f in scheduled {
+            fixtures.push(Fixture {
+                id: stadion_core::FixtureId::from_raw(serial.wrapping_add(f.id.raw())),
+                competition_id: f.competition_id,
+                round: f.round,
+                day_index: u32::from(f.round.saturating_sub(1)),
+                home: f.home,
+                away: f.away,
+                played: false,
+                home_goals: 0,
+                away_goals: 0,
+            });
+        }
+        serial = serial.wrapping_add(50_000);
+    }
+    world.fixtures = fixtures;
 }
 
 pub fn world_from_pack_value(
@@ -299,9 +326,10 @@ mod tests {
                 "teamIds": ["a", "b", "c", "d"]
             }]
         });
-        let world = world_from_pack_value(pack, 1, 2026).unwrap();
+        let mut world = world_from_pack_value(pack, 1, 2026).unwrap();
         assert_eq!(world.clubs.len(), 4);
         assert_eq!(world.competitions.len(), 1);
+        schedule_world_competitions(&mut world);
         assert_eq!(world.fixtures.len(), 12);
         assert_eq!(world.nation_slugs, vec!["FIC".to_string()]);
     }

@@ -339,7 +339,7 @@ pub fn advance_days_with_parallelism(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::pack::world_from_pack_value;
+    use crate::pack::{schedule_world_competitions, world_from_pack_value};
     use serde_json::json;
 
     fn two_nation_pack() -> serde_json::Value {
@@ -395,6 +395,7 @@ mod tests {
             }]
         });
         let mut world = world_from_pack_value(pack, 42, 2026).unwrap();
+        schedule_world_competitions(&mut world);
         let summary = advance_days(&mut world, 1);
         assert_eq!(summary.matches_played, 2);
         assert!(world.fixtures.iter().filter(|f| f.played).count() >= 2);
@@ -403,6 +404,7 @@ mod tests {
     #[test]
     fn parallel_matches_sequential_results() {
         let mut a = world_from_pack_value(two_nation_pack(), 99, 2026).unwrap();
+        schedule_world_competitions(&mut a);
         let mut b = a.clone();
         let seq = advance_days_with_parallelism(&mut a, 1, false);
         let par = advance_days_with_parallelism(&mut b, 1, true);
