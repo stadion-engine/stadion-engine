@@ -5,7 +5,8 @@
  */
 
 import type { FootballSavePayload } from "@stadion-engine/football";
-import type { SeasonView } from "../worker/messages";
+import { resolveClubGraphics } from "@stadion-engine/graphics";
+import type { ClubGraphicsView, ClubView, SeasonView } from "../worker/messages";
 
 export type RustSimBackend = "rust" | "ts";
 
@@ -236,8 +237,43 @@ export async function rustAdvanceDays(days: number): Promise<RustAdvanceSummary>
   return invoke("sim_advance_days", { days });
 }
 
+function clubGraphicsView(teamId: string, name: string): ClubGraphicsView {
+  const resolved = resolveClubGraphics({ id: teamId, name });
+  return {
+    primary: resolved.colors.primary,
+    secondary: resolved.colors.secondary,
+    accent: resolved.colors.accent,
+    crest:
+      resolved.crest.kind === "image"
+        ? { kind: "image", src: resolved.crest.src }
+        : { kind: "svg", markup: resolved.crest.markup },
+    homeKitMarkup: resolved.kits.home.markup,
+    awayKitMarkup: resolved.kits.away.markup,
+  };
+}
+
+type RustClubWire = Omit<ClubView, "graphics"> & { graphics?: ClubGraphicsView };
+type RustSeasonWire = Omit<SeasonView, "clubs"> & { clubs: RustClubWire[] };
+
+/**
+ * Rust SeasonView omits procedural branding; the shell crashes without `graphics`.
+ */
+export function hydrateRustSeasonView(season: RustSeasonWire | SeasonView): SeasonView {
+  const clubs: ClubView[] = season.clubs.map((club) => {
+    if (club.graphics?.crest) {
+      return { ...club, graphics: club.graphics };
+    }
+    return {
+      ...club,
+      graphics: clubGraphicsView(club.id, club.name),
+    };
+  });
+  return { ...season, clubs };
+}
+
 export async function rustGetSeasonView(): Promise<SeasonView> {
-  return invoke<SeasonView>("sim_get_season_view");
+  const season = await invoke<RustSeasonWire>("sim_get_season_view");
+  return hydrateRustSeasonView(season);
 }
 
 export async function rustSaveCampaign(path: string): Promise<void> {

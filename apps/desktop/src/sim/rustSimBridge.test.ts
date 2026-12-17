@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it } from "vitest";
-import { slimPackForRust } from "./rustSimBridge";
+import { hydrateRustSeasonView, slimPackForRust } from "./rustSimBridge";
+import type { SeasonView } from "../worker/messages";
 
 describe("slimPackForRust", () => {
   it("keeps only domestic playable-nation teams and drops continental cups", () => {
@@ -91,5 +92,61 @@ describe("slimPackForRust", () => {
 
     expect(slim.teams.map((t) => t.id).sort()).toEqual(["arg-a", "bra-a"]);
     expect(slim.competitions.map((c) => c.id).sort()).toEqual(["arg-league", "bra-league"]);
+  });
+});
+
+describe("hydrateRustSeasonView", () => {
+  it("fills missing club graphics so the shell can render", () => {
+    const season = {
+      seed: 1,
+      teams: 1,
+      seasonYear: 2026,
+      competitions: [],
+      standings: [],
+      standingsByCompetitionId: {},
+      clubs: [
+        {
+          id: "bra-a",
+          name: "A",
+          reputation: 5000,
+          strategyId: "balanced",
+          tacticsAxes: {
+            mentality: 0.5,
+            pressing: 0.5,
+            defensiveLine: 0.5,
+            width: 0.5,
+            verticalSpread: 0.5,
+          },
+          lineup: [],
+          preferredLineup: [],
+          hasCustomLineup: false,
+          preferredBench: [],
+          hasCustomBench: false,
+          squad: [],
+          balance: 1,
+          transferBudget: 1,
+          wageBudget: 1,
+          wageBill: 0,
+          squadValue: 0,
+        },
+      ],
+      fixtures: [],
+      marketEvents: [],
+      financeLedger: [],
+      phase: "playing",
+      nextRound: 1,
+      totalRounds: 1,
+      lastPlayedRound: 0,
+      currentDate: "2026-01-01",
+      seasonStartDate: "2026-01-01",
+      winterDate: "2026-07-01",
+      transferWindowOpen: true,
+      managedClubId: "bra-a",
+    } as unknown as SeasonView;
+
+    const hydrated = hydrateRustSeasonView(season);
+    expect(hydrated.clubs[0]?.graphics.crest).toBeDefined();
+    expect(hydrated.clubs[0]?.graphics.primary).toMatch(/^#/);
+    expect(hydrated.clubs[0]?.graphics.homeKitMarkup.length).toBeGreaterThan(10);
   });
 });

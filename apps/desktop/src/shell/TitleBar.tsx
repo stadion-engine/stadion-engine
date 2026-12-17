@@ -86,7 +86,7 @@ export function TitleBar({
 
       {managed ? (
         <p className="title-bar-managed">
-          {managedClub?.graphics.crest ? (
+          {managedClub?.graphics?.crest ? (
             <ClubCrest crest={managedClub.graphics.crest} name={managedClub.name} size="sm" />
           ) : null}{" "}
           {t("desktop.managedClub")}:{" "}
