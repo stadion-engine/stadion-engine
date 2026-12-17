@@ -6,9 +6,14 @@
 
 #![forbid(unsafe_code)]
 
+mod match_engine;
 mod save;
 mod world;
 
+pub use match_engine::{
+    compute_expected_goals, simulate_level1, ExpectedGoals, Level1Params, MatchResult, MatchWinner,
+    TeamStrength,
+};
 pub use save::{decode_save, encode_save, SaveError};
 pub use world::{Athlete, Club, Competition, WorldState, SAVE_MAGIC, SAVE_SCHEMA_VERSION};
 
