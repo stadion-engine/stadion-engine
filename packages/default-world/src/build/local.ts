@@ -8,14 +8,15 @@ import {
 } from "../constants.js";
 import { buildClubs } from "../data/club-helper.js";
 import {
-  BRA_RS_MESO_CLUBS,
+  BRA_RS_GEO_CLUBS,
   braRsCityClubSeeds,
   braRsFunctionalByCode,
-  citiesRankedForRf,
+  citiesRankedForRfLeague,
   isBraRsRegion,
 } from "../geo/bra-rs-functional.js";
+import { curatedCitiesForScope } from "../geo/cities.js";
 import { RESOLVED_COUNTRY_BY_CODE, tierForCountry } from "../geo/countries.js";
-import { geographicClubNames, placesForRegion } from "../geo/places.js";
+import { geographicClubNames } from "../geo/places.js";
 import { TIER_DENSITY } from "../geo/tiers.js";
 import {
   assignStrategies,
@@ -55,45 +56,48 @@ export function buildLocalPack(scope: string, seed = 1): DataPack {
 
   const tier = tierForCountry(countryCode);
   const density = TIER_DENSITY[tier];
-  const places = placesForRegion(region, country.culture, density.localsPerRegion, countryCode);
-  const place = places.find((p) => p.code === localCode) ?? {
-    code: localCode,
-    name: `${region.shortName} ${localCode}`,
-    shortName: localCode,
-  };
-
   const packId = localPackId(countryCode, regionCode, localCode);
   const pyramidId = `local:${scope}`;
   const lower = scope.toLowerCase();
   const rsRf = isBraRsRegion(countryCode, regionCode)
     ? braRsFunctionalByCode(localCode)
     : undefined;
-  const localSlots = rsRf ? BRA_RS_MESO_CLUBS : density.localDiv1 + (density.localDiv2 ?? 0);
-  const rankedCities = rsRf ? citiesRankedForRf(rsRf, localSlots) : null;
+
+  if (countryCode === "BRA" && !rsRf) {
+    throw new Error(
+      `No standalone local pack for ${scope}; Brazilian geographic feeders exist only under BRA-RS (NORTH/SOUTH)`,
+    );
+  }
+
+  const localSlots = rsRf ? BRA_RS_GEO_CLUBS : density.localDiv1 + (density.localDiv2 ?? 0);
+  // Standalone packs mirror the embedded geographic feeder (exclude Gaúcho clubs).
+  const rankedCities = rsRf ? citiesRankedForRfLeague(rsRf, localSlots) : null;
+  const regionCities = curatedCitiesForScope(countryCode, regionCode);
+  const seatName =
+    rankedCities?.[0]?.name ??
+    regionCities.find((n) => n.toLowerCase().includes(localCode.toLowerCase())) ??
+    regionCities[0] ??
+    region.name;
+
   const clubs = rankedCities
     ? braRsCityClubSeeds(rankedCities)
     : buildClubs(
         `${countryCode.toLowerCase()}_${regionCode.toLowerCase()}_${localCode.toLowerCase()}`,
         geographicClubNames(
-          [
-            place.name,
-            `${place.shortName} Norte`,
-            `${place.shortName} Sul`,
-            `${place.shortName} Centro`,
-          ],
+          regionCities.length > 0 ? regionCities : [seatName],
           localSlots,
           country.culture,
-          place.name,
+          seatName,
         ).map((club, idx) => [
           club.name,
           club.name,
           (idx < density.localDiv1 ? 1 : 2) as 1 | 2,
           Math.round(2200 - idx * 30 + (tier === "A" ? 400 : 0)),
-          place.name,
+          seatName,
         ]),
       );
 
-  const div1 = clubs.slice(0, rsRf ? BRA_RS_MESO_CLUBS : density.localDiv1);
+  const div1 = clubs.slice(0, rsRf ? BRA_RS_GEO_CLUBS : density.localDiv1);
   let teams = teamRowsFromClubs(div1, {
     countryId: countryCode,
     regionId: regionScope,
@@ -104,15 +108,15 @@ export function buildLocalPack(scope: string, seed = 1): DataPack {
 
   const div1Id = `${lower}_div1`;
   const cupId = `${lower}_cup`;
-  const leagueName = rsRf ? `Liga ${rsRf.name}` : `${place.name} Municipal Division`;
-  const leagueShort = rsRf ? `Liga ${rsRf.shortName}` : `${place.shortName} Div. 1`;
+  const leagueName = rsRf ? rsRf.name : `Liga ${seatName}`;
+  const leagueShort = rsRf ? rsRf.shortName : `Liga ${seatName}`;
 
   const competitions = [
     leagueCompetition({
       id: div1Id,
       name: leagueName,
       shortName: leagueShort,
-      code: rsRf ? `${localCode}L` : `${localCode.slice(0, 2)}1`,
+      code: rsRf ? rsRf.sigla : `${localCode.slice(0, 3)}1`.slice(0, 4),
       teamIds: div1.map((c) => c.slug),
       tier: 1,
       legs: 2,
@@ -129,8 +133,8 @@ export function buildLocalPack(scope: string, seed = 1): DataPack {
       : [
           cupCompetition({
             id: cupId,
-            name: `Copa ${place.name}`,
-            shortName: `Copa ${place.shortName}`,
+            name: `Copa ${seatName}`,
+            shortName: `Copa ${seatName}`,
             code: `C${localCode.slice(0, 2)}`,
             teamIds: div1.map((c) => c.slug),
             calendarType: country.calendarType,
@@ -156,8 +160,8 @@ export function buildLocalPack(scope: string, seed = 1): DataPack {
     manifest: {
       schemaVersion: 2,
       id: packId,
-      name: `${place.name} (${region.shortName})`,
-      shortName: place.shortName,
+      name: rsRf ? `${rsRf.name} (${region.shortName})` : `${seatName} (${region.shortName})`,
+      shortName: rsRf ? rsRf.shortName : seatName,
       code: scope,
       version: DEFAULT_WORLD_VERSION,
       type: "local",
@@ -175,8 +179,8 @@ export function buildLocalPack(scope: string, seed = 1): DataPack {
       license: DEFAULT_WORLD_LICENSE,
       author: DEFAULT_WORLD_AUTHOR,
       description: rsRf
-        ? `Mesorregião ${rsRf.name} (${rsRf.seat}): liga de ${BRA_RS_MESO_CLUBS} municípios; classifica para o Gauchão.`
-        : `Municipal/local geographic league for ${place.name}.`,
+        ? `${rsRf.name}: feeder geográfica (${BRA_RS_GEO_CLUBS} municípios); campeão sobe ao Gaúcho C.`
+        : `Local geographic league around ${seatName}.`,
       exports: {
         ranking,
         champions: { [div1Id]: ranking[0] ?? "" },

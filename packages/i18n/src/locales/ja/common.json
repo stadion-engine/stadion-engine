@@ -34,7 +34,7 @@
   },
   "desktop": {
     "brand": "Stadion Engine",
-    "lobbyTagline": "クラブを運営します。標準データはランダム生成、またはデータパックを読み込めます。",
+    "lobbyTagline": "地理デフォルトワールドでクラブを運営するか、データパックを読み込みます。",
     "lobbyMenuAria": "メインメニュー",
     "splash": {
       "loading": "読み込み中…",
@@ -76,7 +76,7 @@
     "clearPack": "パックを解除",
     "packReady": "パック: {{name}} · {{teams}} クラブ · {{license}}",
     "packReadyModules": "{{modules}} モジュール · {{teams}} クラブ · {{license}}",
-    "noPack": "パックなし — 新規キャンペーンでは架空のクラブが生成されます。",
+    "noPack": "パックなし — ワールド構築で地理デフォルトユニバースを選んでください。",
     "loadSkin": "スキンを読み込む…",
     "clearSkin": "スキンを解除",
     "skinApplied": "スキン: {{name}}",
@@ -89,7 +89,7 @@
     "customDatabase": "カスタムデータベース",
     "customDatabaseHint": "ユーザーフォルダでパックを編集するか、データパックを読み込みます。",
     "userDataPath": "ユーザーフォルダ",
-    "userDataReadme": "Stadion Engine — ユーザーフォルダ\n\nData Packs/: データパックフォルダを配置・編集 (各フォルダに manifest.json)。\nSkins/: カスタムスキン (近日対応)。\n\nsample-fictional テンプレートは初回起動時に作成されます。編集したフォルダは削除しないでください。",
+    "userDataReadme": "Stadion Engine — ユーザーフォルダ\n\nData Packs/: データパックフォルダを配置・編集 (各フォルダに manifest.json)。\nSkins/: カスタムスキン (近日対応)。\n\n編集したフォルダは削除しないでください。",
     "openUserDataFolder": "フォルダを開く",
     "refreshPacks": "一覧を更新",
     "noUserPacks": "Data Packs にパックがありません。",
@@ -132,6 +132,7 @@
       "countriesSubHeading": "国",
       "regionsSubHeading": "地域",
       "localsSubHeading": "ローカルリーグ",
+      "regionalsGroup": "地域リーグ",
       "selectCountryPrompt": "左から国を選択してディビジョンを表示します。",
       "selectTerritoryPrompt": "ピラミッドをたどります: 世界 → 大陸 → 国 → 地域 → ローカル。",
       "selectDivisionPrompt": "ディビジョンを選択してクラブを表示します。",
@@ -144,11 +145,10 @@
     },
     "worldBuilder": {
       "title": "ワールド構築",
-      "subtitle": "地理デフォルトワールド、他のData Pack、または完全架空ワールドを選択します。",
-      "subtitleFlow": "現実世界から始め、各レイヤーを整え、クラブを選びます。",
-      "defaultWorldBadge": "デフォルトワールド（地理）",
-      "defaultWorldHint": "実在の国と地理クラブ（都市・地域・自治体）の公式ユニバース。CC BY-SA 4.0 — クラブ商標なし。",
-      "fictionalShortcut": "完全架空ワールド",
+      "subtitle": "国家デフォルトワールド、またはカスタムData Packを選択します。",
+      "subtitleFlow": "国家レベルから始め、各レイヤーを整え、クラブを選びます。",
+      "defaultWorldBadge": "デフォルトワールド（国家）",
+      "defaultWorldHint": "公式ベースライン: 実在の国の国内リーグとカップのみ。地域リーグはData Packでのみ追加。CC BY-SA 4.0 — クラブ商標なし。",
       "nextLayer": "次へ",
       "prevLayer": "戻る",
       "advanced": "詳細設定",
@@ -157,10 +157,8 @@
         "universe": {
           "nav": "ユニバース",
           "title": "ユニバースを選ぶ",
-          "hint": "デフォルトは既知の世界です。Data Packは部品の置換や別世界用です。",
+          "hint": "デフォルトは国家レベルです。Data Packでユニバースや国／大陸を上書きし、地域を追加できます。",
           "defaultTitle": "現実世界（デフォルト）",
-          "fictionalTitle": "架空ワールドを生成",
-          "fictionalHint": "完全手続き型の世界です。ここで選び、「次へ」でクラブ選択に進みます。",
           "altAtlas": "代替アトラス"
         },
         "international": {
@@ -190,11 +188,15 @@
         "regional": {
           "nav": "地域",
           "title": "地域構造",
-          "hint": "含めた国の州・地域リーグ（例: RSのメソレジョン）。不要なものを外します。",
+          "hint": "デフォルトワールドに地域はありません。州・県・地域リーグはカスタムData Packで追加します。",
+          "search": "地域を検索…",
           "filterCountry": "国で絞り込み",
           "allCountries": "含めたすべての国",
           "needCountries": "前の手順で国を1つ以上含めてください。",
-          "empty": "選択した国に地域がありません。"
+          "empty": "地域パックがありません。ユーザーフォルダにData Packを置いてこの層を追加してください。",
+          "countryCount": "{{selected}}/{{total}}",
+          "includeCountry": "国を含める",
+          "excludeCountry": "国を外す"
         },
         "summary": {
           "international": "国際モジュール {{count}}",
@@ -223,7 +225,7 @@
       "collapseAll": "すべて折りたたむ",
       "expandNode": "{{name}} を展開",
       "collapseNode": "{{name}} を折りたたむ",
-      "noModules": "v0.9のData Packが見つかりません。フォルダを追加するか架空ワールドで続行してください。",
+      "noModules": "v0.9のData Packが見つかりません。Data Packsフォルダに追加してください。",
       "incompatibleHeading": "非対応パック（type未設定または無効なマニフェスト）",
       "incompatibleBadge": "非対応パック",
       "missingTypeHint": "必須フィールド \"type\" が未設定または無効です。",
@@ -234,7 +236,7 @@
       "autoGenerateMissing": "未読込スコープを自動生成（架空）",
       "autoGenerateHint": "未読込のリンク先スコープ用に完全架空のリーグ・クラブを生成します。",
       "newSeed": "新しいシード",
-      "noSelectionFictional": "モジュール未選択のため、完全架空ワールドで開始します。",
+      "noSelection": "続行するには、プレイ可能なモジュールを1つ以上選択してください。",
       "scopeConflict": "スコープ {{scope}} が競合しています: {{packs}}。",
       "cycleError": "モジュール間で循環依存を検出しました: {{packs}}。",
       "autoGenNotice": "{{count}} 件の未読込スコープはシード値から架空生成されます。",
@@ -245,7 +247,6 @@
       "resolving": "ワールドを構築中...",
       "selectedCount": "{{count}} モジュール選択中",
       "buildAndContinue": "クラブ選択へ進む",
-      "continueFictional": "続行（架空ワールド）",
       "licenseModalTitle": "Data Packライセンス通知",
       "licenseConfirm": "了承して続行"
     },

@@ -13,6 +13,7 @@ export {
   type DataPackCountry,
   type DataPackCrestAsset,
   type DataPackExports,
+  type DataPackFeederBridge,
   type DataPackGraphicsColors,
   type DataPackGraphicsEntry,
   type DataPackGroupDefinition,

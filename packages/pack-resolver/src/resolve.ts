@@ -67,10 +67,16 @@ function composeResolvedLicense(orderedPacks: readonly DataPack[]): string {
   return "Multiple licenses";
 }
 
+function collectFeederBridges(orderedPacks: readonly DataPack[]) {
+  const bridges = orderedPacks.flatMap((p) => p.manifest.feederBridges ?? []);
+  return bridges.length > 0 ? bridges : undefined;
+}
+
 function buildCompositeManifest(
   orderedPacks: readonly DataPack[],
   merged: ReturnType<typeof mergePlayableEntities>,
 ): DataPackManifest {
+  const feederBridges = collectFeederBridges(orderedPacks);
   if (orderedPacks.length === 1) {
     const single = orderedPacks[0]!;
     return {
@@ -79,6 +85,7 @@ function buildCompositeManifest(
       ...(Object.keys(merged.effectiveRulePrecedence).length > 0
         ? { rulePrecedence: merged.effectiveRulePrecedence }
         : {}),
+      ...(feederBridges !== undefined ? { feederBridges } : {}),
     };
   }
 
@@ -98,6 +105,7 @@ function buildCompositeManifest(
     ...(Object.keys(merged.effectiveRulePrecedence).length > 0
       ? { rulePrecedence: merged.effectiveRulePrecedence }
       : {}),
+    ...(feederBridges !== undefined ? { feederBridges } : {}),
     files: {
       teams: "teams.csv",
       athletes: "athletes.csv",

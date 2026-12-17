@@ -62,6 +62,31 @@ export interface DataPackRulePrecedence {
   transferWindows?: "extend" | "override" | "inherit";
 }
 
+/**
+ * English-style feeder bridge: parallel lower leagues play off into an upper division,
+ * with geographic relegation assignment and optional size band / reserve pools.
+ */
+export interface DataPackFeederBridge {
+  /** Upper competition that receives promoted clubs (e.g. Gaúcho C). */
+  targetCompetitionId: string;
+  /** Parallel feeder league competition ids (e.g. RF div1 leagues). */
+  feederCompetitionIds: string[];
+  /** How many clubs promote from the feeder playoff / drop from the target. */
+  promotionSlots: number;
+  relegationSlots: number;
+  /** Map team id → feeder region code used when a club is relegated. */
+  homeRfByTeamId: Record<string, string>;
+  /** Reserve (gated) team ids per feeder region code, highest priority first. */
+  reserveTeamIdsByRf: Record<string, string[]>;
+  /** Neighbor region codes per feeder, used when own reserves are exhausted. */
+  adjacencyByRf?: Record<string, string[]>;
+  /** Optional WGS84 coords for proximity when moving clubs across feeders. */
+  teamCoordsByTeamId?: Record<string, { lat: number; lon: number }>;
+  /** Feeder league size band after rebalance. */
+  rfSizeMin: number;
+  rfSizeMax: number;
+}
+
 export interface DataPackManifest {
   schemaVersion: 1 | 2;
   id: string;
@@ -82,6 +107,8 @@ export interface DataPackManifest {
   links?: DataPackSlotLink[];
   exports?: DataPackExports;
   fallbackTeams?: Record<string, DataPackTeamRow[]>;
+  /** Optional parallel-feeder promotion bridges (e.g. RF playoffs → state division C). */
+  feederBridges?: DataPackFeederBridge[];
   rulePrecedence?: DataPackRulePrecedence;
   files: {
     teams?: string;

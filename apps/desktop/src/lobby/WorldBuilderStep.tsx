@@ -6,6 +6,7 @@ import {
   CONTINENT_DEFS,
   defaultWorldSelectionPaths,
   isBuiltinDefaultWorldPath,
+  regionFlagSpec,
   renderFlagSvg,
   type ContinentCode,
 } from "@stadion-engine/default-world";
@@ -44,13 +45,35 @@ function continentKeyForCountry(entry: UserDataPackEntry): NationContinentKey {
   return atlas?.continent ?? OTHER_CONTINENT;
 }
 
-function flagMarkupForCountry(entry: UserDataPackEntry): string | null {
-  const code = entry.scope?.code ?? entry.scope?.countryCode;
-  if (!code) return null;
-  const atlas = ATLAS_BY_CODE.get(code);
-  if (!atlas) return null;
-  const asset = renderFlagSvg(atlas.flag);
-  return asset.kind === "svg" ? asset.markup : null;
+function flagMarkupForEntry(entry: UserDataPackEntry): string | null {
+  const scopeCode = entry.scope?.code;
+  if (scopeCode) {
+    const direct = ATLAS_BY_CODE.get(scopeCode);
+    if (direct) {
+      const asset = renderFlagSvg(direct.flag);
+      return asset.kind === "svg" ? asset.markup : null;
+    }
+  }
+
+  const countryCode = entry.scope?.countryCode;
+  const regionKey = entry.scope?.code ?? entry.scope?.regionCode;
+  if (countryCode && regionKey && regionKey !== countryCode) {
+    const parent = ATLAS_BY_CODE.get(countryCode);
+    if (parent) {
+      const asset = renderFlagSvg(regionFlagSpec(parent.flag, regionKey));
+      return asset.kind === "svg" ? asset.markup : null;
+    }
+  }
+
+  if (countryCode) {
+    const parent = ATLAS_BY_CODE.get(countryCode);
+    if (parent) {
+      const asset = renderFlagSvg(parent.flag);
+      return asset.kind === "svg" ? asset.markup : null;
+    }
+  }
+
+  return null;
 }
 
 export interface WorldBuilderStepProps {
@@ -71,12 +94,13 @@ export interface WorldBuilderStepProps {
   onOpenDataPacksFolder: () => void;
   onPickPackFolder: () => void;
   onValidatePack: () => void;
-  onPlayFictional: () => void;
   onBack: () => void;
   onContinue: () => void;
 }
 
 function displayName(entry: UserDataPackEntry): string {
+  // Regions keep the UF/admin code in the subtitle — title uses the full place name.
+  if (entry.type === "region") return entry.name;
   return entry.shortName ?? entry.name;
 }
 
@@ -115,14 +139,14 @@ export function WorldBuilderStep({
   onOpenDataPacksFolder,
   onPickPackFolder,
   onValidatePack,
-  onPlayFictional,
   onBack,
   onContinue,
 }: WorldBuilderStepProps) {
   const { t } = useLocale();
   const [layer, setLayer] = useState<WorldBuilderLayer>("universe");
-  const [universeChoice, setUniverseChoice] = useState<"default" | "fictional" | null>(null);
+  const [universeChoice, setUniverseChoice] = useState<"default" | null>(null);
   const [nationQuery, setNationQuery] = useState("");
+  const [regionQuery, setRegionQuery] = useState("");
   const [regionCountryFilter, setRegionCountryFilter] = useState<string | "all">("all");
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [licenseModalOpen, setLicenseModalOpen] = useState(false);
@@ -149,13 +173,17 @@ export function WorldBuilderStep({
 
   const defaultPaths = useMemo(() => defaultWorldSelectionPaths(), []);
   const usingDefaultWorld = useMemo(() => {
-    if (universeChoice === "fictional") return false;
     if (universeChoice === "default") return true;
     if (defaultPaths.length === 0) return false;
     const selectedDefaults = defaultPaths.filter((p) => selectedPaths.has(p));
     return selectedDefaults.length >= Math.min(defaultPaths.length, 3);
   }, [defaultPaths, selectedPaths, universeChoice]);
-  const fictionalSelected = universeChoice === "fictional";
+
+  useEffect(() => {
+    if (universeChoice !== null || defaultPaths.length === 0) return;
+    setUniverseChoice("default");
+    if (selectedPaths.size === 0) onSetSelectedPaths(defaultPaths);
+  }, [defaultPaths, onSetSelectedPaths, selectedPaths.size, universeChoice]);
 
   const selectedCountries = useMemo(
     () => countryEntries.filter((e) => selectedPaths.has(e.path)),
@@ -170,18 +198,6 @@ export function WorldBuilderStep({
       return hay.includes(q);
     });
   }, [countryEntries, nationQuery]);
-
-  const regionsForView = useMemo(() => {
-    if (regionCountryFilter === "all") {
-      return regionEntries.filter((region) => {
-        const code = region.scope?.countryCode ?? region.scope?.parentScope;
-        if (!code) return selectedPaths.has(region.path);
-        const country = countryEntries.find((c) => c.scope?.code === code);
-        return country ? selectedPaths.has(country.path) : selectedPaths.has(region.path);
-      });
-    }
-    return entriesUnderCountry(entries, regionCountryFilter, ["region"]);
-  }, [regionCountryFilter, regionEntries, countryEntries, selectedPaths, entries]);
 
   const countriesByContinent = useMemo(() => {
     const groups = new Map<NationContinentKey, UserDataPackEntry[]>();
@@ -214,7 +230,33 @@ export function WorldBuilderStep({
     return sections;
   }, [countriesByContinent]);
 
-  const regionsByOrigin = useMemo(() => partitionByOrigin(regionsForView), [regionsForView]);
+  const regionCountrySections = useMemo(() => {
+    const countries =
+      regionCountryFilter === "all"
+        ? [...selectedCountries].sort((a, b) =>
+            displayName(a).localeCompare(displayName(b), undefined, { sensitivity: "base" }),
+          )
+        : selectedCountries.filter((c) => c.scope?.code === regionCountryFilter);
+    const q = regionQuery.trim().toLowerCase();
+    const sections: { country: UserDataPackEntry; regions: UserDataPackEntry[] }[] = [];
+    for (const country of countries) {
+      const code = country.scope?.code;
+      if (!code) continue;
+      let regions = entriesUnderCountry(entries, code, ["region"]);
+      if (q) {
+        regions = regions.filter((r) => {
+          const hay = `${r.name} ${r.shortName ?? ""} ${r.scope?.code ?? ""}`.toLowerCase();
+          return hay.includes(q);
+        });
+      }
+      regions = [...regions].sort((a, b) =>
+        displayName(a).localeCompare(displayName(b), undefined, { sensitivity: "base" }),
+      );
+      if (regions.length === 0) continue;
+      sections.push({ country, regions });
+    }
+    return sections;
+  }, [regionCountryFilter, selectedCountries, entries, regionQuery]);
 
   const [debouncedKey, setDebouncedKey] = useState(() =>
     JSON.stringify([[...selectedPaths].sort(), autoGenerateMissing]),
@@ -242,11 +284,6 @@ export function WorldBuilderStep({
   const layerIndex = LAYERS.indexOf(layer);
 
   const goNextLayer = () => {
-    // Fictional universe skips geographic layers; advance only via footer, not card click.
-    if (layer === "universe" && universeChoice === "fictional") {
-      onPlayFictional();
-      return;
-    }
     const next = LAYERS[layerIndex + 1];
     if (next) setLayer(next);
     else triggerContinue();
@@ -269,11 +306,6 @@ export function WorldBuilderStep({
   const selectDefaultUniverse = () => {
     setUniverseChoice("default");
     onSetSelectedPaths(defaultPaths.length > 0 ? defaultPaths : [...selectedPaths]);
-  };
-
-  const selectFictionalUniverse = () => {
-    setUniverseChoice("fictional");
-    onSetSelectedPaths([]);
   };
 
   const toggleCountry = (country: UserDataPackEntry) => {
@@ -326,6 +358,28 @@ export function WorldBuilderStep({
     onSetSelectedPaths([...withPackToggle(selectedPaths, [region.path], related)]);
   };
 
+  const setCountryRegions = (regions: readonly UserDataPackEntry[], include: boolean) => {
+    const next = new Set(selectedPaths);
+    for (const region of regions) {
+      const related = entries
+        .filter(
+          (e) =>
+            e.type === "local" &&
+            e.scope &&
+            (e.scope.parentScope === region.scope?.code ||
+              e.scope.regionCode === region.scope?.code),
+        )
+        .map((e) => e.path);
+      if (include) {
+        next.add(region.path);
+      } else {
+        next.delete(region.path);
+        for (const path of related) next.delete(path);
+      }
+    }
+    onSetSelectedPaths([...next]);
+  };
+
   const layerTitle = t(`desktop.worldBuilder.layer.${layer}.title`);
   const layerHint = t(`desktop.worldBuilder.layer.${layer}.hint`);
 
@@ -361,7 +415,7 @@ export function WorldBuilderStep({
   const renderNationCard = (entry: UserDataPackEntry, onClick: () => void) => {
     const on = selectedPaths.has(entry.path);
     const custom = isUserPack(entry);
-    const flagMarkup = flagMarkupForCountry(entry);
+    const flagMarkup = flagMarkupForEntry(entry);
     return (
       <button
         key={entry.path}
@@ -467,21 +521,6 @@ export function WorldBuilderStep({
                 </span>
                 <strong>{t("desktop.worldBuilder.layer.universe.defaultTitle")}</strong>
                 <span className="muted">{t("desktop.worldBuilder.defaultWorldHint")}</span>
-              </button>
-
-              <button
-                type="button"
-                className={`wb-choice-card${fictionalSelected ? " selected" : ""}`}
-                disabled={busy}
-                onClick={selectFictionalUniverse}
-              >
-                <span className="wb-choice-eyebrow">
-                  {t("desktop.worldBuilder.fictionalShortcut")}
-                </span>
-                <strong>{t("desktop.worldBuilder.layer.universe.fictionalTitle")}</strong>
-                <span className="muted">
-                  {t("desktop.worldBuilder.layer.universe.fictionalHint")}
-                </span>
               </button>
 
               {alternateAtlasEntries.map((entry) => {
@@ -650,6 +689,14 @@ export function WorldBuilderStep({
           {layer === "regional" ? (
             <div className="wb-stack">
               <div className="wb-toolbar-row">
+                <input
+                  type="search"
+                  className="wb-search"
+                  value={regionQuery}
+                  disabled={busy}
+                  placeholder={t("desktop.worldBuilder.layer.regional.search")}
+                  onChange={(e) => setRegionQuery(e.target.value)}
+                />
                 <label className="wb-filter-label">
                   <span className="muted">
                     {t("desktop.worldBuilder.layer.regional.filterCountry")}
@@ -674,29 +721,63 @@ export function WorldBuilderStep({
               </div>
               {selectedCountries.length === 0 ? (
                 <p className="muted">{t("desktop.worldBuilder.layer.regional.needCountries")}</p>
-              ) : regionsForView.length === 0 ? (
+              ) : regionCountrySections.length === 0 ? (
                 <p className="muted">{t("desktop.worldBuilder.layer.regional.empty")}</p>
               ) : (
-                <div className="wb-stack">
-                  {regionsByOrigin.custom.length > 0 ? (
-                    <div className="wb-section-block wb-section-custom">
-                      <h4>{t("desktop.worldBuilder.packOrigin.customRegions")}</h4>
-                      <p className="muted wb-section-hint">
-                        {t("desktop.worldBuilder.packOrigin.customSectionHint")}
-                      </p>
+                regionCountrySections.map(({ country, regions }) => {
+                  const selectedInSection = regions.filter((r) => selectedPaths.has(r.path)).length;
+                  const allSelected = selectedInSection === regions.length;
+                  const flagMarkup = flagMarkupForEntry(country);
+                  const customCountry = isUserPack(country);
+                  return (
+                    <div key={country.path} className="wb-continent-block">
+                      <div className="wb-continent-header">
+                        <div className="wb-continent-title">
+                          {flagMarkup ? (
+                            <span
+                              className="wb-nation-flag"
+                              aria-hidden="true"
+                              dangerouslySetInnerHTML={{ __html: flagMarkup }}
+                            />
+                          ) : null}
+                          <h4>{displayName(country)}</h4>
+                          {customCountry ? (
+                            <span className="wb-origin-badge custom">
+                              {t("desktop.worldBuilder.packOrigin.customShort")}
+                            </span>
+                          ) : null}
+                          <span className="muted">
+                            {t("desktop.worldBuilder.layer.regional.countryCount", {
+                              selected: selectedInSection,
+                              total: regions.length,
+                            })}
+                          </span>
+                        </div>
+                        <div className="wb-toolbar-actions">
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-compact"
+                            disabled={busy || allSelected}
+                            onClick={() => setCountryRegions(regions, true)}
+                          >
+                            {t("desktop.worldBuilder.layer.regional.includeCountry")}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-compact"
+                            disabled={busy || selectedInSection === 0}
+                            onClick={() => setCountryRegions(regions, false)}
+                          >
+                            {t("desktop.worldBuilder.layer.regional.excludeCountry")}
+                          </button>
+                        </div>
+                      </div>
                       <div className="wb-nation-grid">
-                        {regionsByOrigin.custom.map((entry) =>
-                          renderNationCard(entry, () => toggleRegion(entry)),
-                        )}
+                        {regions.map((entry) => renderNationCard(entry, () => toggleRegion(entry)))}
                       </div>
                     </div>
-                  ) : null}
-                  <div className="wb-nation-grid">
-                    {regionsByOrigin.builtin.map((entry) =>
-                      renderNationCard(entry, () => toggleRegion(entry)),
-                    )}
-                  </div>
-                </div>
+                  );
+                })
               )}
             </div>
           ) : null}
@@ -738,7 +819,7 @@ export function WorldBuilderStep({
 
           {!validation.hasPlayableSelection ? (
             <div className="wb-side-card">
-              <p className="muted">{t("desktop.worldBuilder.noSelectionFictional")}</p>
+              <p className="muted">{t("desktop.worldBuilder.noSelection")}</p>
             </div>
           ) : null}
 
@@ -889,7 +970,10 @@ export function WorldBuilderStep({
         <button
           className="btn"
           type="button"
-          disabled={busy || (layer === "regional" && !validation.canProceed)}
+          disabled={
+            busy ||
+            (layer === "regional" && (!validation.canProceed || !validation.hasPlayableSelection))
+          }
           onClick={goNextLayer}
         >
           {busy ? (
@@ -897,14 +981,8 @@ export function WorldBuilderStep({
               <span className="btn-spinner" aria-hidden="true" />
               {t("desktop.worldBuilder.resolving")}
             </>
-          ) : layer === "universe" && fictionalSelected ? (
-            t("desktop.worldBuilder.continueFictional")
           ) : layer === "regional" ? (
-            validation.hasPlayableSelection ? (
-              t("desktop.worldBuilder.buildAndContinue")
-            ) : (
-              t("desktop.worldBuilder.continueFictional")
-            )
+            t("desktop.worldBuilder.buildAndContinue")
           ) : (
             t("desktop.worldBuilder.nextLayer")
           )}

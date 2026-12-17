@@ -8,8 +8,10 @@ import type {
 } from "@stadion-engine/data";
 import { generateClubGraphics } from "@stadion-engine/graphics";
 import { createRng, type Rng } from "@stadion-engine/kernel";
-import type { ClubSeedDef, CultureId } from "../types.js";
+import { colorsFromFlag, renderFlagSvg } from "../flags.js";
+import { curatedBraUfFlag } from "../geo/bra-uf-flags.js";
 import { generateCulturalAthleteName } from "../names.js";
+import type { ClubSeedDef, CultureId } from "../types.js";
 import { STRATEGY_POOL, TIE_BREAKERS } from "../constants.js";
 
 const BASE_SQUAD: readonly string[] = [
@@ -142,6 +144,53 @@ export function graphicsForTeams(teams: readonly DataPackTeamRow[]): DataPackGra
           shorts: g.kits.away.shorts,
           socks: g.kits.away.socks,
           ...(g.kits.away.trim ? { trim: g.kits.away.trim } : {}),
+          markup: g.kits.away.markup,
+        },
+      },
+    };
+  });
+}
+
+/**
+ * Like `graphicsForTeams`, but when `team.code` is a Brazilian UF sigla the crest
+ * becomes that state's geometric flag (kit primary colors follow the flag palette).
+ */
+export function graphicsForTeamsWithUfFlags(
+  teams: readonly DataPackTeamRow[],
+): DataPackGraphicsEntry[] {
+  return teams.map((team) => {
+    const ufSpec = team.code ? curatedBraUfFlag(team.code) : null;
+    if (!ufSpec) {
+      return graphicsForTeams([team])[0]!;
+    }
+    const flagColors = colorsFromFlag(ufSpec);
+    const primary = flagColors[0] ?? "#111111";
+    const secondary = flagColors[1] ?? "#FFFFFF";
+    const accent = flagColors[2] ?? secondary;
+    const g = generateClubGraphics({ id: team.id, name: team.name });
+    return {
+      teamId: team.id,
+      colors: {
+        primary,
+        secondary,
+        accent,
+      },
+      crest: renderFlagSvg(ufSpec),
+      kits: {
+        home: {
+          style: g.kits.home.style,
+          shirt: primary,
+          shorts: secondary,
+          socks: primary,
+          ...(g.kits.home.trim ? { trim: accent } : { trim: accent }),
+          markup: g.kits.home.markup,
+        },
+        away: {
+          style: g.kits.away.style,
+          shirt: secondary,
+          shorts: primary,
+          socks: secondary,
+          trim: accent,
           markup: g.kits.away.markup,
         },
       },

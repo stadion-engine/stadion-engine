@@ -7,6 +7,7 @@ import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
 import type { LobbyCampaignMode } from "../screens/LobbyScreen";
 import {
   buildAdaptiveCampaignHierarchy,
+  isSingleDivisionLeaf,
   territoryDisplayName,
   type WizardDivisionNode,
   type WizardTerritoryNode,
@@ -255,6 +256,9 @@ export function CampaignSetupWizard({
 
         {/* Adaptive intermediate columns per selected territory */}
         {activeChain.map((parentNode, depth) => {
+          // Leaf with one league: skip redundant "Norte → Norte" column; clubs open next.
+          if (isSingleDivisionLeaf(parentNode)) return null;
+
           const nextChildId = activeChain[depth + 1]?.id;
           const uniquePyramids = new Set(
             parentNode.divisions.map((d) => d.pyramidId).filter(Boolean),
@@ -322,12 +326,15 @@ export function CampaignSetupWizard({
                         ? t("desktop.wizard.countriesSubHeading")
                         : parentNode.kind === "country"
                           ? t("desktop.wizard.regionsSubHeading")
-                          : t("desktop.wizard.localsSubHeading")}
+                          : parentNode.kind === "region"
+                            ? t("desktop.wizard.regionalsGroup")
+                            : t("desktop.wizard.localsSubHeading")}
                   </li>
                 ) : null}
 
                 {parentNode.children.map((child) => {
                   const active = nextChildId === child.id;
+                  const childOpensClubs = isSingleDivisionLeaf(child);
                   return (
                     <li key={child.id}>
                       <button
@@ -340,7 +347,9 @@ export function CampaignSetupWizard({
                         <TerritoryBadge territory={child} />
                         <span className="miller-item-label">{territoryDisplayName(child)}</span>
                         <span className="miller-item-meta">
-                          {child.divisions.length + child.children.length}
+                          {childOpensClubs
+                            ? (child.divisions[0]?.clubs.length ?? 0)
+                            : child.divisions.length + child.children.length}
                         </span>
                         <span className="miller-chevron" aria-hidden="true">
                           ›

@@ -69,19 +69,28 @@ function synthesizeTerritoryFromPack(pack: DataPack): DataPackTerritory | null {
 }
 
 /**
- * Prefer a human label: never surface the ISO/scope code as the primary name when
- * a real `name` (or a shortName distinct from the code) is available.
+ * Prefer a human label: never surface the ISO/scope/UF code as the primary name
+ * when a real place `name` is available (e.g. shortName "RS" + code "BRA-RS").
  */
 export function territoryDisplayName(territory: {
   name: string;
   shortName?: string;
   code?: string;
 }): string {
+  const name = territory.name.trim();
   const short = territory.shortName?.trim();
-  if (short && (!territory.code || short.toUpperCase() !== territory.code.toUpperCase())) {
-    return short;
+  if (!short) return name;
+
+  const code = territory.code?.trim().toUpperCase();
+  const shortUpper = short.toUpperCase();
+
+  if (code && shortUpper === code) return name;
+  if (code && (code.endsWith(`-${shortUpper}`) || code.startsWith(`${shortUpper}-`))) {
+    return name;
   }
-  return territory.name;
+  if (/^[A-Z0-9]{1,4}$/i.test(short) && name.length > short.length) return name;
+
+  return short;
 }
 
 /**

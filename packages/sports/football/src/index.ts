@@ -42,6 +42,11 @@ export {
 } from "./generate-scope.js";
 export { footballUniverseFromDataPack } from "./from-datapack.js";
 export {
+  applyFeederBridge,
+  applyRegionalFeederBridges,
+  type FeederBridgeCampaign,
+} from "./feeder-bridge.js";
+export {
   clampHiddenTrait,
   computeMatchOccasion,
   consistencyFormDriftScale,

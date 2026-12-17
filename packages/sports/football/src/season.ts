@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import type { DataPack } from "@stadion-engine/data";
+import type { DataPack, DataPackFeederBridge } from "@stadion-engine/data";
 import type { LinkBinding, ResolvedPacksResult } from "@stadion-engine/pack-resolver";
+import { applyRegionalFeederBridges } from "./feeder-bridge.js";
 import {
   advanceKnockoutAfterResults,
   applyFixtureResult,
@@ -117,6 +118,8 @@ export interface FootballCampaign {
   knockoutByeIdsByCompetition?: Record<string, ParticipantId[]>;
   /** Resolved inter-module qualification/bridge bindings updated at season rollover. */
   linkBindings?: LinkBinding[];
+  /** English-style geographic feeder bridges (e.g. Norte/Sul → Gaúcho C). */
+  feederBridges?: DataPackFeederBridge[];
 }
 
 /** Top-tier round-robin league, or first competition as fallback. */
@@ -787,7 +790,13 @@ function buildStandingsMap(
 export function createFootballCampaignFromUniverse(
   universe: FootballUniverse,
   seasonSeed: number,
-  options: { seed: number; teams: number; managedClubId?: string; linkBindings?: LinkBinding[] },
+  options: {
+    seed: number;
+    teams: number;
+    managedClubId?: string;
+    linkBindings?: LinkBinding[];
+    feederBridges?: DataPackFeederBridge[];
+  },
 ): FootballCampaign {
   const seasonRng = createRng(seasonSeed);
   const marketEvents: MarketEvent[] = [
@@ -836,6 +845,9 @@ export function createFootballCampaignFromUniverse(
           })),
         }
       : {}),
+    ...(options.feederBridges !== undefined && options.feederBridges.length > 0
+      ? { feederBridges: options.feederBridges.map((b) => ({ ...b })) }
+      : {}),
   };
 }
 
@@ -873,6 +885,7 @@ export function createFootballCampaignFromDataPack(
     strategyByClubId?: Readonly<Record<string, string>>;
     managedClubId?: string;
     linkBindings?: LinkBinding[];
+    feederBridges?: DataPackFeederBridge[];
   },
 ): FootballCampaign {
   const universe = footballUniverseFromDataPack(pack, {
@@ -880,11 +893,15 @@ export function createFootballCampaignFromDataPack(
   });
   applyStrategyOverrides(universe, options.strategyByClubId);
   const seasonSeed = (options.seed + 17) >>> 0;
+  const feederBridges = options.feederBridges ?? pack.manifest.feederBridges;
   return createFootballCampaignFromUniverse(universe, seasonSeed, {
     seed: options.seed,
     teams: universe.participants.length,
     ...(options.managedClubId === undefined ? {} : { managedClubId: options.managedClubId }),
     ...(options.linkBindings === undefined ? {} : { linkBindings: options.linkBindings }),
+    ...(feederBridges !== undefined && feederBridges.length > 0
+      ? { feederBridges: [...feederBridges] }
+      : {}),
   });
 }
 
@@ -1427,6 +1444,7 @@ export function startNextFootballSeason(campaign: FootballCampaign): FootballCam
   }
 
   applyPromotionRelegation(campaign.universe, campaign);
+  applyRegionalFeederBridges(campaign);
   refreshLinkedCompetitionsForNextSeason(campaign.universe, campaign);
 
   const seasonSeed = (campaign.seasonSeed + 1_000_003) >>> 0;

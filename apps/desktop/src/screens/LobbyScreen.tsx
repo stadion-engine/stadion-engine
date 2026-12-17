@@ -59,7 +59,6 @@ export interface LobbyScreenProps {
   onSetSelectedWorldPacks: (paths: readonly string[]) => void;
   onAutoGenerateChange: (enabled: boolean) => void;
   onContinueWorldBuilder: () => void;
-  onPlayFictional: () => void;
   onStartNewCampaign: () => void;
   onStartDevCampaign: () => void;
   onStartObserver: () => void;
@@ -113,7 +112,6 @@ export function LobbyScreen({
   onSetSelectedWorldPacks,
   onAutoGenerateChange,
   onContinueWorldBuilder,
-  onPlayFictional,
   onStartNewCampaign,
   onStartDevCampaign,
   onStartObserver,
@@ -242,7 +240,6 @@ export function LobbyScreen({
             onOpenDataPacksFolder={() => void onOpenUserDataFolder()}
             onPickPackFolder={() => void onPickDataPack()}
             onValidatePack={handleOpenValidationPicker}
-            onPlayFictional={onPlayFictional}
             onBack={() => {
               onClearDataPack();
               onStepChange("menu");

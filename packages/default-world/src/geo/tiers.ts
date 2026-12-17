@@ -6,6 +6,10 @@ export type DensityTier = "A" | "B" | "C";
 export interface TierDensitySpec {
   countryDiv1: number;
   countryDiv2: number | null;
+  countryDiv3: number | null;
+  countryDiv4: number | null;
+  countryDiv5: number | null;
+  countryDiv6: number | null;
   regions: number;
   regionDiv1: number;
   regionDiv2: number | null;
@@ -20,6 +24,10 @@ export const TIER_DENSITY: Record<DensityTier, TierDensitySpec> = {
   A: {
     countryDiv1: 16,
     countryDiv2: 16,
+    countryDiv3: null,
+    countryDiv4: null,
+    countryDiv5: null,
+    countryDiv6: null,
     regions: 5,
     regionDiv1: 12,
     regionDiv2: 12,
@@ -32,6 +40,10 @@ export const TIER_DENSITY: Record<DensityTier, TierDensitySpec> = {
   B: {
     countryDiv1: 14,
     countryDiv2: 14,
+    countryDiv3: null,
+    countryDiv4: null,
+    countryDiv5: null,
+    countryDiv6: null,
     regions: 3,
     regionDiv1: 12,
     regionDiv2: 10,
@@ -44,6 +56,10 @@ export const TIER_DENSITY: Record<DensityTier, TierDensitySpec> = {
   C: {
     countryDiv1: 12,
     countryDiv2: null,
+    countryDiv3: null,
+    countryDiv4: null,
+    countryDiv5: null,
+    countryDiv6: null,
     regions: 2,
     regionDiv1: 10,
     regionDiv2: null,
@@ -54,6 +70,67 @@ export const TIER_DENSITY: Record<DensityTier, TierDensitySpec> = {
     continentalSlots: 1,
   },
 };
+
+/**
+ * Brazil national pyramid:
+ * Série A–D ×20 + Série E–F ×24 = 128 clubs (exact Copa do Brasil bracket).
+ */
+export const BRA_NATIONAL_DENSITY: TierDensitySpec = {
+  ...TIER_DENSITY.A,
+  countryDiv1: 20,
+  countryDiv2: 20,
+  countryDiv3: 20,
+  countryDiv4: 20,
+  countryDiv5: 24,
+  countryDiv6: 24,
+  promotionSlots: 4,
+  continentalSlots: 4,
+};
+
+export function densityForCountry(countryCode: string): TierDensitySpec {
+  if (countryCode.toUpperCase() === "BRA") return BRA_NATIONAL_DENSITY;
+  return TIER_DENSITY[densityTierFor(countryCode)];
+}
+
+export function nationalClubSlots(density: TierDensitySpec): number {
+  return (
+    density.countryDiv1 +
+    (density.countryDiv2 ?? 0) +
+    (density.countryDiv3 ?? 0) +
+    (density.countryDiv4 ?? 0) +
+    (density.countryDiv5 ?? 0) +
+    (density.countryDiv6 ?? 0)
+  );
+}
+
+export type NationalDivisionTier = 1 | 2 | 3 | 4 | 5 | 6;
+
+export function divisionSizeForTier(density: TierDensitySpec, tier: NationalDivisionTier): number {
+  if (tier === 1) return density.countryDiv1;
+  if (tier === 2) return density.countryDiv2 ?? 0;
+  if (tier === 3) return density.countryDiv3 ?? 0;
+  if (tier === 4) return density.countryDiv4 ?? 0;
+  if (tier === 5) return density.countryDiv5 ?? 0;
+  return density.countryDiv6 ?? 0;
+}
+
+/** Maps a 0-based club index into the national division tier for this density. */
+export function nationalTierForIndex(
+  index: number,
+  density: TierDensitySpec,
+): NationalDivisionTier {
+  let cursor = density.countryDiv1;
+  if (index < cursor) return 1;
+  cursor += density.countryDiv2 ?? 0;
+  if (index < cursor) return 2;
+  cursor += density.countryDiv3 ?? 0;
+  if (index < cursor) return 3;
+  cursor += density.countryDiv4 ?? 0;
+  if (index < cursor) return 4;
+  cursor += density.countryDiv5 ?? 0;
+  if (index < cursor) return 5;
+  return 6;
+}
 
 /** ~30 major football nations (Tier A). */
 const TIER_A = new Set([

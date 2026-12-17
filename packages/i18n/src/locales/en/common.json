@@ -34,7 +34,7 @@
   },
   "desktop": {
     "brand": "Stadion Engine",
-    "lobbyTagline": "Manage a club. Default base uses randomly generated clubs, or load a datapack.",
+    "lobbyTagline": "Manage a club in the geographic default world, or load a datapack.",
     "lobbyMenuAria": "Main menu",
     "splash": {
       "loading": "Loading…",
@@ -76,7 +76,7 @@
     "clearPack": "Clear pack",
     "packReady": "Pack: {{name}} · {{teams}} clubs · {{license}}",
     "packReadyModules": "{{modules}} modules · {{teams}} clubs · {{license}}",
-    "noPack": "No pack — New campaign generates fictional clubs.",
+    "noPack": "No pack — use World Builder for the geographic default universe.",
     "loadSkin": "Load skin…",
     "clearSkin": "Clear skin",
     "skinApplied": "Skin: {{name}}",
@@ -89,7 +89,7 @@
     "customDatabase": "Custom database",
     "customDatabaseHint": "Edit packs in your user folder or load a datapack folder.",
     "userDataPath": "User folder",
-    "userDataReadme": "Stadion Engine — user folder\n\nData Packs/: put or edit datapack folders (each with manifest.json).\nSkins/: custom skins (coming soon).\n\nThe sample-fictional template is created on first run. Do not delete folders you edited if you want to keep your work.",
+    "userDataReadme": "Stadion Engine — user folder\n\nData Packs/: put or edit datapack folders (each with manifest.json).\nSkins/: custom skins (coming soon).\n\nDo not delete folders you edited if you want to keep your work.",
     "openUserDataFolder": "Open folder",
     "refreshPacks": "Refresh list",
     "noUserPacks": "No packs found in Data Packs.",
@@ -132,6 +132,7 @@
       "countriesSubHeading": "Countries",
       "regionsSubHeading": "Regions",
       "localsSubHeading": "Local leagues",
+      "regionalsGroup": "Regionals",
       "selectCountryPrompt": "Select a country on the left to browse divisions.",
       "selectTerritoryPrompt": "Browse the pyramid: World → Continent → Country → Region → Local.",
       "selectDivisionPrompt": "Select a division to browse clubs.",
@@ -144,11 +145,10 @@
     },
     "worldBuilder": {
       "title": "World Builder",
-      "subtitle": "Select the geographic Default World, other Data Packs, or start a 100% fictional universe.",
-      "subtitleFlow": "Start from the real world, tune each layer, then pick your club.",
-      "defaultWorldBadge": "Default World (geographic)",
-      "defaultWorldHint": "Official universe with real countries and geographic clubs (cities, regions, municipalities). CC BY-SA 4.0 — no club trademarks.",
-      "fictionalShortcut": "100% Fictional Universe",
+      "subtitle": "Select the national Default World or custom Data Packs.",
+      "subtitleFlow": "Start from the national world, tune each layer, then pick your club.",
+      "defaultWorldBadge": "Default World (national)",
+      "defaultWorldHint": "Official baseline: real countries with national divisions and cups. No regional leagues — those come only via Data Packs. CC BY-SA 4.0 — no club trademarks.",
       "nextLayer": "Next",
       "prevLayer": "Back",
       "advanced": "Advanced",
@@ -157,10 +157,8 @@
         "universe": {
           "nav": "Universe",
           "title": "Choose your universe",
-          "hint": "The default already ships the world as we know it. Data packs only replace pieces or alternate realities.",
+          "hint": "The default covers the national level. Data Packs override the universe, nations/continents, or add regionals.",
           "defaultTitle": "Real world (default)",
-          "fictionalTitle": "Generate fictional universe",
-          "fictionalHint": "A 100% procedural world. Select it here, then press Next to pick your club.",
           "altAtlas": "Alternate atlas"
         },
         "international": {
@@ -190,11 +188,15 @@
         "regional": {
           "nav": "Regional",
           "title": "Regional structure",
-          "hint": "States and local leagues for included countries (e.g. RS with mesoregions). Remove what you do not want.",
+          "hint": "The Default World has no regionals. Add custom Data Packs for states, provinces, or local leagues.",
+          "search": "Search region…",
           "filterCountry": "Filter by country",
           "allCountries": "All included countries",
           "needCountries": "Include at least one country in the previous step.",
-          "empty": "No regions available for the selected countries."
+          "empty": "No regional packs loaded. Put Data Packs in your user folder to add this layer.",
+          "countryCount": "{{selected}}/{{total}}",
+          "includeCountry": "Include country",
+          "excludeCountry": "Remove country"
         },
         "summary": {
           "international": "{{count}} international module(s)",
@@ -223,7 +225,7 @@
       "collapseAll": "Collapse all",
       "expandNode": "Expand {{name}}",
       "collapseNode": "Collapse {{name}}",
-      "noModules": "No v0.9 Data Packs found. Add a folder or proceed with a fictional universe.",
+      "noModules": "No v0.9 Data Packs found. Add a folder in the Data Packs area.",
       "incompatibleHeading": "Incompatible packs (missing type or invalid manifest)",
       "incompatibleBadge": "Incompatible pack",
       "missingTypeHint": "Required \"type\" field missing or invalid.",
@@ -234,7 +236,7 @@
       "autoGenerateMissing": "Generate missing scopes (fictional)",
       "autoGenerateHint": "Procedurally generates 100% fictional clubs and leagues for unloaded child links.",
       "newSeed": "New seed",
-      "noSelectionFictional": "No playable modules selected: the campaign will use a 100% fictional universe.",
+      "noSelection": "Select at least one playable module to continue.",
       "scopeConflict": "Duplicate scope conflict on {{scope}}: {{packs}}.",
       "cycleError": "Dependency cycle detected among modules: {{packs}}.",
       "autoGenNotice": "{{count}} unloaded linked scope(s) will be procedurally generated from seed.",
@@ -245,7 +247,6 @@
       "resolving": "Resolving world...",
       "selectedCount": "{{count}} module(s) selected",
       "buildAndContinue": "Continue to club selection",
-      "continueFictional": "Continue (Fictional World)",
       "licenseModalTitle": "Data Pack license notice",
       "licenseConfirm": "Understood, continue"
     },

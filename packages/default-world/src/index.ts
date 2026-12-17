@@ -38,9 +38,30 @@ export { buildWorldPack } from "./build/world.js";
 
 export { ATLAS_COUNTRIES, CONTINENT_DEFS } from "./atlas-data.js";
 export { CONTINENTAL_PACK_DEFS, CONTINENTAL_BY_CODE } from "./continental-data.js";
+export {
+  admin1ForCountry,
+  admin1LimitForCountry,
+  braUfCodeForRegionName,
+  BRA_UF_CODES,
+} from "./geo/admin1.js";
+export { braNationalCitiesByPopulation, buildBraNationalClubs } from "./geo/bra-national-cities.js";
 export { RESOLVED_COUNTRY_BY_CODE, RESOLVED_COUNTRY_PACKS } from "./geo/countries.js";
-export { densityTierFor, TIER_DENSITY, type DensityTier } from "./geo/tiers.js";
-export { renderFlagSvg } from "./flags.js";
+export {
+  BRA_NATIONAL_DENSITY,
+  densityForCountry,
+  densityTierFor,
+  nationalClubSlots,
+  TIER_DENSITY,
+  type DensityTier,
+  type NationalDivisionTier,
+} from "./geo/tiers.js";
+export { BRA_UF_FLAGS, curatedBraUfFlag } from "./geo/bra-uf-flags.js";
+export {
+  BRA_UF_GENTILICS,
+  braUfGentilic,
+  regionCompetitionTitles,
+} from "./geo/bra-uf-gentilics.js";
+export { colorsFromFlag, regionFlagSpec, renderFlagSvg } from "./flags.js";
 export { generateCulturalAthleteName } from "./names.js";
 
 export type {

@@ -62,7 +62,7 @@ export interface ClubSeedDef {
   name: string;
   shortName: string;
   code: string;
-  tier: 1 | 2 | 3;
+  tier: 1 | 2 | 3 | 4 | 5 | 6;
   reputation: number;
   regionName?: string;
 }
@@ -88,6 +88,10 @@ export interface CountryPackDef {
   cupEndMonth: number;
   div1: CompetitionNameSpec;
   div2?: CompetitionNameSpec;
+  div3?: CompetitionNameSpec;
+  div4?: CompetitionNameSpec;
+  div5?: CompetitionNameSpec;
+  div6?: CompetitionNameSpec;
   cup: CompetitionNameSpec;
   promotionSlots?: number;
   continentalSlots: number;

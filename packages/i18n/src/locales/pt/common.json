@@ -34,7 +34,7 @@
   },
   "desktop": {
     "brand": "Stadion Engine",
-    "lobbyTagline": "Gerencie um clube. Clubes fictícios na base padrão, ou carregue um datapack.",
+    "lobbyTagline": "Gerencie um clube no mundo geográfico padrão, ou carregue um datapack.",
     "lobbyMenuAria": "Menu principal",
     "splash": {
       "loading": "Carregando…",
@@ -76,7 +76,7 @@
     "clearPack": "Limpar pack",
     "packReady": "Pack: {{name}} · {{teams}} clubes · {{license}}",
     "packReadyModules": "{{modules}} módulos · {{teams}} clubes · {{license}}",
-    "noPack": "Sem pack — Nova campanha gera clubes fictícios.",
+    "noPack": "Sem pack — use Montagem do Mundo para o universo geográfico padrão.",
     "loadSkin": "Carregar skin…",
     "clearSkin": "Limpar skin",
     "skinApplied": "Skin: {{name}}",
@@ -89,7 +89,7 @@
     "customDatabase": "Base de dados personalizada",
     "customDatabaseHint": "Edite packs na pasta do usuário ou carregue uma pasta de datapack.",
     "userDataPath": "Pasta do usuário",
-    "userDataReadme": "Stadion Engine — pasta do usuário\n\nData Packs/: coloque ou edite pastas de datapack (cada uma com manifest.json).\nSkins/: skins personalizadas (em breve).\n\nO modelo sample-fictional é criado na primeira execução. Não apague pastas que você editou se quiser manter o trabalho.",
+    "userDataReadme": "Stadion Engine — pasta do usuário\n\nData Packs/: coloque ou edite pastas de datapack (cada uma com manifest.json).\nSkins/: skins personalizadas (em breve).\n\nNão apague pastas que você editou se quiser manter o trabalho.",
     "openUserDataFolder": "Abrir pasta",
     "refreshPacks": "Atualizar lista",
     "noUserPacks": "Nenhum pack encontrado em Data Packs.",
@@ -132,6 +132,7 @@
       "countriesSubHeading": "Países",
       "regionsSubHeading": "Regiões",
       "localsSubHeading": "Ligas locais",
+      "regionalsGroup": "Regionais",
       "selectCountryPrompt": "Selecione um país à esquerda para ver as divisões.",
       "selectTerritoryPrompt": "Navegue a pirâmide: Mundo → Continente → País → Região → Local.",
       "selectDivisionPrompt": "Selecione uma divisão para ver os clubes.",
@@ -144,11 +145,10 @@
     },
     "worldBuilder": {
       "title": "Montagem do Mundo",
-      "subtitle": "Selecione o Mundo Padrão (geográfico), outros Data Packs, ou jogue um universo 100% fictício.",
-      "subtitleFlow": "Parta do mundo real, ajuste camadas e só então escolha o clube.",
-      "defaultWorldBadge": "Mundo padrão (geográfico)",
-      "defaultWorldHint": "Universo oficial com países reais e clubes geográficos (cidades, regiões, municípios). Licença CC BY-SA 4.0 — sem marcas de clubes.",
-      "fictionalShortcut": "Universo 100% Fictício",
+      "subtitle": "Selecione o Mundo Padrão (nacional) ou Data Packs personalizados.",
+      "subtitleFlow": "Parta do mundo nacional, ajuste camadas e só então escolha o clube.",
+      "defaultWorldBadge": "Mundo padrão (nacional)",
+      "defaultWorldHint": "Baseline oficial: países reais com divisões e copas nacionais. Sem ligas regionais — essas entram só via Data Packs. Licença CC BY-SA 4.0 — sem marcas de clubes.",
       "nextLayer": "Próximo",
       "prevLayer": "Anterior",
       "advanced": "Avançado",
@@ -157,10 +157,8 @@
         "universe": {
           "nav": "Universo",
           "title": "Escolha o universo",
-          "hint": "O padrão já traz o mundo como conhecemos. Datapacks só trocam peças ou realidades alternativas.",
+          "hint": "O padrão cobre o nível nacional. Data Packs sobrescrevem o universo, nações/continentes, ou adicionam regionais.",
           "defaultTitle": "Mundo real (padrão)",
-          "fictionalTitle": "Gerar universo fictício",
-          "fictionalHint": "Mundo 100% procedural. Selecione aqui e avance com Próximo para ir à escolha do clube.",
           "altAtlas": "Atlas alternativo"
         },
         "international": {
@@ -190,11 +188,15 @@
         "regional": {
           "nav": "Regional",
           "title": "Estrutura regional",
-          "hint": "Estados e ligas locais dos países incluídos (ex.: RS com mesorregiões). Remova o que não quiser.",
+          "hint": "O Mundo Padrão não inclui regionais. Adicione Data Packs personalizados para estados, provincias ou ligas locais.",
+          "search": "Buscar região…",
           "filterCountry": "Filtrar por país",
           "allCountries": "Todos os países incluídos",
           "needCountries": "Inclua pelo menos um país na etapa anterior.",
-          "empty": "Nenhuma região disponível para os países selecionados."
+          "empty": "Nenhum pack regional carregado. Coloque Data Packs na pasta do usuário para adicionar esta camada.",
+          "countryCount": "{{selected}}/{{total}}",
+          "includeCountry": "Incluir país",
+          "excludeCountry": "Remover país"
         },
         "summary": {
           "international": "{{count}} módulo(s) internacional(is)",
@@ -223,7 +225,7 @@
       "collapseAll": "Recolher tudo",
       "expandNode": "Expandir {{name}}",
       "collapseNode": "Recolher {{name}}",
-      "noModules": "Nenhum Data Pack v0.9 encontrado. Adicione uma pasta ou avance com universo fictício.",
+      "noModules": "Nenhum Data Pack v0.9 encontrado. Adicione uma pasta na área de Data Packs.",
       "incompatibleHeading": "Packs incompatíveis (v0.8 ou manifesto inválido)",
       "incompatibleBadge": "Pack incompatível",
       "missingTypeHint": "Campo obrigatório \"type\" ausente ou inválido.",
@@ -234,7 +236,7 @@
       "autoGenerateMissing": "Gerar escopos ausentes (fictícios)",
       "autoGenerateHint": "Sintetiza ligas e clubes 100% fictícios para vínculos de packs não carregados.",
       "newSeed": "Nova seed",
-      "noSelectionFictional": "Nenhum módulo jogável marcado: a campanha iniciará com um mundo 100% fictício.",
+      "noSelection": "Selecione ao menos um módulo jogável para continuar.",
       "scopeConflict": "Conflito no escopo {{scope}}: {{packs}}.",
       "cycleError": "Ciclo detectado entre módulos: {{packs}}.",
       "autoGenNotice": "{{count}} escopo(s) ausente(s) serão gerados de forma fictícia pela seed.",
@@ -245,7 +247,6 @@
       "resolving": "Montando universo...",
       "selectedCount": "{{count}} módulo(s) selecionado(s)",
       "buildAndContinue": "Avançar para escolha do clube",
-      "continueFictional": "Continuar (Mundo Fictício)",
       "licenseModalTitle": "Aviso de licença de Data Pack",
       "licenseConfirm": "Entendi, continuar"
     },

@@ -344,17 +344,28 @@ function collectUnifiedTerritories(
   return [...map.values()];
 }
 
-/** Prefer readable names; never promote a scope/ISO code over a real place name. */
+/** Prefer readable names; never promote a scope/ISO/UF code over a real place name. */
 export function territoryDisplayName(territory: {
   name: string;
   shortName?: string;
   code?: string;
 }): string {
+  const name = territory.name.trim();
   const short = territory.shortName?.trim();
-  if (short && (!territory.code || short.toUpperCase() !== territory.code.toUpperCase())) {
-    return short;
+  if (!short) return name;
+
+  const code = territory.code?.trim().toUpperCase();
+  const shortUpper = short.toUpperCase();
+
+  // "BRA" / "RS" / trailing segment of "BRA-RS" are codes, not labels.
+  if (code && shortUpper === code) return name;
+  if (code && (code.endsWith(`-${shortUpper}`) || code.startsWith(`${shortUpper}-`))) {
+    return name;
   }
-  return territory.name;
+  // Compact admin codes (UF, RF1, ISO) — uppercase only so "Sul"/"Norte" stay short labels.
+  if (/^[A-Z0-9]{1,4}$/.test(short) && name.length > short.length) return name;
+
+  return short;
 }
 
 function formatPyramidLabel(
@@ -369,6 +380,14 @@ function formatPyramidLabel(
  * v0.9 adaptive campaign setup wizard, preserving regional/local pyramids and
  * automatically collapsing empty intermediate levels.
  */
+/**
+ * Leaf territories with a single competition: Miller can skip their column and
+ * show clubs immediately after the parent selection (e.g. Gaúcho Norte/Sul).
+ */
+export function isSingleDivisionLeaf(territory: WizardTerritoryNode): boolean {
+  return territory.children.length === 0 && territory.divisions.length === 1;
+}
+
 export function buildAdaptiveCampaignHierarchy({
   resolvedPacks,
   dataPack,
@@ -634,6 +653,8 @@ export function buildAdaptiveCampaignHierarchy({
       return null;
     }
 
+    // Same Miller pattern as country: own divisions on top, child territories below
+    // (RS: Gaúcho A/B/C then Norte/Sul; Norte: league then Leste/Oeste).
     const node: WizardTerritoryNode = {
       id: rec.id,
       kind: rec.kind,

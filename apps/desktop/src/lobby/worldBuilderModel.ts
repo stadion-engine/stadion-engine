@@ -205,7 +205,7 @@ export function entriesUnderCountry(
     .sort(compareEntries);
 }
 
-/** Local packs under a region scope code (e.g. BRA-RIOG). */
+/** Local packs under a region scope code (e.g. BRA-RS). */
 export function entriesUnderRegion(
   entries: readonly UserDataPackEntry[],
   regionScope: string,

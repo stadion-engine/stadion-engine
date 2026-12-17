@@ -2,7 +2,55 @@
 import type { DataPack } from "@stadion-engine/data";
 import { describe, expect, it } from "vitest";
 import type { LobbyClubOption } from "./clubOptions";
-import { buildAdaptiveCampaignHierarchy, buildCampaignHierarchy } from "./campaignHierarchy";
+import {
+  buildAdaptiveCampaignHierarchy,
+  buildCampaignHierarchy,
+  isSingleDivisionLeaf,
+  territoryDisplayName,
+} from "./campaignHierarchy";
+
+describe("territoryDisplayName", () => {
+  it("prefers the full place name over UF/scope codes", () => {
+    expect(
+      territoryDisplayName({
+        name: "Rio Grande do Sul",
+        shortName: "RS",
+        code: "BRA-RS",
+      }),
+    ).toBe("Rio Grande do Sul");
+    expect(
+      territoryDisplayName({
+        name: "Rio Grande do Sul",
+        shortName: "RS",
+        code: "RS",
+      }),
+    ).toBe("Rio Grande do Sul");
+    expect(
+      territoryDisplayName({
+        name: "Brasil",
+        shortName: "Brasil",
+        code: "BRA",
+      }),
+    ).toBe("Brasil");
+  });
+
+  it("keeps geographic short labels like Norte/Sul instead of expanding to Gaúcho *", () => {
+    expect(
+      territoryDisplayName({
+        name: "Gaúcho Norte",
+        shortName: "Norte",
+        code: "NORTH",
+      }),
+    ).toBe("Norte");
+    expect(
+      territoryDisplayName({
+        name: "Gaúcho Sul",
+        shortName: "Sul",
+        code: "SOUTH",
+      }),
+    ).toBe("Sul");
+  });
+});
 
 function makeClubs(names: string[]): LobbyClubOption[] {
   return names.map((name) => ({
@@ -337,7 +385,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
         },
         {
           id: "sp_a1",
-          name: "Paulistão Série A1",
+          name: "Campeonato Paulista Série A1",
           format: "state_championship",
           legs: 1,
           tier: 1,
@@ -349,7 +397,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
         },
         {
           id: "sp_a2",
-          name: "Paulistão Série A2",
+          name: "Campeonato Paulista Série A2",
           format: "state_championship",
           legs: 1,
           tier: 2,
@@ -403,7 +451,10 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
 
     const sp = brasil.children[0]!;
     expect(sp.id).toBe("BR-SP");
-    expect(sp.divisions.map((d) => d.name)).toEqual(["Paulistão Série A1", "Paulistão Série A2"]);
+    expect(sp.divisions.map((d) => d.name)).toEqual([
+      "Campeonato Paulista Série A1",
+      "Campeonato Paulista Série A2",
+    ]);
     expect(sp.children).toHaveLength(1);
 
     const campinas = sp.children[0]!;
@@ -506,23 +557,23 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
       territories: [
         { id: "BRA", kind: "country", name: "Brasil", code: "BRA" },
         {
-          id: "BRA-RIOG",
+          id: "BRA-RS",
           parentId: "BRA",
           kind: "region",
           name: "Rio Grande do Sul",
           shortName: "RS",
-          code: "RIOG",
+          code: "RS",
         },
         {
-          id: "BRA-RIOG-RF1",
-          parentId: "BRA-RIOG",
+          id: "BRA-RS-RF1",
+          parentId: "BRA-RS",
           kind: "local",
           name: "Metropolitana",
           code: "RF1",
         },
         {
-          id: "BRA-RIOG-RF3",
-          parentId: "BRA-RIOG",
+          id: "BRA-RS-RF3",
+          parentId: "BRA-RS",
           kind: "local",
           name: "Serra",
           code: "RF3",
@@ -542,41 +593,41 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
           tieBreakers: ["points"],
         },
         {
-          id: "bra-riog_a",
-          name: "Gauchão Série A",
+          id: "bra-rs_a",
+          name: "Campeonato Gaúcho Série A",
           format: "league_round_robin",
           legs: 2,
           tier: 1,
-          pyramidId: "region:BRA-RIOG",
+          pyramidId: "region:BRA-RS",
           countryId: "BRA",
-          regionId: "BRA-RIOG",
-          territoryId: "BRA-RIOG",
+          regionId: "BRA-RS",
+          territoryId: "BRA-RS",
           teamIds: ["bra_rs_porto_alegre", "bra_rs_caxias_do_sul"],
           tieBreakers: ["points"],
         },
         {
-          id: "bra-riog-rf1_div1",
+          id: "bra-rs-rf1_div1",
           name: "Liga Metropolitana",
           format: "league_round_robin",
           legs: 2,
           tier: 1,
-          pyramidId: "local:BRA-RIOG-RF1",
+          pyramidId: "local:BRA-RS-RF1",
           countryId: "BRA",
-          regionId: "BRA-RIOG",
-          territoryId: "BRA-RIOG-RF1",
+          regionId: "BRA-RS",
+          territoryId: "BRA-RS-RF1",
           teamIds: ["bra_rs_porto_alegre", "bra_rs_canoas"],
           tieBreakers: ["points"],
         },
         {
-          id: "bra-riog-rf3_div1",
+          id: "bra-rs-rf3_div1",
           name: "Liga Serra",
           format: "league_round_robin",
           legs: 2,
           tier: 1,
-          pyramidId: "local:BRA-RIOG-RF3",
+          pyramidId: "local:BRA-RS-RF3",
           countryId: "BRA",
-          regionId: "BRA-RIOG",
-          territoryId: "BRA-RIOG-RF3",
+          regionId: "BRA-RS",
+          territoryId: "BRA-RS-RF3",
           teamIds: ["bra_rs_caxias_do_sul"],
           tieBreakers: ["points"],
         },
@@ -593,14 +644,332 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
 
     expect(tree.map((n) => n.id)).toEqual(["BRA"]);
     const bra = tree[0]!;
-    expect(bra.children.map((c) => c.id)).toEqual(["BRA-RIOG"]);
+    expect(bra.children.map((c) => c.id)).toEqual(["BRA-RS"]);
     const rs = bra.children[0]!;
-    expect(rs.divisions.map((d) => d.name)).toEqual(["Gauchão Série A"]);
-    expect(rs.children.map((c) => c.id)).toEqual(["BRA-RIOG-RF1", "BRA-RIOG-RF3"]);
+    expect(rs.divisions.map((d) => d.name)).toEqual(["Campeonato Gaúcho Série A"]);
+    // Same as country: statewide divisions on top, local feeders as direct children.
+    expect(rs.children.map((c) => c.id)).toEqual(["BRA-RS-RF1", "BRA-RS-RF3"]);
     expect(rs.children[0]?.divisions.map((d) => d.name)).toEqual(["Liga Metropolitana"]);
     expect(rs.children[1]?.divisions.map((d) => d.name)).toEqual(["Liga Serra"]);
+    expect(isSingleDivisionLeaf(rs.children[0]!)).toBe(true);
     // RF clubs must not dump into "Outros clubes" on the state node
     expect(rs.divisions.some((d) => d.id === "other-clubs")).toBe(false);
+  });
+
+  it("lists Gaúcho Norte/Sul as children under the state beside statewide divisions", () => {
+    const clubs = makeClubs(["Passo Fundo", "Pelotas", "Porto Alegre"]);
+    clubs[0]!.id = "bra_rs_passo_fundo";
+    clubs[1]!.id = "bra_rs_pelotas";
+    clubs[2]!.id = "bra_rs_porto_alegre";
+
+    const pack = {
+      manifest: {
+        schemaVersion: 2,
+        id: "resolved-world",
+        name: "Brasil",
+        type: "country",
+        scope: { code: "BRA", countryCode: "BRA", territoryId: "BRA" },
+        sport: "football",
+        license: "Procedural",
+        author: "Test",
+        files: { teams: "teams.csv", athletes: "athletes.csv", competitions: "competitions.json" },
+      },
+      teams: [],
+      athletes: [],
+      territories: [
+        { id: "BRA", kind: "country", name: "Brasil", code: "BRA" },
+        {
+          id: "BRA-RS",
+          parentId: "BRA",
+          kind: "region",
+          name: "Rio Grande do Sul",
+          shortName: "RS",
+          code: "RS",
+        },
+        {
+          id: "BRA-RS-NORTH",
+          parentId: "BRA-RS",
+          kind: "local",
+          name: "Gaúcho Norte",
+          shortName: "Norte",
+          code: "NORTH",
+        },
+        {
+          id: "BRA-RS-SOUTH",
+          parentId: "BRA-RS",
+          kind: "local",
+          name: "Gaúcho Sul",
+          shortName: "Sul",
+          code: "SOUTH",
+        },
+      ],
+      competitions: [
+        {
+          id: "bra-rs_a",
+          name: "Campeonato Gaúcho Série A",
+          shortName: "Gaúcho A",
+          format: "league_round_robin",
+          legs: 2,
+          tier: 1,
+          pyramidId: "region:BRA-RS",
+          countryId: "BRA",
+          regionId: "BRA-RS",
+          territoryId: "BRA-RS",
+          teamIds: ["bra_rs_porto_alegre"],
+          tieBreakers: ["points"],
+        },
+        {
+          id: "bra-rs-north_div1",
+          name: "Gaúcho Norte",
+          shortName: "Norte",
+          format: "league_round_robin",
+          legs: 2,
+          tier: 1,
+          pyramidId: "local:BRA-RS-NORTH",
+          countryId: "BRA",
+          regionId: "BRA-RS",
+          territoryId: "BRA-RS-NORTH",
+          teamIds: ["bra_rs_passo_fundo"],
+          tieBreakers: ["points"],
+        },
+        {
+          id: "bra-rs-south_div1",
+          name: "Gaúcho Sul",
+          shortName: "Sul",
+          format: "league_round_robin",
+          legs: 2,
+          tier: 1,
+          pyramidId: "local:BRA-RS-SOUTH",
+          countryId: "BRA",
+          regionId: "BRA-RS",
+          territoryId: "BRA-RS-SOUTH",
+          teamIds: ["bra_rs_pelotas"],
+          tieBreakers: ["points"],
+        },
+      ],
+    } as unknown as DataPack;
+
+    const tree = buildAdaptiveCampaignHierarchy({
+      dataPack: pack,
+      clubOptions: clubs,
+      fallbackTerritoryLabel: "Mundo",
+      fallbackDivisionLabel: "Liga Principal",
+      otherClubsDivisionLabel: "Outros clubes",
+    });
+
+    const rs = tree[0]!.children[0]!;
+    expect(rs.divisions.map((d) => d.shortName ?? d.name)).toEqual(["Gaúcho A"]);
+    expect(rs.children.map((c) => territoryDisplayName(c))).toEqual(["Norte", "Sul"]);
+    expect(rs.children.every(isSingleDivisionLeaf)).toBe(true);
+  });
+
+  it("nests Leste/Oeste wings under Norte/Sul like regions under a country", () => {
+    const clubs = makeClubs([
+      "Passo Fundo",
+      "Erechim",
+      "Pelotas",
+      "Bagé",
+      "Porto Alegre",
+      "Santa Maria",
+    ]);
+    clubs[0]!.id = "bra_rs_passo_fundo";
+    clubs[1]!.id = "bra_rs_erechim";
+    clubs[2]!.id = "bra_rs_pelotas";
+    clubs[3]!.id = "bra_rs_bage";
+    clubs[4]!.id = "bra_rs_porto_alegre";
+    clubs[5]!.id = "bra_rs_santa_maria";
+
+    const pack = {
+      manifest: {
+        schemaVersion: 2,
+        id: "resolved-world",
+        name: "Brasil",
+        type: "country",
+        scope: { code: "BRA", countryCode: "BRA", territoryId: "BRA" },
+        sport: "football",
+        license: "Procedural",
+        author: "Test",
+        files: { teams: "teams.csv", athletes: "athletes.csv", competitions: "competitions.json" },
+      },
+      teams: [],
+      athletes: [],
+      territories: [
+        { id: "BRA", kind: "country", name: "Brasil", code: "BRA" },
+        {
+          id: "BRA-RS",
+          parentId: "BRA",
+          kind: "region",
+          name: "Rio Grande do Sul",
+          shortName: "RS",
+          code: "RS",
+        },
+        {
+          id: "BRA-RS-NORTH",
+          parentId: "BRA-RS",
+          kind: "local",
+          name: "Gaúcho Norte",
+          shortName: "Norte",
+          code: "NORTH",
+        },
+        {
+          id: "BRA-RS-SOUTH",
+          parentId: "BRA-RS",
+          kind: "local",
+          name: "Gaúcho Sul",
+          shortName: "Sul",
+          code: "SOUTH",
+        },
+        {
+          id: "BRA-RS-NORTH-EAST",
+          parentId: "BRA-RS-NORTH",
+          kind: "local",
+          name: "Gaúcho Norte Leste",
+          shortName: "Norte Leste",
+          code: "NORTH-EAST",
+        },
+        {
+          id: "BRA-RS-NORTH-WEST",
+          parentId: "BRA-RS-NORTH",
+          kind: "local",
+          name: "Gaúcho Norte Oeste",
+          shortName: "Norte Oeste",
+          code: "NORTH-WEST",
+        },
+        {
+          id: "BRA-RS-SOUTH-EAST",
+          parentId: "BRA-RS-SOUTH",
+          kind: "local",
+          name: "Gaúcho Sul Leste",
+          shortName: "Sul Leste",
+          code: "SOUTH-EAST",
+        },
+        {
+          id: "BRA-RS-SOUTH-WEST",
+          parentId: "BRA-RS-SOUTH",
+          kind: "local",
+          name: "Gaúcho Sul Oeste",
+          shortName: "Sul Oeste",
+          code: "SOUTH-WEST",
+        },
+      ],
+      competitions: [
+        {
+          id: "bra-rs_a",
+          name: "Campeonato Gaúcho Série A",
+          shortName: "Gaúcho A",
+          format: "league_round_robin",
+          legs: 2,
+          tier: 1,
+          pyramidId: "region:BRA-RS",
+          countryId: "BRA",
+          regionId: "BRA-RS",
+          territoryId: "BRA-RS",
+          teamIds: ["bra_rs_porto_alegre"],
+          tieBreakers: ["points"],
+        },
+        {
+          id: "bra-rs-north_div1",
+          name: "Gaúcho Norte",
+          shortName: "Norte",
+          format: "league_round_robin",
+          legs: 2,
+          tier: 1,
+          pyramidId: "local:BRA-RS-NORTH",
+          countryId: "BRA",
+          regionId: "BRA-RS",
+          territoryId: "BRA-RS-NORTH",
+          teamIds: ["bra_rs_passo_fundo"],
+          tieBreakers: ["points"],
+        },
+        {
+          id: "bra-rs-south_div1",
+          name: "Gaúcho Sul",
+          shortName: "Sul",
+          format: "league_round_robin",
+          legs: 2,
+          tier: 1,
+          pyramidId: "local:BRA-RS-SOUTH",
+          countryId: "BRA",
+          regionId: "BRA-RS",
+          territoryId: "BRA-RS-SOUTH",
+          teamIds: ["bra_rs_pelotas"],
+          tieBreakers: ["points"],
+        },
+        {
+          id: "bra-rs-north-east_div1",
+          name: "Gaúcho Norte Leste",
+          shortName: "Norte Leste",
+          format: "league_round_robin",
+          legs: 2,
+          tier: 1,
+          pyramidId: "local:BRA-RS-NORTH-EAST",
+          countryId: "BRA",
+          regionId: "BRA-RS",
+          territoryId: "BRA-RS-NORTH-EAST",
+          teamIds: ["bra_rs_erechim"],
+          tieBreakers: ["points"],
+        },
+        {
+          id: "bra-rs-north-west_div1",
+          name: "Gaúcho Norte Oeste",
+          shortName: "Norte Oeste",
+          format: "league_round_robin",
+          legs: 2,
+          tier: 1,
+          pyramidId: "local:BRA-RS-NORTH-WEST",
+          countryId: "BRA",
+          regionId: "BRA-RS",
+          territoryId: "BRA-RS-NORTH-WEST",
+          teamIds: ["bra_rs_santa_maria"],
+          tieBreakers: ["points"],
+        },
+        {
+          id: "bra-rs-south-east_div1",
+          name: "Gaúcho Sul Leste",
+          shortName: "Sul Leste",
+          format: "league_round_robin",
+          legs: 2,
+          tier: 1,
+          pyramidId: "local:BRA-RS-SOUTH-EAST",
+          countryId: "BRA",
+          regionId: "BRA-RS",
+          territoryId: "BRA-RS-SOUTH-EAST",
+          teamIds: ["bra_rs_pelotas"],
+          tieBreakers: ["points"],
+        },
+        {
+          id: "bra-rs-south-west_div1",
+          name: "Gaúcho Sul Oeste",
+          shortName: "Sul Oeste",
+          format: "league_round_robin",
+          legs: 2,
+          tier: 1,
+          pyramidId: "local:BRA-RS-SOUTH-WEST",
+          countryId: "BRA",
+          regionId: "BRA-RS",
+          territoryId: "BRA-RS-SOUTH-WEST",
+          teamIds: ["bra_rs_bage"],
+          tieBreakers: ["points"],
+        },
+      ],
+    } as unknown as DataPack;
+
+    const tree = buildAdaptiveCampaignHierarchy({
+      dataPack: pack,
+      clubOptions: clubs,
+      fallbackTerritoryLabel: "Mundo",
+      fallbackDivisionLabel: "Liga Principal",
+      otherClubsDivisionLabel: "Outros clubes",
+    });
+
+    const rs = tree[0]!.children[0]!;
+    const norte = rs.children.find((c) => c.id === "BRA-RS-NORTH")!;
+    expect(norte.divisions.map((d) => d.shortName)).toEqual(["Norte"]);
+    expect(norte.children.map((c) => territoryDisplayName(c))).toEqual([
+      "Norte Leste",
+      "Norte Oeste",
+    ]);
+    expect(norte.children.every(isSingleDivisionLeaf)).toBe(true);
   });
 
   it("reparents an orphan region root under its country when parent link was missing", () => {

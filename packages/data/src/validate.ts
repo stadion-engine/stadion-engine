@@ -6,6 +6,7 @@ import {
   type DataPackCountry,
   type DataPackCrestAsset,
   type DataPackExports,
+  type DataPackFeederBridge,
   type DataPackGraphicsColors,
   type DataPackGraphicsEntry,
   type DataPackGroupDefinition,
@@ -431,6 +432,195 @@ function parseManifestFallbackTeams(
   return out;
 }
 
+function parseFeederStringMap(
+  raw: unknown,
+  path: string,
+  errors: ValidationIssue[],
+): Record<string, string> | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw !== "object" || Array.isArray(raw)) {
+    errors.push(issue(path, "invalid_object", `${path} must be an object`));
+    return undefined;
+  }
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof value !== "string" || !value.trim()) {
+      errors.push(issue(`${path}.${key}`, "invalid_string", `${path}.${key} must be a string`));
+      continue;
+    }
+    out[key] = value.trim();
+  }
+  return out;
+}
+
+function parseFeederStringArrayMap(
+  raw: unknown,
+  path: string,
+  errors: ValidationIssue[],
+): Record<string, string[]> | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw !== "object" || Array.isArray(raw)) {
+    errors.push(issue(path, "invalid_object", `${path} must be an object`));
+    return undefined;
+  }
+  const out: Record<string, string[]> = {};
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (!Array.isArray(value) || !value.every((v) => typeof v === "string")) {
+      errors.push(
+        issue(`${path}.${key}`, "invalid_array", `${path}.${key} must be a string array`),
+      );
+      continue;
+    }
+    out[key] = value.map((v) => String(v).trim()).filter(Boolean);
+  }
+  return out;
+}
+
+function parseManifestFeederBridges(
+  raw: unknown,
+  errors: ValidationIssue[],
+): DataPackFeederBridge[] | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (!Array.isArray(raw)) {
+    errors.push(
+      issue("manifest.feederBridges", "invalid_array", "manifest.feederBridges must be an array"),
+    );
+    return undefined;
+  }
+  const bridges: DataPackFeederBridge[] = [];
+  raw.forEach((entry, index) => {
+    const path = `manifest.feederBridges[${index}]`;
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+      errors.push(issue(path, "invalid_object", `${path} must be an object`));
+      return;
+    }
+    const obj = entry as Record<string, unknown>;
+    const targetCompetitionId = requireString(
+      obj.targetCompetitionId,
+      `${path}.targetCompetitionId`,
+      errors,
+    );
+    if (!Array.isArray(obj.feederCompetitionIds)) {
+      errors.push(
+        issue(
+          `${path}.feederCompetitionIds`,
+          "invalid_array",
+          `${path}.feederCompetitionIds must be a string array`,
+        ),
+      );
+      return;
+    }
+    const feederCompetitionIds = obj.feederCompetitionIds
+      .filter((v): v is string => typeof v === "string" && Boolean(v.trim()))
+      .map((v) => v.trim());
+    if (feederCompetitionIds.length < 2) {
+      errors.push(
+        issue(
+          `${path}.feederCompetitionIds`,
+          "too_few_feeders",
+          `${path}.feederCompetitionIds needs at least 2 feeder leagues`,
+        ),
+      );
+    }
+    const promotionSlots = requireNumber(obj.promotionSlots, `${path}.promotionSlots`, errors, {
+      min: 1,
+    });
+    const relegationSlots = requireNumber(obj.relegationSlots, `${path}.relegationSlots`, errors, {
+      min: 1,
+    });
+    const rfSizeMin = requireNumber(obj.rfSizeMin, `${path}.rfSizeMin`, errors, { min: 2 });
+    const rfSizeMax = requireNumber(obj.rfSizeMax, `${path}.rfSizeMax`, errors, { min: 2 });
+    const homeRfByTeamId = parseFeederStringMap(
+      obj.homeRfByTeamId,
+      `${path}.homeRfByTeamId`,
+      errors,
+    );
+    const reserveTeamIdsByRf = parseFeederStringArrayMap(
+      obj.reserveTeamIdsByRf,
+      `${path}.reserveTeamIdsByRf`,
+      errors,
+    );
+    const adjacencyByRf = parseFeederStringArrayMap(
+      obj.adjacencyByRf,
+      `${path}.adjacencyByRf`,
+      errors,
+    );
+    let teamCoordsByTeamId: Record<string, { lat: number; lon: number }> | undefined;
+    if (obj.teamCoordsByTeamId !== undefined && obj.teamCoordsByTeamId !== null) {
+      if (typeof obj.teamCoordsByTeamId !== "object" || Array.isArray(obj.teamCoordsByTeamId)) {
+        errors.push(
+          issue(
+            `${path}.teamCoordsByTeamId`,
+            "invalid_object",
+            `${path}.teamCoordsByTeamId must be an object`,
+          ),
+        );
+      } else {
+        teamCoordsByTeamId = {};
+        for (const [teamId, rawCoord] of Object.entries(
+          obj.teamCoordsByTeamId as Record<string, unknown>,
+        )) {
+          if (!rawCoord || typeof rawCoord !== "object" || Array.isArray(rawCoord)) {
+            errors.push(
+              issue(
+                `${path}.teamCoordsByTeamId.${teamId}`,
+                "invalid_object",
+                `${path}.teamCoordsByTeamId.${teamId} must be { lat, lon }`,
+              ),
+            );
+            continue;
+          }
+          const coord = rawCoord as Record<string, unknown>;
+          const lat = requireNumber(coord.lat, `${path}.teamCoordsByTeamId.${teamId}.lat`, errors);
+          const lon = requireNumber(coord.lon, `${path}.teamCoordsByTeamId.${teamId}.lon`, errors);
+          if (lat == null || lon == null) continue;
+          teamCoordsByTeamId[teamId] = { lat, lon };
+        }
+      }
+    }
+    if (
+      !targetCompetitionId ||
+      promotionSlots == null ||
+      relegationSlots == null ||
+      rfSizeMin == null ||
+      rfSizeMax == null ||
+      !homeRfByTeamId ||
+      !reserveTeamIdsByRf
+    ) {
+      return;
+    }
+    if (rfSizeMax < rfSizeMin) {
+      errors.push(
+        issue(`${path}.rfSizeMax`, "invalid_size_band", `${path}.rfSizeMax must be >= rfSizeMin`),
+      );
+      return;
+    }
+    if (promotionSlots !== relegationSlots) {
+      errors.push(
+        issue(
+          path,
+          "feeder_slot_mismatch",
+          `${path}: promotionSlots must equal relegationSlots for a balanced bridge`,
+        ),
+      );
+      return;
+    }
+    bridges.push({
+      targetCompetitionId,
+      feederCompetitionIds,
+      promotionSlots,
+      relegationSlots,
+      homeRfByTeamId,
+      reserveTeamIdsByRf,
+      ...(adjacencyByRf !== undefined ? { adjacencyByRf } : {}),
+      ...(teamCoordsByTeamId !== undefined ? { teamCoordsByTeamId } : {}),
+      rfSizeMin,
+      rfSizeMax,
+    });
+  });
+  return bridges;
+}
+
 function parseRulePrecedence(
   raw: unknown,
   errors: ValidationIssue[],
@@ -538,6 +728,7 @@ export function validateManifest(raw: unknown): {
     : undefined;
   const exportsBlock = parseManifestExports(obj.exports, errors);
   const fallbackTeams = parseManifestFallbackTeams(obj.fallbackTeams, errors);
+  const feederBridges = parseManifestFeederBridges(obj.feederBridges, errors);
   const rulePrecedence = parseRulePrecedence(obj.rulePrecedence, errors);
 
   const filesRaw = obj.files;
@@ -625,6 +816,7 @@ export function validateManifest(raw: unknown): {
     ...(links !== undefined ? { links } : {}),
     ...(exportsBlock !== undefined ? { exports: exportsBlock } : {}),
     ...(fallbackTeams !== undefined ? { fallbackTeams } : {}),
+    ...(feederBridges !== undefined ? { feederBridges } : {}),
     ...(rulePrecedence !== undefined ? { rulePrecedence } : {}),
   };
   const shortName = optionalTrimmedString(obj.shortName);

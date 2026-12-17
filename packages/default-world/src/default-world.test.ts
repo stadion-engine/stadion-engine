@@ -8,7 +8,7 @@ import { listDefaultWorldCatalog } from "./build/catalog.js";
 import { buildContinentalPack } from "./build/continental.js";
 import { buildCountryPack, listRegionScopesForCountry } from "./build/country.js";
 import { buildLocalPack } from "./build/local.js";
-import { materializeDefaultWorldPacks } from "./build/materialize.js";
+import { materializeDefaultWorldPack, materializeDefaultWorldPacks } from "./build/materialize.js";
 import { buildRegionPack, listLocalScopesForRegion } from "./build/region.js";
 import { buildWorldPack } from "./build/world.js";
 import { RESOLVED_COUNTRY_PACKS } from "./geo/countries.js";
@@ -24,17 +24,18 @@ describe("default-world catalog & coverage", () => {
     }
   });
 
-  it("lists a full pyramid catalog (atlas/world/continental/country/region/local)", () => {
+  it("lists a national-only catalog (atlas/world/continental/country; no region/local)", () => {
     const catalog = listDefaultWorldCatalog();
     const types = new Set(catalog.map((c) => c.type));
     expect(types.has("atlas")).toBe(true);
     expect(types.has("world")).toBe(true);
     expect(types.has("continental")).toBe(true);
     expect(types.has("country")).toBe(true);
-    expect(types.has("region")).toBe(true);
-    expect(types.has("local")).toBe(true);
+    expect(types.has("region")).toBe(false);
+    expect(types.has("local")).toBe(false);
     expect(catalog.filter((c) => c.type === "country")).toHaveLength(ATLAS_COUNTRIES.length);
-    expect(catalog.length).toBeGreaterThan(ATLAS_COUNTRIES.length * 3);
+    expect(catalog.every((c) => c.type !== "country" || c.links.length === 0)).toBe(true);
+    expect(catalog.every((c) => c.type !== "country" || c.fallbackScopes.length === 0)).toBe(true);
   });
 });
 
@@ -51,108 +52,149 @@ describe("default-world builders", () => {
     }
   });
 
-  it("builds tier A country + region + local pyramid (BRA)", () => {
+  it("builds clean national BRA with Série A–F ranked by population (20×4 + 24×2 = 128)", () => {
     const country = buildCountryPack("BRA", 7);
     expect(validateDataPack(country).ok).toBe(true);
-    expect(country.competitions.some((c) => c.tier === 1)).toBe(true);
+    expect(country.manifest.links ?? []).toEqual([]);
+    expect(country.manifest.fallbackTeams).toBeUndefined();
+    expect(country.teams).toHaveLength(128);
+
+    const series = ["Série A", "Série B", "Série C", "Série D", "Série E", "Série F"].map((name) =>
+      country.competitions.find((c) => c.shortName === name),
+    );
+    expect(series.every(Boolean)).toBe(true);
+    expect(series.slice(0, 4).every((c) => c?.teamIds.length === 20)).toBe(true);
+    expect(series.slice(4).every((c) => c?.teamIds.length === 24)).toBe(true);
+
+    const cup = country.competitions.find((c) => c.id === "bra_copa");
+    expect(cup?.name).toBe("Copa do Brasil");
+    expect(cup?.teamIds).toHaveLength(128);
+
+    // Population ranking: largest cities open Série A.
+    const serieA = series[0]!;
+    expect(serieA!.teamIds.slice(0, 3)).toEqual([
+      "bra_sao_paulo",
+      "bra_rio_de_janeiro",
+      "bra_brasilia",
+    ]);
+    expect(serieA!.teamIds).toContain("bra_manaus");
+    expect(serieA!.teamIds).not.toContain("bra_hortolandia");
+
+    const saoPaulo = country.teams.find((t) => t.name === "São Paulo");
+    expect(saoPaulo?.code).toBe("SP");
+    expect(saoPaulo?.regionId).toBe("BRA-SP");
+    expect(country.teams.every((t) => Boolean(t.code) && /^[A-Z]{2}$/.test(t.code!))).toBe(true);
+    const spCrest = country.graphics?.find((g) => g.teamId === saoPaulo?.id)?.crest;
+    expect(spCrest?.kind).toBe("svg");
+    if (spCrest?.kind === "svg") expect(spCrest.markup).toContain("<svg");
+
+    // Reputation follows population rank (A clubs stronger than F).
+    const byId = new Map(country.teams.map((t) => [t.id, t]));
+    const avgRep = (ids: readonly string[]) =>
+      ids.reduce((s, id) => s + (byId.get(id)?.reputation ?? 0), 0) / ids.length;
+    expect(avgRep(serieA!.teamIds)).toBeGreaterThan(avgRep(series[5]!.teamIds));
 
     const regions = listRegionScopesForCountry("BRA");
-    expect(regions.length).toBeGreaterThanOrEqual(4);
-    const region = buildRegionPack(regions[0]!, 7);
+    expect(regions).toHaveLength(27);
+    expect(regions).toEqual(
+      expect.arrayContaining(["BRA-SP", "BRA-RJ", "BRA-MG", "BRA-RS", "BRA-PR", "BRA-SC"]),
+    );
+    const region = buildRegionPack("BRA-SP", 7);
     expect(validateDataPack(region).ok).toBe(true);
-
-    const locals = listLocalScopesForRegion(regions[0]!);
-    expect(locals.length).toBeGreaterThanOrEqual(1);
-    const local = buildLocalPack(locals[0]!, 7);
-    expect(validateDataPack(local).ok).toBe(true);
-    expect(local.teams.every((t) => t.name.length > 0)).toBe(true);
+    expect(listLocalScopesForRegion("BRA-SP")).toEqual([]);
   });
 
-  it("builds Rio Grande do Sul canon: Gauchão 3×12 + Copa + 9 mesos (liga 10) with links", () => {
+  it("builds Rio Grande do Sul canon: Gaúcho A–D×16 through step 5 + reserves", () => {
     const regions = listRegionScopesForCountry("BRA");
-    expect(regions).toContain("BRA-RIOG");
+    expect(regions).toContain("BRA-RS");
 
-    const rs = buildRegionPack("BRA-RIOG", 7);
+    const rs = buildRegionPack("BRA-RS", 7);
     expect(validateDataPack(rs).ok).toBe(true);
     expect(rs.manifest.shortName).toBe("RS");
+    expect(rs.teams).toHaveLength(497);
 
-    const gauchaoA = rs.competitions.find((c) => c.shortName === "Gauchão A");
-    const gauchaoB = rs.competitions.find((c) => c.shortName === "Gauchão B");
-    const gauchaoC = rs.competitions.find((c) => c.shortName === "Gauchão C");
-    const copa = rs.competitions.find((c) => c.name === "Copa do Rio Grande do Sul");
-    expect(gauchaoA?.teamIds).toHaveLength(12);
-    expect(gauchaoB?.teamIds).toHaveLength(12);
-    expect(gauchaoC?.teamIds).toHaveLength(12);
-    expect(copa?.teamIds).toHaveLength(36);
-    expect(rs.competitions.some((c) => /FGF/i.test(c.name) || /FGF/i.test(c.shortName ?? ""))).toBe(
-      false,
-    );
+    const gauchoA = rs.competitions.find((c) => c.shortName === "Gaúcho A");
+    const gauchoB = rs.competitions.find((c) => c.shortName === "Gaúcho B");
+    const gauchoC = rs.competitions.find((c) => c.shortName === "Gaúcho C");
+    const gauchoD = rs.competitions.find((c) => c.shortName === "Gaúcho D");
+    const copa = rs.competitions.find((c) => c.name === "Copa Gaúcha");
+    expect(gauchoA?.name).toBe("Campeonato Gaúcho Série A");
+    expect(gauchoA?.teamIds).toHaveLength(16);
+    expect(gauchoB?.teamIds).toHaveLength(16);
+    expect(gauchoC?.teamIds).toHaveLength(16);
+    expect(gauchoD?.teamIds).toHaveLength(16);
+    expect(copa?.teamIds).toHaveLength(64);
 
-    const mesos = rs.competitions.filter((c) => c.name.startsWith("Liga "));
-    expect(mesos).toHaveLength(9);
-    expect(mesos.every((c) => c.teamIds.length === 10)).toBe(true);
-    // Mesos are leagues only — no per-meso cups in the canon
-    expect(
-      rs.competitions.filter(
-        (c) => c.name.startsWith("Copa ") && c.name !== "Copa do Rio Grande do Sul",
-      ),
-    ).toHaveLength(0);
-    expect(rs.territories?.map((t) => t.id)).toEqual([
-      "BRA-RIOG-RF1",
-      "BRA-RIOG-RF2",
-      "BRA-RIOG-RF3",
-      "BRA-RIOG-RF4",
-      "BRA-RIOG-RF5",
-      "BRA-RIOG-RF6",
-      "BRA-RIOG-RF7",
-      "BRA-RIOG-RF8",
-      "BRA-RIOG-RF9",
-    ]);
-    expect(rs.manifest.links).toHaveLength(9);
-    expect(rs.manifest.links?.every((l) => l.competitionId === "bra-riog_c")).toBe(true);
-
-    expect(rs.teams.every((t) => t.shortName === t.name)).toBe(true);
+    // Top national slots are in the pack but not in Gaúcho / feeders.
     expect(rs.teams.some((t) => t.name === "Porto Alegre")).toBe(true);
-    expect(rs.teams.some((t) => t.name === "Caxias do Sul")).toBe(true);
-    expect(rs.teams.some((t) => t.name === "Capão da Canoa")).toBe(true);
-    expect(rs.teams.some((t) => t.name === "Novo Hamburgo")).toBe(true);
-    expect(rs.teams.some((t) => t.name === "Santa Cruz do Sul")).toBe(true);
-    const porto = rs.teams.filter((t) => t.name === "Porto Alegre");
-    const caxias = rs.teams.filter((t) => t.name === "Caxias do Sul");
-    expect(porto).toHaveLength(1);
-    expect(caxias).toHaveLength(1);
-    expect(porto[0]?.id).toBe("bra_rs_porto_alegre");
-    expect(caxias[0]?.id).toBe("bra_rs_caxias_do_sul");
-    // Top city by population leads Gauchão A
-    expect(gauchaoA?.teamIds[0]).toBe("bra_rs_porto_alegre");
+    expect(gauchoA?.teamIds).not.toContain("bra_rs_porto_alegre");
 
-    const locals = listLocalScopesForRegion("BRA-RIOG");
-    expect(locals).toHaveLength(9);
+    const north = rs.competitions.find((c) => c.name === "Gaúcho Norte");
+    const south = rs.competitions.find((c) => c.name === "Gaúcho Sul");
+    expect(north?.teamIds).toHaveLength(16);
+    expect(south?.teamIds).toHaveLength(16);
+    expect(north?.code).toBe("RS-N");
 
-    const metro = buildLocalPack("BRA-RIOG-RF1", 7);
-    expect(validateDataPack(metro).ok).toBe(true);
-    expect(metro.competitions.some((c) => c.name === "Liga Metropolitana")).toBe(true);
-    expect(metro.competitions).toHaveLength(1);
-    expect(metro.teams).toHaveLength(10);
-    expect(metro.teams[0]?.name).toBe("Porto Alegre");
-    expect(metro.teams[0]?.id).toBe("bra_rs_porto_alegre");
-    expect(metro.teams.every((t) => t.shortName === t.name)).toBe(true);
+    const wings = [
+      "Gaúcho Norte Leste",
+      "Gaúcho Norte Oeste",
+      "Gaúcho Sul Leste",
+      "Gaúcho Sul Oeste",
+    ].map((name) => rs.competitions.find((c) => c.name === name));
+    expect(wings.every((w) => w?.teamIds.length === 14)).toBe(true);
 
-    const serra = buildLocalPack("BRA-RIOG-RF3", 7);
-    expect(serra.teams).toHaveLength(10);
-    expect(serra.teams[0]?.name).toBe("Caxias do Sul");
-    expect(serra.teams[0]?.id).toBe("bra_rs_caxias_do_sul");
+    const leaves = rs.competitions.filter((c) =>
+      /^Gaúcho (Norte|Sul) (Leste|Oeste) (Norte|Sul)$/.test(c.name),
+    );
+    expect(leaves).toHaveLength(8);
+    expect(leaves.every((c) => c.teamIds.length >= 8)).toBe(true);
+
+    const step5 = rs.competitions.filter((c) =>
+      /^Gaúcho (Norte|Sul) (Leste|Oeste) (Norte|Sul) (Leste|Oeste)$/.test(c.name),
+    );
+    expect(step5).toHaveLength(16);
+    expect(step5.every((c) => c.teamIds.length >= 6)).toBe(true);
+    expect(step5.filter((c) => c.teamIds.length >= 10).length).toBeGreaterThanOrEqual(12);
+
+    const activeIds = new Set(rs.competitions.filter((c) => !c.isCup).flatMap((c) => c.teamIds));
+    expect(activeIds.size).toBeGreaterThanOrEqual(400);
+    expect(activeIds.has("bra_rs_porto_alegre")).toBe(false);
+    expect(rs.teams.length - activeIds.size).toBeGreaterThan(40); // reserves + nationals
+
+    expect(rs.territories).toHaveLength(2 + 4 + 8 + 16);
+    expect(rs.territories?.find((t) => t.id === "BRA-RS-NORTH-EAST-NORTH-EAST")?.code).toBe(
+      "RS-NL-N-L",
+    );
+    expect(rs.manifest.feederBridges).toHaveLength(3 + 4 + 8); // D←N/S, N/S←wings, wings←leaves, leaves←step5
+    expect(rs.manifest.feederBridges?.[0]?.targetCompetitionId).toBe("bra-rs_d");
+
+    const locals = listLocalScopesForRegion("BRA-RS");
+    expect(locals).toEqual(["BRA-RS-NORTH", "BRA-RS-SOUTH"]);
+    const northPack = buildLocalPack("BRA-RS-NORTH", 7);
+    expect(validateDataPack(northPack).ok).toBe(true);
+    expect(northPack.teams).toHaveLength(16);
   });
 
-  it("builds tier C country with region/local (AND)", () => {
+  it("builds tier C country with region (AND)", () => {
     const country = buildCountryPack("AND", 3);
     expect(validateDataPack(country).ok).toBe(true);
+    expect(country.teams.length).toBeGreaterThanOrEqual(2);
     const regions = listRegionScopesForCountry("AND");
     expect(regions.length).toBe(2);
     const region = buildRegionPack(regions[0]!, 3);
     expect(validateDataPack(region).ok).toBe(true);
-    const local = buildLocalPack(listLocalScopesForRegion(regions[0]!)[0]!, 3);
-    expect(validateDataPack(local).ok).toBe(true);
+    expect(region.teams.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("materializes every playable catalog pack with at least 2 teams", () => {
+    const thin = listDefaultWorldCatalog()
+      .filter((item) => item.playable && item.type !== "atlas")
+      .flatMap((item) => {
+        const pack = materializeDefaultWorldPack(item.id, 1);
+        const teams = pack?.teams.length ?? 0;
+        return teams < 2 ? [{ id: item.id, teams }] : [];
+      });
+    expect(thin).toEqual([]);
   });
 
   it("is deterministic for the same seed", () => {
@@ -164,39 +206,24 @@ describe("default-world builders", () => {
 });
 
 describe("default-world resolve smoke", () => {
-  it("resolves Brazil pyramid + South America continental cleanly", () => {
-    const regionScopes = listRegionScopesForCountry("BRA").slice(0, 2);
+  it("resolves national Brazil + South America continental without regionals", () => {
     const packs = materializeDefaultWorldPacks(
-      [
-        "default-world-atlas",
-        "default-continental-sa",
-        "default-country-bra",
-        ...regionScopes.map((scope) => {
-          const [, region] = scope.split("-");
-          return `default-region-bra-${region!.toLowerCase()}`;
-        }),
-        ...regionScopes.flatMap((scope) =>
-          listLocalScopesForRegion(scope)
-            .slice(0, 1)
-            .map((localScope) => {
-              const parts = localScope.split("-");
-              return `default-local-${parts.map((p) => p.toLowerCase()).join("-")}`;
-            }),
-        ),
-      ],
+      ["default-world-atlas", "default-continental-sa", "default-country-bra"],
       11,
     );
 
-    expect(packs.length).toBeGreaterThan(4);
+    expect(packs).toHaveLength(3);
     for (const pack of packs) {
       expect(validateDataPack(pack).ok).toBe(true);
     }
+    const bra = packs.find((p) => p.manifest.id === "default-country-bra");
+    expect(bra?.manifest.links ?? []).toEqual([]);
+    expect(bra?.manifest.fallbackTeams).toBeUndefined();
 
     const resolved = resolveDataPacks(packs, {
       autoGenerateMissing: false,
       saveSeed: 11,
     });
-    // Fallbacks cover unloaded linked scopes so partial pyramids still resolve.
     expect(resolved.errors).toEqual([]);
     expect(resolved.ok).toBe(true);
     expect(resolved.mergedPack?.teams.length ?? 0).toBeGreaterThan(20);

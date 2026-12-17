@@ -5,8 +5,9 @@ import { buildClubs } from "../data/club-helper.js";
 import type { CountryPackDef } from "../types.js";
 import { admin1ForCountry } from "./admin1.js";
 import { cultureDefaultsFor } from "./culture.js";
-import { geographicClubNames, placesForRegion } from "./places.js";
-import { densityTierFor, TIER_DENSITY, type DensityTier } from "./tiers.js";
+import { curatedCitiesForScope } from "./cities.js";
+import { geographicClubNames } from "./places.js";
+import { densityForCountry, densityTierFor, nationalClubSlots, type DensityTier } from "./tiers.js";
 
 function competitionNames(code: string, countryName: string, hasDiv2: boolean) {
   const lower = code.toLowerCase();
@@ -42,22 +43,27 @@ function synthesizeCountryPack(code: string): CountryPackDef {
     throw new Error(`Atlas country missing for ${code}`);
   }
   const tier = densityTierFor(code);
-  const density = TIER_DENSITY[tier];
+  const density = densityForCountry(code);
   const defaults = cultureDefaultsFor(atlas);
   const comps = competitionNames(code, atlas.shortName ?? atlas.name, density.countryDiv2 != null);
   const regions = admin1ForCountry(code, tier, density.regions);
   const placeNames: string[] = [];
+  const seen = new Set<string>();
   for (const region of regions) {
-    for (const place of placesForRegion(
-      region,
-      defaults.culture,
-      density.localsPerRegion + 2,
-      code,
-    )) {
-      placeNames.push(place.name);
+    for (const city of curatedCitiesForScope(code, region.code)) {
+      const key = city.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      placeNames.push(city);
     }
   }
-  const totalClubs = density.countryDiv1 + (density.countryDiv2 ?? 0);
+  for (const city of curatedCitiesForScope(code)) {
+    const key = city.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    placeNames.push(city);
+  }
+  const totalClubs = nationalClubSlots(density);
   const clubSeeds = geographicClubNames(
     placeNames.length > 0 ? placeNames : [atlas.name],
     totalClubs,

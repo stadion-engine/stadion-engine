@@ -52,6 +52,24 @@ Cada módulo declara um `type` semântico que ajuda a organizar a interface e os
 
 ---
 
+## Baseline do Mundo Padrão (`default-world`)
+
+Quando **não há Data Packs personalizados**, o universo oficial é **nacional limpo**:
+
+- Inclui `atlas` + `world` + continentais + **todos os países** (divisões nacionais + copas).
+- **Não** inclui packs `region` / `local`, nem `links` país→região, nem `fallbackTeams` injetando classificatórios regionais na Div1.
+- Regionais (estados, provincias, ligas locais) existem **somente** via Data Packs do usuário.
+
+Papel dos Data Packs personalizados neste modelo:
+
+1. **Sobrescrever** estrutura de universo / mundo / continentes / nações.
+2. **Reescrever ou criar** nações e continentes.
+3. **Adicionar** regionais a países (e opcionalmente declarar `links` no pack nacional correspondente).
+
+Builders geo de região (ex.: RS) podem continuar no código como tooling para exportar packs customizados; **não** entram no catálogo embutido nem na seleção padrão.
+
+---
+
 ## Cenários de Uso Suportados na v0.9
 
 ### Cenário 1 — Torneio Único Isolado (`world` standalone)

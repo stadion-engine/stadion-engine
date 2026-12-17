@@ -49,21 +49,50 @@ function slugCode(value: string, index: number): string {
   return base;
 }
 
-const BRA_STATE_SHORT: Record<string, string> = {
-  "São Paulo": "SP",
-  "Rio de Janeiro": "RJ",
-  "Minas Gerais": "MG",
-  "Rio Grande do Sul": "RS",
-  Paraná: "PR",
-  "Santa Catarina": "SC",
-  Pernambuco: "PE",
+/** Official Brazilian UF codes — used as region `code` / scope (e.g. BRA-RS). */
+export const BRA_UF_CODES: Readonly<Record<string, string>> = {
+  Acre: "AC",
+  Alagoas: "AL",
+  Amapá: "AP",
+  Amazonas: "AM",
   Bahia: "BA",
   Ceará: "CE",
-  Goiás: "GO",
   "Distrito Federal": "DF",
   "Espírito Santo": "ES",
+  Goiás: "GO",
+  Maranhão: "MA",
+  "Mato Grosso": "MT",
+  "Mato Grosso do Sul": "MS",
+  "Minas Gerais": "MG",
   Pará: "PA",
+  Paraíba: "PB",
+  Paraná: "PR",
+  Pernambuco: "PE",
+  Piauí: "PI",
+  "Rio de Janeiro": "RJ",
+  "Rio Grande do Norte": "RN",
+  "Rio Grande do Sul": "RS",
+  Rondônia: "RO",
+  Roraima: "RR",
+  "Santa Catarina": "SC",
+  "São Paulo": "SP",
+  Sergipe: "SE",
+  Tocantins: "TO",
 };
+
+const BRA_UF_BY_CODE: ReadonlyMap<string, string> = new Map(
+  Object.entries(BRA_UF_CODES).map(([name, code]) => [code, name]),
+);
+
+/** Resolve UF sigla from state name (`São Paulo` → `SP`) or bare code (`SP`). */
+export function braUfCodeForRegionName(regionName: string | undefined): string | null {
+  if (!regionName) return null;
+  const trimmed = regionName.trim();
+  if (!trimmed) return null;
+  const upper = trimmed.toUpperCase();
+  if (BRA_UF_BY_CODE.has(upper)) return upper;
+  return BRA_UF_CODES[trimmed] ?? null;
+}
 
 function curatedAdmin1(countryCode: string, limit: number): Admin1Def[] {
   const raw = (curatedRegions as Record<string, string[]>)[countryCode] ?? [];
@@ -71,12 +100,11 @@ function curatedAdmin1(countryCode: string, limit: number): Admin1Def[] {
   const used = new Set<string>();
   for (const name of raw) {
     if (out.length >= limit) break;
-    let code = slugCode(name, out.length);
+    const uf = countryCode === "BRA" ? BRA_UF_CODES[name] : undefined;
+    let code = uf ?? slugCode(name, out.length);
     if (used.has(code)) code = `${code}${out.length + 1}`;
     used.add(code);
-    const shortName =
-      (countryCode === "BRA" ? BRA_STATE_SHORT[name] : undefined) ??
-      (name.length > 18 ? name.slice(0, 16).trim() : name);
+    const shortName = uf ?? (name.length > 18 ? name.slice(0, 16).trim() : name);
     out.push({
       code,
       name,
@@ -103,20 +131,27 @@ function syntheticAdmin1(countryCode: string, culture: CultureId, limit: number)
   return out;
 }
 
-/** Admin-1 divisions for a country, capped by density tier. */
+/** Brazil always ships all 27 UFs with official codes (BRA-SP, BRA-RS, …). */
+export function admin1LimitForCountry(countryCode: string, tierRegionCount: number): number {
+  if (countryCode === "BRA") return Object.keys(BRA_UF_CODES).length;
+  return tierRegionCount;
+}
+
+/** Admin-1 divisions for a country, capped by density tier (Brazil = all UFs). */
 export function admin1ForCountry(
   countryCode: string,
   _tier: DensityTier,
   regionCount: number,
 ): Admin1Def[] {
+  const limit = admin1LimitForCountry(countryCode, regionCount);
   const atlas = ATLAS_COUNTRIES.find((c) => c.code === countryCode);
   const culture = atlas ? cultureDefaultsFor(atlas).culture : "english";
-  const curated = curatedAdmin1(countryCode, regionCount);
-  if (curated.length >= regionCount) return curated.slice(0, regionCount);
-  const needed = regionCount - curated.length;
+  const curated = curatedAdmin1(countryCode, limit);
+  if (curated.length >= limit) return curated.slice(0, limit);
+  const needed = limit - curated.length;
   const synth = syntheticAdmin1(countryCode, culture, needed).map((r, i) => ({
     ...r,
     code: curated.some((c) => c.code === r.code) ? `${r.code}${i + 1}` : r.code,
   }));
-  return [...curated, ...synth].slice(0, regionCount);
+  return [...curated, ...synth].slice(0, limit);
 }

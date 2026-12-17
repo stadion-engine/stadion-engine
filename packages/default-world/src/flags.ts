@@ -1,6 +1,84 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { DataPackCrestAsset } from "@stadion-engine/data";
+import { curatedBraUfFlag } from "./geo/bra-uf-flags.js";
 import type { FlagSpec } from "./types.js";
+
+function hashKey(value: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < value.length; i += 1) {
+    h ^= value.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/** Pulls the visible palette out of any geometric flag spec. */
+export function colorsFromFlag(spec: FlagSpec): string[] {
+  switch (spec.kind) {
+    case "h3":
+    case "v3":
+    case "diag":
+      return [...spec.colors];
+    case "h2":
+    case "v2":
+      return [...spec.colors];
+    case "cross":
+      return spec.inner ? [spec.bg, spec.fg, spec.inner] : [spec.bg, spec.fg];
+    case "saltire":
+      return [spec.bg, spec.fg];
+    case "canton":
+      return [spec.stripeA, spec.stripeB, spec.canton, spec.emblem];
+    case "disc":
+      return spec.stripe ? [spec.bg, spec.fg, spec.stripe] : [spec.bg, spec.fg];
+    case "chevron":
+      return [spec.chevron, spec.top, spec.bottom];
+    case "diamond":
+      return [spec.bg, spec.diamond, spec.center];
+  }
+}
+
+function paletteTriplet(colors: readonly string[], seed: number): [string, string, string] {
+  const fillers = ["#FFFFFF", "#111111", "#C9A227"] as const;
+  const base = colors.length > 0 ? [...colors] : [...fillers];
+  while (base.length < 3) {
+    base.push(fillers[base.length % fillers.length]!);
+  }
+  const a = base[seed % base.length]!;
+  const b = base[(seed + 1 + Math.floor(seed / 7)) % base.length]!;
+  const c = base[(seed + 2 + Math.floor(seed / 13)) % base.length]!;
+  // Prefer distinct colors when the parent palette allows it.
+  if (a !== b && b !== c) return [a, b, c];
+  if (a !== b) return [a, b, fillers.find((f) => f !== a && f !== b) ?? "#333333"];
+  return [a, fillers[0], fillers[1]];
+}
+
+/**
+ * Regional flag: curated geometric approx when available (e.g. Brazilian UFs),
+ * otherwise a deterministic layout derived from the parent country palette.
+ */
+export function regionFlagSpec(parent: FlagSpec, regionKey: string): FlagSpec {
+  const curated = curatedBraUfFlag(regionKey);
+  if (curated) return curated;
+
+  const seed = hashKey(regionKey);
+  const [c1, c2, c3] = paletteTriplet(colorsFromFlag(parent), seed);
+  switch (seed % 7) {
+    case 0:
+      return { kind: "h3", colors: [c1, c2, c3] };
+    case 1:
+      return { kind: "v3", colors: [c1, c2, c3] };
+    case 2:
+      return { kind: "h2", colors: [c1, c2] };
+    case 3:
+      return { kind: "v2", colors: [c1, c3] };
+    case 4:
+      return { kind: "diag", colors: [c1, c2, c3] };
+    case 5:
+      return { kind: "chevron", chevron: c1, top: c2, bottom: c3 };
+    default:
+      return { kind: "disc", bg: c1, fg: c2, stripe: c3 };
+  }
+}
 
 /** Renders a clean 36x24 geometric SVG flag asset from a declarative `FlagSpec`. */
 export function renderFlagSvg(spec: FlagSpec): DataPackCrestAsset {

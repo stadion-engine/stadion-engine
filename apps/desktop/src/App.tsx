@@ -46,7 +46,6 @@ import {
   listUserDataPacks,
   type UserDataPackEntry,
 } from "./userData/listDataPacks";
-import { TEMPLATE_PACK_ID } from "./userData/paths";
 import { openUserDataFolder } from "./userData/openUserDataFolder";
 import { applyDisplayMode, readStoredDisplayMode } from "./window/displayMode";
 import type { LineupSlotView, SeasonView, WorkerResponse } from "./worker/messages";
@@ -84,7 +83,7 @@ export function App() {
   const [savePackStatusBySaveId, setSavePackStatusBySaveId] = useState<
     Record<string, SavePackStatusEntry[]>
   >({});
-  const [autoGenerateMissing, setAutoGenerateMissing] = useState(true);
+  const [autoGenerateMissing, setAutoGenerateMissing] = useState(false);
   const [resolveProgress, setResolveProgress] = useState<ResolveProgressEvent | null>(null);
   const [resolveErrors, setResolveErrors] = useState<ValidationIssue[]>([]);
   const [skinName, setSkinName] = useState<string | null>(null);
@@ -118,10 +117,7 @@ export function App() {
   }
 
   function applyDefaultWorldSelection(diskPacks: UserDataPackEntry[]) {
-    const custom = diskPacks.filter((entry) => {
-      const id = entry.manifestId ?? entry.id;
-      return id !== TEMPLATE_PACK_ID && !isBuiltinDefaultWorldPath(entry.path);
-    });
+    const custom = diskPacks.filter((entry) => !isBuiltinDefaultWorldPath(entry.path));
     if (custom.length === 0) {
       setSelectedPackPaths(new Set(defaultWorldSelectionPaths()));
     }
@@ -512,20 +508,6 @@ export function App() {
     }
   }
 
-  function handlePlayFictionalFromWorldBuilder() {
-    setSelectedPackPaths(new Set());
-    setResolvedPacks(null);
-    setDataPack(null);
-    setActivePackSnapshots([]);
-    setResolveErrors([]);
-    setManagedClubId(null);
-    setCampaignMode("manager");
-    setError(null);
-    setStatus(null);
-    setClubSelectReturnStep("world-builder");
-    setLobbyStep("club-select");
-  }
-
   function startObserverCampaign() {
     if (!workerRef.current || busy) return;
     const nextSeed = isDevBuild ? seed : randomCampaignSeed();
@@ -914,7 +896,6 @@ export function App() {
         onSetSelectedWorldPacks={setSelectedWorldPackPaths}
         onAutoGenerateChange={setAutoGenerateMissing}
         onContinueWorldBuilder={() => void resolveSelectedWorld()}
-        onPlayFictional={handlePlayFictionalFromWorldBuilder}
         onStartNewCampaign={startNewCampaignFromMenu}
         onStartDevCampaign={startNewCampaignKeepingDevSeed}
         onStartObserver={startObserverCampaign}
