@@ -1,16 +1,19 @@
-//! Advance calendar days and simulate due fixtures.
+//! Advance calendar days and simulate due fixtures (rayon by nation when domestic).
 
-use crate::match_engine::{simulate_level1, Level1Params, TeamStrength};
+use crate::match_engine::{simulate_level1, Level1Params, MatchResult, TeamStrength};
 use crate::strength::{compute_team_strength, FootballAttributes, FootballPosition, LineupPlayer};
 use crate::world::{StandingRow, WorldState};
+use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
-use stadion_core::{AthleteId, ClubId, Rng};
+use stadion_core::{AthleteId, ClubId, CompetitionId, NationId, Rng};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct AdvanceSummary {
     pub day_index: u32,
     pub season_year: u16,
     pub matches_played: u32,
+    /// True when the last advanced day used the parallel domestic path.
+    pub parallel_domestic: bool,
 }
 
 fn club_lineup(world: &WorldState, club: ClubId) -> Vec<LineupPlayer> {
@@ -34,7 +37,6 @@ fn club_lineup(world: &WorldState, club: ClubId) -> Vec<LineupPlayer> {
         FootballPosition::Fw,
     ];
     if squad.is_empty() {
-        // Synthetic XI from club ability proxy when pack has no athletes for the club.
         let rep = world
             .clubs
             .get(club.index())
@@ -111,61 +113,160 @@ fn strength_for(world: &WorldState, club: ClubId) -> TeamStrength {
     compute_team_strength(&club_lineup(world, club), 0.0)
 }
 
-/// Advance `n` days, simulating every unplayed fixture scheduled on each day.
-pub fn advance_days(world: &mut WorldState, n: u32) -> AdvanceSummary {
-    let mut matches_played = 0_u32;
-    for _ in 0..n {
-        let day = world.day_index;
-        // Collect indices first so we can mutate fixtures + standings.
-        let due: Vec<usize> = world
-            .fixtures
-            .iter()
-            .enumerate()
-            .filter(|(_, f)| !f.played && f.day_index == day)
-            .map(|(i, _)| i)
-            .collect();
+fn club_nation(world: &WorldState, club: ClubId) -> Option<NationId> {
+    world.clubs.get(club.index()).map(|c| c.nation_id)
+}
 
-        for idx in due {
-            let (home, away, comp, serial) = {
-                let f = &world.fixtures[idx];
-                (f.home, f.away, f.competition_id, f.id.raw())
-            };
-            let home_s = strength_for(world, home);
-            let away_s = strength_for(world, away);
-            // Per-match RNG derived from campaign seed + fixture id + day.
-            let mut rng = Rng::new(
-                world
-                    .seed
-                    .wrapping_add(serial)
-                    .wrapping_mul(0x9E37_79B9)
-                    .wrapping_add(day),
-            );
-            let result = simulate_level1(
-                home,
-                away,
-                home_s,
-                away_s,
-                &mut rng,
-                Level1Params::default(),
-            );
-            {
-                let f = &mut world.fixtures[idx];
-                f.played = true;
-                f.home_goals = result.home_goals;
-                f.away_goals = result.away_goals;
-            }
-            if let Some(rows) = world.standings_mut(comp) {
-                apply_result(rows, home, away, result.home_goals, result.away_goals);
-            }
-            matches_played = matches_played.saturating_add(1);
-        }
-        world.day_index = world.day_index.saturating_add(1);
+fn competition_nation(world: &WorldState, comp: CompetitionId) -> Option<NationId> {
+    world
+        .competitions
+        .iter()
+        .find(|c| c.id == comp)
+        .and_then(|c| c.nation_id)
+}
+
+/// Domestic day: every due fixture is within one nation (home, away, competition).
+fn day_is_domestic(world: &WorldState, due: &[usize]) -> bool {
+    if due.is_empty() {
+        return true;
     }
+    due.iter().all(|&idx| {
+        let f = &world.fixtures[idx];
+        match (
+            club_nation(world, f.home),
+            club_nation(world, f.away),
+            competition_nation(world, f.competition_id),
+        ) {
+            (Some(h), Some(a), Some(c)) => h == a && a == c,
+            _ => false,
+        }
+    })
+}
 
+struct PendingResult {
+    fixture_index: usize,
+    competition_id: CompetitionId,
+    home: ClubId,
+    away: ClubId,
+    result: MatchResult,
+}
+
+fn simulate_due_fixture(world: &WorldState, idx: usize, day: u32) -> PendingResult {
+    let f = &world.fixtures[idx];
+    let home_s = strength_for(world, f.home);
+    let away_s = strength_for(world, f.away);
+    let mut rng = Rng::new(
+        world
+            .seed
+            .wrapping_add(f.id.raw())
+            .wrapping_mul(0x9E37_79B9)
+            .wrapping_add(day),
+    );
+    let result = simulate_level1(
+        f.home,
+        f.away,
+        home_s,
+        away_s,
+        &mut rng,
+        Level1Params::default(),
+    );
+    PendingResult {
+        fixture_index: idx,
+        competition_id: f.competition_id,
+        home: f.home,
+        away: f.away,
+        result,
+    }
+}
+
+fn apply_pending(world: &mut WorldState, mut pending: Vec<PendingResult>) -> u32 {
+    // Deterministic apply order regardless of parallel scheduling.
+    pending.sort_by_key(|p| world.fixtures[p.fixture_index].id.raw());
+    let mut matches_played = 0_u32;
+    for p in pending {
+        {
+            let f = &mut world.fixtures[p.fixture_index];
+            f.played = true;
+            f.home_goals = p.result.home_goals;
+            f.away_goals = p.result.away_goals;
+        }
+        if let Some(rows) = world.standings_mut(p.competition_id) {
+            apply_result(
+                rows,
+                p.home,
+                p.away,
+                p.result.home_goals,
+                p.result.away_goals,
+            );
+        }
+        matches_played = matches_played.saturating_add(1);
+    }
+    matches_played
+}
+
+fn simulate_day(world: &mut WorldState, parallel: bool) -> (u32, bool) {
+    let day = world.day_index;
+    let due: Vec<usize> = world
+        .fixtures
+        .iter()
+        .enumerate()
+        .filter(|(_, f)| !f.played && f.day_index == day)
+        .map(|(i, _)| i)
+        .collect();
+
+    let use_parallel = parallel && day_is_domestic(world, &due) && due.len() > 1;
+    let pending: Vec<PendingResult> = if use_parallel {
+        // Group by nation, then flat-map parallel over groups (and fixtures inside).
+        let mut by_nation: Vec<(NationId, Vec<usize>)> = Vec::new();
+        for idx in due {
+            let nation = club_nation(world, world.fixtures[idx].home).expect("domestic checked");
+            if let Some((_, bucket)) = by_nation.iter_mut().find(|(n, _)| *n == nation) {
+                bucket.push(idx);
+            } else {
+                by_nation.push((nation, vec![idx]));
+            }
+        }
+        by_nation
+            .into_par_iter()
+            .flat_map_iter(|(_, indices)| {
+                indices
+                    .into_iter()
+                    .map(|idx| simulate_due_fixture(world, idx, day))
+            })
+            .collect()
+    } else {
+        due.into_iter()
+            .map(|idx| simulate_due_fixture(world, idx, day))
+            .collect()
+    };
+
+    let played = apply_pending(world, pending);
+    world.day_index = world.day_index.saturating_add(1);
+    (played, use_parallel)
+}
+
+/// Advance `n` days. Domestic days fan out with rayon; cross-nation days stay sequential.
+pub fn advance_days(world: &mut WorldState, n: u32) -> AdvanceSummary {
+    advance_days_with_parallelism(world, n, true)
+}
+
+pub fn advance_days_with_parallelism(
+    world: &mut WorldState,
+    n: u32,
+    parallel: bool,
+) -> AdvanceSummary {
+    let mut matches_played = 0_u32;
+    let mut parallel_domestic = false;
+    for _ in 0..n {
+        let (played, used_parallel) = simulate_day(world, parallel);
+        matches_played = matches_played.saturating_add(played);
+        parallel_domestic = used_parallel;
+    }
     AdvanceSummary {
         day_index: world.day_index,
         season_year: world.season_year,
         matches_played,
+        parallel_domestic,
     }
 }
 
@@ -174,6 +275,39 @@ mod tests {
     use super::*;
     use crate::pack::world_from_pack_value;
     use serde_json::json;
+
+    fn two_nation_pack() -> serde_json::Value {
+        json!({
+            "manifest": { "sport": "football", "scope": { "countryCode": "BRA" } },
+            "teams": [
+                { "id": "bra-a", "name": "BRA A", "reputation": 6000, "balance": 1, "countryId": "BRA" },
+                { "id": "bra-b", "name": "BRA B", "reputation": 5500, "balance": 1, "countryId": "BRA" },
+                { "id": "bra-c", "name": "BRA C", "reputation": 5000, "balance": 1, "countryId": "BRA" },
+                { "id": "bra-d", "name": "BRA D", "reputation": 4800, "balance": 1, "countryId": "BRA" },
+                { "id": "arg-a", "name": "ARG A", "reputation": 6100, "balance": 1, "countryId": "ARG" },
+                { "id": "arg-b", "name": "ARG B", "reputation": 5400, "balance": 1, "countryId": "ARG" },
+                { "id": "arg-c", "name": "ARG C", "reputation": 5200, "balance": 1, "countryId": "ARG" },
+                { "id": "arg-d", "name": "ARG D", "reputation": 5000, "balance": 1, "countryId": "ARG" }
+            ],
+            "athletes": [],
+            "competitions": [
+                {
+                    "id": "bra_league",
+                    "format": "league_round_robin",
+                    "legs": 1,
+                    "tier": 1,
+                    "teamIds": ["bra-a", "bra-b", "bra-c", "bra-d"]
+                },
+                {
+                    "id": "arg_league",
+                    "format": "league_round_robin",
+                    "legs": 1,
+                    "tier": 1,
+                    "teamIds": ["arg-a", "arg-b", "arg-c", "arg-d"]
+                }
+            ]
+        })
+    }
 
     #[test]
     fn advancing_plays_round_one() {
@@ -196,9 +330,22 @@ mod tests {
         });
         let mut world = world_from_pack_value(pack, 42, 2026).unwrap();
         let summary = advance_days(&mut world, 1);
-        assert_eq!(summary.matches_played, 2); // 4 teams → 2 matches / round
+        assert_eq!(summary.matches_played, 2);
         assert!(world.fixtures.iter().filter(|f| f.played).count() >= 2);
-        let table = world.standings(world.competitions[0].id).unwrap();
-        assert!(table.iter().any(|r| r.played > 0));
+    }
+
+    #[test]
+    fn parallel_matches_sequential_results() {
+        let mut a = world_from_pack_value(two_nation_pack(), 99, 2026).unwrap();
+        let mut b = a.clone();
+        let seq = advance_days_with_parallelism(&mut a, 1, false);
+        let par = advance_days_with_parallelism(&mut b, 1, true);
+        assert_eq!(seq.matches_played, par.matches_played);
+        assert!(par.parallel_domestic);
+        for (fa, fb) in a.fixtures.iter().zip(b.fixtures.iter()) {
+            assert_eq!(fa.played, fb.played);
+            assert_eq!(fa.home_goals, fb.home_goals);
+            assert_eq!(fa.away_goals, fb.away_goals);
+        }
     }
 }

@@ -20,6 +20,7 @@ pub use campaign::{
     AdvanceSummary, CampaignError, ManagedOverview, StandingViewRow, StandingsView,
     StartCampaignRequest,
 };
+pub use day::advance_days_with_parallelism;
 pub use match_engine::{
     compute_expected_goals, simulate_level1, simulate_match, ExpectedGoals, Level1Params,
     MatchResult, MatchSimulateInput, MatchWinner, SimulateOptions, TeamStrength,
@@ -37,8 +38,3 @@ pub use tactics::{
 pub use world::{
     Athlete, Club, Competition, Fixture, StandingRow, WorldState, SAVE_MAGIC, SAVE_SCHEMA_VERSION,
 };
-
-#[allow(dead_code)]
-fn _rayon_linked() {
-    let _ = rayon::current_num_threads();
-}

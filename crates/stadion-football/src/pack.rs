@@ -188,9 +188,24 @@ pub fn world_from_pack_json(
         let id = comps.intern_competition(&comp.id)?;
         let club_ids: Result<Vec<_>, _> = comp.team_ids.iter().map(|t| clubs.club(t)).collect();
         let club_ids = club_ids?;
+        // Domestic comps: all clubs share a nation. Mixed/continental → None.
+        let nation_id = club_ids.first().and_then(|first_id| {
+            let first_nation = world.clubs.get(first_id.index())?.nation_id;
+            let all_same = club_ids.iter().all(|cid| {
+                world
+                    .clubs
+                    .get(cid.index())
+                    .is_some_and(|c| c.nation_id == first_nation)
+            });
+            if all_same {
+                Some(first_nation)
+            } else {
+                None
+            }
+        });
         world.competitions.push(Competition {
             id,
-            nation_id: Some(default_nation),
+            nation_id,
             tier: comp.tier,
             club_ids: club_ids.clone(),
             legs: if comp.legs == 0 { 2 } else { comp.legs },
