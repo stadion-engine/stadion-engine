@@ -1,32 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
  * Coarse IPC bridge to the in-process Rust sim (v0.10).
- * Default inside Tauri; set `VITE_STADION_SIM=ts` to force the Worker.
+ * Desktop campaign simulation is Rust-only; the TS Worker only resolves packs.
  */
 
-import type { FootballSavePayload } from "@stadion-engine/football";
 import { resolveClubGraphics } from "@stadion-engine/graphics";
 import type { ClubGraphicsView, ClubView, SeasonView } from "../worker/messages";
-
-export type RustSimBackend = "rust" | "ts";
-
-function readSimEnv(): string | undefined {
-  if (typeof import.meta === "undefined") return undefined;
-  return (import.meta as ImportMeta & { env?: Record<string, string> }).env?.VITE_STADION_SIM;
-}
-
-function isTauriWindow(): boolean {
-  return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
-}
-
-export function resolveSimBackend(): RustSimBackend {
-  const fromEnv = readSimEnv()?.trim().toLowerCase();
-  if (fromEnv === "ts") return "ts";
-  if (fromEnv === "rust") return "rust";
-  // v0.10: prefer Rust whenever we are inside the Tauri webview.
-  if (isTauriWindow()) return "rust";
-  return "ts";
-}
 
 export interface RustManagedOverview {
   day_index: number;
@@ -157,7 +136,6 @@ export function slimPackForRust(
       const nation = nationKey(team.countryId ?? fallbackNation);
       if (team.id && playable.has(nation)) seedTeamIds.add(team.id);
     }
-    // Domestic only: clubs from selected nations (continental cups dropped below).
     teams = allTeams.filter((team) => team.id !== undefined && seedTeamIds.has(team.id));
   }
 
@@ -206,7 +184,6 @@ export async function rustStartCampaign(
     const pack = slimmedPack as
       { teams?: unknown[]; athletes?: unknown[]; competitions?: unknown[] } | undefined;
     console.info("[stadion-sim] rust start", {
-      backend: resolveSimBackend(),
       playable,
       teams: pack?.teams?.length ?? 0,
       athletes: pack?.athletes?.length ?? 0,
@@ -284,6 +261,14 @@ export async function rustLoadCampaign(path: string): Promise<RustManagedOvervie
   return invoke("sim_load_campaign", { path });
 }
 
+export async function rustEncodeSave(): Promise<number[]> {
+  return invoke<number[]>("sim_encode_save");
+}
+
+export async function rustLoadCampaignBytes(bytes: number[]): Promise<RustManagedOverview> {
+  return invoke("sim_load_campaign_bytes", { bytes });
+}
+
 export async function rustStartNextSeason() {
   return invoke("sim_start_next_season");
 }
@@ -332,27 +317,4 @@ export async function rustSetClubMatchdaySquad(
 
 export async function rustSetPlayableNations(nationSlugs: string[]): Promise<string[]> {
   return invoke<string[]>("sim_set_playable_nations", { nationSlugs });
-}
-
-/** Minimal save blob so UI state stays typed until binary saves own the path. */
-export function rustPlaceholderSave(season: SeasonView): FootballSavePayload {
-  return {
-    universe: {
-      seasonYear: season.seasonYear,
-      participants: [],
-      athletes: {},
-      competitions: [],
-    },
-    standings: [],
-    fixtures: [],
-    phase: season.phase,
-    seasonSeed: season.seed,
-    teams: season.teams,
-    nextRound: season.nextRound,
-    totalRounds: season.totalRounds,
-    currentDate: season.currentDate,
-    seasonStartDate: season.seasonStartDate,
-    winterDate: season.winterDate,
-    ...(season.managedClubId !== undefined ? { managedClubId: season.managedClubId } : {}),
-  } as FootballSavePayload;
 }

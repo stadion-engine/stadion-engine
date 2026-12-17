@@ -27,6 +27,7 @@ Até à v0.9 a simulação de futebol corre num Web Worker TypeScript. Em mundos
 
 ## Pendências
 
-- [ ] Paridade de produto (market, schedule completo, next season)
-- [ ] Feature flag `STADION_SIM=rust|ts` até ao corte
-- [ ] UI multi-país jogável (pós-MVP)
+- [x] Cutover desktop: sim só Rust; Worker TS só resolve packs
+- [x] UI multi-país jogável (lobby + in-save)
+- [ ] Paridade de produto (avanço de mata-mata, edge cases de market/schedule)
+- [ ] Overrides de crest do pack no hydrate Rust da SeasonView

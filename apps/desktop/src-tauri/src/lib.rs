@@ -4,7 +4,7 @@ use std::sync::Mutex;
 use stadion_football::WorldState;
 
 /// In-process campaign world (v0.10). Coarse Tauri commands mutate this;
-/// the frontend Worker is no longer the source of truth once the Rust path is on.
+/// pack resolve stays on a TS Worker; the sim itself is Rust-only.
 pub struct AppSim {
     pub world: Mutex<Option<WorldState>>,
 }
@@ -39,6 +39,8 @@ pub fn run() {
             commands::sim_start_next_season,
             commands::sim_save_campaign,
             commands::sim_load_campaign,
+            commands::sim_encode_save,
+            commands::sim_load_campaign_bytes,
             commands::sim_get_season_view,
         ])
         .run(tauri::generate_context!())

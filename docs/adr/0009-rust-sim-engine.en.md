@@ -27,6 +27,7 @@ Through v0.9 the football sim runs in a TypeScript Web Worker. Large worlds (ten
 
 ## Open items
 
-- [ ] Product parity (market, full schedule, next season)
-- [ ] `STADION_SIM=rust|ts` feature flag until cutover
-- [ ] Multi-nation playable UI (post-MVP)
+- [x] Desktop cutover: Rust-only sim; TS Worker kept for pack resolve only
+- [x] Multi-nation playable UI (lobby + in-save)
+- [ ] Product parity (knockout advancement, full market/schedule edge cases)
+- [ ] Pack crest overrides in Rust season hydrate

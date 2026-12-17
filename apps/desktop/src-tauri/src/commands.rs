@@ -128,6 +128,26 @@ pub fn sim_load_campaign(
 }
 
 #[tauri::command]
+pub fn sim_encode_save(state: State<'_, AppSim>) -> Result<Vec<u8>, String> {
+    let guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_ref()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    encode_save(world).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn sim_load_campaign_bytes(
+    state: State<'_, AppSim>,
+    bytes: Vec<u8>,
+) -> Result<ManagedOverview, String> {
+    let world = decode_save(&bytes).map_err(|e| e.to_string())?;
+    let overview = managed_overview(&world);
+    *state.world.lock().map_err(|e| e.to_string())? = Some(world);
+    Ok(overview)
+}
+
+#[tauri::command]
 pub async fn sim_get_season_view(state: State<'_, AppSim>) -> Result<SeasonViewDto, String> {
     let world = {
         let guard = state.world.lock().map_err(|e| e.to_string())?;

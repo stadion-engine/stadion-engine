@@ -1,11 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { DataPack, ValidationIssue } from "@stadion-engine/data";
-import {
-  createFootballSaveGame,
-  type FootballSavePayload,
-  type SavePackSnapshot,
-} from "@stadion-engine/football";
+import { FOOTBALL_ENGINE_VERSION, type SavePackSnapshot } from "@stadion-engine/football";
 import { type SaveMeta } from "@stadion-engine/kernel";
 import type { ResolvedPacksResult, ResolveProgressEvent } from "@stadion-engine/pack-resolver";
 import { isDevBuild } from "./dev/isDevBuild";
@@ -30,8 +26,15 @@ import {
   createSavePackSnapshot,
   type SavePackStatusEntry,
 } from "./save/packSnapshots";
+import {
+  deleteRustCampaign,
+  exportRustCampaignBytes,
+  importRustCampaignBytes,
+  persistRustCampaign,
+  restoreRustCampaign,
+  rustSaveDownloadName,
+} from "./save/rustCampaignSave";
 import { createDefaultSaveRepository, type AsyncSaveGameRepository } from "./save/saveRepository";
-import { decodeStadionSave, encodeStadionSave, stadionDownloadName } from "./save/stadionFile";
 import { LobbyScreen, type LobbyCampaignMode } from "./screens/LobbyScreen";
 import { SplashScreen, SPLASH_MIN_MS } from "./screens/SplashScreen";
 import { GameShell } from "./shell/GameShell";
@@ -54,11 +57,9 @@ import {
 import { openUserDataFolder } from "./userData/openUserDataFolder";
 import { applyDisplayMode, readStoredDisplayMode } from "./window/displayMode";
 import {
-  resolveSimBackend,
   rustAdvanceDays,
   rustBuyAthleteBySlug,
   rustGetSeasonView,
-  rustPlaceholderSave,
   rustSellAthleteBySlug,
   rustSetClubMatchdaySquad,
   rustSetClubTactics,
@@ -76,13 +77,8 @@ import SeasonWorker from "./worker/seasonWorker?worker";
 
 export function App() {
   const { t, ready: localeReady } = useLocale();
-  const simBackend = resolveSimBackend();
-  useEffect(() => {
-    console.info("[stadion-sim] backend", simBackend, {
-      env: (import.meta as ImportMeta & { env?: Record<string, string> }).env?.VITE_STADION_SIM,
-    });
-  }, [simBackend]);
   const workerRef = useRef<Worker | null>(null);
+  const activeSaveIdRef = useRef<string | null>(null);
   const saveRepoRef = useRef<AsyncSaveGameRepository>(createDefaultSaveRepository());
   const pendingEnterGame = useRef(false);
   const pendingMarketStatus = useRef<string | null>(null);
@@ -98,7 +94,6 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [season, setSeason] = useState<SeasonView | null>(null);
-  const [savePayload, setSavePayload] = useState<FootballSavePayload | null>(null);
   const [focusedClubId, setFocusedClubId] = useState<string | null>(null);
   const [strategyByClubId, setStrategyByClubId] = useState<Record<string, string>>({});
   const [selectedFixtureId, setSelectedFixtureId] = useState<string | null>(null);
@@ -155,24 +150,33 @@ export function App() {
     }
   }
 
-  function currentSaveGame() {
-    if (!season || !savePayload) return null;
-    return createFootballSaveGame({
-      id: crypto.randomUUID(),
-      seed: season.seed,
-      label: t("desktop.seasonMeta", seasonMetaParams(season)),
-      payload: savePayload,
-    });
+  function makeSaveMeta(nextSeason: SeasonView, id?: string): SaveMeta {
+    return {
+      id: id ?? activeSaveIdRef.current ?? crypto.randomUUID(),
+      createdAt: new Date().toISOString(),
+      engineVersion: FOOTBALL_ENGINE_VERSION,
+      sportId: "football",
+      sportVersion: FOOTBALL_ENGINE_VERSION,
+      seed: nextSeason.seed,
+      label: t("desktop.seasonMeta", seasonMetaParams(nextSeason)),
+      ...(activePackSnapshots.length > 0
+        ? {
+            packSnapshots: activePackSnapshots.map((s) => ({
+              id: s.id,
+              name: s.name,
+              version: s.version,
+              type: s.type,
+              scopeCode: s.scopeCode,
+              fileHash: s.fileHash,
+            })),
+          }
+        : {}),
+    };
   }
 
-  function applySeasonState(
-    nextSeason: SeasonView,
-    nextSave: FootballSavePayload,
-    options?: { resetSelection?: boolean },
-  ) {
+  function applySeasonState(nextSeason: SeasonView, options?: { resetSelection?: boolean }) {
     setError(null);
     setSeason(nextSeason);
-    setSavePayload(nextSave);
     setSeed(nextSeason.seed);
     setTeams(nextSeason.teams);
     const nextStrategies: Record<string, string> = {};
@@ -212,16 +216,9 @@ export function App() {
     setSelectedFixtureId(focusFixture?.id ?? null);
   }
 
-  function applyWorkerOk(
-    data: Extract<WorkerResponse, { type: "ok" }>,
-    options?: { resetSelection?: boolean },
-  ) {
-    applySeasonState(data.season, data.savePayload, options);
-  }
-
   async function applyRustSeason(options?: { resetSelection?: boolean }) {
     const nextSeason = await rustGetSeasonView();
-    applySeasonState(nextSeason, rustPlaceholderSave(nextSeason), options);
+    applySeasonState(nextSeason, options);
   }
 
   const availableWorldPacks = useMemo<UserDataPackEntry[]>(() => {
@@ -283,10 +280,6 @@ export function App() {
         setResolveProgress(data.progress);
         return;
       }
-      if (data.type === "startProgress") {
-        setStartProgress(data.progress);
-        return;
-      }
       if (data.type === "packsResolved") {
         setBusy(false);
         setResolveProgress(null);
@@ -307,26 +300,10 @@ export function App() {
         setLobbyStep("club-select");
         return;
       }
-      setBusy(false);
       if (data.type === "error") {
-        pendingEnterGame.current = false;
-        pendingMarketStatus.current = null;
-        setStartingCampaign(false);
-        setStartProgress(null);
+        setBusy(false);
+        setResolveProgress(null);
         setError(data.message);
-        return;
-      }
-      const entering = pendingEnterGame.current;
-      pendingEnterGame.current = false;
-      const marketStatus = pendingMarketStatus.current;
-      pendingMarketStatus.current = null;
-      applyWorkerOk(data, { resetSelection: entering });
-      if (marketStatus) setStatus(marketStatus);
-      if (entering) {
-        setStartingCampaign(false);
-        setStartProgress(null);
-        setLobbyStep("menu");
-        setScreen("game");
       }
     };
     worker.onerror = (event) => {
@@ -596,64 +573,44 @@ export function App() {
     setBusy(true);
     setError(null);
     setStatus(null);
-    if (simBackend === "rust") {
-      void (async () => {
-        try {
-          await new Promise<void>((resolve) => {
-            requestAnimationFrame(() => resolve());
-          });
-          const activePack = resolvedPacks?.mergedPack ?? dataPack;
-          const nations =
-            playableNationSlugs.length > 0
-              ? [...playableNationSlugs]
-              : lockedPlayableNationSlug
-                ? [lockedPlayableNationSlug]
-                : playableNationOptions[0]
-                  ? [playableNationOptions[0].slug]
-                  : [];
-          if (nations.length === 0) {
-            throw new Error(t("desktop.wizard.playableNationsRequired"));
-          }
-          console.info("[stadion-sim] startObserverCampaign", { backend: simBackend, nations });
-          await rustStartCampaign({
-            seed: nextSeed,
-            season_year: 2026,
-            ...(activePack ? { merged_pack: activePack } : {}),
-            playable_nation_slugs: nations,
-          });
-          await applyRustSeason({ resetSelection: true });
-          setStartingCampaign(false);
-          setStartProgress(null);
-          setLobbyStep("menu");
-          setScreen("game");
-        } catch (err) {
-          setStartingCampaign(false);
-          setStartProgress(null);
-          setError(err instanceof Error ? err.message : String(err));
-        } finally {
-          setBusy(false);
-          pendingEnterGame.current = false;
+    void (async () => {
+      try {
+        await new Promise<void>((resolve) => {
+          requestAnimationFrame(() => resolve());
+        });
+        const activePack = resolvedPacks?.mergedPack ?? dataPack;
+        const nations =
+          playableNationSlugs.length > 0
+            ? [...playableNationSlugs]
+            : lockedPlayableNationSlug
+              ? [lockedPlayableNationSlug]
+              : playableNationOptions[0]
+                ? [playableNationOptions[0].slug]
+                : [];
+        if (nations.length === 0) {
+          throw new Error(t("desktop.wizard.playableNationsRequired"));
         }
-      })();
-      return;
-    }
-    if (!workerRef.current) {
-      pendingEnterGame.current = false;
-      setStartingCampaign(false);
-      setStartProgress(null);
-      setBusy(false);
-      setError("Season worker is not ready");
-      return;
-    }
-    workerRef.current.postMessage({
-      type: "startCampaign",
-      seed: nextSeed,
-      teams: dataPack?.teams.length ?? teams,
-      strategyByClubId,
-      ...(activePackSnapshots.length > 0 ? { packSnapshots: activePackSnapshots } : {}),
-      worldSeed: nextSeed,
-      ...(dataPack ? { pack: dataPack } : {}),
-    });
+        activeSaveIdRef.current = null;
+        await rustStartCampaign({
+          seed: nextSeed,
+          season_year: 2026,
+          ...(activePack ? { merged_pack: activePack } : {}),
+          playable_nation_slugs: nations,
+        });
+        await applyRustSeason({ resetSelection: true });
+        setStartingCampaign(false);
+        setStartProgress(null);
+        setLobbyStep("menu");
+        setScreen("game");
+      } catch (err) {
+        setStartingCampaign(false);
+        setStartProgress(null);
+        setError(err instanceof Error ? err.message : String(err));
+      } finally {
+        setBusy(false);
+        pendingEnterGame.current = false;
+      }
+    })();
   }
 
   function startCampaign() {
@@ -669,71 +626,49 @@ export function App() {
     setBusy(true);
     setError(null);
     setStatus(null);
-    if (simBackend === "rust") {
-      void (async () => {
-        try {
-          // Let the progress modal paint before the (sync) pack slim blocks the UI.
-          await new Promise<void>((resolve) => {
-            requestAnimationFrame(() => resolve());
-          });
-          setStartProgress({ phase: "building_universe", current: 1, total: 3 });
-          const nations =
-            playableNationSlugs.length > 0
-              ? [...playableNationSlugs]
-              : lockedPlayableNationSlug
-                ? [lockedPlayableNationSlug]
-                : playableNationOptions[0]
-                  ? [playableNationOptions[0].slug]
-                  : [];
-          if (nations.length === 0) {
-            throw new Error(t("desktop.wizard.playableNationsRequired"));
-          }
-          console.info("[stadion-sim] startCampaign", { backend: simBackend, nations });
-          await rustStartCampaign({
-            seed,
-            season_year: 2026,
-            ...(activePack ? { merged_pack: activePack } : {}),
-            ...(campaignMode === "manager" && managedClubId
-              ? { managed_club_slug: managedClubId }
-              : {}),
-            playable_nation_slugs: nations,
-          });
-          setStartProgress({ phase: "building_universe", current: 2, total: 3 });
-          await applyRustSeason({ resetSelection: true });
-          setStartProgress({ phase: "building_universe", current: 3, total: 3 });
-          setStartingCampaign(false);
-          setStartProgress(null);
-          setLobbyStep("menu");
-          setScreen("game");
-        } catch (err) {
-          setStartingCampaign(false);
-          setStartProgress(null);
-          setError(err instanceof Error ? err.message : String(err));
-        } finally {
-          setBusy(false);
-          pendingEnterGame.current = false;
+    void (async () => {
+      try {
+        await new Promise<void>((resolve) => {
+          requestAnimationFrame(() => resolve());
+        });
+        setStartProgress({ phase: "building_universe", current: 1, total: 3 });
+        const nations =
+          playableNationSlugs.length > 0
+            ? [...playableNationSlugs]
+            : lockedPlayableNationSlug
+              ? [lockedPlayableNationSlug]
+              : playableNationOptions[0]
+                ? [playableNationOptions[0].slug]
+                : [];
+        if (nations.length === 0) {
+          throw new Error(t("desktop.wizard.playableNationsRequired"));
         }
-      })();
-      return;
-    }
-    if (!workerRef.current) {
-      pendingEnterGame.current = false;
-      setStartingCampaign(false);
-      setStartProgress(null);
-      setBusy(false);
-      setError("Season worker is not ready");
-      return;
-    }
-    workerRef.current.postMessage({
-      type: "startCampaign",
-      seed,
-      teams: activePack?.teams.length ?? teams,
-      strategyByClubId,
-      ...(activePackSnapshots.length > 0 ? { packSnapshots: activePackSnapshots } : {}),
-      worldSeed: seed,
-      ...(resolvedPacks ? { resolvedPacks } : dataPack ? { pack: dataPack } : {}),
-      ...(campaignMode === "manager" && managedClubId ? { managedClubId } : {}),
-    });
+        activeSaveIdRef.current = null;
+        await rustStartCampaign({
+          seed,
+          season_year: 2026,
+          ...(activePack ? { merged_pack: activePack } : {}),
+          ...(campaignMode === "manager" && managedClubId
+            ? { managed_club_slug: managedClubId }
+            : {}),
+          playable_nation_slugs: nations,
+        });
+        setStartProgress({ phase: "building_universe", current: 2, total: 3 });
+        await applyRustSeason({ resetSelection: true });
+        setStartProgress({ phase: "building_universe", current: 3, total: 3 });
+        setStartingCampaign(false);
+        setStartProgress(null);
+        setLobbyStep("menu");
+        setScreen("game");
+      } catch (err) {
+        setStartingCampaign(false);
+        setStartProgress(null);
+        setError(err instanceof Error ? err.message : String(err));
+      } finally {
+        setBusy(false);
+        pendingEnterGame.current = false;
+      }
+    })();
   }
 
   function handlePlayableNationsChange(slugs: string[]) {
@@ -747,7 +682,7 @@ export function App() {
   }
 
   async function handleSetPlayableNationsInSave(slugs: string[]) {
-    if (simBackend !== "rust" || busy) return;
+    if (busy) return;
     setBusy(true);
     setError(null);
     try {
@@ -859,21 +794,16 @@ export function App() {
     setBusy(true);
     setError(null);
     setStatus(null);
-    if (simBackend === "rust") {
-      void (async () => {
-        try {
-          await rustAdvanceDays(1);
-          await applyRustSeason();
-        } catch (err) {
-          setError(err instanceof Error ? err.message : String(err));
-        } finally {
-          setBusy(false);
-        }
-      })();
-      return;
-    }
-    if (!workerRef.current) return;
-    workerRef.current.postMessage({ type: "advanceDay" });
+    void (async () => {
+      try {
+        await rustAdvanceDays(1);
+        await applyRustSeason();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+      } finally {
+        setBusy(false);
+      }
+    })();
   }
 
   function startNextSeason() {
@@ -881,21 +811,16 @@ export function App() {
     setBusy(true);
     setError(null);
     setStatus(null);
-    if (simBackend === "rust") {
-      void (async () => {
-        try {
-          await rustStartNextSeason();
-          await applyRustSeason({ resetSelection: true });
-        } catch (err) {
-          setError(err instanceof Error ? err.message : String(err));
-        } finally {
-          setBusy(false);
-        }
-      })();
-      return;
-    }
-    if (!workerRef.current) return;
-    workerRef.current.postMessage({ type: "startNextSeason" });
+    void (async () => {
+      try {
+        await rustStartNextSeason();
+        await applyRustSeason({ resetSelection: true });
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+      } finally {
+        setBusy(false);
+      }
+    })();
   }
 
   function setClubMatchdaySquad(
@@ -907,26 +832,16 @@ export function App() {
     setBusy(true);
     setError(null);
     setStatus(null);
-    if (simBackend === "rust") {
-      void (async () => {
-        try {
-          await rustSetClubMatchdaySquad(clubId, slots, benchAthleteIds);
-          await applyRustSeason();
-        } catch (err) {
-          setError(err instanceof Error ? err.message : String(err));
-        } finally {
-          setBusy(false);
-        }
-      })();
-      return;
-    }
-    if (!workerRef.current) return;
-    workerRef.current.postMessage({
-      type: "setClubMatchdaySquad",
-      clubId,
-      slots,
-      benchAthleteIds,
-    });
+    void (async () => {
+      try {
+        await rustSetClubMatchdaySquad(clubId, slots, benchAthleteIds);
+        await applyRustSeason();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+      } finally {
+        setBusy(false);
+      }
+    })();
   }
 
   function handleFocusClub(id: string) {
@@ -943,27 +858,18 @@ export function App() {
     setBusy(true);
     setError(null);
     setStatus(null);
-    if (simBackend === "rust") {
-      void (async () => {
-        try {
-          await rustBuyAthleteBySlug(buyerId, athleteId);
-          await applyRustSeason();
-          setStatus(pendingMarketStatus.current);
-        } catch (err) {
-          setError(err instanceof Error ? err.message : String(err));
-        } finally {
-          pendingMarketStatus.current = null;
-          setBusy(false);
-        }
-      })();
-      return;
-    }
-    if (!workerRef.current) return;
-    workerRef.current.postMessage({
-      type: "buyAthlete",
-      buyerId,
-      athleteId,
-    });
+    void (async () => {
+      try {
+        await rustBuyAthleteBySlug(buyerId, athleteId);
+        await applyRustSeason();
+        setStatus(pendingMarketStatus.current);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+      } finally {
+        pendingMarketStatus.current = null;
+        setBusy(false);
+      }
+    })();
   }
 
   function sellAthlete(athleteId: string) {
@@ -977,36 +883,28 @@ export function App() {
     setBusy(true);
     setError(null);
     setStatus(null);
-    if (simBackend === "rust") {
-      void (async () => {
-        try {
-          await rustSellAthleteBySlug(sellerId, athleteId);
-          await applyRustSeason();
-          setStatus(pendingMarketStatus.current);
-        } catch (err) {
-          setError(err instanceof Error ? err.message : String(err));
-        } finally {
-          pendingMarketStatus.current = null;
-          setBusy(false);
-        }
-      })();
-      return;
-    }
-    if (!workerRef.current) return;
-    workerRef.current.postMessage({
-      type: "sellAthlete",
-      sellerId,
-      athleteId,
-    });
+    void (async () => {
+      try {
+        await rustSellAthleteBySlug(sellerId, athleteId);
+        await applyRustSeason();
+        setStatus(pendingMarketStatus.current);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+      } finally {
+        pendingMarketStatus.current = null;
+        setBusy(false);
+      }
+    })();
   }
 
   async function handleSave() {
-    const game = currentSaveGame();
-    if (!game) return;
+    if (!season) return;
     try {
-      await saveRepoRef.current.save(game);
+      const meta = makeSaveMeta(season);
+      activeSaveIdRef.current = meta.id;
+      await persistRustCampaign(saveRepoRef.current, meta);
       await refreshSaves();
-      setStatus(t("desktop.status.saved", { label: game.meta.label ?? game.meta.id }));
+      setStatus(t("desktop.status.saved", { label: meta.label ?? meta.id }));
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -1014,15 +912,15 @@ export function App() {
   }
 
   async function handleExport() {
-    const game = currentSaveGame();
-    if (!game) return;
+    if (!season) return;
     try {
-      const bytes = await encodeStadionSave(game);
+      const meta = makeSaveMeta(season);
+      const bytes = await exportRustCampaignBytes();
       const blob = new Blob([Uint8Array.from(bytes)], { type: "application/octet-stream" });
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = stadionDownloadName(game);
+      anchor.download = rustSaveDownloadName(meta);
       anchor.click();
       URL.revokeObjectURL(url);
       setStatus(t("desktop.status.exported", { name: anchor.download }));
@@ -1033,53 +931,50 @@ export function App() {
   }
 
   async function handleImportFile(file: File) {
-    if (!workerRef.current || busy) return;
+    if (busy) return;
     try {
       const buffer = new Uint8Array(await file.arrayBuffer());
-      const game = await decodeStadionSave(buffer);
-      await saveRepoRef.current.save(game);
-      await refreshSaves();
-      pendingEnterGame.current = true;
       setBusy(true);
       setError(null);
-      workerRef.current.postMessage({
-        type: "load",
-        seed: game.meta.seed,
-        teams: game.payload.universe.participants.length,
-        payload: game.payload,
-      });
-      setStatus(t("desktop.status.imported", { label: game.meta.label ?? game.meta.id }));
+      await importRustCampaignBytes(buffer);
+      const next = await rustGetSeasonView();
+      applySeasonState(next, { resetSelection: true });
+      const savedMeta = makeSaveMeta(next);
+      activeSaveIdRef.current = savedMeta.id;
+      await persistRustCampaign(saveRepoRef.current, savedMeta);
+      await refreshSaves();
+      setLobbyStep("menu");
+      setScreen("game");
+      setStatus(t("desktop.status.imported", { label: savedMeta.label ?? savedMeta.id }));
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
     }
   }
 
   async function handleLoad(id: string) {
-    if (!workerRef.current || busy) return;
+    if (busy) return;
     try {
-      const game = await saveRepoRef.current.load<FootballSavePayload>(id);
-      if (!game) {
-        setError(t("desktop.status.saveNotFound"));
-        return;
-      }
-      pendingEnterGame.current = true;
       setBusy(true);
       setError(null);
-      setStatus(t("desktop.status.loaded", { label: game.meta.label ?? game.meta.id }));
-      workerRef.current.postMessage({
-        type: "load",
-        seed: game.meta.seed,
-        teams: game.payload.universe.participants.length,
-        payload: game.payload,
-      });
+      const meta = await restoreRustCampaign(saveRepoRef.current, id);
+      activeSaveIdRef.current = meta.id;
+      await applyRustSeason({ resetSelection: true });
+      setStatus(t("desktop.status.loaded", { label: meta.label ?? meta.id }));
+      setLobbyStep("menu");
+      setScreen("game");
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
     }
   }
 
   async function handleDelete(id: string) {
     try {
-      await saveRepoRef.current.delete(id);
+      await deleteRustCampaign(saveRepoRef.current, id);
+      if (activeSaveIdRef.current === id) activeSaveIdRef.current = null;
       await refreshSaves();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -1099,7 +994,7 @@ export function App() {
     setScreen("lobby");
     setLobbyStep("menu");
     setSeason(null);
-    setSavePayload(null);
+    activeSaveIdRef.current = null;
     setStatus(null);
     setError(null);
     setBusy(false);
@@ -1129,27 +1024,17 @@ export function App() {
     if (busy) return;
     setError(null);
     setStrategyByClubId((current) => ({ ...current, [clubId]: strategyId }));
-    if (simBackend === "rust") {
-      void (async () => {
-        try {
-          setBusy(true);
-          await rustSetClubTactics(clubId, strategyId, tactics);
-          await applyRustSeason();
-        } catch (err) {
-          setError(err instanceof Error ? err.message : String(err));
-        } finally {
-          setBusy(false);
-        }
-      })();
-      return;
-    }
-    if (!workerRef.current) return;
-    workerRef.current.postMessage({
-      type: "setClubTactics",
-      clubId,
-      strategyId,
-      tactics,
-    });
+    void (async () => {
+      try {
+        setBusy(true);
+        await rustSetClubTactics(clubId, strategyId, tactics);
+        await applyRustSeason();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+      } finally {
+        setBusy(false);
+      }
+    })();
   }
 
   if (screen === "splash") {
@@ -1265,9 +1150,7 @@ export function App() {
       onSetClubMatchdaySquad={setClubMatchdaySquad}
       onBuyAthlete={buyAthlete}
       onSellAthlete={sellAthlete}
-      onPlayableNationsChange={
-        simBackend === "rust" ? (slugs) => void handleSetPlayableNationsInSave(slugs) : undefined
-      }
+      onPlayableNationsChange={(slugs) => void handleSetPlayableNationsInSave(slugs)}
     />
   );
 }
