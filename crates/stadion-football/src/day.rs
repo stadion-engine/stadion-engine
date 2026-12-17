@@ -308,6 +308,9 @@ fn simulate_day(world: &mut WorldState, parallel: bool) -> (u32, bool) {
 
     let played = apply_pending(world, pending);
     world.day_index = world.day_index.saturating_add(1);
+    // After the day rolls forward, generate the next knockout round when the
+    // previous one just completed (Copa do Brasil and other pure cups).
+    crate::knockout::maybe_advance_knockouts(world);
     (played, use_parallel)
 }
 

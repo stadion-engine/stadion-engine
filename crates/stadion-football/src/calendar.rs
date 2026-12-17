@@ -345,6 +345,82 @@ pub fn assign_fixture_days(
     }
 }
 
+/// Date newly created cup fixtures against an already-scheduled calendar.
+/// Prefers midweek slots at or after `not_before`, respecting rest and weekly caps.
+pub fn schedule_new_cup_fixtures(
+    new_fixtures: &mut [Fixture],
+    existing: &[Fixture],
+    season_year: u16,
+    not_before: u32,
+    constraints: &ScheduleConstraints,
+) {
+    if new_fixtures.is_empty() {
+        return;
+    }
+
+    let mut scheduled: HashMap<ClubId, Vec<u32>> = HashMap::new();
+    for f in existing {
+        remember(&mut scheduled, f, f.day_index);
+    }
+
+    let mut order: Vec<usize> = (0..new_fixtures.len()).collect();
+    order.sort_by_key(|&i| {
+        let f = &new_fixtures[i];
+        (f.round, f.id.raw())
+    });
+
+    let mut slot_day: HashMap<(stadion_core::CompetitionId, u16, u8), u32> = HashMap::new();
+    let mut placed_pair: HashSet<(stadion_core::CompetitionId, ClubId, ClubId)> = HashSet::new();
+    let mut last_cup_day: Option<u32> = None;
+
+    for &idx in &order {
+        let fixture = new_fixtures[idx].clone();
+        let reverse = (fixture.away, fixture.home);
+        let is_second_leg = placed_pair.contains(&(fixture.competition_id, reverse.0, reverse.1));
+        let leg: u8 = if is_second_leg { 2 } else { 1 };
+        let key = (fixture.competition_id, fixture.round, leg);
+
+        let preferred = if let Some(&day) = slot_day.get(&key) {
+            day
+        } else if is_second_leg {
+            let first_key = (fixture.competition_id, fixture.round, 1_u8);
+            let after = slot_day
+                .get(&first_key)
+                .copied()
+                .or(last_cup_day)
+                .unwrap_or(not_before)
+                .saturating_add(constraints.cup_matchday_gap)
+                .max(not_before);
+            let day = align_to_weekday(season_year, after, constraints.cup_weekday);
+            slot_day.insert(key, day);
+            day
+        } else {
+            let base = last_cup_day
+                .map(|d| d.saturating_add(constraints.cup_matchday_gap))
+                .unwrap_or(not_before)
+                .max(not_before);
+            let day = align_to_weekday(season_year, base, constraints.cup_weekday);
+            slot_day.insert(key, day);
+            day
+        };
+
+        let day = find_free_day(
+            &fixture,
+            preferred.max(not_before),
+            season_year,
+            Some(constraints.cup_weekday),
+            &scheduled,
+            constraints,
+        );
+        new_fixtures[idx].day_index = day;
+        remember(&mut scheduled, &new_fixtures[idx], day);
+        placed_pair.insert((fixture.competition_id, fixture.home, fixture.away));
+        if last_cup_day.map(|d| day > d).unwrap_or(true) {
+            last_cup_day = Some(day);
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
