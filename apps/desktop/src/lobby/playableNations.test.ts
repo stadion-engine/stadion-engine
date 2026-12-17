@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it } from "vitest";
 import type { DataPack } from "@stadion-engine/data";
-import { nationSlugForClub, playableNationsFromPack, syncPlayableNations } from "./playableNations";
+import {
+  defaultPlayableNations,
+  nationSlugForClub,
+  playableNationsFromPack,
+  syncPlayableNations,
+} from "./playableNations";
 
 function team(id: string, name: string, countryId: string): DataPack["teams"][number] {
   return {
@@ -65,6 +70,31 @@ describe("syncPlayableNations", () => {
         lockedSlug: "BRA",
       }),
     ).toEqual(["BRA", "ARG"]);
+  });
+
+  it("keeps locked even when selected tries to drop it", () => {
+    const available = [
+      { slug: "BRA", name: "Brasil" },
+      { slug: "ARG", name: "Argentina" },
+    ];
+    expect(
+      syncPlayableNations({
+        available,
+        selected: ["ARG"],
+        lockedSlug: "bra",
+      }),
+    ).toEqual(["BRA", "ARG"]);
+  });
+});
+
+describe("defaultPlayableNations", () => {
+  it("selects only the locked home nation", () => {
+    const available = [
+      { slug: "ARG", name: "Argentina" },
+      { slug: "BRA", name: "Brasil" },
+      { slug: "URU", name: "Uruguay" },
+    ];
+    expect(defaultPlayableNations(available, "BRA")).toEqual(["BRA"]);
   });
 });
 

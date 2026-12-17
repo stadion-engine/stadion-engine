@@ -10,6 +10,7 @@ import { useLocale } from "./i18n/LocaleProvider";
 import { clubOptionsFromDataPack, clubOptionsFromGenerated } from "./lobby/clubOptions";
 import {
   nationSlugForClub,
+  defaultPlayableNations,
   playableNationsFromPack,
   syncPlayableNations,
 } from "./lobby/playableNations";
@@ -261,14 +262,10 @@ export function App() {
     setManagedClubId(clubOptions[0]?.id ?? null);
   }, [campaignMode, clubOptions, managedClubId]);
 
+  // When the managed club (locked nation) or pack nations change, default to
+  // home nation only — extras are opt-in on the playable-nations step.
   useEffect(() => {
-    setPlayableNationSlugs((current) =>
-      syncPlayableNations({
-        available: playableNationOptions,
-        selected: current,
-        lockedSlug: lockedPlayableNationSlug,
-      }),
-    );
+    setPlayableNationSlugs(defaultPlayableNations(playableNationOptions, lockedPlayableNationSlug));
   }, [lockedPlayableNationSlug, playableNationOptions]);
 
   useEffect(() => {
@@ -1087,6 +1084,9 @@ export function App() {
           }
           if (playableNationOptions.length > 1) {
             setError(null);
+            setPlayableNationSlugs(
+              defaultPlayableNations(playableNationOptions, lockedPlayableNationSlug),
+            );
             setLobbyStep("playable-nations");
             return;
           }

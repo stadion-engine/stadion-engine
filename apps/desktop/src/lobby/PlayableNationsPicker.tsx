@@ -51,9 +51,11 @@ export function PlayableNationsPicker({
   const unlocked = options.filter((n) => n.slug !== lockedSlug);
 
   function toggle(slug: string) {
-    if (busy || slug === lockedSlug) return;
+    if (busy || (lockedSlug !== null && slug === lockedSlug)) return;
     const selected = selectedSlugs.includes(slug);
     const next = selected ? selectedSlugs.filter((s) => s !== slug) : [...selectedSlugs, slug];
+    // Locked home nation is always kept.
+    if (lockedSlug && !next.includes(lockedSlug)) next.unshift(lockedSlug);
     onChange([...next]);
   }
 
@@ -111,14 +113,15 @@ export function PlayableNationsPicker({
 
       <ul className="playable-nations-grid">
         {options.map((nation) => {
-          const locked = lockedSlug === nation.slug;
-          const selected = selectedSlugs.includes(nation.slug);
+          const locked = lockedSlug !== null && lockedSlug === nation.slug;
+          const selected = locked || selectedSlugs.includes(nation.slug);
           return (
             <li key={nation.slug}>
               <button
                 type="button"
                 disabled={busy || locked}
                 aria-pressed={selected}
+                aria-disabled={locked || undefined}
                 title={
                   locked ? t("desktop.wizard.playableNationLocked") : (nation.code ?? nation.slug)
                 }

@@ -23,6 +23,23 @@ function toCrestView(crest: CrestAsset): ClubCrestView {
     : { kind: "svg", markup: crest.markup };
 }
 
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/** Cheap monogram crest for lobby lists — avoids procedural SVG for every club. */
+function placeholderCrest(label: string): ClubCrestView {
+  const text = escapeXml((label.trim().slice(0, 3) || "?").toUpperCase());
+  return {
+    kind: "svg",
+    markup: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img"><rect width="64" height="64" rx="10" fill="#1f2933"/><text x="32" y="40" text-anchor="middle" fill="#e5e7eb" font-size="20" font-family="system-ui,sans-serif" font-weight="700">${text}</text></svg>`,
+  };
+}
+
 function packGraphicsToOverrides(
   entries: readonly DataPackGraphicsEntry[] | undefined,
 ): Map<string, ClubGraphicsOverride> {
@@ -47,14 +64,35 @@ function optionFor(
   override?: ClubGraphicsOverride | null,
   shortName?: string,
   code?: string,
+  /** When false, skip procedural crest generation (lobby performance). */
+  generateProcedural = true,
 ): LobbyClubOption {
-  const resolved = resolveClubGraphics({ id, name }, override ?? null);
+  if (override?.crest) {
+    const resolved = resolveClubGraphics({ id, name }, override);
+    return {
+      id,
+      name,
+      ...(shortName !== undefined ? { shortName } : {}),
+      ...(code !== undefined ? { code } : {}),
+      crest: toCrestView(resolved.crest),
+    };
+  }
+  if (generateProcedural) {
+    const resolved = resolveClubGraphics({ id, name }, override ?? null);
+    return {
+      id,
+      name,
+      ...(shortName !== undefined ? { shortName } : {}),
+      ...(code !== undefined ? { code } : {}),
+      crest: toCrestView(resolved.crest),
+    };
+  }
   return {
     id,
     name,
     ...(shortName !== undefined ? { shortName } : {}),
     ...(code !== undefined ? { code } : {}),
-    crest: toCrestView(resolved.crest),
+    crest: placeholderCrest(code || shortName || name),
   };
 }
 
@@ -64,12 +102,23 @@ function sortByName(options: LobbyClubOption[]): LobbyClubOption[] {
   );
 }
 
-/** Club picker rows for a datapack (pack logos when present, else procedural). */
+/**
+ * Club picker rows for a datapack.
+ * Uses pack crest overrides when present; otherwise a cheap monogram so large
+ * worlds do not generate thousands of procedural SVGs on the main thread.
+ */
 export function clubOptionsFromDataPack(pack: DataPack): LobbyClubOption[] {
   const overrides = packGraphicsToOverrides(pack.graphics);
   return sortByName(
     pack.teams.map((team) =>
-      optionFor(team.id, team.name, overrides.get(team.id) ?? null, team.shortName, team.code),
+      optionFor(
+        team.id,
+        team.name,
+        overrides.get(team.id) ?? null,
+        team.shortName,
+        team.code,
+        false,
+      ),
     ),
   );
 }
@@ -78,9 +127,8 @@ export function clubOptionsFromDataPack(pack: DataPack): LobbyClubOption[] {
 export function clubOptionsFromGenerated(seed: number, teamCount: number): LobbyClubOption[] {
   const universe = generateFootballUniverse(createRng(seed), {
     teamCount,
-    seasonYear: 2026,
   });
   return sortByName(
-    universe.participants.map((participant) => optionFor(participant.id, participant.name)),
+    universe.participants.map((p) => optionFor(p.id, p.name, null, undefined, undefined, true)),
   );
 }

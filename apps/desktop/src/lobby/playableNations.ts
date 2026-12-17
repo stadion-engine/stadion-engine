@@ -11,7 +11,7 @@ export interface PlayableNationOption {
 }
 
 function normalizeSlug(raw: string): string {
-  return raw.trim();
+  return raw.trim().toUpperCase();
 }
 
 function toFlagView(flag: DataPackCrestAsset | undefined): ClubCrestView | undefined {
@@ -60,19 +60,36 @@ export function playableNationsFromPack(pack: DataPack | null | undefined): Play
     pack.manifest.country?.trim() ||
     undefined;
 
+  // Index country rows once so we only walk teams for unique nation discovery.
+  const countryByKey = new Map<string, NonNullable<DataPack["countries"]>[number]>();
+  for (const country of pack.countries ?? []) {
+    countryByKey.set(normalizeSlug(country.id), country);
+    if (country.code) countryByKey.set(normalizeSlug(country.code), country);
+  }
+
   for (const team of pack.teams) {
     const raw = team.countryId?.trim() || fallback;
     if (!raw) continue;
     const slug = normalizeSlug(raw);
-    if (!looksLikeNationSlug(slug)) continue;
-    if (bySlug.has(slug)) continue;
-    const meta = countryMeta(pack, slug);
-    bySlug.set(slug, {
-      slug,
-      name: meta.name,
-      ...(meta.code !== undefined ? { code: meta.code } : {}),
-      ...(meta.flag ? { flag: meta.flag } : {}),
-    });
+    if (!looksLikeNationSlug(slug) || bySlug.has(slug)) continue;
+    const hit = countryByKey.get(slug);
+    if (hit) {
+      const flag = toFlagView(hit.flag);
+      bySlug.set(slug, {
+        slug,
+        name: hit.shortName ?? hit.name,
+        ...(hit.code !== undefined ? { code: hit.code } : { code: slug }),
+        ...(flag ? { flag } : {}),
+      });
+    } else {
+      const meta = countryMeta(pack, slug);
+      bySlug.set(slug, {
+        slug,
+        name: meta.name,
+        ...(meta.code !== undefined ? { code: meta.code } : {}),
+        ...(meta.flag ? { flag: meta.flag } : {}),
+      });
+    }
   }
 
   if (bySlug.size === 0 && fallback) {
@@ -91,6 +108,18 @@ export function playableNationsFromPack(pack: DataPack | null | undefined): Play
   );
 }
 
+/** Default selection: only the managed club's nation (locked). */
+export function defaultPlayableNations(
+  available: readonly PlayableNationOption[],
+  lockedSlug: string | null,
+): string[] {
+  return syncPlayableNations({
+    available,
+    selected: [],
+    lockedSlug,
+  });
+}
+
 /** Nation slug for a club id in the pack, if known. */
 export function nationSlugForClub(
   pack: DataPack | null | undefined,
@@ -106,22 +135,21 @@ export function nationSlugForClub(
   return raw ? normalizeSlug(raw) : null;
 }
 
-/** Ensure managed-club nation stays selected; drop unknown slugs. */
+/** Ensure managed-club nation stays selected; drop unknown slugs. Locked cannot be removed. */
 export function syncPlayableNations(options: {
   available: readonly PlayableNationOption[];
   selected: readonly string[];
   lockedSlug: string | null;
 }): string[] {
-  const allowed = new Set(options.available.map((n) => n.slug));
+  const allowed = new Map(options.available.map((n) => [normalizeSlug(n.slug), n.slug] as const));
   const next = new Set<string>();
   for (const slug of options.selected) {
-    if (allowed.has(slug)) next.add(slug);
+    const canonical = allowed.get(normalizeSlug(slug));
+    if (canonical) next.add(canonical);
   }
-  if (options.lockedSlug && allowed.has(options.lockedSlug)) {
-    next.add(options.lockedSlug);
-  }
-  if (next.size === 0 && options.lockedSlug && allowed.has(options.lockedSlug)) {
-    next.add(options.lockedSlug);
+  if (options.lockedSlug) {
+    const locked = allowed.get(normalizeSlug(options.lockedSlug));
+    if (locked) next.add(locked);
   }
   return options.available.map((n) => n.slug).filter((slug) => next.has(slug));
 }

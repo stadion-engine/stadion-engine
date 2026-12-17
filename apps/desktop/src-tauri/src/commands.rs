@@ -148,17 +148,14 @@ pub fn sim_load_campaign_bytes(
 }
 
 #[tauri::command]
-pub async fn sim_get_season_view(state: State<'_, AppSim>) -> Result<SeasonViewDto, String> {
-    let world = {
-        let guard = state.world.lock().map_err(|e| e.to_string())?;
-        guard
-            .as_ref()
-            .ok_or_else(|| "no active campaign".to_string())?
-            .clone()
-    };
-    tauri::async_runtime::spawn_blocking(move || build_season_view(&world))
-        .await
-        .map_err(|e| e.to_string())
+pub fn sim_get_season_view(state: State<'_, AppSim>) -> Result<SeasonViewDto, String> {
+    // Build under the lock — cloning WorldState just to move into spawn_blocking
+    // doubled peak memory and stalled the UI on large playable sets.
+    let guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_ref()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    Ok(build_season_view(world))
 }
 
 #[tauri::command]
