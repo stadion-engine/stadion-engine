@@ -21,6 +21,7 @@ interface TitleBarProps {
   onSave: () => void;
   onExport: () => void;
   onLobby: () => void;
+  onPlayableNationsChange?: (slugs: string[]) => void;
 }
 
 export function TitleBar({
@@ -38,11 +39,13 @@ export function TitleBar({
   onSave,
   onExport,
   onLobby,
+  onPlayableNationsChange,
 }: TitleBarProps) {
   const { t } = useLocale();
   const leagueName = season.packName ?? "Generated League";
   const managed = Boolean(season.managedClubId);
   const managedClub = clubs.find((club) => club.id === season.managedClubId);
+  const managedNationId = managedClub?.nationId ?? null;
 
   return (
     <header className="title-bar" aria-label="Season context">
@@ -122,7 +125,16 @@ export function TitleBar({
         />
       </div>
 
-      <SettingsMenu busy={busy} onSave={onSave} onExport={onExport} onLobby={onLobby} />
+      <SettingsMenu
+        busy={busy}
+        onSave={onSave}
+        onExport={onExport}
+        onLobby={onLobby}
+        countries={season.countries}
+        playableNationIds={season.playableNationIds}
+        lockedPlayableNationId={managedNationId}
+        onPlayableNationsChange={onPlayableNationsChange}
+      />
     </header>
   );
 }

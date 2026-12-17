@@ -14,6 +14,7 @@ import {
 } from "./campaignHierarchy";
 import type { LobbyClubOption } from "./clubOptions";
 import { LobbyWizardShell } from "./LobbyWizardShell";
+import type { PlayableNationOption } from "./playableNations";
 
 export interface CampaignSetupWizardProps {
   dataPack: DataPack | null;
@@ -21,9 +22,13 @@ export interface CampaignSetupWizardProps {
   clubOptions: readonly LobbyClubOption[];
   campaignMode?: LobbyCampaignMode;
   managedClubId: string | null;
+  playableNationOptions?: readonly PlayableNationOption[];
+  playableNationSlugs?: readonly string[];
+  lockedPlayableNationSlug?: string | null;
   busy: boolean;
   onCampaignModeChange?: (mode: LobbyCampaignMode) => void;
   onManagedClubChange: (clubId: string) => void;
+  onPlayableNationsChange?: (slugs: string[]) => void;
   onBack: () => void;
   onConfirmStart: () => void;
 }
@@ -79,9 +84,13 @@ export function CampaignSetupWizard({
   clubOptions,
   campaignMode = "manager",
   managedClubId,
+  playableNationOptions = [],
+  playableNationSlugs = [],
+  lockedPlayableNationSlug = null,
   busy,
   onCampaignModeChange,
   onManagedClubChange,
+  onPlayableNationsChange,
   onBack,
   onConfirmStart,
 }: CampaignSetupWizardProps) {
@@ -448,6 +457,47 @@ export function CampaignSetupWizard({
               >
                 {t("desktop.modeObserver")}
               </button>
+            </div>
+          ) : null}
+
+          {onPlayableNationsChange && playableNationOptions.length > 1 ? (
+            <div
+              className="lobby-wizard-playable-nations"
+              role="group"
+              aria-label={t("desktop.wizard.playableNations")}
+            >
+              <span className="lobby-wizard-playable-label">
+                {t("desktop.wizard.playableNations")}
+              </span>
+              <div className="lobby-wizard-playable-chips">
+                {playableNationOptions.map((nation) => {
+                  const locked = lockedPlayableNationSlug === nation.slug;
+                  const selected = playableNationSlugs.includes(nation.slug);
+                  return (
+                    <button
+                      key={nation.slug}
+                      type="button"
+                      disabled={busy || locked}
+                      title={
+                        locked
+                          ? t("desktop.wizard.playableNationLocked")
+                          : (nation.code ?? nation.slug)
+                      }
+                      className={`btn btn-compact lobby-playable-chip${selected ? "" : " btn-secondary"}`}
+                      aria-pressed={selected}
+                      onClick={() => {
+                        if (locked) return;
+                        const next = selected
+                          ? playableNationSlugs.filter((s) => s !== nation.slug)
+                          : [...playableNationSlugs, nation.slug];
+                        onPlayableNationsChange([...next]);
+                      }}
+                    >
+                      {nation.name}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           ) : null}
 

@@ -6,10 +6,10 @@ use serde::Serialize;
 use stadion_core::{AthleteId, ClubId};
 use stadion_football::{
     advance_days, build_season_view, buy_athlete, decode_save, encode_save, managed_overview,
-    sell_athlete, set_club_matchday_squad_by_slug, set_club_tactics_by_slug, standings_view,
-    start_campaign, start_next_season, AdvanceSummary, ManagedOverview, MarketEvent,
-    NextSeasonSummary, SeasonViewDto, SetClubMatchdaySquadRequest, SetClubTacticsRequest,
-    StandingsView, StartCampaignRequest,
+    sell_athlete, set_club_matchday_squad_by_slug, set_club_tactics_by_slug,
+    set_playable_nations_by_slug, standings_view, start_campaign, start_next_season,
+    AdvanceSummary, ManagedOverview, MarketEvent, NextSeasonSummary, SeasonViewDto,
+    SetClubMatchdaySquadRequest, SetClubTacticsRequest, StandingsView, StartCampaignRequest,
 };
 use std::fs;
 use std::path::PathBuf;
@@ -211,4 +211,16 @@ pub fn sim_set_club_matchday_squad(
         .as_mut()
         .ok_or_else(|| "no active campaign".to_string())?;
     set_club_matchday_squad_by_slug(world, request).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn sim_set_playable_nations(
+    state: State<'_, AppSim>,
+    nation_slugs: Vec<String>,
+) -> Result<Vec<String>, String> {
+    let mut guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_mut()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    set_playable_nations_by_slug(world, &nation_slugs).map_err(|e| e.to_string())
 }

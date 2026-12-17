@@ -6014,6 +6014,34 @@ button.lineup-role-flag:focus-visible {
   background: rgba(255, 255, 255, 0.03);
 }
 
+.lobby-wizard-playable-nations,
+.settings-playable-nations {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: min(18rem, 100%);
+}
+
+.lobby-wizard-playable-label,
+.settings-playable-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted, #8a8a8a);
+}
+
+.lobby-wizard-playable-chips,
+.settings-playable-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.lobby-playable-chip:disabled {
+  opacity: 0.85;
+  cursor: default;
+}
+
 /* Legacy constrained panel (non-fullscreen). */
 .lobby-wizard.world-builder:not(.world-builder-fullscreen) {
   flex: 1;

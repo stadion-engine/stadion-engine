@@ -68,6 +68,7 @@ export interface GameShellProps {
   ) => void;
   onBuyAthlete: (athleteId: string) => void;
   onSellAthlete: (athleteId: string) => void;
+  onPlayableNationsChange?: (slugs: string[]) => void;
 }
 
 const NAV_BY_COMMAND: Partial<Record<CommandId, BuiltinGameScreenId>> = {
@@ -114,6 +115,7 @@ export function GameShell({
   onSetClubMatchdaySquad,
   onBuyAthlete,
   onSellAthlete,
+  onPlayableNationsChange,
 }: GameShellProps) {
   const { t, locale, ready } = useLocale();
   const defaultScreenNames = useMemo<DefaultScreenNames | null>(
@@ -480,6 +482,7 @@ export function GameShell({
           onSave={onSave}
           onExport={onExport}
           onLobby={onLobby}
+          onPlayableNationsChange={onPlayableNationsChange}
         />
 
         <TopNav

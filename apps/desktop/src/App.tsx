@@ -13,6 +13,11 @@ import { randomCampaignSeed } from "./dev/randomCampaignSeed";
 import { useLocale } from "./i18n/LocaleProvider";
 import { clubOptionsFromDataPack, clubOptionsFromGenerated } from "./lobby/clubOptions";
 import {
+  nationSlugForClub,
+  playableNationsFromPack,
+  syncPlayableNations,
+} from "./lobby/playableNations";
+import {
   computeDirectoryPackHash,
   isTauriRuntime,
   loadDataPacksWithHashesFromDirectories,
@@ -57,6 +62,7 @@ import {
   rustSellAthleteBySlug,
   rustSetClubMatchdaySquad,
   rustSetClubTactics,
+  rustSetPlayableNations,
   rustStartCampaign,
   rustStartNextSeason,
 } from "./sim/rustSimBridge";
@@ -109,6 +115,7 @@ export function App() {
   const [skinName, setSkinName] = useState<string | null>(null);
   const [campaignMode, setCampaignMode] = useState<LobbyCampaignMode>("manager");
   const [managedClubId, setManagedClubId] = useState<string | null>(null);
+  const [playableNationSlugs, setPlayableNationSlugs] = useState<string[]>([]);
   const [userData, setUserData] = useState<UserDataFolderInfo | null>(null);
   const [userDataPacks, setUserDataPacks] = useState<UserDataPackEntry[]>([]);
   const importInputRef = useRef<HTMLInputElement | null>(null);
@@ -235,11 +242,32 @@ export function App() {
     }
   }, [dataPack, resolvedPacks, seed, teams]);
 
+  const activePackForNations = resolvedPacks?.mergedPack ?? dataPack;
+  const playableNationOptions = useMemo(
+    () => playableNationsFromPack(activePackForNations),
+    [activePackForNations],
+  );
+  const lockedPlayableNationSlug = useMemo(
+    () =>
+      campaignMode === "manager" ? nationSlugForClub(activePackForNations, managedClubId) : null,
+    [activePackForNations, campaignMode, managedClubId],
+  );
+
   useEffect(() => {
     if (campaignMode !== "manager") return;
     if (managedClubId && clubOptions.some((club) => club.id === managedClubId)) return;
     setManagedClubId(clubOptions[0]?.id ?? null);
   }, [campaignMode, clubOptions, managedClubId]);
+
+  useEffect(() => {
+    setPlayableNationSlugs((current) =>
+      syncPlayableNations({
+        available: playableNationOptions,
+        selected: current,
+        lockedSlug: lockedPlayableNationSlug,
+      }),
+    );
+  }, [lockedPlayableNationSlug, playableNationOptions]);
 
   useEffect(() => {
     const worker = new SeasonWorker();
@@ -571,6 +599,9 @@ export function App() {
             seed: nextSeed,
             season_year: 2026,
             ...(activePack ? { merged_pack: activePack } : {}),
+            ...(playableNationSlugs.length > 0
+              ? { playable_nation_slugs: [...playableNationSlugs] }
+              : {}),
           });
           await applyRustSeason({ resetSelection: true });
           setStartingCampaign(false);
@@ -623,6 +654,9 @@ export function App() {
             ...(campaignMode === "manager" && managedClubId
               ? { managed_club_slug: managedClubId }
               : {}),
+            ...(playableNationSlugs.length > 0
+              ? { playable_nation_slugs: [...playableNationSlugs] }
+              : {}),
           });
           await applyRustSeason({ resetSelection: true });
           setStartingCampaign(false);
@@ -651,6 +685,30 @@ export function App() {
       ...(resolvedPacks ? { resolvedPacks } : dataPack ? { pack: dataPack } : {}),
       ...(campaignMode === "manager" && managedClubId ? { managedClubId } : {}),
     });
+  }
+
+  function handlePlayableNationsChange(slugs: string[]) {
+    setPlayableNationSlugs(
+      syncPlayableNations({
+        available: playableNationOptions,
+        selected: slugs,
+        lockedSlug: lockedPlayableNationSlug,
+      }),
+    );
+  }
+
+  async function handleSetPlayableNationsInSave(slugs: string[]) {
+    if (simBackend !== "rust" || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await rustSetPlayableNations(slugs);
+      await applyRustSeason();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
   }
 
   function addManualPackToWorldBuilder(pack: DataPack, fileHash?: string) {
@@ -1065,6 +1123,9 @@ export function App() {
         savePackStatusBySaveId={savePackStatusBySaveId}
         campaignMode={campaignMode}
         managedClubId={managedClubId}
+        playableNationOptions={playableNationOptions}
+        playableNationSlugs={playableNationSlugs}
+        lockedPlayableNationSlug={lockedPlayableNationSlug}
         clubOptions={clubOptions}
         userDataRoot={userData?.root ?? null}
         availableWorldPacks={availableWorldPacks}
@@ -1084,6 +1145,7 @@ export function App() {
         onTeamsChange={setTeams}
         onCampaignModeChange={setCampaignMode}
         onManagedClubChange={setManagedClubId}
+        onPlayableNationsChange={handlePlayableNationsChange}
         onToggleWorldPack={toggleWorldPackSelection}
         onSetSelectedWorldPacks={setSelectedWorldPackPaths}
         onAutoGenerateChange={setAutoGenerateMissing}
@@ -1141,6 +1203,9 @@ export function App() {
       onSetClubMatchdaySquad={setClubMatchdaySquad}
       onBuyAthlete={buyAthlete}
       onSellAthlete={sellAthlete}
+      onPlayableNationsChange={
+        simBackend === "rust" ? (slugs) => void handleSetPlayableNationsInSave(slugs) : undefined
+      }
     />
   );
 }

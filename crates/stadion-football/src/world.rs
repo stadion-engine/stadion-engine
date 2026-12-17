@@ -161,6 +161,24 @@ impl WorldState {
         }
     }
 
+    /// Replace the playable nation set. Always keeps the managed club's nation.
+    pub fn set_playable_nations(&mut self, nations: Vec<NationId>) {
+        let mut next = Vec::new();
+        for nation in nations {
+            if nation.index() < self.nation_slugs.len() && !next.contains(&nation) {
+                next.push(nation);
+            }
+        }
+        if let Some(club_id) = self.managed_club_id {
+            if let Some(club) = self.clubs.get(club_id.index()) {
+                if !next.contains(&club.nation_id) {
+                    next.push(club.nation_id);
+                }
+            }
+        }
+        self.playable_nation_ids = next;
+    }
+
     pub fn standings_mut(&mut self, comp: CompetitionId) -> Option<&mut Vec<StandingRow>> {
         self.standings
             .iter_mut()

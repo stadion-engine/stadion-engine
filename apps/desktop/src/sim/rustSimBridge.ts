@@ -116,6 +116,10 @@ export async function rustSetClubMatchdaySquad(
   });
 }
 
+export async function rustSetPlayableNations(nationSlugs: string[]): Promise<string[]> {
+  return invoke<string[]>("sim_set_playable_nations", { nationSlugs });
+}
+
 /** Minimal save blob so UI state stays typed until binary saves own the path. */
 export function rustPlaceholderSave(season: SeasonView): FootballSavePayload {
   return {

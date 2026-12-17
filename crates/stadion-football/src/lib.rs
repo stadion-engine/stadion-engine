@@ -21,9 +21,9 @@ mod view;
 mod world;
 
 pub use campaign::{
-    advance_days, managed_overview, standings_view, start_campaign, start_campaign_stub,
-    AdvanceSummary, CampaignError, ManagedOverview, StandingViewRow, StandingsView,
-    StartCampaignRequest,
+    advance_days, managed_overview, set_playable_nations_by_slug, standings_view, start_campaign,
+    start_campaign_stub, AdvanceSummary, CampaignError, ManagedOverview, StandingViewRow,
+    StandingsView, StartCampaignRequest,
 };
 pub use club_orders::{
     set_club_matchday_squad, set_club_matchday_squad_by_slug, set_club_tactics,

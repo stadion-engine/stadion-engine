@@ -30,7 +30,19 @@ pub struct SeasonViewDto {
     pub transfer_window_open: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub managed_club_id: Option<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub countries: Vec<CountryViewDto>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub playable_nation_ids: Vec<String>,
     pub engine_backend: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CountryViewDto {
+    pub id: String,
+    pub name: String,
+    pub code: String,
 }
 
 #[derive(Serialize)]
@@ -106,6 +118,8 @@ pub struct LineupSlotDto {
 pub struct ClubViewDto {
     pub id: String,
     pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nation_id: Option<String>,
     pub reputation: u16,
     pub strategy_id: String,
     pub tactics_axes: ClubTacticsAxesDto,
@@ -309,6 +323,7 @@ fn build_club(world: &WorldState, club_id: ClubId) -> ClubViewDto {
     ClubViewDto {
         id: slug,
         name: club.name.clone(),
+        nation_id: world.nation_slugs.get(club.nation_id.index()).cloned(),
         reputation: club.reputation,
         strategy_id: club.strategy_id.clone(),
         tactics_axes: ClubTacticsAxesDto {
@@ -475,6 +490,20 @@ pub fn build_season_view(world: &WorldState) -> SeasonViewDto {
     };
 
     let managed = world.managed_club_id.map(|id| club_slug(world, id));
+    let countries: Vec<_> = world
+        .nation_slugs
+        .iter()
+        .map(|slug| CountryViewDto {
+            id: slug.clone(),
+            name: slug.clone(),
+            code: slug.clone(),
+        })
+        .collect();
+    let playable_nation_ids: Vec<_> = world
+        .playable_nation_ids
+        .iter()
+        .filter_map(|id| world.nation_slugs.get(id.index()).cloned())
+        .collect();
 
     SeasonViewDto {
         seed: world.seed,
@@ -516,6 +545,8 @@ pub fn build_season_view(world: &WorldState) -> SeasonViewDto {
         // MVP: keep the window open while fixtures remain so market UI works.
         transfer_window_open: phase == "playing",
         managed_club_id: managed,
+        countries,
+        playable_nation_ids,
         engine_backend: "rust".into(),
     }
 }

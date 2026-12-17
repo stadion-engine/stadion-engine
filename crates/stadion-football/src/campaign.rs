@@ -144,6 +144,28 @@ pub fn managed_overview(world: &WorldState) -> ManagedOverview {
     }
 }
 
+/// Update playable nations by slug. Unknown slugs are ignored; managed club nation is kept.
+pub fn set_playable_nations_by_slug(
+    world: &mut WorldState,
+    slugs: &[String],
+) -> Result<Vec<String>, CampaignError> {
+    let mut nations = Vec::new();
+    for slug in slugs {
+        if let Some(idx) = world.nation_slugs.iter().position(|s| s == slug) {
+            let nation = NationId::from_raw(idx as u32);
+            if !nations.contains(&nation) {
+                nations.push(nation);
+            }
+        }
+    }
+    world.set_playable_nations(nations);
+    Ok(world
+        .playable_nation_ids
+        .iter()
+        .filter_map(|id| world.nation_slugs.get(id.index()).cloned())
+        .collect())
+}
+
 pub fn standings_view(world: &WorldState, competition_slug: &str) -> Option<StandingsView> {
     let comp_idx = world
         .competition_slugs
@@ -204,6 +226,36 @@ mod tests {
             Some("bra-porto-alegre-fc")
         );
         assert!(overview.fixture_count > 0);
+    }
+
+    #[test]
+    fn start_honors_explicit_playable_nations() {
+        let world = start_campaign(StartCampaignRequest {
+            seed: 3,
+            season_year: 2026,
+            merged_pack: None,
+            managed_club_slug: Some("bra-porto-alegre-fc".into()),
+            playable_nation_slugs: vec!["BRA".into(), "ARG".into()],
+        })
+        .unwrap();
+        let overview = managed_overview(&world);
+        assert!(overview.playable_nation_slugs.contains(&"BRA".into()));
+        assert!(overview.playable_nation_slugs.contains(&"ARG".into()));
+    }
+
+    #[test]
+    fn set_playable_keeps_managed_nation() {
+        let mut world = start_campaign(StartCampaignRequest {
+            seed: 4,
+            season_year: 2026,
+            merged_pack: None,
+            managed_club_slug: Some("bra-porto-alegre-fc".into()),
+            playable_nation_slugs: vec!["BRA".into(), "ARG".into()],
+        })
+        .unwrap();
+        let next = set_playable_nations_by_slug(&mut world, &["ARG".into()]).unwrap();
+        assert!(next.contains(&"ARG".into()));
+        assert!(next.contains(&"BRA".into()));
     }
 
     #[test]

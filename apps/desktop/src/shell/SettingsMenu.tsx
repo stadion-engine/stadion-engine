@@ -2,19 +2,36 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
 import { DisplayModeSelect } from "../window/DisplayModeSelect";
+import type { CountryView } from "../worker/messages";
 
 interface SettingsMenuProps {
   busy: boolean;
   onSave: () => void;
   onExport: () => void;
   onLobby: () => void;
+  /** Available nations in the loaded world (Rust path). */
+  countries?: readonly CountryView[];
+  playableNationIds?: readonly string[];
+  lockedPlayableNationId?: string | null;
+  onPlayableNationsChange?: (slugs: string[]) => void;
 }
 
-export function SettingsMenu({ busy, onSave, onExport, onLobby }: SettingsMenuProps) {
+export function SettingsMenu({
+  busy,
+  onSave,
+  onExport,
+  onLobby,
+  countries = [],
+  playableNationIds = [],
+  lockedPlayableNationId = null,
+  onPlayableNationsChange,
+}: SettingsMenuProps) {
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const menuId = useId();
+  const showPlayable =
+    Boolean(onPlayableNationsChange) && countries.length > 1 && playableNationIds.length > 0;
 
   useEffect(() => {
     if (!open) return;
@@ -60,6 +77,48 @@ export function SettingsMenu({ busy, onSave, onExport, onLobby }: SettingsMenuPr
         >
           <LanguageSelect id="settings-language" />
           <DisplayModeSelect id="settings-display-mode" />
+          {showPlayable && onPlayableNationsChange ? (
+            <div
+              className="settings-playable-nations"
+              role="group"
+              aria-label={t("desktop.settings.playableNations")}
+            >
+              <span className="settings-playable-label">
+                {t("desktop.settings.playableNations")}
+              </span>
+              <div className="settings-playable-chips">
+                {countries.map((country) => {
+                  const slug = country.id;
+                  const locked = lockedPlayableNationId === slug;
+                  const selected = playableNationIds.includes(slug);
+                  return (
+                    <button
+                      key={slug}
+                      type="button"
+                      role="menuitemcheckbox"
+                      aria-checked={selected}
+                      disabled={busy || locked}
+                      title={
+                        locked
+                          ? t("desktop.wizard.playableNationLocked")
+                          : (country.code ?? country.name)
+                      }
+                      className={`btn btn-compact lobby-playable-chip${selected ? "" : " btn-secondary"}`}
+                      onClick={() => {
+                        if (locked) return;
+                        const next = selected
+                          ? playableNationIds.filter((s) => s !== slug)
+                          : [...playableNationIds, slug];
+                        onPlayableNationsChange([...next]);
+                      }}
+                    >
+                      {country.shortName ?? country.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
           <div className="settings-menu-actions">
             <button
               type="button"

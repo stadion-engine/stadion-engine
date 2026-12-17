@@ -18,6 +18,7 @@ import { CampaignSetupWizard } from "../lobby/CampaignSetupWizard";
 import { CampaignStartProgressModal } from "../lobby/CampaignStartProgressModal";
 import type { LobbyClubOption } from "../lobby/clubOptions";
 import { CustomizePacksStep } from "../lobby/CustomizePacksStep";
+import type { PlayableNationOption } from "../lobby/playableNations";
 import { WorldBuilderStep } from "../lobby/WorldBuilderStep";
 import { validateDataPackFromDirectory } from "../pack/loadPackFolder";
 import type { SavePackStatusEntry } from "../save/packSnapshots";
@@ -44,6 +45,9 @@ export interface LobbyScreenProps {
   savePackStatusBySaveId: Readonly<Record<string, SavePackStatusEntry[]>>;
   campaignMode: LobbyCampaignMode;
   managedClubId: string | null;
+  playableNationOptions: readonly PlayableNationOption[];
+  playableNationSlugs: readonly string[];
+  lockedPlayableNationSlug: string | null;
   clubOptions: LobbyClubOption[];
   userDataRoot: string | null;
   availableWorldPacks: UserDataPackEntry[];
@@ -63,6 +67,7 @@ export interface LobbyScreenProps {
   onTeamsChange: (value: number) => void;
   onCampaignModeChange: (mode: LobbyCampaignMode) => void;
   onManagedClubChange: (id: string) => void;
+  onPlayableNationsChange: (slugs: string[]) => void;
   onToggleWorldPack: (paths: readonly string[]) => void;
   onSetSelectedWorldPacks: (paths: readonly string[]) => void;
   onAutoGenerateChange: (enabled: boolean) => void;
@@ -99,6 +104,9 @@ export function LobbyScreen({
   savePackStatusBySaveId,
   campaignMode,
   managedClubId,
+  playableNationOptions,
+  playableNationSlugs,
+  lockedPlayableNationSlug,
   clubOptions,
   userDataRoot,
   availableWorldPacks,
@@ -118,6 +126,7 @@ export function LobbyScreen({
   onTeamsChange,
   onCampaignModeChange,
   onManagedClubChange,
+  onPlayableNationsChange,
   onToggleWorldPack,
   onSetSelectedWorldPacks,
   onAutoGenerateChange,
@@ -342,9 +351,13 @@ export function LobbyScreen({
             clubOptions={clubOptions}
             campaignMode={campaignMode}
             managedClubId={managedClubId}
+            playableNationOptions={playableNationOptions}
+            playableNationSlugs={playableNationSlugs}
+            lockedPlayableNationSlug={lockedPlayableNationSlug}
             busy={busy}
             onCampaignModeChange={onCampaignModeChange}
             onManagedClubChange={onManagedClubChange}
+            onPlayableNationsChange={onPlayableNationsChange}
             onBack={onBackFromClubSelect}
             onConfirmStart={onConfirmClubStart}
           />

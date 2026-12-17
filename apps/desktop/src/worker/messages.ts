@@ -250,6 +250,8 @@ export interface ClubView {
   name: string;
   shortName?: string;
   code?: string;
+  /** Nation slug when provided by the Rust season view. */
+  nationId?: string;
   reputation: number;
   strategyId: string;
   /** Effective tactic axes (preset merged with overrides). */
@@ -357,6 +359,8 @@ export interface SeasonView {
   packName?: string;
   /** Present in manager-mode campaigns. */
   managedClubId?: string;
+  /** Nation slugs the human may manage / act in (Rust path). */
+  playableNationIds?: string[];
 }
 
 export type WorkerRequest =

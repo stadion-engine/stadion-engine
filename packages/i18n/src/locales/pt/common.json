@@ -172,7 +172,9 @@
       "firstDivision": "Liga Principal",
       "otherClubs": "Outros clubes",
       "modeLabel": "Modo da campanha",
-      "modeManager": "Treinador"
+      "modeManager": "Treinador",
+      "playableNations": "Países jogáveis",
+      "playableNationLocked": "Fixado ao país do seu clube"
     },
     "worldBuilder": {
       "title": "Montagem do Mundo",
@@ -284,6 +286,7 @@
     "settings": {
       "title": "Configurações",
       "short": "Cfg",
+      "playableNations": "Países jogáveis",
       "displayMode": {
         "label": "Modo de tela",
         "fullscreen": "Tela cheia",

@@ -172,7 +172,9 @@
       "firstDivision": "Premier Division",
       "otherClubs": "Other clubs",
       "modeLabel": "Campaign mode",
-      "modeManager": "Manager"
+      "modeManager": "Manager",
+      "playableNations": "Playable nations",
+      "playableNationLocked": "Locked to your managed club’s nation"
     },
     "worldBuilder": {
       "title": "World Builder",
@@ -284,6 +286,7 @@
     "settings": {
       "title": "Settings",
       "short": "Cfg",
+      "playableNations": "Playable nations",
       "displayMode": {
         "label": "Display mode",
         "fullscreen": "Fullscreen",

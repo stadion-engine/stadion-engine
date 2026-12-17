@@ -35,6 +35,7 @@ pub fn run() {
             commands::sim_sell_athlete_by_slug,
             commands::sim_set_club_tactics,
             commands::sim_set_club_matchday_squad,
+            commands::sim_set_playable_nations,
             commands::sim_start_next_season,
             commands::sim_save_campaign,
             commands::sim_load_campaign,
