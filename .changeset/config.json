@@ -8,6 +8,7 @@
       "@stadion-engine/football",
       "@stadion-engine/basketball",
       "@stadion-engine/data",
+      "@stadion-engine/default-world",
       "@stadion-engine/pack-resolver",
       "@stadion-engine/persist",
       "@stadion-engine/i18n",
