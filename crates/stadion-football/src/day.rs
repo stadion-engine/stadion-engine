@@ -5,7 +5,6 @@ use crate::strength::{
     apply_tactics_to_strength, compute_team_strength, FootballAttributes, FootballPosition,
     LineupPlayer,
 };
-use crate::tactics::FootballTactics;
 use crate::world::{StandingRow, WorldState};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
