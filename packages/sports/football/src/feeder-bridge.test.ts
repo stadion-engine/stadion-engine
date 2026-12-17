@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { DataPackFeederBridge } from "@stadion-engine/data";
-import { createEmptyStandings, participantId, type Competition } from "@stadion-engine/kernel";
+import {
+  competitionId,
+  createEmptyStandings,
+  participantId,
+  type Competition,
+} from "@stadion-engine/kernel";
 import { describe, expect, it } from "vitest";
 import { applyFeederBridge, type FeederBridgeCampaign } from "./feeder-bridge.js";
 import type { FootballUniverse } from "./generate.js";
@@ -11,7 +16,7 @@ function league(
   opts: { tier?: number; pyramidId?: string } = {},
 ): Competition {
   return {
-    id,
+    id: competitionId(id),
     name: id,
     format: { kind: "roundRobin", legs: 2 },
     participantIds: teamIds.map((t) => participantId(t)),
