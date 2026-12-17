@@ -18,7 +18,7 @@ pub struct SeasonViewDto {
     pub standings_by_competition_id: BTreeMap<String, Vec<StandingViewDto>>,
     pub clubs: Vec<ClubViewDto>,
     pub fixtures: Vec<FixtureViewDto>,
-    pub market_events: Vec<serde_json::Value>,
+    pub market_events: Vec<MarketEventViewDto>,
     pub finance_ledger: Vec<serde_json::Value>,
     pub phase: String,
     pub next_round: u16,
@@ -120,6 +120,27 @@ pub struct ClubViewDto {
     pub wage_budget: i64,
     pub wage_bill: u32,
     pub squad_value: u32,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MarketEventViewDto {
+    pub kind: String,
+    pub athlete_id: String,
+    pub athlete_name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub from_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub to_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub from_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub to_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fee: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub wage: Option<u32>,
+    pub detail: String,
 }
 
 #[derive(Serialize)]
@@ -414,7 +435,22 @@ pub fn build_season_view(world: &WorldState) -> SeasonViewDto {
             .map(|c| build_club(world, c.id))
             .collect(),
         fixtures,
-        market_events: Vec::new(),
+        market_events: world
+            .market_events
+            .iter()
+            .map(|e| MarketEventViewDto {
+                kind: e.kind.clone(),
+                athlete_id: e.athlete_id.clone(),
+                athlete_name: e.athlete_name.clone(),
+                from_id: e.from_id.clone(),
+                to_id: e.to_id.clone(),
+                from_name: e.from_name.clone(),
+                to_name: e.to_name.clone(),
+                fee: Some(e.fee),
+                wage: e.wage,
+                detail: e.detail.clone(),
+            })
+            .collect(),
         finance_ledger: Vec::new(),
         phase: phase.into(),
         next_round,
@@ -423,7 +459,8 @@ pub fn build_season_view(world: &WorldState) -> SeasonViewDto {
         current_date: format!("{:04}-01-01", world.season_year),
         season_start_date: format!("{:04}-01-01", world.season_year),
         winter_date: format!("{:04}-07-01", world.season_year),
-        transfer_window_open: false,
+        // MVP: keep the window open while fixtures remain so market UI works.
+        transfer_window_open: phase == "playing",
         managed_club_id: managed,
         engine_backend: "rust".into(),
     }

@@ -26,8 +26,8 @@ pub use campaign::{
 };
 pub use day::advance_days_with_parallelism;
 pub use market::{
-    buy_athlete, estimate_market_value, execute_transfer, run_transfer_window, MarketError,
-    MarketEvent,
+    buy_athlete, estimate_market_value, execute_transfer, run_transfer_window, sell_athlete,
+    MarketError, MarketEvent, MIN_SQUAD_FOR_SALE,
 };
 pub use match_engine::{
     compute_expected_goals, simulate_level1, simulate_match, ExpectedGoals, Level1Params,
@@ -49,5 +49,6 @@ pub use tactics::{
 };
 pub use view::{build_season_view, SeasonViewDto};
 pub use world::{
-    Athlete, Club, Competition, Fixture, StandingRow, WorldState, SAVE_MAGIC, SAVE_SCHEMA_VERSION,
+    Athlete, Club, Competition, Fixture, MarketEventRecord, StandingRow, WorldState, SAVE_MAGIC,
+    SAVE_SCHEMA_VERSION,
 };

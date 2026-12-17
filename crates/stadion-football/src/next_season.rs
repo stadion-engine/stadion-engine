@@ -33,6 +33,7 @@ pub fn start_next_season(world: &mut WorldState) -> Result<NextSeasonSummary, Ne
     world.season_year = world.season_year.saturating_add(1);
     world.day_index = 0;
     world.seed = world.seed.wrapping_add(1_000_003);
+    world.market_events.clear();
 
     let mut rng = Rng::new(world.seed);
     for athlete in &mut world.athletes {

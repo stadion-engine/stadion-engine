@@ -6,7 +6,7 @@ use stadion_core::{AthleteId, ClubId, CompetitionId, FixtureId, NationId};
 /// File magic for postcard+zstd saves (`STAD` little-endian intent).
 pub const SAVE_MAGIC: [u8; 4] = *b"STAD";
 /// Bump when `WorldState` layout changes incompatibly.
-pub const SAVE_SCHEMA_VERSION: u16 = 1;
+pub const SAVE_SCHEMA_VERSION: u16 = 2;
 
 /// Compact athlete record (attrs as u8 → ~32B + ids).
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -74,6 +74,21 @@ pub struct StandingRow {
     pub points: u16,
 }
 
+/// Persisted transfer / market log entry (slug-facing for UI).
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct MarketEventRecord {
+    pub kind: String,
+    pub athlete_id: String,
+    pub athlete_name: String,
+    pub from_id: Option<String>,
+    pub to_id: Option<String>,
+    pub from_name: Option<String>,
+    pub to_name: Option<String>,
+    pub fee: u32,
+    pub wage: Option<u32>,
+    pub detail: String,
+}
+
 /// Canonical campaign / universe state held in the Tauri process.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct WorldState {
@@ -89,6 +104,8 @@ pub struct WorldState {
     pub fixtures: Vec<Fixture>,
     /// Standings keyed by competition id (parallel vec of rows).
     pub standings: Vec<(CompetitionId, Vec<StandingRow>)>,
+    /// Recent market events for the season view / news feed.
+    pub market_events: Vec<MarketEventRecord>,
     /// Slug tables for UI / pack boundary (not used in sim hot path).
     pub club_slugs: Vec<String>,
     pub athlete_slugs: Vec<String>,
@@ -109,6 +126,7 @@ impl WorldState {
             competitions: Vec::new(),
             fixtures: Vec::new(),
             standings: Vec::new(),
+            market_events: Vec::new(),
             club_slugs: Vec::new(),
             athlete_slugs: Vec::new(),
             competition_slugs: Vec::new(),

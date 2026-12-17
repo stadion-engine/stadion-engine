@@ -32,6 +32,7 @@ pub fn run() {
             commands::sim_get_standings,
             commands::sim_buy_athlete,
             commands::sim_buy_athlete_by_slug,
+            commands::sim_sell_athlete_by_slug,
             commands::sim_start_next_season,
             commands::sim_save_campaign,
             commands::sim_load_campaign,

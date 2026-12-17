@@ -54,6 +54,7 @@ import {
   rustBuyAthleteBySlug,
   rustGetSeasonView,
   rustPlaceholderSave,
+  rustSellAthleteBySlug,
   rustStartCampaign,
   rustStartNextSeason,
 } from "./sim/rustSimBridge";
@@ -844,7 +845,7 @@ export function App() {
 
   function sellAthlete(athleteId: string) {
     const sellerId = season?.managedClubId ?? focusedClubId;
-    if (!workerRef.current || busy || !season || !sellerId) return;
+    if (busy || !season || !sellerId) return;
     const name =
       season.clubs
         .find((club) => club.id === sellerId)
@@ -853,6 +854,22 @@ export function App() {
     setBusy(true);
     setError(null);
     setStatus(null);
+    if (simBackend === "rust") {
+      void (async () => {
+        try {
+          await rustSellAthleteBySlug(sellerId, athleteId);
+          await applyRustSeason();
+          setStatus(pendingMarketStatus.current);
+        } catch (err) {
+          setError(err instanceof Error ? err.message : String(err));
+        } finally {
+          pendingMarketStatus.current = null;
+          setBusy(false);
+        }
+      })();
+      return;
+    }
+    if (!workerRef.current) return;
     workerRef.current.postMessage({
       type: "sellAthlete",
       sellerId,

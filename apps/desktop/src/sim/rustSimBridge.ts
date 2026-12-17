@@ -78,6 +78,10 @@ export async function rustBuyAthleteBySlug(buyerClubSlug: string, athleteSlug: s
   return invoke("sim_buy_athlete_by_slug", { buyerClubSlug, athleteSlug });
 }
 
+export async function rustSellAthleteBySlug(sellerClubSlug: string, athleteSlug: string) {
+  return invoke("sim_sell_athlete_by_slug", { sellerClubSlug, athleteSlug });
+}
+
 /** Minimal save blob so UI state stays typed until binary saves own the path. */
 export function rustPlaceholderSave(season: SeasonView): FootballSavePayload {
   return {

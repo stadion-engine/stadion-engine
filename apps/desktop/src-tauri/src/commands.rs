@@ -6,8 +6,9 @@ use serde::Serialize;
 use stadion_core::{AthleteId, ClubId};
 use stadion_football::{
     advance_days, build_season_view, buy_athlete, decode_save, encode_save, managed_overview,
-    standings_view, start_campaign, start_next_season, AdvanceSummary, ManagedOverview, MarketEvent,
-    NextSeasonSummary, SeasonViewDto, StandingsView, StartCampaignRequest,
+    sell_athlete, standings_view, start_campaign, start_next_season, AdvanceSummary,
+    ManagedOverview, MarketEvent, NextSeasonSummary, SeasonViewDto, StandingsView,
+    StartCampaignRequest,
 };
 use std::fs;
 use std::path::PathBuf;
@@ -154,6 +155,34 @@ pub fn sim_buy_athlete_by_slug(
     buy_athlete(
         world,
         ClubId::from_raw(buyer as u32),
+        AthleteId::from_raw(athlete as u32),
+    )
+    .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn sim_sell_athlete_by_slug(
+    state: State<'_, AppSim>,
+    seller_club_slug: String,
+    athlete_slug: String,
+) -> Result<MarketEvent, String> {
+    let mut guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_mut()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    let seller = world
+        .club_slugs
+        .iter()
+        .position(|s| s == &seller_club_slug)
+        .ok_or_else(|| format!("unknown club: {seller_club_slug}"))?;
+    let athlete = world
+        .athlete_slugs
+        .iter()
+        .position(|s| s == &athlete_slug)
+        .ok_or_else(|| format!("unknown athlete: {athlete_slug}"))?;
+    sell_athlete(
+        world,
+        ClubId::from_raw(seller as u32),
         AthleteId::from_raw(athlete as u32),
     )
     .map_err(|e| e.to_string())
