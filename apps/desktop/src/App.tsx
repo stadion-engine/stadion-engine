@@ -77,6 +77,11 @@ import SeasonWorker from "./worker/seasonWorker?worker";
 export function App() {
   const { t, ready: localeReady } = useLocale();
   const simBackend = resolveSimBackend();
+  useEffect(() => {
+    console.info("[stadion-sim] backend", simBackend, {
+      env: (import.meta as ImportMeta & { env?: Record<string, string> }).env?.VITE_STADION_SIM,
+    });
+  }, [simBackend]);
   const workerRef = useRef<Worker | null>(null);
   const saveRepoRef = useRef<AsyncSaveGameRepository>(createDefaultSaveRepository());
   const pendingEnterGame = useRef(false);
@@ -594,6 +599,9 @@ export function App() {
     if (simBackend === "rust") {
       void (async () => {
         try {
+          await new Promise<void>((resolve) => {
+            requestAnimationFrame(() => resolve());
+          });
           const activePack = resolvedPacks?.mergedPack ?? dataPack;
           const nations =
             playableNationSlugs.length > 0
@@ -606,6 +614,7 @@ export function App() {
           if (nations.length === 0) {
             throw new Error(t("desktop.wizard.playableNationsRequired"));
           }
+          console.info("[stadion-sim] startObserverCampaign", { backend: simBackend, nations });
           await rustStartCampaign({
             seed: nextSeed,
             season_year: 2026,
@@ -628,7 +637,14 @@ export function App() {
       })();
       return;
     }
-    if (!workerRef.current) return;
+    if (!workerRef.current) {
+      pendingEnterGame.current = false;
+      setStartingCampaign(false);
+      setStartProgress(null);
+      setBusy(false);
+      setError("Season worker is not ready");
+      return;
+    }
     workerRef.current.postMessage({
       type: "startCampaign",
       seed: nextSeed,
@@ -656,6 +672,10 @@ export function App() {
     if (simBackend === "rust") {
       void (async () => {
         try {
+          // Let the progress modal paint before the (sync) pack slim blocks the UI.
+          await new Promise<void>((resolve) => {
+            requestAnimationFrame(() => resolve());
+          });
           setStartProgress({ phase: "building_universe", current: 1, total: 3 });
           const nations =
             playableNationSlugs.length > 0
@@ -668,6 +688,7 @@ export function App() {
           if (nations.length === 0) {
             throw new Error(t("desktop.wizard.playableNationsRequired"));
           }
+          console.info("[stadion-sim] startCampaign", { backend: simBackend, nations });
           await rustStartCampaign({
             seed,
             season_year: 2026,
@@ -695,7 +716,14 @@ export function App() {
       })();
       return;
     }
-    if (!workerRef.current) return;
+    if (!workerRef.current) {
+      pendingEnterGame.current = false;
+      setStartingCampaign(false);
+      setStartProgress(null);
+      setBusy(false);
+      setError("Season worker is not ready");
+      return;
+    }
     workerRef.current.postMessage({
       type: "startCampaign",
       seed,

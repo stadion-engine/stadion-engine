@@ -3,10 +3,70 @@ import { describe, expect, it } from "vitest";
 import { slimPackForRust } from "./rustSimBridge";
 
 describe("slimPackForRust", () => {
-  it("keeps only playable-nation teams and related competitions", () => {
+  it("keeps only domestic playable-nation teams and drops continental cups", () => {
     const slim = slimPackForRust(
       {
         manifest: { sport: "football", scope: { countryCode: "BRA" } },
+        teams: [
+          { id: "bra-a", name: "A", countryId: "BRA", crest: { kind: "svg", markup: "<svg/>" } },
+          { id: "arg-a", name: "B", countryId: "ARG" },
+          { id: "uru-a", name: "C", countryId: "URU" },
+        ],
+        athletes: [
+          {
+            id: "p1",
+            teamId: "bra-a",
+            name: "P1",
+            currentAbility: 12,
+            extra: "drop-me",
+            attributes: {
+              finishing: 14,
+              shooting: 13,
+              passing: 12,
+              tackling: 11,
+              positioning: 10,
+              pace: 15,
+              stamina: 16,
+            },
+          },
+          { id: "p2", teamId: "arg-a" },
+          { id: "p3", teamId: "uru-a" },
+        ],
+        competitions: [
+          { id: "bra-league", format: "league_round_robin", legs: 2, teamIds: ["bra-a"] },
+          { id: "arg-league", format: "league_round_robin", legs: 2, teamIds: ["arg-a"] },
+          {
+            id: "copa",
+            format: "pure_knockout",
+            legs: 2,
+            teamIds: ["bra-a", "arg-a", "uru-a"],
+            calendar: { type: "continental", phases: [{ type: "knockout" }] },
+          },
+        ],
+        graphics: [{ teamId: "bra-a", crest: { kind: "svg", markup: "<svg/>" } }],
+      },
+      ["BRA"],
+    ) as {
+      teams: { id: string; crest?: unknown }[];
+      athletes: { teamId: string; extra?: unknown; attributes?: Record<string, number> }[];
+      competitions: { id: string; teamIds: string[]; calendar?: unknown }[];
+      graphics?: unknown;
+    };
+
+    expect(slim.graphics).toBeUndefined();
+    expect(slim.teams.map((t) => t.id)).toEqual(["bra-a"]);
+    expect(slim.teams[0]?.crest).toBeUndefined();
+    expect(slim.athletes.map((a) => a.teamId)).toEqual(["bra-a"]);
+    expect(slim.athletes[0]?.extra).toBeUndefined();
+    expect(slim.athletes[0]?.attributes?.finishing).toBe(14);
+    expect(slim.competitions.map((c) => c.id)).toEqual(["bra-league"]);
+    expect(slim.competitions[0]?.calendar).toBeUndefined();
+  });
+
+  it("keeps multiple selected nations without pulling outsiders via cups", () => {
+    const slim = slimPackForRust(
+      {
+        manifest: { sport: "football" },
         teams: [
           { id: "bra-a", name: "A", countryId: "BRA" },
           { id: "arg-a", name: "B", countryId: "ARG" },
@@ -22,19 +82,14 @@ describe("slimPackForRust", () => {
           { id: "arg-league", teamIds: ["arg-a"] },
           { id: "copa", teamIds: ["bra-a", "arg-a", "uru-a"] },
         ],
-        graphics: [{ teamId: "bra-a", crest: { kind: "svg", markup: "<svg/>" } }],
       },
-      ["BRA"],
+      ["BRA", "ARG"],
     ) as {
       teams: { id: string }[];
-      athletes: { teamId: string }[];
-      competitions: { id: string; teamIds: string[] }[];
-      graphics?: unknown;
+      competitions: { id: string }[];
     };
 
-    expect(slim.graphics).toBeUndefined();
-    expect(slim.teams.map((t) => t.id).sort()).toEqual(["arg-a", "bra-a", "uru-a"]);
-    expect(slim.athletes.map((a) => a.teamId).sort()).toEqual(["arg-a", "bra-a", "uru-a"]);
-    expect(slim.competitions.map((c) => c.id).sort()).toEqual(["bra-league", "copa"]);
+    expect(slim.teams.map((t) => t.id).sort()).toEqual(["arg-a", "bra-a"]);
+    expect(slim.competitions.map((c) => c.id).sort()).toEqual(["arg-league", "bra-league"]);
   });
 });

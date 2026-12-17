@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
  * Coarse IPC bridge to the in-process Rust sim (v0.10).
- * Opt-in via Vite `VITE_STADION_SIM=rust`. Until cutover, the TS Worker is default.
+ * Default inside Tauri; set `VITE_STADION_SIM=ts` to force the Worker.
  */
 
 import type { FootballSavePayload } from "@stadion-engine/football";
@@ -9,12 +9,21 @@ import type { SeasonView } from "../worker/messages";
 
 export type RustSimBackend = "rust" | "ts";
 
+function readSimEnv(): string | undefined {
+  if (typeof import.meta === "undefined") return undefined;
+  return (import.meta as ImportMeta & { env?: Record<string, string> }).env?.VITE_STADION_SIM;
+}
+
+function isTauriWindow(): boolean {
+  return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+}
+
 export function resolveSimBackend(): RustSimBackend {
-  const fromEnv =
-    (typeof import.meta !== "undefined" &&
-      (import.meta as ImportMeta & { env?: Record<string, string> }).env?.VITE_STADION_SIM) ||
-    undefined;
+  const fromEnv = readSimEnv()?.trim().toLowerCase();
+  if (fromEnv === "ts") return "ts";
   if (fromEnv === "rust") return "rust";
+  // v0.10: prefer Rust whenever we are inside the Tauri webview.
+  if (isTauriWindow()) return "rust";
   return "ts";
 }
 
@@ -48,13 +57,77 @@ async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T
   return tauriInvoke<T>(cmd, args);
 }
 
-type PackTeam = { id?: string; countryId?: string; [k: string]: unknown };
-type PackAthlete = { teamId?: string; [k: string]: unknown };
-type PackCompetition = { teamIds?: string[]; [k: string]: unknown };
+type PackTeam = { id?: string; name?: string; countryId?: string; [k: string]: unknown };
+type PackAthlete = {
+  id?: string;
+  teamId?: string;
+  name?: string;
+  currentAbility?: number;
+  potentialAbility?: number;
+  attributes?: Record<string, number>;
+  [k: string]: unknown;
+};
+type PackCompetition = {
+  id?: string;
+  name?: string;
+  format?: string;
+  legs?: number;
+  tier?: number;
+  teamIds?: string[];
+  [k: string]: unknown;
+};
+
+function nationKey(raw: unknown): string {
+  return String(raw ?? "")
+    .trim()
+    .toLowerCase();
+}
+
+/** Project only the fields Rust pack ingest needs — drop crests/calendars/graphics. */
+function slimTeam(team: PackTeam): Record<string, unknown> {
+  return {
+    id: team.id,
+    name: team.name ?? team.id ?? "Club",
+    reputation: typeof team.reputation === "number" ? team.reputation : 5000,
+    balance: typeof team.balance === "number" ? team.balance : 0,
+    ...(team.countryId !== undefined ? { countryId: team.countryId } : {}),
+  };
+}
+
+function slimAthlete(athlete: PackAthlete): Record<string, unknown> {
+  const attrs = athlete.attributes ?? {};
+  return {
+    id: athlete.id,
+    teamId: athlete.teamId,
+    ...(athlete.name !== undefined ? { name: athlete.name } : {}),
+    currentAbility: athlete.currentAbility ?? 10,
+    potentialAbility: athlete.potentialAbility ?? athlete.currentAbility ?? 10,
+    attributes: {
+      finishing: attrs.finishing ?? 10,
+      shooting: attrs.shooting ?? 10,
+      passing: attrs.passing ?? 10,
+      tackling: attrs.tackling ?? 10,
+      positioning: attrs.positioning ?? 10,
+      pace: attrs.pace ?? 10,
+      stamina: attrs.stamina ?? 10,
+    },
+  };
+}
+
+function slimCompetition(comp: PackCompetition, teamIds: string[]): Record<string, unknown> {
+  return {
+    id: comp.id,
+    ...(comp.name !== undefined ? { name: comp.name } : {}),
+    format: comp.format ?? "league_round_robin",
+    legs: typeof comp.legs === "number" ? comp.legs : 2,
+    tier: typeof comp.tier === "number" ? comp.tier : 1,
+    teamIds,
+  };
+}
 
 /**
- * Drop graphics/flags and keep only the playable-nation subgraph.
- * Full default-world packs freeze Tauri IPC / Rust ingest if sent whole.
+ * Keep only domestic competitions for the selected playable nations.
+ * Continental cups that pull foreign clubs are dropped so IPC/ingest stay small.
  */
 export function slimPackForRust(
   pack: unknown,
@@ -74,45 +147,36 @@ export function slimPackForRust(
     ? (p.competitions as PackCompetition[])
     : [];
 
-  const playable = new Set(playableNationSlugs.map((s) => s.trim().toLowerCase()).filter(Boolean));
+  const playable = new Set(playableNationSlugs.map(nationKey).filter(Boolean));
 
   let teams = allTeams;
   if (playable.size > 0) {
     const seedTeamIds = new Set<string>();
     for (const team of allTeams) {
-      const nation = String(team.countryId ?? fallbackNation)
-        .trim()
-        .toLowerCase();
+      const nation = nationKey(team.countryId ?? fallbackNation);
       if (team.id && playable.has(nation)) seedTeamIds.add(team.id);
     }
-    // Pull competitions that touch playable clubs, then every club those comps need.
-    const keepComp = allCompetitions.filter((comp) =>
-      (comp.teamIds ?? []).some((id) => seedTeamIds.has(id)),
-    );
-    const keepTeamIds = new Set(seedTeamIds);
-    for (const comp of keepComp) {
-      for (const id of comp.teamIds ?? []) keepTeamIds.add(id);
-    }
-    teams = allTeams.filter((team) => team.id !== undefined && keepTeamIds.has(team.id));
-    const teamIds = new Set(teams.map((t) => t.id).filter(Boolean) as string[]);
-    const athletes = allAthletes.filter((a) => a.teamId !== undefined && teamIds.has(a.teamId));
-    const competitions = keepComp.map((comp) => ({
-      ...comp,
-      teamIds: (comp.teamIds ?? []).filter((id) => teamIds.has(id)),
-    }));
-    return {
-      manifest: {
-        sport: manifest.sport ?? "football",
-        scope:
-          scope.countryCode || scope.code
-            ? { countryCode: scope.countryCode ?? scope.code }
-            : undefined,
-      },
-      teams,
-      athletes,
-      competitions,
-    };
+    // Domestic only: clubs from selected nations (continental cups dropped below).
+    teams = allTeams.filter((team) => team.id !== undefined && seedTeamIds.has(team.id));
   }
+
+  const teamIds = new Set(teams.map((t) => t.id).filter(Boolean) as string[]);
+  const athletes = allAthletes
+    .filter((a) => a.teamId !== undefined && teamIds.has(a.teamId))
+    .map(slimAthlete);
+  const competitions = (
+    playable.size > 0
+      ? allCompetitions.filter((comp) => {
+          const ids = comp.teamIds ?? [];
+          return ids.length > 0 && ids.every((id) => teamIds.has(id));
+        })
+      : allCompetitions
+  ).map((comp) =>
+    slimCompetition(
+      comp,
+      (comp.teamIds ?? []).filter((id) => teamIds.has(id)),
+    ),
+  );
 
   return {
     manifest: {
@@ -122,9 +186,9 @@ export function slimPackForRust(
           ? { countryCode: scope.countryCode ?? scope.code }
           : undefined,
     },
-    teams,
-    athletes: allAthletes,
-    competitions: allCompetitions,
+    teams: teams.map(slimTeam),
+    athletes,
+    competitions,
   };
 }
 
@@ -132,14 +196,40 @@ export async function rustStartCampaign(
   request: RustStartCampaignRequest,
 ): Promise<RustManagedOverview> {
   const playable = request.playable_nation_slugs ?? [];
-  const slimmed =
-    request.merged_pack !== undefined
-      ? {
-          ...request,
-          merged_pack: slimPackForRust(request.merged_pack, playable),
-        }
-      : request;
-  return invoke("sim_start_campaign", { request: slimmed });
+  const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
+  const slimmedPack =
+    request.merged_pack !== undefined ? slimPackForRust(request.merged_pack, playable) : undefined;
+  const slimmed = slimmedPack !== undefined ? { ...request, merged_pack: slimmedPack } : request;
+
+  if (typeof console !== "undefined") {
+    const pack = slimmedPack as
+      { teams?: unknown[]; athletes?: unknown[]; competitions?: unknown[] } | undefined;
+    console.info("[stadion-sim] rust start", {
+      backend: resolveSimBackend(),
+      playable,
+      teams: pack?.teams?.length ?? 0,
+      athletes: pack?.athletes?.length ?? 0,
+      competitions: pack?.competitions?.length ?? 0,
+      slimMs: Math.round(
+        (typeof performance !== "undefined" ? performance.now() : Date.now()) - t0,
+      ),
+    });
+  }
+
+  const overview = await invoke<RustManagedOverview>("sim_start_campaign", {
+    request: slimmed,
+  });
+
+  if (typeof console !== "undefined") {
+    console.info("[stadion-sim] rust start done", {
+      ms: Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - t0),
+      clubs: overview.club_count,
+      athletes: overview.athlete_count,
+      fixtures: overview.fixture_count,
+    });
+  }
+
+  return overview;
 }
 
 export async function rustAdvanceDays(days: number): Promise<RustAdvanceSummary> {

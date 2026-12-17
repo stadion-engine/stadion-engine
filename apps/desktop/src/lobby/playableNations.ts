@@ -45,6 +45,11 @@ function countryMeta(
   return { name: slug, code: slug };
 }
 
+/** Prefer ISO-like country codes; drop continental region labels (e.g. state names). */
+function looksLikeNationSlug(slug: string): boolean {
+  return /^[A-Za-z]{2,4}$/.test(slug.trim());
+}
+
 /** Distinct nation slugs present on teams in the active pack. */
 export function playableNationsFromPack(pack: DataPack | null | undefined): PlayableNationOption[] {
   if (!pack) return [];
@@ -59,6 +64,7 @@ export function playableNationsFromPack(pack: DataPack | null | undefined): Play
     const raw = team.countryId?.trim() || fallback;
     if (!raw) continue;
     const slug = normalizeSlug(raw);
+    if (!looksLikeNationSlug(slug)) continue;
     if (bySlug.has(slug)) continue;
     const meta = countryMeta(pack, slug);
     bySlug.set(slug, {
