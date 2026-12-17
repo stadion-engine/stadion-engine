@@ -2136,6 +2136,16 @@ button.match-side.club-name-cell--link:focus-visible {
   text-transform: uppercase;
 }
 
+.customize-packs .wb-advanced-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.customize-packs .wb-advanced-actions .btn {
+  width: 100%;
+}
+
 .lobby-path {
   display: flex;
   flex-direction: column;

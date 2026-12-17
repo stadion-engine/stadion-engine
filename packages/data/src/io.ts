@@ -2,17 +2,11 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { bytesToDataUrl, isImageAssetPath, mimeForAssetPath } from "./assets.js";
-import { toCsv } from "./csv.js";
 import { formatValidationIssues } from "./format.js";
 import { loadDataPackFromContents } from "./load-contents.js";
+import { dataPackToFileContents } from "./serialize.js";
 import { validateManifest } from "./validate.js";
-import type {
-  DataPack,
-  DataPackTeamRow,
-  DataPackAthleteRow,
-  ValidateDataPackResult,
-  ValidationIssue,
-} from "./schema.js";
+import type { DataPack, ValidateDataPackResult, ValidationIssue } from "./schema.js";
 
 export { formatValidationIssues };
 
@@ -182,130 +176,10 @@ function existsDefaultJson(directory: string, filename: string): boolean {
 /** Writes a validated Data Pack directory (manifest + CSV/JSON files). */
 export function exportDataPackToDirectory(pack: DataPack, directory: string): void {
   mkdirSync(directory, { recursive: true });
-
-  const manifest = { ...pack.manifest, files: { ...pack.manifest.files } };
-  if (pack.graphics && pack.graphics.length > 0 && !manifest.files.graphics) {
-    manifest.files.graphics = "graphics.json";
-  }
-  if (pack.countries && pack.countries.length > 0 && !manifest.files.countries) {
-    manifest.files.countries = "countries.json";
-  }
-  if (pack.territories && pack.territories.length > 0 && !manifest.files.territories) {
-    manifest.files.territories = "territories.json";
-  }
-  if (pack.regions && pack.regions.length > 0 && !manifest.files.regions) {
-    manifest.files.regions = "regions.json";
-  }
-
-  writeFileSync(join(directory, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
-
-  if (pack.manifest.files.teams) {
-    const hasShortName = pack.teams.some((t) => t.shortName !== undefined);
-    const hasCode = pack.teams.some((t) => t.code !== undefined);
-    const hasCountryId = pack.teams.some((t) => t.countryId !== undefined);
-    const hasRegionId = pack.teams.some((t) => t.regionId !== undefined);
-    const hasTerritoryId = pack.teams.some((t) => t.territoryId !== undefined);
-    const hasCanonicalId = pack.teams.some((t) => t.canonicalId !== undefined);
-    const teamHeaders = [
-      "id",
-      "name",
-      ...(hasShortName ? ["shortName"] : []),
-      ...(hasCode ? ["code"] : []),
-      "reputation",
-      "balance",
-      "transferBudget",
-      "wageBudget",
-      "strategyId",
-      ...(hasCountryId ? ["countryId"] : []),
-      ...(hasRegionId ? ["regionId"] : []),
-      ...(hasTerritoryId ? ["territoryId"] : []),
-      ...(hasCanonicalId ? ["canonicalId"] : []),
-    ];
-    const teamsPath = join(directory, pack.manifest.files.teams);
-    mkdirSync(dirname(teamsPath), { recursive: true });
-    writeFileSync(
-      teamsPath,
-      toCsv(
-        teamHeaders,
-        pack.teams.map((team: DataPackTeamRow) => ({ ...team })),
-      ),
-      "utf8",
-    );
-  }
-
-  if (pack.manifest.files.athletes) {
-    const attributeKeys = [
-      ...new Set(
-        pack.athletes.flatMap((athlete: DataPackAthleteRow) => Object.keys(athlete.attributes)),
-      ),
-    ].sort();
-    const hasNationalityCountryId = pack.athletes.some((a) => a.nationalityCountryId !== undefined);
-    const athleteHeaders = [
-      "id",
-      "teamId",
-      "name",
-      "birthDate",
-      "positions",
-      "currentAbility",
-      "potentialAbility",
-      "wage",
-      "contractExpires",
-      ...(hasNationalityCountryId ? ["nationalityCountryId"] : []),
-      ...attributeKeys,
-    ];
-    const athletesPath = join(directory, pack.manifest.files.athletes);
-    mkdirSync(dirname(athletesPath), { recursive: true });
-    writeFileSync(
-      athletesPath,
-      toCsv(
-        athleteHeaders,
-        pack.athletes.map((athlete: DataPackAthleteRow) => ({
-          id: athlete.id,
-          teamId: athlete.teamId,
-          name: athlete.name,
-          birthDate: athlete.birthDate,
-          positions: athlete.positions.join("|"),
-          currentAbility: athlete.currentAbility,
-          potentialAbility: athlete.potentialAbility,
-          wage: athlete.wage,
-          contractExpires: athlete.contractExpires,
-          ...(athlete.nationalityCountryId !== undefined
-            ? { nationalityCountryId: athlete.nationalityCountryId }
-            : {}),
-          ...athlete.attributes,
-        })),
-      ),
-      "utf8",
-    );
-  }
-
-  if (pack.manifest.files.competitions) {
-    const competitionsPath = join(directory, pack.manifest.files.competitions);
-    mkdirSync(dirname(competitionsPath), { recursive: true });
-    writeFileSync(competitionsPath, `${JSON.stringify(pack.competitions, null, 2)}\n`, "utf8");
-  }
-
-  if (pack.countries && pack.countries.length > 0) {
-    const countriesPath = join(directory, manifest.files.countries ?? "countries.json");
-    mkdirSync(dirname(countriesPath), { recursive: true });
-    writeFileSync(countriesPath, `${JSON.stringify(pack.countries, null, 2)}\n`, "utf8");
-  }
-
-  if (pack.territories && pack.territories.length > 0) {
-    const territoriesPath = join(directory, manifest.files.territories ?? "territories.json");
-    mkdirSync(dirname(territoriesPath), { recursive: true });
-    writeFileSync(territoriesPath, `${JSON.stringify(pack.territories, null, 2)}\n`, "utf8");
-  }
-
-  if (pack.regions && pack.regions.length > 0) {
-    const regionsPath = join(directory, manifest.files.regions ?? "regions.json");
-    mkdirSync(dirname(regionsPath), { recursive: true });
-    writeFileSync(regionsPath, `${JSON.stringify(pack.regions, null, 2)}\n`, "utf8");
-  }
-
-  if (pack.graphics && pack.graphics.length > 0) {
-    const graphicsPath = join(directory, manifest.files.graphics ?? "graphics.json");
-    mkdirSync(dirname(graphicsPath), { recursive: true });
-    writeFileSync(graphicsPath, `${JSON.stringify(pack.graphics, null, 2)}\n`, "utf8");
+  const files = dataPackToFileContents(pack);
+  for (const [relative, contents] of Object.entries(files)) {
+    const absolute = join(directory, relative);
+    mkdirSync(dirname(absolute), { recursive: true });
+    writeFileSync(absolute, contents, "utf8");
   }
 }

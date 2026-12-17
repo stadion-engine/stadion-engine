@@ -8,6 +8,7 @@ import { bytesToDataUrl } from "./assets.js";
 import { formatValidationIssues } from "./format.js";
 import { exportDataPackToDirectory, loadDataPackFromDirectory } from "./io.js";
 import { loadDataPackFromFileMap } from "./load-contents.js";
+import { dataPackToFileContents } from "./serialize.js";
 import { parseGraphics, validateDataPack, validateManifest } from "./validate.js";
 import { DATA_PACK_TYPES, type DataPack } from "./schema.js";
 
@@ -55,6 +56,21 @@ describe("data pack v1", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("round-trips via dataPackToFileContents file map", () => {
+    const loaded = loadDataPackFromDirectory(sampleDir);
+    expect(loaded.ok).toBe(true);
+    if (!loaded.ok) return;
+
+    const files = dataPackToFileContents(loaded.pack);
+    expect(files["manifest.json"]).toContain("sample-fictional");
+    const again = loadDataPackFromFileMap(new Map(Object.entries(files)));
+    expect(again.ok).toBe(true);
+    if (!again.ok) return;
+    expect(again.pack.teams).toEqual(loaded.pack.teams);
+    expect(again.pack.athletes).toEqual(loaded.pack.athletes);
+    expect(again.pack.competitions).toEqual(loaded.pack.competitions);
   });
 
   it("loads from a browser-style file map with a shared root folder", () => {

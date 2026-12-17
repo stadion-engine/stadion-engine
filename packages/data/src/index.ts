@@ -4,6 +4,7 @@ export { bytesToDataUrl, isImageAssetPath, isSvgAssetPath, mimeForAssetPath } fr
 export { parseCsv, toCsv } from "./csv.js";
 export { formatValidationIssues } from "./format.js";
 export { loadDataPackFromContents, loadDataPackFromFileMap } from "./load-contents.js";
+export { dataPackToFileContents } from "./serialize.js";
 export {
   DATA_PACK_SCHEMA_VERSION,
   DATA_PACK_TYPES,

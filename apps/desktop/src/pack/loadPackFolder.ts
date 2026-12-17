@@ -6,6 +6,7 @@ import {
   loadDataPackFromFileMap,
   mimeForAssetPath,
   type DataPack,
+  type ValidateDataPackResult,
 } from "@stadion-engine/data";
 import { computeFileMapSha256 } from "../save/packSnapshots";
 
@@ -91,6 +92,27 @@ export async function loadDataPackWithHashFromDirectory(
 export async function loadDataPackFromDirectory(directory: string): Promise<DataPack> {
   const { pack } = await loadDataPackWithHashFromDirectory(directory);
   return pack;
+}
+
+/** Validate a Data Pack directory without throwing; returns full issues for UI. */
+export async function validateDataPackFromDirectory(
+  directory: string,
+): Promise<ValidateDataPackResult> {
+  if (!isTauriRuntime()) {
+    return {
+      ok: false,
+      errors: [
+        {
+          path: "files",
+          code: "runtime",
+          message: "Validating a pack folder requires the Tauri desktop runtime.",
+        },
+      ],
+      warnings: [],
+    };
+  }
+  const map = await readDirectoryAsFileMap(directory);
+  return loadDataPackFromFileMap(map);
 }
 
 /** Loads, validates, and hashes multiple data pack directories in order (Tauri). */

@@ -6,8 +6,14 @@ import {
   bytesToDataUrl,
   isImageAssetPath,
   loadDataPackFromFileMap,
+  validateDataPack,
   type ValidateDataPackResult,
 } from "@stadion-engine/data";
+import {
+  isBuiltinDefaultWorldPath,
+  materializeDefaultWorldPack,
+  packIdFromBuiltinPath,
+} from "@stadion-engine/default-world";
 import type { SaveMeta } from "@stadion-engine/kernel";
 import type { ResolvedPacksResult, ResolveProgressEvent } from "@stadion-engine/pack-resolver";
 import { isDevBuild } from "../dev/isDevBuild";
@@ -15,9 +21,12 @@ import { dateLocaleTag } from "../i18n/dateLocaleTag";
 import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
 import { CampaignSetupWizard } from "../lobby/CampaignSetupWizard";
 import type { LobbyClubOption } from "../lobby/clubOptions";
+import { CustomizePacksStep } from "../lobby/CustomizePacksStep";
 import { WorldBuilderStep } from "../lobby/WorldBuilderStep";
+import { validateDataPackFromDirectory } from "../pack/loadPackFolder";
 import type { SavePackStatusEntry } from "../save/packSnapshots";
 import type { LobbyStepId } from "../state/types";
+import { exportPackToDataPacks } from "../userData/exportPackToDataPacks";
 import type { UserDataPackEntry } from "../userData/listDataPacks";
 import { DisplayModeSelect } from "../window/DisplayModeSelect";
 
@@ -134,6 +143,11 @@ export function LobbyScreen({
   const latestSave = saves[0] ?? null;
   const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
   const [pendingDeleteSave, setPendingDeleteSave] = useState<SaveMeta | null>(null);
+  const [exportBusy, setExportBusy] = useState(false);
+  const [exportFeedback, setExportFeedback] = useState<{
+    kind: "ok" | "error";
+    message: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!exitConfirmOpen && !pendingDeleteSave) return;
@@ -196,6 +210,63 @@ export function LobbyScreen({
     fileInputRef.current?.click();
   }
 
+  async function handleValidateEntry(entry: UserDataPackEntry) {
+    setValidationModal({ open: true, result: null, loading: true, sourcePack: null });
+    try {
+      let result: ValidateDataPackResult;
+      if (isBuiltinDefaultWorldPath(entry.path)) {
+        const id = packIdFromBuiltinPath(entry.path);
+        if (!id) throw new Error(`Invalid builtin path: ${entry.path}`);
+        const pack = materializeDefaultWorldPack(id, seed);
+        result = validateDataPack(pack);
+      } else {
+        result = await validateDataPackFromDirectory(entry.path);
+      }
+      const sourcePack = result.ok ? result.pack : null;
+      setValidationModal({ open: true, result, loading: false, sourcePack });
+    } catch (err) {
+      setValidationModal({
+        open: true,
+        result: {
+          ok: false,
+          errors: [{ path: "files", code: "read_error", message: String(err) }],
+          warnings: [],
+        },
+        loading: false,
+        sourcePack: null,
+      });
+    }
+  }
+
+  async function handleExportAsTemplate(entry: UserDataPackEntry) {
+    setExportBusy(true);
+    setExportFeedback(null);
+    try {
+      const outcome = await exportPackToDataPacks(entry, { seed });
+      if (outcome.ok) {
+        setExportFeedback({
+          kind: "ok",
+          message: t("desktop.exportTemplateOk", { folder: outcome.folderName }),
+        });
+        onRefreshUserDataPacks();
+      } else {
+        setExportFeedback({
+          kind: "error",
+          message: t("desktop.exportTemplateFail", { message: outcome.message }),
+        });
+      }
+    } catch (err) {
+      setExportFeedback({
+        kind: "error",
+        message: t("desktop.exportTemplateFail", {
+          message: err instanceof Error ? err.message : String(err),
+        }),
+      });
+    } finally {
+      setExportBusy(false);
+    }
+  }
+
   // Download validation report
   function handleDownloadReport() {
     if (!validationModal.result) return;
@@ -210,7 +281,8 @@ export function LobbyScreen({
     URL.revokeObjectURL(url);
   }
 
-  const wizardFullscreen = step === "world-builder" || step === "club-select";
+  const wizardFullscreen =
+    step === "world-builder" || step === "club-select" || step === "customize";
 
   return (
     <div className={`app app-lobby${wizardFullscreen ? " app-lobby-fullscreen" : ""}`}>
@@ -220,7 +292,26 @@ export function LobbyScreen({
         </div>
       ) : null}
 
-      {step === "world-builder" ? (
+      {step === "customize" ? (
+        <div className="lobby-wizard-shell lobby-wizard-shell-fullscreen">
+          <CustomizePacksStep
+            entries={availableWorldPacks}
+            userDataRoot={userDataRoot}
+            busy={busy}
+            exportBusy={exportBusy}
+            exportFeedback={exportFeedback}
+            onBack={() => {
+              setExportFeedback(null);
+              onStepChange("menu");
+            }}
+            onRefreshPacks={() => void onRefreshUserDataPacks()}
+            onOpenDataPacksFolder={() => void onOpenUserDataFolder()}
+            onValidatePicker={handleOpenValidationPicker}
+            onValidateEntry={(entry) => void handleValidateEntry(entry)}
+            onExportAsTemplate={(entry) => void handleExportAsTemplate(entry)}
+          />
+        </div>
+      ) : step === "world-builder" ? (
         <div className="lobby-wizard-shell lobby-wizard-shell-fullscreen">
           <WorldBuilderStep
             entries={availableWorldPacks}
@@ -298,6 +389,17 @@ export function LobbyScreen({
                   onClick={onStartNewCampaign}
                 >
                   {t("desktop.newCampaign")}
+                </button>
+                <button
+                  className="btn btn-secondary"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setExportFeedback(null);
+                    onStepChange("customize");
+                  }}
+                >
+                  {t("desktop.customize")}
                 </button>
                 <button
                   className="btn btn-secondary"
