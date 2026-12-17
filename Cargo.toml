@@ -17,6 +17,7 @@ rust-version = "1.80"
 [workspace.dependencies]
 stadion-core = { path = "crates/stadion-core" }
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 thiserror = "2"
 rayon = "1.10"
 postcard = { version = "1", features = ["alloc"] }

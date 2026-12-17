@@ -9,8 +9,10 @@ mod ids;
 mod interner;
 mod poisson;
 mod rng;
+mod schedule;
 
 pub use ids::{densify, raw, AthleteId, ClubId, CompetitionId, FixtureId, NationId, ParticipantId};
 pub use interner::{IdInterner, InternError};
 pub use poisson::sample_poisson;
 pub use rng::Rng;
+pub use schedule::{generate_round_robin, ScheduledFixture};

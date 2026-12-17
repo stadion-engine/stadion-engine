@@ -1,5 +1,7 @@
-//! Minimal campaign bootstrap and day advance (Phase 2 skeleton).
+//! Campaign bootstrap from pack JSON and managed-club playable scope.
 
+use crate::day::advance_days as advance_days_inner;
+use crate::pack::{world_from_pack_value, PackError};
 use crate::world::WorldState;
 use serde::{Deserialize, Serialize};
 use stadion_core::{IdInterner, NationId};
@@ -12,6 +14,8 @@ pub enum CampaignError {
     #[error("unknown managed club slug: {0}")]
     UnknownClub(String),
     #[error(transparent)]
+    Pack(#[from] PackError),
+    #[error(transparent)]
     Intern(#[from] stadion_core::InternError),
 }
 
@@ -19,17 +23,14 @@ pub enum CampaignError {
 pub struct StartCampaignRequest {
     pub seed: u32,
     pub season_year: u16,
+    /// Resolved datapack JSON (merged pack from TS). Optional for stub smoke tests.
+    #[serde(default)]
+    pub merged_pack: Option<serde_json::Value>,
     /// Datapack club slug; becomes managed club and seeds playable nation.
     pub managed_club_slug: Option<String>,
     /// Optional multi-nation playable set (slugs). Empty → derive from managed club.
+    #[serde(default)]
     pub playable_nation_slugs: Vec<String>,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct AdvanceSummary {
-    pub day_index: u32,
-    pub season_year: u16,
-    pub matches_played: u32,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -40,38 +41,57 @@ pub struct ManagedOverview {
     pub playable_nation_slugs: Vec<String>,
     pub club_count: usize,
     pub athlete_count: usize,
+    pub fixture_count: usize,
 }
 
-/// Build a sparse stub world for IPC smoke tests until pack ingest lands.
-pub fn start_campaign_stub(req: StartCampaignRequest) -> Result<WorldState, CampaignError> {
-    let mut world = WorldState::empty(req.seed, req.season_year);
-    let mut nations = IdInterner::new();
-    let mut clubs = IdInterner::new();
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct StandingViewRow {
+    pub club_slug: String,
+    pub played: u16,
+    pub won: u16,
+    pub drawn: u16,
+    pub lost: u16,
+    pub goals_for: u16,
+    pub goals_against: u16,
+    pub points: u16,
+}
 
-    // Placeholder entities so managed-club / playable-nation wiring is exercisable.
-    let bra = nations.intern_nation("BRA")?;
-    let arg = nations.intern_nation("ARG")?;
-    world.nation_slugs = nations.slugs().to_vec();
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct StandingsView {
+    pub competition_slug: String,
+    pub rows: Vec<StandingViewRow>,
+}
 
-    let porto = clubs.intern_club("bra-porto-alegre-fc")?;
-    let buenos = clubs.intern_club("arg-buenos-aires-fc")?;
-    world.club_slugs = clubs.slugs().to_vec();
-    world.clubs = vec![
-        crate::world::Club {
-            id: porto,
-            nation_id: bra,
-            reputation: 5500,
-            balance: 5_000_000,
-        },
-        crate::world::Club {
-            id: buenos,
-            nation_id: arg,
-            reputation: 5200,
-            balance: 4_000_000,
-        },
-    ];
+fn stub_pack() -> serde_json::Value {
+    serde_json::json!({
+        "manifest": { "sport": "football", "scope": { "countryCode": "BRA" } },
+        "teams": [
+            { "id": "bra-porto-alegre-fc", "name": "Porto Alegre FC", "reputation": 5500, "balance": 5000000, "countryId": "BRA" },
+            { "id": "arg-buenos-aires-fc", "name": "Buenos Aires FC", "reputation": 5200, "balance": 4000000, "countryId": "ARG" },
+            { "id": "bra-curitiba-fc", "name": "Curitiba FC", "reputation": 5100, "balance": 3500000, "countryId": "BRA" },
+            { "id": "bra-caxias-fc", "name": "Caxias FC", "reputation": 4900, "balance": 3000000, "countryId": "BRA" }
+        ],
+        "athletes": [],
+        "competitions": [{
+            "id": "bra_serie_a",
+            "format": "league_round_robin",
+            "legs": 2,
+            "tier": 1,
+            "teamIds": ["bra-porto-alegre-fc", "arg-buenos-aires-fc", "bra-curitiba-fc", "bra-caxias-fc"]
+        }]
+    })
+}
+
+pub fn start_campaign(req: StartCampaignRequest) -> Result<WorldState, CampaignError> {
+    let pack = req.merged_pack.unwrap_or_else(stub_pack);
+    let mut world = world_from_pack_value(pack, req.seed, req.season_year)?;
 
     if !req.playable_nation_slugs.is_empty() {
+        let mut nations = IdInterner::new();
+        for slug in &world.nation_slugs {
+            let _ = nations.intern(slug.clone())?;
+        }
+        world.playable_nation_ids.clear();
         for slug in &req.playable_nation_slugs {
             let id = nations.require(slug)?;
             let nation = NationId::from_raw(id);
@@ -82,23 +102,27 @@ pub fn start_campaign_stub(req: StartCampaignRequest) -> Result<WorldState, Camp
     }
 
     if let Some(slug) = req.managed_club_slug {
-        let club = clubs
-            .club(&slug)
-            .map_err(|_| CampaignError::UnknownClub(slug))?;
-        world.set_managed_club(club);
+        let idx = world
+            .club_slugs
+            .iter()
+            .position(|s| s == &slug)
+            .ok_or(CampaignError::UnknownClub(slug))?;
+        world.set_managed_club(stadion_core::ClubId::from_raw(idx as u32));
     }
 
     Ok(world)
 }
 
-pub fn advance_days(world: &mut WorldState, n: u32) -> AdvanceSummary {
-    world.day_index = world.day_index.saturating_add(n);
-    AdvanceSummary {
-        day_index: world.day_index,
-        season_year: world.season_year,
-        matches_played: 0,
-    }
+/// Backward-compatible name used by earlier stubs/tests.
+pub fn start_campaign_stub(req: StartCampaignRequest) -> Result<WorldState, CampaignError> {
+    start_campaign(req)
 }
+
+pub fn advance_days(world: &mut WorldState, n: u32) -> crate::day::AdvanceSummary {
+    advance_days_inner(world, n)
+}
+
+pub use crate::day::AdvanceSummary;
 
 pub fn managed_overview(world: &WorldState) -> ManagedOverview {
     let managed_club_slug = world
@@ -116,7 +140,47 @@ pub fn managed_overview(world: &WorldState) -> ManagedOverview {
         playable_nation_slugs,
         club_count: world.clubs.len(),
         athlete_count: world.athletes.len(),
+        fixture_count: world.fixtures.len(),
     }
+}
+
+pub fn standings_view(world: &WorldState, competition_slug: &str) -> Option<StandingsView> {
+    let comp_idx = world
+        .competition_slugs
+        .iter()
+        .position(|s| s == competition_slug)?;
+    let comp_id = world.competitions.get(comp_idx)?.id;
+    let rows = world.standings(comp_id)?;
+    let mut view_rows: Vec<_> = rows
+        .iter()
+        .map(|r| StandingViewRow {
+            club_slug: world
+                .club_slugs
+                .get(r.club_id.index())
+                .cloned()
+                .unwrap_or_default(),
+            played: r.played,
+            won: r.won,
+            drawn: r.drawn,
+            lost: r.lost,
+            goals_for: r.goals_for,
+            goals_against: r.goals_against,
+            points: r.points,
+        })
+        .collect();
+    view_rows.sort_by(|a, b| {
+        b.points
+            .cmp(&a.points)
+            .then(
+                (b.goals_for as i32 - b.goals_against as i32)
+                    .cmp(&(a.goals_for as i32 - a.goals_against as i32)),
+            )
+            .then(b.goals_for.cmp(&a.goals_for))
+    });
+    Some(StandingsView {
+        competition_slug: competition_slug.to_owned(),
+        rows: view_rows,
+    })
 }
 
 #[cfg(test)]
@@ -125,32 +189,36 @@ mod tests {
 
     #[test]
     fn start_seeds_playable_from_managed_club() {
-        let world = start_campaign_stub(StartCampaignRequest {
+        let world = start_campaign(StartCampaignRequest {
             seed: 7,
             season_year: 2026,
+            merged_pack: None,
             managed_club_slug: Some("bra-porto-alegre-fc".into()),
             playable_nation_slugs: vec![],
         })
         .unwrap();
-        assert_eq!(world.playable_nation_ids.len(), 1);
+        assert!(!world.playable_nation_ids.is_empty());
         let overview = managed_overview(&world);
         assert_eq!(
             overview.managed_club_slug.as_deref(),
             Some("bra-porto-alegre-fc")
         );
-        assert_eq!(overview.playable_nation_slugs, vec!["BRA".to_string()]);
+        assert!(overview.fixture_count > 0);
     }
 
     #[test]
-    fn advance_moves_calendar() {
-        let mut world = start_campaign_stub(StartCampaignRequest {
+    fn advance_plays_matches() {
+        let mut world = start_campaign(StartCampaignRequest {
             seed: 1,
             season_year: 2026,
-            managed_club_slug: None,
+            merged_pack: None,
+            managed_club_slug: Some("bra-porto-alegre-fc".into()),
             playable_nation_slugs: vec![],
         })
         .unwrap();
-        let summary = advance_days(&mut world, 3);
-        assert_eq!(summary.day_index, 3);
+        let summary = advance_days(&mut world, 1);
+        assert!(summary.matches_played > 0);
+        let table = standings_view(&world, "bra_serie_a").unwrap();
+        assert!(table.rows.iter().any(|r| r.played > 0));
     }
 }

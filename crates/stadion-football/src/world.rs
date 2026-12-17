@@ -1,14 +1,14 @@
-//! In-memory football world: dense vecs, playable nation set, binary save header.
+//! In-memory football world: dense vecs, playable nation set, fixtures, tables.
 
 use serde::{Deserialize, Serialize};
-use stadion_core::{AthleteId, ClubId, CompetitionId, NationId};
+use stadion_core::{AthleteId, ClubId, CompetitionId, FixtureId, NationId};
 
 /// File magic for postcard+zstd saves (`STAD` little-endian intent).
 pub const SAVE_MAGIC: [u8; 4] = *b"STAD";
 /// Bump when `WorldState` layout changes incompatibly.
 pub const SAVE_SCHEMA_VERSION: u16 = 1;
 
-/// Compact athlete record (~64–96 bytes target once attributes land).
+/// Compact athlete record (attrs as u8 → ~32B + ids).
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Athlete {
     pub id: AthleteId,
@@ -17,6 +17,13 @@ pub struct Athlete {
     pub fatigue: u8,
     pub ability: u8,
     pub potential: u8,
+    pub finishing: u8,
+    pub shooting: u8,
+    pub passing: u8,
+    pub tackling: u8,
+    pub positioning: u8,
+    pub pace: u8,
+    pub stamina: u8,
 }
 
 /// Club shell; roster lives as athlete → club links for cache locality.
@@ -33,6 +40,34 @@ pub struct Competition {
     pub id: CompetitionId,
     pub nation_id: Option<NationId>,
     pub tier: u8,
+    pub legs: u8,
+    pub club_ids: Vec<ClubId>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Fixture {
+    pub id: FixtureId,
+    pub competition_id: CompetitionId,
+    pub round: u16,
+    /// Calendar day when this fixture is played (MVP: round-1).
+    pub day_index: u32,
+    pub home: ClubId,
+    pub away: ClubId,
+    pub played: bool,
+    pub home_goals: u32,
+    pub away_goals: u32,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct StandingRow {
+    pub club_id: ClubId,
+    pub played: u16,
+    pub won: u16,
+    pub drawn: u16,
+    pub lost: u16,
+    pub goals_for: u16,
+    pub goals_against: u16,
+    pub points: u16,
 }
 
 /// Canonical campaign / universe state held in the Tauri process.
@@ -47,6 +82,9 @@ pub struct WorldState {
     pub athletes: Vec<Athlete>,
     pub clubs: Vec<Club>,
     pub competitions: Vec<Competition>,
+    pub fixtures: Vec<Fixture>,
+    /// Standings keyed by competition id (parallel vec of rows).
+    pub standings: Vec<(CompetitionId, Vec<StandingRow>)>,
     /// Slug tables for UI / pack boundary (not used in sim hot path).
     pub club_slugs: Vec<String>,
     pub athlete_slugs: Vec<String>,
@@ -65,6 +103,8 @@ impl WorldState {
             athletes: Vec::new(),
             clubs: Vec::new(),
             competitions: Vec::new(),
+            fixtures: Vec::new(),
+            standings: Vec::new(),
             club_slugs: Vec::new(),
             athlete_slugs: Vec::new(),
             competition_slugs: Vec::new(),
@@ -83,6 +123,20 @@ impl WorldState {
                 self.playable_nation_ids.push(c.nation_id);
             }
         }
+    }
+
+    pub fn standings_mut(&mut self, comp: CompetitionId) -> Option<&mut Vec<StandingRow>> {
+        self.standings
+            .iter_mut()
+            .find(|(id, _)| *id == comp)
+            .map(|(_, rows)| rows)
+    }
+
+    pub fn standings(&self, comp: CompetitionId) -> Option<&[StandingRow]> {
+        self.standings
+            .iter()
+            .find(|(id, _)| *id == comp)
+            .map(|(_, rows)| rows.as_slice())
     }
 }
 

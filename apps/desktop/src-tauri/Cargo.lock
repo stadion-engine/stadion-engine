@@ -3336,6 +3336,7 @@ dependencies = [
  "postcard",
  "rayon",
  "serde",
+ "serde_json",
  "stadion-core",
  "thiserror 2.0.21",
  "zstd",
