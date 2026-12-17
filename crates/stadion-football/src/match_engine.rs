@@ -1,5 +1,7 @@
-//! Level-1 football match (Poisson xG), ported from `match-engine.ts` / `strength.ts`.
+//! Level-1 / Level-2 football match (Poisson xG).
 
+use crate::strength::{apply_tactics_to_strength, compute_team_strength, LineupPlayer};
+use crate::tactics::FootballTactics;
 use serde::{Deserialize, Serialize};
 use stadion_core::{sample_poisson, ClubId, Rng};
 
@@ -73,7 +75,7 @@ fn resolve_winner(home_goals: u32, away_goals: u32) -> MatchWinner {
     }
 }
 
-/// Simulate a Level-1 match from precomputed team strengths (lineup → strength later).
+/// Simulate from precomputed team strengths.
 pub fn simulate_level1(
     home_id: ClubId,
     away_id: ClubId,
@@ -93,6 +95,48 @@ pub fn simulate_level1(
         expected_goals,
         winner: resolve_winner(home_goals, away_goals),
     }
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct SimulateOptions {
+    pub apply_tactics: bool,
+    pub occasion: f64,
+    pub home_preparation: f64,
+    pub away_preparation: f64,
+}
+
+impl Default for SimulateOptions {
+    fn default() -> Self {
+        Self {
+            apply_tactics: false,
+            occasion: 0.0,
+            home_preparation: 0.0,
+            away_preparation: 0.0,
+        }
+    }
+}
+
+/// Inputs for [`simulate_match`] (keeps the call site under clippy's arity limit).
+pub struct MatchSimulateInput<'a> {
+    pub home_id: ClubId,
+    pub away_id: ClubId,
+    pub home_lineup: &'a [LineupPlayer],
+    pub away_lineup: &'a [LineupPlayer],
+    pub home_tactics: FootballTactics,
+    pub away_tactics: FootballTactics,
+    pub params: Level1Params,
+    pub options: SimulateOptions,
+}
+
+/// Level-1 (and optional Level-2 tactics) from lineups.
+pub fn simulate_match(input: MatchSimulateInput<'_>, rng: &mut Rng) -> MatchResult {
+    let mut home = compute_team_strength(input.home_lineup, input.options.occasion);
+    let mut away = compute_team_strength(input.away_lineup, input.options.occasion);
+    if input.options.apply_tactics {
+        home = apply_tactics_to_strength(home, input.home_tactics, input.options.home_preparation);
+        away = apply_tactics_to_strength(away, input.away_tactics, input.options.away_preparation);
+    }
+    simulate_level1(input.home_id, input.away_id, home, away, rng, input.params)
 }
 
 #[cfg(test)]

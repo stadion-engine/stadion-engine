@@ -1,7 +1,9 @@
+mod commands;
+
 use std::sync::Mutex;
 use stadion_football::WorldState;
 
-/// In-process campaign world (v0.10). Coarse Tauri commands will mutate this;
+/// In-process campaign world (v0.10). Coarse Tauri commands mutate this;
 /// the frontend Worker is no longer the source of truth once the Rust path is on.
 pub struct AppSim {
     pub world: Mutex<Option<WorldState>>,
@@ -22,6 +24,12 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_opener::init())
         .manage(AppSim::default())
+        .invoke_handler(tauri::generate_handler![
+            commands::sim_engine_info,
+            commands::sim_start_campaign,
+            commands::sim_advance_days,
+            commands::sim_get_managed_overview,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running Stadion Engine");
 }
