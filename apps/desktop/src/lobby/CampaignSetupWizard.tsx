@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import type { DataPack } from "@stadion-engine/data";
 import type { ResolvedPacksResult } from "@stadion-engine/pack-resolver";
 import { ClubNameCell } from "../components/ClubNameCell";
-import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/LocaleProvider";
 import type { LobbyCampaignMode } from "../screens/LobbyScreen";
 import {
   buildAdaptiveCampaignHierarchy,
@@ -13,6 +13,7 @@ import {
   type WizardTerritoryNode,
 } from "./campaignHierarchy";
 import type { LobbyClubOption } from "./clubOptions";
+import { LobbyWizardShell } from "./LobbyWizardShell";
 
 export interface CampaignSetupWizardProps {
   dataPack: DataPack | null;
@@ -177,29 +178,16 @@ export function CampaignSetupWizard({
   })();
 
   return (
-    <div
-      className="lobby-wizard lobby-wizard-club-fullscreen"
-      aria-label={t("desktop.wizard.title")}
-    >
-      <header className="wb-topbar">
-        <div className="wb-topbar-left">
-          <button
-            className="btn btn-secondary btn-compact"
-            type="button"
-            disabled={busy}
-            onClick={onBack}
-          >
-            {t("desktop.back")}
-          </button>
-          <div className="wb-topbar-copy">
-            <h2 className="lobby-step-title">{t("desktop.wizard.title")}</h2>
-            <p className="muted lobby-wizard-subtitle" title={packSubtitle}>
-              {packSubtitle}
-            </p>
-          </div>
-        </div>
-
-        <nav className="wb-stepper" aria-label={t("desktop.wizard.title")}>
+    <LobbyWizardShell
+      ariaLabel={t("desktop.wizard.title")}
+      className="lobby-wizard-club-fullscreen"
+      title={t("desktop.wizard.title")}
+      subtitle={packSubtitle}
+      languageSelectId="wizard-club-language"
+      busy={busy}
+      onBack={onBack}
+      nav={
+        <>
           <span className="wb-step done">
             <span className="wb-step-num">1–4</span>
             <span className="wb-step-label">{t("desktop.wizard.stepWorld")}</span>
@@ -208,12 +196,9 @@ export function CampaignSetupWizard({
             <span className="wb-step-num">5</span>
             <span className="wb-step-label">{t("desktop.wizard.stepClub")}</span>
           </span>
-          <div className="wb-topbar-locale">
-            <LanguageSelect id="wizard-club-language" />
-          </div>
-        </nav>
-      </header>
-
+        </>
+      }
+    >
       <div
         className="miller-browser miller-browser--adaptive"
         role="group"
@@ -483,6 +468,6 @@ export function CampaignSetupWizard({
           </button>
         </div>
       </footer>
-    </div>
+    </LobbyWizardShell>
   );
 }

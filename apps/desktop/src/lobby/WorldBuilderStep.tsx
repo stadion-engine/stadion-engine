@@ -5,14 +5,20 @@ import {
   ATLAS_COUNTRIES,
   CONTINENT_DEFS,
   defaultWorldSelectionPaths,
-  isBuiltinDefaultWorldPath,
-  regionFlagSpec,
-  renderFlagSvg,
   type ContinentCode,
 } from "@stadion-engine/default-world";
 import type { ResolveProgressEvent } from "@stadion-engine/pack-resolver";
-import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/LocaleProvider";
 import type { UserDataPackEntry } from "../userData/listDataPacks";
+import { LobbyWizardShell } from "./LobbyWizardShell";
+import { PackChip, PackNationCard } from "./PackEntryCards";
+import { PackOriginBadge } from "./PackOriginBadge";
+import {
+  flagMarkupForEntry,
+  isUserPackEntry,
+  packEntryDisplayName,
+  partitionPackEntriesByOrigin,
+} from "./packEntryUtils";
 import {
   entriesOfType,
   entriesUnderCountry,
@@ -45,37 +51,6 @@ function continentKeyForCountry(entry: UserDataPackEntry): NationContinentKey {
   return atlas?.continent ?? OTHER_CONTINENT;
 }
 
-function flagMarkupForEntry(entry: UserDataPackEntry): string | null {
-  const scopeCode = entry.scope?.code;
-  if (scopeCode) {
-    const direct = ATLAS_BY_CODE.get(scopeCode);
-    if (direct) {
-      const asset = renderFlagSvg(direct.flag);
-      return asset.kind === "svg" ? asset.markup : null;
-    }
-  }
-
-  const countryCode = entry.scope?.countryCode;
-  const regionKey = entry.scope?.code ?? entry.scope?.regionCode;
-  if (countryCode && regionKey && regionKey !== countryCode) {
-    const parent = ATLAS_BY_CODE.get(countryCode);
-    if (parent) {
-      const asset = renderFlagSvg(regionFlagSpec(parent.flag, regionKey));
-      return asset.kind === "svg" ? asset.markup : null;
-    }
-  }
-
-  if (countryCode) {
-    const parent = ATLAS_BY_CODE.get(countryCode);
-    if (parent) {
-      const asset = renderFlagSvg(parent.flag);
-      return asset.kind === "svg" ? asset.markup : null;
-    }
-  }
-
-  return null;
-}
-
 export interface WorldBuilderStepProps {
   entries: readonly UserDataPackEntry[];
   selectedPaths: ReadonlySet<string>;
@@ -96,29 +71,6 @@ export interface WorldBuilderStepProps {
   onValidatePack: () => void;
   onBack: () => void;
   onContinue: () => void;
-}
-
-function displayName(entry: UserDataPackEntry): string {
-  // Regions keep the UF/admin code in the subtitle — title uses the full place name.
-  if (entry.type === "region") return entry.name;
-  return entry.shortName ?? entry.name;
-}
-
-function isUserPack(entry: UserDataPackEntry): boolean {
-  return !isBuiltinDefaultWorldPath(entry.path);
-}
-
-function partitionByOrigin(list: readonly UserDataPackEntry[]): {
-  builtin: UserDataPackEntry[];
-  custom: UserDataPackEntry[];
-} {
-  const builtin: UserDataPackEntry[] = [];
-  const custom: UserDataPackEntry[] = [];
-  for (const entry of list) {
-    if (isUserPack(entry)) custom.push(entry);
-    else builtin.push(entry);
-  }
-  return { builtin, custom };
 }
 
 export function WorldBuilderStep({
@@ -154,21 +106,25 @@ export function WorldBuilderStep({
 
   /** Alternate atlases only — builtin default atlas is part of "Mundo real", not a 3rd card. */
   const alternateAtlasEntries = useMemo(
-    () => entriesOfType(entries, "atlas").filter((e) => !isBuiltinDefaultWorldPath(e.path)),
+    () => entriesOfType(entries, "atlas").filter((e) => isUserPackEntry(e)),
     [entries],
   );
   const worldEntries = useMemo(() => entriesOfType(entries, "world"), [entries]);
   const continentalEntries = useMemo(() => entriesOfType(entries, "continental"), [entries]);
   const countryEntries = useMemo(() => entriesOfType(entries, "country"), [entries]);
   const regionEntries = useMemo(() => entriesOfType(entries, "region"), [entries]);
-  const worldByOrigin = useMemo(() => partitionByOrigin(worldEntries), [worldEntries]);
+  const worldByOrigin = useMemo(() => partitionPackEntriesByOrigin(worldEntries), [worldEntries]);
   const continentalByOrigin = useMemo(
-    () => partitionByOrigin(continentalEntries),
+    () => partitionPackEntriesByOrigin(continentalEntries),
     [continentalEntries],
   );
   const selectedCustomCount = useMemo(
-    () => [...selectedPaths].filter((path) => !isBuiltinDefaultWorldPath(path)).length,
-    [selectedPaths],
+    () =>
+      [...selectedPaths].filter((path) => {
+        const entry = entries.find((e) => e.path === path);
+        return entry ? isUserPackEntry(entry) : true;
+      }).length,
+    [entries, selectedPaths],
   );
 
   const defaultPaths = useMemo(() => defaultWorldSelectionPaths(), []);
@@ -209,7 +165,9 @@ export function WorldBuilderStep({
     }
     for (const list of groups.values()) {
       list.sort((a, b) =>
-        displayName(a).localeCompare(displayName(b), undefined, { sensitivity: "base" }),
+        packEntryDisplayName(a).localeCompare(packEntryDisplayName(b), undefined, {
+          sensitivity: "base",
+        }),
       );
     }
     return groups;
@@ -234,7 +192,9 @@ export function WorldBuilderStep({
     const countries =
       regionCountryFilter === "all"
         ? [...selectedCountries].sort((a, b) =>
-            displayName(a).localeCompare(displayName(b), undefined, { sensitivity: "base" }),
+            packEntryDisplayName(a).localeCompare(packEntryDisplayName(b), undefined, {
+              sensitivity: "base",
+            }),
           )
         : selectedCountries.filter((c) => c.scope?.code === regionCountryFilter);
     const q = regionQuery.trim().toLowerCase();
@@ -250,7 +210,9 @@ export function WorldBuilderStep({
         });
       }
       regions = [...regions].sort((a, b) =>
-        displayName(a).localeCompare(displayName(b), undefined, { sensitivity: "base" }),
+        packEntryDisplayName(a).localeCompare(packEntryDisplayName(b), undefined, {
+          sensitivity: "base",
+        }),
       );
       if (regions.length === 0) continue;
       sections.push({ country, regions });
@@ -383,611 +345,554 @@ export function WorldBuilderStep({
   const layerTitle = t(`desktop.worldBuilder.layer.${layer}.title`);
   const layerHint = t(`desktop.worldBuilder.layer.${layer}.hint`);
 
-  const renderPackChip = (entry: UserDataPackEntry) => {
-    const on = selectedPaths.has(entry.path);
-    const custom = isUserPack(entry);
-    return (
-      <button
-        key={entry.path}
-        type="button"
-        className={`wb-chip${on ? " selected" : ""}${custom ? " wb-chip-custom" : ""}`}
-        disabled={busy}
-        title={
-          custom
-            ? t("desktop.worldBuilder.packOrigin.customTitle", {
-                name: entry.name,
-                license: entry.license ?? "—",
-              })
-            : t("desktop.worldBuilder.packOrigin.builtinTitle", { name: entry.name })
-        }
-        onClick={() => onTogglePack([entry.path])}
-      >
-        <span className="wb-chip-label">{displayName(entry)}</span>
-        <span className={`wb-origin-badge${custom ? " custom" : " builtin"}`}>
-          {custom
-            ? t("desktop.worldBuilder.packOrigin.customShort")
-            : t("desktop.worldBuilder.packOrigin.builtinShort")}
-        </span>
-      </button>
-    );
-  };
+  const renderPackChip = (entry: UserDataPackEntry) => (
+    <PackChip
+      key={entry.path}
+      entry={entry}
+      selected={selectedPaths.has(entry.path)}
+      disabled={busy}
+      onClick={() => onTogglePack([entry.path])}
+    />
+  );
 
-  const renderNationCard = (entry: UserDataPackEntry, onClick: () => void) => {
-    const on = selectedPaths.has(entry.path);
-    const custom = isUserPack(entry);
-    const flagMarkup = flagMarkupForEntry(entry);
-    return (
-      <button
-        key={entry.path}
-        type="button"
-        className={`wb-nation-card${on ? " selected" : ""}${custom ? " wb-nation-custom" : ""}`}
-        disabled={busy}
-        title={
-          custom
-            ? t("desktop.worldBuilder.packOrigin.customTitle", {
-                name: entry.name,
-                license: entry.license ?? "—",
-              })
-            : entry.name
-        }
-        onClick={onClick}
-      >
-        <span className="wb-nation-card-top">
-          {flagMarkup ? (
-            <span
-              className="wb-nation-flag"
-              aria-hidden="true"
-              dangerouslySetInnerHTML={{ __html: flagMarkup }}
-            />
-          ) : (
-            <span className="wb-nation-flag wb-nation-flag-empty" aria-hidden="true" />
-          )}
-          {custom ? (
-            <span className="wb-origin-badge custom">
-              {t("desktop.worldBuilder.packOrigin.customShort")}
-            </span>
-          ) : null}
-        </span>
-        <strong>{displayName(entry)}</strong>
-        <span className="muted">
-          {entry.scope?.code ?? entry.scope?.countryCode ?? entry.scope?.parentScope ?? entry.name}
-          {entry.teams != null ? ` · ${entry.teams}` : ""}
-        </span>
-      </button>
-    );
-  };
+  const renderNationCard = (entry: UserDataPackEntry, onClick: () => void) => (
+    <PackNationCard
+      key={entry.path}
+      entry={entry}
+      selected={selectedPaths.has(entry.path)}
+      disabled={busy}
+      onClick={onClick}
+    />
+  );
 
   return (
-    <div
-      className="lobby-wizard world-builder world-builder-fullscreen"
-      aria-label={t("desktop.worldBuilder.title")}
-    >
-      <header className="wb-topbar">
-        <div className="wb-topbar-left">
-          <button
-            className="btn btn-secondary btn-compact"
-            type="button"
-            disabled={busy}
-            onClick={onBack}
-          >
-            {t("desktop.back")}
-          </button>
-          <div className="wb-topbar-copy">
-            <h2 className="lobby-step-title">{t("desktop.worldBuilder.title")}</h2>
-            <p className="muted lobby-wizard-subtitle">{t("desktop.worldBuilder.subtitleFlow")}</p>
-          </div>
-        </div>
-
-        <nav className="wb-stepper" aria-label={t("desktop.worldBuilder.title")}>
-          {LAYERS.map((id, idx) => (
-            <button
-              key={id}
-              type="button"
-              className={`wb-step${layer === id ? " active" : ""}${idx < layerIndex ? " done" : ""}`}
-              disabled={busy}
-              onClick={() => setLayer(id)}
-            >
-              <span className="wb-step-num">{idx + 1}</span>
-              <span className="wb-step-label">{t(`desktop.worldBuilder.layer.${id}.nav`)}</span>
-            </button>
-          ))}
-          <span className="wb-step muted">
-            <span className="wb-step-num">5</span>
-            <span className="wb-step-label">{t("desktop.wizard.stepClub")}</span>
-          </span>
-          <div className="wb-topbar-locale">
-            <LanguageSelect id="wizard-language" />
-          </div>
-        </nav>
-      </header>
-
-      <div className="wb-body">
-        <section className="wb-main" aria-labelledby="wb-layer-title">
-          <header className="wb-layer-header">
-            <h3 id="wb-layer-title">{layerTitle}</h3>
-            <p className="muted">{layerHint}</p>
-          </header>
-
-          {layer === "universe" ? (
-            <div className="wb-choice-grid">
+    <>
+      <LobbyWizardShell
+        ariaLabel={t("desktop.worldBuilder.title")}
+        className="world-builder world-builder-fullscreen"
+        title={t("desktop.worldBuilder.title")}
+        subtitle={t("desktop.worldBuilder.subtitleFlow")}
+        languageSelectId="wizard-language"
+        busy={busy}
+        onBack={onBack}
+        nav={
+          <>
+            {LAYERS.map((id, idx) => (
               <button
+                key={id}
                 type="button"
-                className={`wb-choice-card${usingDefaultWorld ? " selected" : ""}`}
-                disabled={busy || defaultPaths.length === 0}
-                onClick={selectDefaultUniverse}
+                className={`wb-step${layer === id ? " active" : ""}${idx < layerIndex ? " done" : ""}`}
+                disabled={busy}
+                onClick={() => setLayer(id)}
               >
-                <span className="wb-choice-eyebrow">
-                  {t("desktop.worldBuilder.defaultWorldBadge")}
-                </span>
-                <strong>{t("desktop.worldBuilder.layer.universe.defaultTitle")}</strong>
-                <span className="muted">{t("desktop.worldBuilder.defaultWorldHint")}</span>
+                <span className="wb-step-num">{idx + 1}</span>
+                <span className="wb-step-label">{t(`desktop.worldBuilder.layer.${id}.nav`)}</span>
               </button>
+            ))}
+            <span className="wb-step muted">
+              <span className="wb-step-num">5</span>
+              <span className="wb-step-label">{t("desktop.wizard.stepClub")}</span>
+            </span>
+          </>
+        }
+        footer={
+          <>
+            <button
+              className="btn btn-secondary"
+              type="button"
+              disabled={busy}
+              onClick={goPrevLayer}
+            >
+              {layerIndex === 0 ? t("desktop.back") : t("desktop.worldBuilder.prevLayer")}
+            </button>
+            <button
+              className="btn"
+              type="button"
+              disabled={
+                busy ||
+                (layer === "regional" &&
+                  (!validation.canProceed || !validation.hasPlayableSelection))
+              }
+              onClick={goNextLayer}
+            >
+              {busy ? (
+                <>
+                  <span className="btn-spinner" aria-hidden="true" />
+                  {t("desktop.worldBuilder.resolving")}
+                </>
+              ) : layer === "regional" ? (
+                t("desktop.worldBuilder.buildAndContinue")
+              ) : (
+                t("desktop.worldBuilder.nextLayer")
+              )}
+            </button>
+          </>
+        }
+      >
+        <div className="wb-body">
+          <section className="wb-main" aria-labelledby="wb-layer-title">
+            <header className="wb-layer-header">
+              <h3 id="wb-layer-title">{layerTitle}</h3>
+              <p className="muted">{layerHint}</p>
+            </header>
 
-              {alternateAtlasEntries.map((entry) => {
-                const selected = selectedPaths.has(entry.path);
-                return (
-                  <button
-                    key={entry.path}
-                    type="button"
-                    className={`wb-choice-card compact wb-choice-custom${selected ? " selected" : ""}`}
-                    disabled={busy}
-                    onClick={() => onTogglePack([entry.path])}
-                  >
-                    <span className="wb-choice-eyebrow">
-                      {t("desktop.worldBuilder.packOrigin.customShort")}
-                    </span>
-                    <strong>{displayName(entry)}</strong>
-                    <span className="muted">{entry.name}</span>
-                    <span className="wb-choice-license muted">
-                      {t("desktop.worldBuilder.packOrigin.customHint")}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          ) : null}
+            {layer === "universe" ? (
+              <div className="wb-choice-grid">
+                <button
+                  type="button"
+                  className={`wb-choice-card${usingDefaultWorld ? " selected" : ""}`}
+                  disabled={busy || defaultPaths.length === 0}
+                  onClick={selectDefaultUniverse}
+                >
+                  <span className="wb-choice-eyebrow">
+                    {t("desktop.worldBuilder.defaultWorldBadge")}
+                  </span>
+                  <strong>{t("desktop.worldBuilder.layer.universe.defaultTitle")}</strong>
+                  <span className="muted">{t("desktop.worldBuilder.defaultWorldHint")}</span>
+                </button>
 
-          {layer === "international" ? (
-            <div className="wb-stack">
-              <p className="wb-origin-legend muted">
-                {t("desktop.worldBuilder.packOrigin.legend")}
-              </p>
-              <div className="wb-section-block">
-                <h4>{t("desktop.worldBuilder.layer.international.worldBuiltin")}</h4>
-                <div className="wb-chip-grid">
-                  {worldByOrigin.builtin.length === 0 ? (
-                    <p className="muted">{t("desktop.worldBuilder.layer.empty")}</p>
-                  ) : (
-                    worldByOrigin.builtin.map(renderPackChip)
-                  )}
-                </div>
+                {alternateAtlasEntries.map((entry) => {
+                  const selected = selectedPaths.has(entry.path);
+                  return (
+                    <button
+                      key={entry.path}
+                      type="button"
+                      className={`wb-choice-card compact wb-choice-custom${selected ? " selected" : ""}`}
+                      disabled={busy}
+                      onClick={() => onTogglePack([entry.path])}
+                    >
+                      <span className="wb-choice-eyebrow">
+                        {t("desktop.worldBuilder.packOrigin.customShort")}
+                      </span>
+                      <strong>{packEntryDisplayName(entry)}</strong>
+                      <span className="muted">{entry.name}</span>
+                      <span className="wb-choice-license muted">
+                        {t("desktop.worldBuilder.packOrigin.customHint")}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
-              {worldByOrigin.custom.length > 0 ? (
-                <div className="wb-section-block wb-section-custom">
-                  <h4>{t("desktop.worldBuilder.layer.international.worldCustom")}</h4>
-                  <p className="muted wb-section-hint">
-                    {t("desktop.worldBuilder.packOrigin.customSectionHint")}
-                  </p>
-                  <div className="wb-chip-grid">{worldByOrigin.custom.map(renderPackChip)}</div>
-                </div>
-              ) : null}
-              <div className="wb-section-block">
-                <h4>{t("desktop.worldBuilder.layer.international.continentalBuiltin")}</h4>
-                <div className="wb-chip-grid">
-                  {continentalByOrigin.builtin.length === 0 ? (
-                    <p className="muted">{t("desktop.worldBuilder.layer.empty")}</p>
-                  ) : (
-                    continentalByOrigin.builtin.map(renderPackChip)
-                  )}
-                </div>
-              </div>
-              {continentalByOrigin.custom.length > 0 ? (
-                <div className="wb-section-block wb-section-custom">
-                  <h4>{t("desktop.worldBuilder.layer.international.continentalCustom")}</h4>
-                  <p className="muted wb-section-hint">
-                    {t("desktop.worldBuilder.packOrigin.customSectionHint")}
-                  </p>
+            ) : null}
+
+            {layer === "international" ? (
+              <div className="wb-stack">
+                <p className="wb-origin-legend muted">
+                  {t("desktop.worldBuilder.packOrigin.legend")}
+                </p>
+                <div className="wb-section-block">
+                  <h4>{t("desktop.worldBuilder.layer.international.worldBuiltin")}</h4>
                   <div className="wb-chip-grid">
-                    {continentalByOrigin.custom.map(renderPackChip)}
+                    {worldByOrigin.builtin.length === 0 ? (
+                      <p className="muted">{t("desktop.worldBuilder.layer.empty")}</p>
+                    ) : (
+                      worldByOrigin.builtin.map(renderPackChip)
+                    )}
                   </div>
                 </div>
-              ) : null}
-            </div>
-          ) : null}
-
-          {layer === "nations" ? (
-            <div className="wb-stack">
-              <div className="wb-toolbar-row">
-                <input
-                  type="search"
-                  className="wb-search"
-                  value={nationQuery}
-                  disabled={busy}
-                  placeholder={t("desktop.worldBuilder.layer.nations.search")}
-                  onChange={(e) => setNationQuery(e.target.value)}
-                />
-                <div className="wb-toolbar-actions">
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-compact"
-                    disabled={busy}
-                    onClick={selectAllCountries}
-                  >
-                    {t("desktop.worldBuilder.layer.nations.selectAll")}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-compact"
-                    disabled={busy}
-                    onClick={clearAllCountries}
-                  >
-                    {t("desktop.worldBuilder.layer.nations.clearAll")}
-                  </button>
+                {worldByOrigin.custom.length > 0 ? (
+                  <div className="wb-section-block wb-section-custom">
+                    <h4>{t("desktop.worldBuilder.layer.international.worldCustom")}</h4>
+                    <p className="muted wb-section-hint">
+                      {t("desktop.worldBuilder.packOrigin.customSectionHint")}
+                    </p>
+                    <div className="wb-chip-grid">{worldByOrigin.custom.map(renderPackChip)}</div>
+                  </div>
+                ) : null}
+                <div className="wb-section-block">
+                  <h4>{t("desktop.worldBuilder.layer.international.continentalBuiltin")}</h4>
+                  <div className="wb-chip-grid">
+                    {continentalByOrigin.builtin.length === 0 ? (
+                      <p className="muted">{t("desktop.worldBuilder.layer.empty")}</p>
+                    ) : (
+                      continentalByOrigin.builtin.map(renderPackChip)
+                    )}
+                  </div>
                 </div>
-              </div>
-              <p className="muted wb-inline-meta">
-                {t("desktop.worldBuilder.layer.nations.selectedCount", {
-                  count: selectedCountries.length,
-                  total: countryEntries.length,
-                })}
-              </p>
-              {continentSections.length === 0 ? (
-                <p className="muted">{t("desktop.worldBuilder.layer.empty")}</p>
-              ) : (
-                continentSections.map((section) => {
-                  const selectedInSection = section.countries.filter((c) =>
-                    selectedPaths.has(c.path),
-                  ).length;
-                  const allSelected = selectedInSection === section.countries.length;
-                  const title =
-                    section.key === OTHER_CONTINENT
-                      ? t("desktop.worldBuilder.layer.nations.otherContinent")
-                      : section.name;
-                  return (
-                    <div key={section.key} className="wb-continent-block">
-                      <div className="wb-continent-header">
-                        <div className="wb-continent-title">
-                          <h4>{title}</h4>
-                          <span className="muted">
-                            {t("desktop.worldBuilder.layer.nations.continentCount", {
-                              selected: selectedInSection,
-                              total: section.countries.length,
-                            })}
-                          </span>
-                        </div>
-                        <div className="wb-toolbar-actions">
-                          <button
-                            type="button"
-                            className="btn btn-secondary btn-compact"
-                            disabled={busy || allSelected}
-                            onClick={() => setContinentCountries(section.countries, true)}
-                          >
-                            {t("desktop.worldBuilder.layer.nations.includeContinent")}
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-secondary btn-compact"
-                            disabled={busy || selectedInSection === 0}
-                            onClick={() => setContinentCountries(section.countries, false)}
-                          >
-                            {t("desktop.worldBuilder.layer.nations.excludeContinent")}
-                          </button>
-                        </div>
-                      </div>
-                      <div className="wb-nation-grid">
-                        {section.countries.map((entry) =>
-                          renderNationCard(entry, () => toggleCountry(entry)),
-                        )}
-                      </div>
+                {continentalByOrigin.custom.length > 0 ? (
+                  <div className="wb-section-block wb-section-custom">
+                    <h4>{t("desktop.worldBuilder.layer.international.continentalCustom")}</h4>
+                    <p className="muted wb-section-hint">
+                      {t("desktop.worldBuilder.packOrigin.customSectionHint")}
+                    </p>
+                    <div className="wb-chip-grid">
+                      {continentalByOrigin.custom.map(renderPackChip)}
                     </div>
-                  );
-                })
-              )}
-            </div>
-          ) : null}
-
-          {layer === "regional" ? (
-            <div className="wb-stack">
-              <div className="wb-toolbar-row">
-                <input
-                  type="search"
-                  className="wb-search"
-                  value={regionQuery}
-                  disabled={busy}
-                  placeholder={t("desktop.worldBuilder.layer.regional.search")}
-                  onChange={(e) => setRegionQuery(e.target.value)}
-                />
-                <label className="wb-filter-label">
-                  <span className="muted">
-                    {t("desktop.worldBuilder.layer.regional.filterCountry")}
-                  </span>
-                  <select
-                    disabled={busy || selectedCountries.length === 0}
-                    value={regionCountryFilter}
-                    onChange={(e) =>
-                      setRegionCountryFilter(e.target.value === "all" ? "all" : e.target.value)
-                    }
-                  >
-                    <option value="all">
-                      {t("desktop.worldBuilder.layer.regional.allCountries")}
-                    </option>
-                    {selectedCountries.map((c) => (
-                      <option key={c.path} value={c.scope?.code ?? ""}>
-                        {displayName(c)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                  </div>
+                ) : null}
               </div>
-              {selectedCountries.length === 0 ? (
-                <p className="muted">{t("desktop.worldBuilder.layer.regional.needCountries")}</p>
-              ) : regionCountrySections.length === 0 ? (
-                <p className="muted">{t("desktop.worldBuilder.layer.regional.empty")}</p>
-              ) : (
-                regionCountrySections.map(({ country, regions }) => {
-                  const selectedInSection = regions.filter((r) => selectedPaths.has(r.path)).length;
-                  const allSelected = selectedInSection === regions.length;
-                  const flagMarkup = flagMarkupForEntry(country);
-                  const customCountry = isUserPack(country);
-                  return (
-                    <div key={country.path} className="wb-continent-block">
-                      <div className="wb-continent-header">
-                        <div className="wb-continent-title">
-                          {flagMarkup ? (
-                            <span
-                              className="wb-nation-flag"
-                              aria-hidden="true"
-                              dangerouslySetInnerHTML={{ __html: flagMarkup }}
-                            />
-                          ) : null}
-                          <h4>{displayName(country)}</h4>
-                          {customCountry ? (
-                            <span className="wb-origin-badge custom">
-                              {t("desktop.worldBuilder.packOrigin.customShort")}
+            ) : null}
+
+            {layer === "nations" ? (
+              <div className="wb-stack">
+                <div className="wb-toolbar-row">
+                  <input
+                    type="search"
+                    className="wb-search"
+                    value={nationQuery}
+                    disabled={busy}
+                    placeholder={t("desktop.worldBuilder.layer.nations.search")}
+                    onChange={(e) => setNationQuery(e.target.value)}
+                  />
+                  <div className="wb-toolbar-actions">
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-compact"
+                      disabled={busy}
+                      onClick={selectAllCountries}
+                    >
+                      {t("desktop.worldBuilder.layer.nations.selectAll")}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-compact"
+                      disabled={busy}
+                      onClick={clearAllCountries}
+                    >
+                      {t("desktop.worldBuilder.layer.nations.clearAll")}
+                    </button>
+                  </div>
+                </div>
+                <p className="muted wb-inline-meta">
+                  {t("desktop.worldBuilder.layer.nations.selectedCount", {
+                    count: selectedCountries.length,
+                    total: countryEntries.length,
+                  })}
+                </p>
+                {continentSections.length === 0 ? (
+                  <p className="muted">{t("desktop.worldBuilder.layer.empty")}</p>
+                ) : (
+                  continentSections.map((section) => {
+                    const selectedInSection = section.countries.filter((c) =>
+                      selectedPaths.has(c.path),
+                    ).length;
+                    const allSelected = selectedInSection === section.countries.length;
+                    const title =
+                      section.key === OTHER_CONTINENT
+                        ? t("desktop.worldBuilder.layer.nations.otherContinent")
+                        : section.name;
+                    return (
+                      <div key={section.key} className="wb-continent-block">
+                        <div className="wb-continent-header">
+                          <div className="wb-continent-title">
+                            <h4>{title}</h4>
+                            <span className="muted">
+                              {t("desktop.worldBuilder.layer.nations.continentCount", {
+                                selected: selectedInSection,
+                                total: section.countries.length,
+                              })}
                             </span>
-                          ) : null}
-                          <span className="muted">
-                            {t("desktop.worldBuilder.layer.regional.countryCount", {
-                              selected: selectedInSection,
-                              total: regions.length,
-                            })}
-                          </span>
+                          </div>
+                          <div className="wb-toolbar-actions">
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-compact"
+                              disabled={busy || allSelected}
+                              onClick={() => setContinentCountries(section.countries, true)}
+                            >
+                              {t("desktop.worldBuilder.layer.nations.includeContinent")}
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-compact"
+                              disabled={busy || selectedInSection === 0}
+                              onClick={() => setContinentCountries(section.countries, false)}
+                            >
+                              {t("desktop.worldBuilder.layer.nations.excludeContinent")}
+                            </button>
+                          </div>
                         </div>
-                        <div className="wb-toolbar-actions">
-                          <button
-                            type="button"
-                            className="btn btn-secondary btn-compact"
-                            disabled={busy || allSelected}
-                            onClick={() => setCountryRegions(regions, true)}
-                          >
-                            {t("desktop.worldBuilder.layer.regional.includeCountry")}
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-secondary btn-compact"
-                            disabled={busy || selectedInSection === 0}
-                            onClick={() => setCountryRegions(regions, false)}
-                          >
-                            {t("desktop.worldBuilder.layer.regional.excludeCountry")}
-                          </button>
+                        <div className="wb-nation-grid">
+                          {section.countries.map((entry) =>
+                            renderNationCard(entry, () => toggleCountry(entry)),
+                          )}
                         </div>
                       </div>
-                      <div className="wb-nation-grid">
-                        {regions.map((entry) => renderNationCard(entry, () => toggleRegion(entry)))}
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          ) : null}
-        </section>
+                    );
+                  })
+                )}
+              </div>
+            ) : null}
 
-        <aside className="wb-side" aria-label={t("desktop.worldBuilder.summary")}>
-          <div className="wb-side-card">
-            <h4>{t("desktop.worldBuilder.summary")}</h4>
-            <ul className="wb-summary-list">
-              <li>
-                {t("desktop.worldBuilder.layer.summary.international", {
-                  count: [...worldEntries, ...continentalEntries].filter((e) =>
-                    selectedPaths.has(e.path),
-                  ).length,
-                })}
-              </li>
-              <li>
-                {t("desktop.worldBuilder.layer.summary.nations", {
-                  count: selectedCountries.length,
-                })}
-              </li>
-              <li>
-                {t("desktop.worldBuilder.layer.summary.regions", {
-                  count: regionEntries.filter((e) => selectedPaths.has(e.path)).length,
-                })}
-              </li>
-              <li className="muted">
-                {t("desktop.worldBuilder.selectedCount", { count: selectedPaths.size })}
-              </li>
-              {selectedCustomCount > 0 ? (
-                <li className="wb-summary-custom">
-                  {t("desktop.worldBuilder.packOrigin.selectedCustom", {
-                    count: selectedCustomCount,
+            {layer === "regional" ? (
+              <div className="wb-stack">
+                <div className="wb-toolbar-row">
+                  <input
+                    type="search"
+                    className="wb-search"
+                    value={regionQuery}
+                    disabled={busy}
+                    placeholder={t("desktop.worldBuilder.layer.regional.search")}
+                    onChange={(e) => setRegionQuery(e.target.value)}
+                  />
+                  <label className="wb-filter-label">
+                    <span className="muted">
+                      {t("desktop.worldBuilder.layer.regional.filterCountry")}
+                    </span>
+                    <select
+                      disabled={busy || selectedCountries.length === 0}
+                      value={regionCountryFilter}
+                      onChange={(e) =>
+                        setRegionCountryFilter(e.target.value === "all" ? "all" : e.target.value)
+                      }
+                    >
+                      <option value="all">
+                        {t("desktop.worldBuilder.layer.regional.allCountries")}
+                      </option>
+                      {selectedCountries.map((c) => (
+                        <option key={c.path} value={c.scope?.code ?? ""}>
+                          {packEntryDisplayName(c)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                {selectedCountries.length === 0 ? (
+                  <p className="muted">{t("desktop.worldBuilder.layer.regional.needCountries")}</p>
+                ) : regionCountrySections.length === 0 ? (
+                  <p className="muted">{t("desktop.worldBuilder.layer.regional.empty")}</p>
+                ) : (
+                  regionCountrySections.map(({ country, regions }) => {
+                    const selectedInSection = regions.filter((r) =>
+                      selectedPaths.has(r.path),
+                    ).length;
+                    const allSelected = selectedInSection === regions.length;
+                    const flagMarkup = flagMarkupForEntry(country);
+                    const customCountry = isUserPackEntry(country);
+                    return (
+                      <div key={country.path} className="wb-continent-block">
+                        <div className="wb-continent-header">
+                          <div className="wb-continent-title">
+                            {flagMarkup ? (
+                              <span
+                                className="wb-nation-flag"
+                                aria-hidden="true"
+                                dangerouslySetInnerHTML={{ __html: flagMarkup }}
+                              />
+                            ) : null}
+                            <h4>{packEntryDisplayName(country)}</h4>
+                            {customCountry ? <PackOriginBadge custom /> : null}
+                            <span className="muted">
+                              {t("desktop.worldBuilder.layer.regional.countryCount", {
+                                selected: selectedInSection,
+                                total: regions.length,
+                              })}
+                            </span>
+                          </div>
+                          <div className="wb-toolbar-actions">
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-compact"
+                              disabled={busy || allSelected}
+                              onClick={() => setCountryRegions(regions, true)}
+                            >
+                              {t("desktop.worldBuilder.layer.regional.includeCountry")}
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-compact"
+                              disabled={busy || selectedInSection === 0}
+                              onClick={() => setCountryRegions(regions, false)}
+                            >
+                              {t("desktop.worldBuilder.layer.regional.excludeCountry")}
+                            </button>
+                          </div>
+                        </div>
+                        <div className="wb-nation-grid">
+                          {regions.map((entry) =>
+                            renderNationCard(entry, () => toggleRegion(entry)),
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            ) : null}
+          </section>
+
+          <aside className="wb-side" aria-label={t("desktop.worldBuilder.summary")}>
+            <div className="wb-side-card">
+              <h4>{t("desktop.worldBuilder.summary")}</h4>
+              <ul className="wb-summary-list">
+                <li>
+                  {t("desktop.worldBuilder.layer.summary.international", {
+                    count: [...worldEntries, ...continentalEntries].filter((e) =>
+                      selectedPaths.has(e.path),
+                    ).length,
                   })}
                 </li>
-              ) : null}
-            </ul>
-          </div>
-
-          {!validation.hasPlayableSelection ? (
-            <div className="wb-side-card">
-              <p className="muted">{t("desktop.worldBuilder.noSelection")}</p>
-            </div>
-          ) : null}
-
-          {validation.duplicateScopeConflicts.map((conflict) => (
-            <p key={conflict.scopeKey} className="world-builder-alert error">
-              {t("desktop.worldBuilder.scopeConflict", {
-                scope: conflict.scopeKey,
-                packs: conflict.packNames.join(", "),
-              })}
-            </p>
-          ))}
-          {validation.cyclePackNames.length > 0 ? (
-            <p className="world-builder-alert error">
-              {t("desktop.worldBuilder.cycleError", {
-                packs: validation.cyclePackNames.join(", "),
-              })}
-            </p>
-          ) : null}
-          {validation.uncoveredMissingScopes.length > 0 ? (
-            <p className={`world-builder-alert ${autoGenerateMissing ? "info" : "warning"}`}>
-              {autoGenerateMissing
-                ? t("desktop.worldBuilder.autoGenNotice", {
-                    count: validation.uncoveredMissingScopes.length,
-                  })
-                : t("desktop.worldBuilder.missingUncovered", {
-                    scopes: validation.uncoveredMissingScopes.map((m) => m.targetScope).join(", "),
+                <li>
+                  {t("desktop.worldBuilder.layer.summary.nations", {
+                    count: selectedCountries.length,
                   })}
-            </p>
-          ) : null}
-          {resolveErrors.map((err, idx) => (
-            <p key={idx} className="world-builder-alert error">
-              [{err.code}] {err.message}
-            </p>
-          ))}
+                </li>
+                <li>
+                  {t("desktop.worldBuilder.layer.summary.regions", {
+                    count: regionEntries.filter((e) => selectedPaths.has(e.path)).length,
+                  })}
+                </li>
+                <li className="muted">
+                  {t("desktop.worldBuilder.selectedCount", { count: selectedPaths.size })}
+                </li>
+                {selectedCustomCount > 0 ? (
+                  <li className="wb-summary-custom">
+                    {t("desktop.worldBuilder.packOrigin.selectedCustom", {
+                      count: selectedCustomCount,
+                    })}
+                  </li>
+                ) : null}
+              </ul>
+            </div>
 
-          {busy ? (
-            <div className="wb-side-card world-builder-progress">
-              <span className="btn-spinner" aria-hidden="true" />
-              <span>
-                {resolveProgress?.phase === "materializing_builtin"
-                  ? t("desktop.worldBuilder.materializingBuiltin", {
-                      pack: resolveProgress.packId ?? resolveProgress.scopeCode ?? "",
-                      current: resolveProgress.current,
-                      total: resolveProgress.total,
+            {!validation.hasPlayableSelection ? (
+              <div className="wb-side-card">
+                <p className="muted">{t("desktop.worldBuilder.noSelection")}</p>
+              </div>
+            ) : null}
+
+            {validation.duplicateScopeConflicts.map((conflict) => (
+              <p key={conflict.scopeKey} className="world-builder-alert error">
+                {t("desktop.worldBuilder.scopeConflict", {
+                  scope: conflict.scopeKey,
+                  packs: conflict.packNames.join(", "),
+                })}
+              </p>
+            ))}
+            {validation.cyclePackNames.length > 0 ? (
+              <p className="world-builder-alert error">
+                {t("desktop.worldBuilder.cycleError", {
+                  packs: validation.cyclePackNames.join(", "),
+                })}
+              </p>
+            ) : null}
+            {validation.uncoveredMissingScopes.length > 0 ? (
+              <p className={`world-builder-alert ${autoGenerateMissing ? "info" : "warning"}`}>
+                {autoGenerateMissing
+                  ? t("desktop.worldBuilder.autoGenNotice", {
+                      count: validation.uncoveredMissingScopes.length,
                     })
-                  : resolveProgress
-                    ? t("desktop.worldBuilder.generatingScope", {
-                        scope: resolveProgress.scopeCode ?? "",
+                  : t("desktop.worldBuilder.missingUncovered", {
+                      scopes: validation.uncoveredMissingScopes
+                        .map((m) => m.targetScope)
+                        .join(", "),
+                    })}
+              </p>
+            ) : null}
+            {resolveErrors.map((err, idx) => (
+              <p key={idx} className="world-builder-alert error">
+                [{err.code}] {err.message}
+              </p>
+            ))}
+
+            {busy ? (
+              <div className="wb-side-card world-builder-progress">
+                <span className="btn-spinner" aria-hidden="true" />
+                <span>
+                  {resolveProgress?.phase === "materializing_builtin"
+                    ? t("desktop.worldBuilder.materializingBuiltin", {
+                        pack: resolveProgress.packId ?? resolveProgress.scopeCode ?? "",
                         current: resolveProgress.current,
                         total: resolveProgress.total,
                       })
-                    : t("desktop.worldBuilder.resolving")}
-              </span>
-            </div>
-          ) : null}
+                    : resolveProgress
+                      ? t("desktop.worldBuilder.generatingScope", {
+                          scope: resolveProgress.scopeCode ?? "",
+                          current: resolveProgress.current,
+                          total: resolveProgress.total,
+                        })
+                      : t("desktop.worldBuilder.resolving")}
+                </span>
+              </div>
+            ) : null}
 
-          <details
-            className="wb-advanced"
-            open={advancedOpen}
-            onToggle={(e) => setAdvancedOpen((e.target as HTMLDetailsElement).open)}
-          >
-            <summary>{t("desktop.worldBuilder.advanced")}</summary>
-            <div className="wb-advanced-body">
-              <label className="world-builder-toggle">
-                <input
-                  type="checkbox"
-                  checked={autoGenerateMissing}
-                  disabled={busy}
-                  onChange={(e) => onAutoGenerateChange(e.target.checked)}
-                />
-                <span>{t("desktop.worldBuilder.autoGenerateMissing")}</span>
-              </label>
-              <p className="muted world-builder-hint">
-                {t("desktop.worldBuilder.autoGenerateHint")}
-              </p>
-              <div className="world-builder-seed-row">
-                <label htmlFor="wb-seed">{t("desktop.seed")}</label>
-                <div className="world-builder-seed-controls">
+            <details
+              className="wb-advanced"
+              open={advancedOpen}
+              onToggle={(e) => setAdvancedOpen((e.target as HTMLDetailsElement).open)}
+            >
+              <summary>{t("desktop.worldBuilder.advanced")}</summary>
+              <div className="wb-advanced-body">
+                <label className="world-builder-toggle">
                   <input
-                    id="wb-seed"
-                    type="number"
+                    type="checkbox"
+                    checked={autoGenerateMissing}
                     disabled={busy}
-                    value={seed}
-                    onChange={(e) => onSeedChange(Number(e.target.value) || 0)}
+                    onChange={(e) => onAutoGenerateChange(e.target.checked)}
                   />
+                  <span>{t("desktop.worldBuilder.autoGenerateMissing")}</span>
+                </label>
+                <p className="muted world-builder-hint">
+                  {t("desktop.worldBuilder.autoGenerateHint")}
+                </p>
+                <div className="world-builder-seed-row">
+                  <label htmlFor="wb-seed">{t("desktop.seed")}</label>
+                  <div className="world-builder-seed-controls">
+                    <input
+                      id="wb-seed"
+                      type="number"
+                      disabled={busy}
+                      value={seed}
+                      onChange={(e) => onSeedChange(Number(e.target.value) || 0)}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-compact"
+                      disabled={busy}
+                      onClick={onRandomizeSeed}
+                    >
+                      {t("desktop.worldBuilder.newSeed")}
+                    </button>
+                  </div>
+                </div>
+                <div className="wb-advanced-actions">
                   <button
                     type="button"
                     className="btn btn-secondary btn-compact"
                     disabled={busy}
-                    onClick={onRandomizeSeed}
+                    onClick={onPickPackFolder}
                   >
-                    {t("desktop.worldBuilder.newSeed")}
+                    {t("desktop.worldBuilder.addFolder")}
+                  </button>
+                  {userDataRoot ? (
+                    <>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-compact"
+                        disabled={busy}
+                        onClick={onOpenDataPacksFolder}
+                      >
+                        {t("desktop.openUserDataFolder")}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-compact"
+                        disabled={busy}
+                        onClick={onRefreshPacks}
+                      >
+                        {t("desktop.refreshPacks")}
+                      </button>
+                    </>
+                  ) : null}
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-compact"
+                    disabled={busy}
+                    onClick={onValidatePack}
+                  >
+                    {t("desktop.validateDataPack")}
                   </button>
                 </div>
-              </div>
-              <div className="wb-advanced-actions">
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-compact"
-                  disabled={busy}
-                  onClick={onPickPackFolder}
-                >
-                  {t("desktop.worldBuilder.addFolder")}
-                </button>
                 {userDataRoot ? (
-                  <>
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-compact"
-                      disabled={busy}
-                      onClick={onOpenDataPacksFolder}
-                    >
-                      {t("desktop.openUserDataFolder")}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-compact"
-                      disabled={busy}
-                      onClick={onRefreshPacks}
-                    >
-                      {t("desktop.refreshPacks")}
-                    </button>
-                  </>
+                  <p className="world-builder-path">
+                    <code>{userDataRoot}</code>
+                  </p>
                 ) : null}
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-compact"
-                  disabled={busy}
-                  onClick={onValidatePack}
-                >
-                  {t("desktop.validateDataPack")}
-                </button>
               </div>
-              {userDataRoot ? (
-                <p className="world-builder-path">
-                  <code>{userDataRoot}</code>
-                </p>
-              ) : null}
-            </div>
-          </details>
-        </aside>
-      </div>
-
-      <footer className="wb-footer">
-        <button className="btn btn-secondary" type="button" disabled={busy} onClick={goPrevLayer}>
-          {layerIndex === 0 ? t("desktop.back") : t("desktop.worldBuilder.prevLayer")}
-        </button>
-        <button
-          className="btn"
-          type="button"
-          disabled={
-            busy ||
-            (layer === "regional" && (!validation.canProceed || !validation.hasPlayableSelection))
-          }
-          onClick={goNextLayer}
-        >
-          {busy ? (
-            <>
-              <span className="btn-spinner" aria-hidden="true" />
-              {t("desktop.worldBuilder.resolving")}
-            </>
-          ) : layer === "regional" ? (
-            t("desktop.worldBuilder.buildAndContinue")
-          ) : (
-            t("desktop.worldBuilder.nextLayer")
-          )}
-        </button>
-      </footer>
+            </details>
+          </aside>
+        </div>
+      </LobbyWizardShell>
 
       {licenseModalOpen ? (
         <div
@@ -1035,6 +940,6 @@ export function WorldBuilderStep({
           </div>
         </div>
       ) : null}
-    </div>
+    </>
   );
 }
