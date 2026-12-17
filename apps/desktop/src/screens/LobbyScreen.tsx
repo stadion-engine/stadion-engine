@@ -6,14 +6,9 @@ import {
   bytesToDataUrl,
   isImageAssetPath,
   loadDataPackFromFileMap,
-  validateDataPack,
   type ValidateDataPackResult,
 } from "@stadion-engine/data";
-import {
-  isBuiltinDefaultWorldPath,
-  materializeDefaultWorldPack,
-  packIdFromBuiltinPath,
-} from "@stadion-engine/default-world";
+import { isBuiltinDefaultWorldPath } from "@stadion-engine/default-world";
 import type { SaveMeta } from "@stadion-engine/kernel";
 import type { ResolvedPacksResult, ResolveProgressEvent } from "@stadion-engine/pack-resolver";
 import { isDevBuild } from "../dev/isDevBuild";
@@ -211,17 +206,10 @@ export function LobbyScreen({
   }
 
   async function handleValidateEntry(entry: UserDataPackEntry) {
+    if (isBuiltinDefaultWorldPath(entry.path)) return;
     setValidationModal({ open: true, result: null, loading: true, sourcePack: null });
     try {
-      let result: ValidateDataPackResult;
-      if (isBuiltinDefaultWorldPath(entry.path)) {
-        const id = packIdFromBuiltinPath(entry.path);
-        if (!id) throw new Error(`Invalid builtin path: ${entry.path}`);
-        const pack = materializeDefaultWorldPack(id, seed);
-        result = validateDataPack(pack);
-      } else {
-        result = await validateDataPackFromDirectory(entry.path);
-      }
+      const result = await validateDataPackFromDirectory(entry.path);
       const sourcePack = result.ok ? result.pack : null;
       setValidationModal({ open: true, result, loading: false, sourcePack });
     } catch (err) {

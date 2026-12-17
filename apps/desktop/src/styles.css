@@ -7101,3 +7101,123 @@ button.wb-step {
   margin: 2px 0 0;
   font-size: 0.74rem;
 }
+
+/* Data Pack validation modal — must overlay fullscreen lobby wizards */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgba(0, 0, 0, 0.65);
+  box-sizing: border-box;
+}
+
+.modal.validation-modal {
+  width: min(36rem, 100%);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-surface, var(--panel));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, var(--radius));
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.modal.validation-modal.valid {
+  border-color: color-mix(in srgb, #22c55e 45%, var(--line));
+}
+
+.modal.validation-modal.invalid {
+  border-color: color-mix(in srgb, #ef4444 45%, var(--line));
+}
+
+.validation-modal .modal-header {
+  flex-shrink: 0;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.validation-modal .modal-header h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.validation-modal .modal-body {
+  padding: var(--space-4);
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.validation-modal .modal-body.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 2.5rem var(--space-4);
+  text-align: center;
+}
+
+.validation-modal .validation-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.validation-modal .validation-section h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.validation-modal .summary-table,
+.validation-modal .competitions-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.validation-modal .summary-table td,
+.validation-modal .competitions-table th,
+.validation-modal .competitions-table td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  text-align: left;
+  vertical-align: top;
+}
+
+.validation-modal .summary-table td:first-child {
+  color: var(--muted);
+  width: 40%;
+}
+
+.validation-modal .validation-section.errors ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.validation-modal .validation-section.errors li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.65rem;
+  align-items: baseline;
+  font-size: 0.85rem;
+}
+
+.validation-modal .modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}

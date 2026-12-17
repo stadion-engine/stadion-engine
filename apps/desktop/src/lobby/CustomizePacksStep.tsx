@@ -112,6 +112,7 @@ export function CustomizePacksStep({
     [entries, selectedPath],
   );
   const canExportSelected = selected != null && !isUserPack(selected);
+  const canValidateSelected = selected != null && isUserPack(selected);
 
   const renderPackCard = (entry: UserDataPackEntry) => {
     const on = entry.path === selectedPath;
@@ -325,16 +326,18 @@ export function CustomizePacksStep({
                 {exportBusy ? t("desktop.exportingTemplate") : t("desktop.exportAsTemplate")}
               </button>
             ) : null}
-            <button
-              type="button"
-              className="btn btn-secondary btn-compact"
-              disabled={locked || !selected}
-              onClick={() => {
-                if (selected) onValidateEntry(selected);
-              }}
-            >
-              {t("desktop.validateDataPack")}
-            </button>
+            {canValidateSelected ? (
+              <button
+                type="button"
+                className="btn btn-secondary btn-compact"
+                disabled={locked}
+                onClick={() => {
+                  if (selected) onValidateEntry(selected);
+                }}
+              >
+                {t("desktop.validateDataPack")}
+              </button>
+            ) : null}
             <button
               type="button"
               className="btn btn-secondary btn-compact"
