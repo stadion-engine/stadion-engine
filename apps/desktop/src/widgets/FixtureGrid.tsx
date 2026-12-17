@@ -34,7 +34,7 @@ interface FixtureGridProps {
 }
 
 function crestFor(clubs: ClubView[] | undefined, clubId: string) {
-  return clubs?.find((club) => club.id === clubId)?.graphics.crest;
+  return clubs?.find((club) => club.id === clubId)?.graphics?.crest;
 }
 
 /** Extracts the phase name from `baseId__PHASE__Phase Name[__GROUP__N]`, or null if none. */

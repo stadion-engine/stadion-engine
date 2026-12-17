@@ -18,6 +18,8 @@ import { CampaignSetupWizard } from "../lobby/CampaignSetupWizard";
 import { CampaignStartProgressModal } from "../lobby/CampaignStartProgressModal";
 import type { LobbyClubOption } from "../lobby/clubOptions";
 import { CustomizePacksStep } from "../lobby/CustomizePacksStep";
+import type { PlayableNationOption } from "../lobby/playableNations";
+import { PlayableNationsStep } from "../lobby/PlayableNationsStep";
 import { WorldBuilderStep } from "../lobby/WorldBuilderStep";
 import { validateDataPackFromDirectory } from "../pack/loadPackFolder";
 import type { SavePackStatusEntry } from "../save/packSnapshots";
@@ -44,6 +46,9 @@ export interface LobbyScreenProps {
   savePackStatusBySaveId: Readonly<Record<string, SavePackStatusEntry[]>>;
   campaignMode: LobbyCampaignMode;
   managedClubId: string | null;
+  playableNationOptions: readonly PlayableNationOption[];
+  playableNationSlugs: readonly string[];
+  lockedPlayableNationSlug: string | null;
   clubOptions: LobbyClubOption[];
   userDataRoot: string | null;
   availableWorldPacks: UserDataPackEntry[];
@@ -63,6 +68,9 @@ export interface LobbyScreenProps {
   onTeamsChange: (value: number) => void;
   onCampaignModeChange: (mode: LobbyCampaignMode) => void;
   onManagedClubChange: (id: string) => void;
+  onPlayableNationsChange: (slugs: string[]) => void;
+  onConfirmClubContinue: () => void;
+  onBackFromPlayableNations: () => void;
   onToggleWorldPack: (paths: readonly string[]) => void;
   onSetSelectedWorldPacks: (paths: readonly string[]) => void;
   onAutoGenerateChange: (enabled: boolean) => void;
@@ -99,6 +107,9 @@ export function LobbyScreen({
   savePackStatusBySaveId,
   campaignMode,
   managedClubId,
+  playableNationOptions,
+  playableNationSlugs,
+  lockedPlayableNationSlug,
   clubOptions,
   userDataRoot,
   availableWorldPacks,
@@ -118,6 +129,9 @@ export function LobbyScreen({
   onTeamsChange,
   onCampaignModeChange,
   onManagedClubChange,
+  onPlayableNationsChange,
+  onConfirmClubContinue,
+  onBackFromPlayableNations,
   onToggleWorldPack,
   onSetSelectedWorldPacks,
   onAutoGenerateChange,
@@ -276,7 +290,13 @@ export function LobbyScreen({
   }
 
   const wizardFullscreen =
-    step === "world-builder" || step === "club-select" || step === "customize";
+    step === "world-builder" ||
+    step === "club-select" ||
+    step === "playable-nations" ||
+    step === "customize";
+
+  const managedClubLabel =
+    clubOptions.find((club) => club.id === managedClubId)?.name ?? managedClubId;
 
   return (
     <div className={`app app-lobby${wizardFullscreen ? " app-lobby-fullscreen" : ""}`}>
@@ -342,10 +362,26 @@ export function LobbyScreen({
             clubOptions={clubOptions}
             campaignMode={campaignMode}
             managedClubId={managedClubId}
+            continueToPlayableNations={playableNationOptions.length > 1}
             busy={busy}
             onCampaignModeChange={onCampaignModeChange}
             onManagedClubChange={onManagedClubChange}
             onBack={onBackFromClubSelect}
+            onConfirmStart={onConfirmClubContinue}
+          />
+          {error ? <p className="status error wb-status-banner">{error}</p> : null}
+          {status ? <p className="status status-ok wb-status-banner">{status}</p> : null}
+        </div>
+      ) : step === "playable-nations" ? (
+        <div className="lobby-wizard-shell lobby-wizard-shell-fullscreen">
+          <PlayableNationsStep
+            options={playableNationOptions}
+            selectedSlugs={playableNationSlugs}
+            lockedSlug={lockedPlayableNationSlug}
+            managedClubLabel={managedClubLabel}
+            busy={busy || startingCampaign}
+            onChange={onPlayableNationsChange}
+            onBack={onBackFromPlayableNations}
             onConfirmStart={onConfirmClubStart}
           />
           {error ? <p className="status error wb-status-banner">{error}</p> : null}

@@ -93,6 +93,15 @@ Estimates assume part-time solo development and are a reference, not a promise.
 - [x] SHA-256 save pack snapshots (`CampaignWorldManifest`) with informational disk integrity checks
 - [x] Geographic Default World (`@stadion-engine/default-world`): all countries + `country`/`region`/`local` pyramid, clubs = toponyms, CC BY-SA 4.0
 
+## v0.10 — In-process Rust engine
+
+- [x] `stadion-core` / `stadion-football` crates with dense IDs, rayon-by-nation days, postcard+zstd saves
+- [x] Desktop cutover: Rust-only campaign; TS Worker resolves packs only
+- [x] Multi-nation playable lobby + light SeasonView hydrate
+- [x] Real-world calendar rules (league Saturdays / cup Wednesdays, rest gaps, weekly cap)
+- [x] Automatic knockout round advance (Copa do Brasil and similar)
+- [ ] Later: crest overrides in Rust hydrate; multi-phase league advance in Rust
+
 ## Sustainability
 
 - [ ] After Milestone 2/3: GitHub Sponsors / Open Collective with spending transparency

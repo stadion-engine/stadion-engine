@@ -146,11 +146,13 @@ export { addDaysIso, assignRoundRobinDates, compareIsoDates, lastScheduledDate }
 export {
   baseCompetitionIdOf,
   buildSeasonSchedule,
+  DEFAULT_SCHEDULE_CONSTRAINTS,
   findFreeMatchDate,
   isFixtureOfCompetition,
   phaseCompetitionIdFor,
   scheduleNewFixtures,
   type BuiltSeasonSchedule,
+  type ScheduleConstraints,
 } from "./schedule.js";
 export {
   advanceFootballDay,

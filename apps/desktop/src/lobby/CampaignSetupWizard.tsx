@@ -14,13 +14,15 @@ import {
 } from "./campaignHierarchy";
 import type { LobbyClubOption } from "./clubOptions";
 import { LobbyWizardShell } from "./LobbyWizardShell";
-
+import { VirtualClubList } from "./VirtualClubList";
 export interface CampaignSetupWizardProps {
   dataPack: DataPack | null;
   resolvedPacks?: ResolvedPacksResult | null;
   clubOptions: readonly LobbyClubOption[];
   campaignMode?: LobbyCampaignMode;
   managedClubId: string | null;
+  /** When true, confirm advances to playable-nations instead of starting. */
+  continueToPlayableNations?: boolean;
   busy: boolean;
   onCampaignModeChange?: (mode: LobbyCampaignMode) => void;
   onManagedClubChange: (clubId: string) => void;
@@ -79,6 +81,7 @@ export function CampaignSetupWizard({
   clubOptions,
   campaignMode = "manager",
   managedClubId,
+  continueToPlayableNations = false,
   busy,
   onCampaignModeChange,
   onManagedClubChange,
@@ -364,29 +367,13 @@ export function CampaignSetupWizard({
             {effectiveDivision ? <span className="miller-col-count">{clubs.length}</span> : null}
           </header>
           {effectiveDivision ? (
-            <ul className="miller-list">
-              {clubs.map((club) => {
-                const active = campaignMode === "manager" && selectedClub?.id === club.id;
-                return (
-                  <li key={club.id}>
-                    <button
-                      type="button"
-                      disabled={busy || campaignMode !== "manager"}
-                      title={club.name}
-                      className={`miller-item miller-item-club${active ? " active" : ""}`}
-                      onClick={() => onManagedClubChange(club.id)}
-                    >
-                      <ClubNameCell
-                        name={club.shortName ?? club.name}
-                        crest={club.crest}
-                        size="sm"
-                      />
-                      {club.code ? <span className="miller-code-badge">{club.code}</span> : null}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+            <VirtualClubList
+              clubs={clubs}
+              selectedClubId={selectedClub?.id ?? null}
+              campaignMode={campaignMode}
+              busy={busy}
+              onSelect={onManagedClubChange}
+            />
           ) : (
             <p className="miller-empty muted">{t("desktop.wizard.selectDivisionPrompt")}</p>
           )}
@@ -457,7 +444,9 @@ export function CampaignSetupWizard({
             disabled={busy || (campaignMode === "manager" && !selectedClub)}
             onClick={onConfirmStart}
           >
-            {busy ? (
+            {continueToPlayableNations ? (
+              t("desktop.wizard.continueToPlayable")
+            ) : busy ? (
               <>
                 <span className="btn-spinner" aria-hidden="true" />
                 {t("desktop.starting")}

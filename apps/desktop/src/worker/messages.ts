@@ -4,8 +4,6 @@ import type {
   CampaignInitProgressEvent,
   CampaignInitProgressPhase,
   CampaignPhase,
-  FootballSavePayload,
-  SavePackSnapshot,
 } from "@stadion-engine/football";
 import type { ResolvedPacksResult, ResolveProgressEvent } from "@stadion-engine/pack-resolver";
 
@@ -21,112 +19,12 @@ export interface ResolvePacksRequest {
   seasonYear?: number;
 }
 
-export interface StartCampaignRequest {
-  type: "startCampaign";
-  seed: number;
-  teams: number;
-  /** Optional strategy overrides keyed by club id. */
-  strategyByClubId?: Record<string, string>;
-  /** When set, starts from this validated football Data Pack instead of generated clubs. */
-  pack?: DataPack;
-  /** When set, starts from a multi-pack resolved world bundle preserving `linkBindings`. */
-  resolvedPacks?: ResolvedPacksResult;
-  /** SHA-256 pack snapshots captured when creating the campaign. */
-  packSnapshots?: SavePackSnapshot[];
-  /** Seed used when building/auto-generating the modular world. */
-  worldSeed?: number | string;
-  /** Manager mode: human-controlled club id. */
-  managedClubId?: string;
-}
-
-export interface AdvanceDayRequest {
-  type: "advanceDay";
-}
-
-export interface AdvanceDaysRequest {
-  type: "advanceDays";
-  /** Number of calendar days to process; use a large value to finish the season. */
-  count: number;
-}
-
-/** @deprecated Prefer advanceDay; kept for compatibility. */
-export interface AdvanceMatchdayRequest {
-  type: "advanceMatchday";
-}
-
-/** @deprecated Prefer advanceDays; kept for compatibility. */
-export interface AdvanceMatchdaysRequest {
-  type: "advanceMatchdays";
-  count: number;
-}
-
-export interface BuyAthleteRequest {
-  type: "buyAthlete";
-  buyerId: string;
-  athleteId: string;
-}
-
-export interface SellAthleteRequest {
-  type: "sellAthlete";
-  sellerId: string;
-  athleteId: string;
-}
-
-/** @deprecated Prefer startCampaign + advanceDays; kept for one-shot full seasons. */
-export interface SimulateRequest {
-  type: "simulate";
-  seed: number;
-  teams: number;
-  strategyByClubId?: Record<string, string>;
-}
-
-export interface LoadRequest {
-  type: "load";
-  seed: number;
-  teams: number;
-  payload: FootballSavePayload;
-}
-
 export interface ClubTacticsAxesView {
   mentality: number;
   pressing: number;
   defensiveLine: number;
   width: number;
   verticalSpread: number;
-}
-
-export interface SetClubTacticsRequest {
-  type: "setClubTactics";
-  clubId: string;
-  strategyId: string;
-  tactics: ClubTacticsAxesView;
-}
-
-export interface SetClubLineupRequest {
-  type: "setClubLineup";
-  clubId: string;
-  slots: { athleteId: string; position: string }[];
-}
-
-export interface SetClubBenchRequest {
-  type: "setClubBench";
-  clubId: string;
-  athleteIds: string[];
-}
-
-export interface SetClubMatchdaySquadRequest {
-  type: "setClubMatchdaySquad";
-  clubId: string;
-  slots: { athleteId: string; position: string }[];
-  benchAthleteIds: string[];
-}
-
-export interface AdvanceToManagedMatchdayRequest {
-  type: "advanceToManagedMatchday";
-}
-
-export interface StartNextSeasonRequest {
-  type: "startNextSeason";
 }
 
 /** Crest rendered as inline SVG or an image URL / data URL from the pack. */
@@ -250,6 +148,8 @@ export interface ClubView {
   name: string;
   shortName?: string;
   code?: string;
+  /** Nation slug when provided by the Rust season view. */
+  nationId?: string;
   reputation: number;
   strategyId: string;
   /** Effective tactic axes (preset merged with overrides). */
@@ -357,29 +257,13 @@ export interface SeasonView {
   packName?: string;
   /** Present in manager-mode campaigns. */
   managedClubId?: string;
+  /** Nation slugs the human may manage / act in (Rust path). */
+  playableNationIds?: string[];
 }
 
-export type WorkerRequest =
-  | ResolvePacksRequest
-  | StartCampaignRequest
-  | AdvanceDayRequest
-  | AdvanceDaysRequest
-  | AdvanceMatchdayRequest
-  | AdvanceMatchdaysRequest
-  | AdvanceToManagedMatchdayRequest
-  | StartNextSeasonRequest
-  | BuyAthleteRequest
-  | SellAthleteRequest
-  | SimulateRequest
-  | LoadRequest
-  | SetClubTacticsRequest
-  | SetClubLineupRequest
-  | SetClubBenchRequest
-  | SetClubMatchdaySquadRequest;
+export type WorkerRequest = ResolvePacksRequest;
 
 export type WorkerResponse =
   | { type: "resolveProgress"; progress: ResolveProgressEvent }
-  | { type: "startProgress"; progress: CampaignInitProgressEvent }
   | { type: "packsResolved"; result: ResolvedPacksResult }
-  | { type: "ok"; season: SeasonView; savePayload: FootballSavePayload }
   | { type: "error"; message: string };

@@ -142,7 +142,7 @@ export function LeagueStandingsWidgetBody({ config, ctx }: LeagueStandingsWidget
                 <td>
                   <ClubNameCell
                     name={row.name}
-                    crest={club?.graphics.crest}
+                    crest={club?.graphics?.crest}
                     clubId={row.participantId}
                     onOpenClub={onOpenClub}
                   />

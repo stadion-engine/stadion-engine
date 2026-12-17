@@ -68,6 +68,7 @@ export interface GameShellProps {
   ) => void;
   onBuyAthlete: (athleteId: string) => void;
   onSellAthlete: (athleteId: string) => void;
+  onPlayableNationsChange?: (slugs: string[]) => void;
 }
 
 const NAV_BY_COMMAND: Partial<Record<CommandId, BuiltinGameScreenId>> = {
@@ -114,6 +115,7 @@ export function GameShell({
   onSetClubMatchdaySquad,
   onBuyAthlete,
   onSellAthlete,
+  onPlayableNationsChange,
 }: GameShellProps) {
   const { t, locale, ready } = useLocale();
   const defaultScreenNames = useMemo<DefaultScreenNames | null>(
@@ -185,10 +187,10 @@ export function GameShell({
 
   const nextFixtures = useMemo(() => {
     if (season.phase !== "playing") return [];
+    // Prefer today's unplayed card only — do not expand to the whole nextRound
+    // (that pinned "round 2" when currentDate was stuck on day 0).
     const today = season.fixtures.filter(
-      (fixture) =>
-        fixture.homeScore === null &&
-        (fixture.scheduledOn === season.currentDate || fixture.round === season.nextRound),
+      (fixture) => fixture.homeScore === null && fixture.scheduledOn === season.currentDate,
     );
     if (today.length > 0) return today;
     return season.fixtures
@@ -480,6 +482,7 @@ export function GameShell({
           onSave={onSave}
           onExport={onExport}
           onLobby={onLobby}
+          onPlayableNationsChange={onPlayableNationsChange}
         />
 
         <TopNav

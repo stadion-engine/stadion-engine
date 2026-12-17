@@ -653,7 +653,7 @@ export function LeagueScreen({
                                   <td>
                                     <ClubNameCell
                                       name={row.name}
-                                      crest={club?.graphics.crest}
+                                      crest={club?.graphics?.crest}
                                       clubId={row.participantId}
                                       onOpenClub={onOpenClub}
                                     />
@@ -716,7 +716,7 @@ export function LeagueScreen({
                           <td>
                             <ClubNameCell
                               name={row.name}
-                              crest={club?.graphics.crest}
+                              crest={club?.graphics?.crest}
                               clubId={row.participantId}
                               onOpenClub={onOpenClub}
                             />

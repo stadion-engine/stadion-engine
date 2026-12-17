@@ -1,0 +1,67 @@
+//! Football simulation engine (v0.10).
+//!
+//! Owns the full [`WorldState`] in process memory. TypeScript talks to Tauri
+//! via coarse commands (`advance_days`, `get_standings`, …) and never ships
+//! the universe JSON on every tick.
+
+#![forbid(unsafe_code)]
+
+mod calendar;
+mod campaign;
+mod club_orders;
+mod day;
+mod knockout;
+mod market;
+mod match_engine;
+mod next_season;
+mod pack;
+mod progression;
+mod save;
+mod strength;
+mod tactics;
+mod view;
+mod world;
+
+pub use calendar::{
+    assign_fixture_days, calendar_date, schedule_new_cup_fixtures, ScheduleConstraints,
+};
+pub use campaign::{
+    advance_days, managed_overview, set_playable_nations_by_slug, standings_view, start_campaign,
+    start_campaign_stub, AdvanceSummary, CampaignError, ManagedOverview, StandingViewRow,
+    StandingsView, StartCampaignRequest,
+};
+pub use club_orders::{
+    set_club_matchday_squad, set_club_matchday_squad_by_slug, set_club_tactics,
+    set_club_tactics_by_slug, ClubOrderError, SetClubMatchdaySquadRequest, SetClubTacticsRequest,
+};
+pub use day::advance_days_with_parallelism;
+pub use knockout::maybe_advance_knockouts;
+pub use market::{
+    buy_athlete, estimate_market_value, execute_transfer, run_transfer_window, sell_athlete,
+    MarketError, MarketEvent, MIN_SQUAD_FOR_SALE,
+};
+pub use match_engine::{
+    compute_expected_goals, simulate_level1, simulate_match, ExpectedGoals, Level1Params,
+    MatchResult, MatchSimulateInput, MatchWinner, SimulateOptions, TeamStrength,
+};
+pub use next_season::{start_next_season, NextSeasonError, NextSeasonSummary};
+pub use pack::{
+    schedule_world_competitions, world_from_pack_json, world_from_pack_value, PackError, PackJson,
+};
+pub use progression::{
+    apply_match_fatigue, athlete_age_years, develop_athlete, recover_between_matchdays,
+};
+pub use save::{decode_save, encode_save, SaveError};
+pub use strength::{
+    apply_tactics_to_strength, compute_team_strength, FootballAttributes, FootballPosition,
+    LineupPlayer,
+};
+pub use tactics::{
+    clamp_tactic_axis, compute_tactical_modifiers, normalize_tactics, FootballTactics,
+    TacticalStrengthModifiers,
+};
+pub use view::{build_season_view, SeasonViewDto};
+pub use world::{
+    Athlete, Club, Competition, Fixture, MarketEventRecord, PreferredLineupSlot, StandingRow,
+    WorldState, SAVE_MAGIC, SAVE_SCHEMA_VERSION,
+};

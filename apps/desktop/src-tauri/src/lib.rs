@@ -1,9 +1,48 @@
+mod commands;
+
+use std::sync::Mutex;
+use stadion_football::WorldState;
+
+/// In-process campaign world (v0.10). Coarse Tauri commands mutate this;
+/// pack resolve stays on a TS Worker; the sim itself is Rust-only.
+pub struct AppSim {
+    pub world: Mutex<Option<WorldState>>,
+}
+
+impl Default for AppSim {
+    fn default() -> Self {
+        Self {
+            world: Mutex::new(None),
+        }
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_opener::init())
+        .manage(AppSim::default())
+        .invoke_handler(tauri::generate_handler![
+            commands::sim_engine_info,
+            commands::sim_start_campaign,
+            commands::sim_advance_days,
+            commands::sim_get_managed_overview,
+            commands::sim_get_standings,
+            commands::sim_buy_athlete,
+            commands::sim_buy_athlete_by_slug,
+            commands::sim_sell_athlete_by_slug,
+            commands::sim_set_club_tactics,
+            commands::sim_set_club_matchday_squad,
+            commands::sim_set_playable_nations,
+            commands::sim_start_next_season,
+            commands::sim_save_campaign,
+            commands::sim_load_campaign,
+            commands::sim_encode_save,
+            commands::sim_load_campaign_bytes,
+            commands::sim_get_season_view,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running Stadion Engine");
 }

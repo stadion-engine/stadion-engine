@@ -1,20 +1,56 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
+import { PlayableNationsPicker } from "../lobby/PlayableNationsPicker";
+import type { PlayableNationOption } from "../lobby/playableNations";
 import { DisplayModeSelect } from "../window/DisplayModeSelect";
+import type { CountryView } from "../worker/messages";
 
 interface SettingsMenuProps {
   busy: boolean;
   onSave: () => void;
   onExport: () => void;
   onLobby: () => void;
+  /** Available nations in the loaded world (Rust path). */
+  countries?: readonly CountryView[];
+  playableNationIds?: readonly string[];
+  lockedPlayableNationId?: string | null;
+  onPlayableNationsChange?: (slugs: string[]) => void;
 }
 
-export function SettingsMenu({ busy, onSave, onExport, onLobby }: SettingsMenuProps) {
+export function SettingsMenu({
+  busy,
+  onSave,
+  onExport,
+  onLobby,
+  countries = [],
+  playableNationIds = [],
+  lockedPlayableNationId = null,
+  onPlayableNationsChange,
+}: SettingsMenuProps) {
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const menuId = useId();
+  const nationOptions = useMemo<PlayableNationOption[]>(
+    () =>
+      countries.map((country) => ({
+        slug: country.id,
+        name: country.shortName ?? country.name,
+        code: country.code,
+        ...(country.flag
+          ? {
+              flag:
+                country.flag.kind === "image"
+                  ? { kind: "image" as const, src: country.flag.src }
+                  : { kind: "svg" as const, markup: country.flag.markup },
+            }
+          : {}),
+      })),
+    [countries],
+  );
+  const showPlayable =
+    Boolean(onPlayableNationsChange) && nationOptions.length > 1 && playableNationIds.length > 0;
 
   useEffect(() => {
     if (!open) return;
@@ -60,6 +96,16 @@ export function SettingsMenu({ busy, onSave, onExport, onLobby }: SettingsMenuPr
         >
           <LanguageSelect id="settings-language" />
           <DisplayModeSelect id="settings-display-mode" />
+          {showPlayable && onPlayableNationsChange ? (
+            <PlayableNationsPicker
+              compact
+              options={nationOptions}
+              selectedSlugs={playableNationIds}
+              lockedSlug={lockedPlayableNationId}
+              busy={busy}
+              onChange={onPlayableNationsChange}
+            />
+          ) : null}
           <div className="settings-menu-actions">
             <button
               type="button"

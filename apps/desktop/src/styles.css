@@ -338,6 +338,9 @@ select {
   top: calc(100% + var(--space-2));
   z-index: 30;
   min-width: 16rem;
+  max-width: min(28rem, 92vw);
+  max-height: min(80vh, 36rem);
+  overflow: auto;
   padding: var(--space-2);
   display: grid;
   gap: var(--space-2);
@@ -5793,6 +5796,43 @@ button.lineup-role-flag:focus-visible {
   gap: 2px;
 }
 
+.miller-list--virtual {
+  gap: 0;
+  position: relative;
+}
+
+.miller-list-spacer {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  flex: none;
+}
+
+.miller-list-window {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.miller-list-window > li {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: stretch;
+}
+
+.miller-list-window .miller-item {
+  flex: 1;
+}
+
 .miller-item {
   width: 100%;
   display: flex;
@@ -6012,6 +6052,207 @@ button.lineup-role-flag:focus-visible {
   border-radius: 8px;
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.03);
+}
+
+.lobby-wizard-playable-step {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.playable-nations-step-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-5) var(--space-4) var(--space-4);
+}
+
+.playable-nations-step-body .playable-nations-picker {
+  max-width: 56rem;
+  margin: 0 auto;
+}
+
+.playable-nations-step-body .playable-nations-grid {
+  max-height: none;
+}
+
+.lobby-wizard-actions--end {
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.playable-nations-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 72rem;
+}
+
+.playable-nations-picker--compact {
+  gap: var(--space-2);
+  max-width: none;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bg, #111) 40%, transparent);
+}
+
+.playable-nations-picker-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.playable-nations-picker-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.playable-nations-picker-hint,
+.playable-nations-picker-footnote {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  max-width: 36rem;
+}
+
+.playable-nations-picker-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+}
+
+.playable-nations-picker-count {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted, #8a8a8a);
+}
+
+.playable-nations-picker-bulk {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.playable-nations-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.5rem;
+  max-height: 11rem;
+  overflow: auto;
+}
+
+.playable-nations-picker--compact .playable-nations-grid {
+  max-height: 14rem;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+}
+
+.playable-nation-card {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg-surface, #161616) 92%, transparent);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background 120ms ease,
+    transform 120ms ease;
+}
+
+.playable-nation-card:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  transform: translateY(-1px);
+}
+
+.playable-nation-card.is-selected {
+  border-color: color-mix(in srgb, var(--accent) 70%, var(--line));
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.playable-nation-card.is-locked {
+  cursor: default;
+  opacity: 1;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.playable-nation-card:disabled:not(.is-locked) {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.playable-nation-flag,
+.playable-nation-code {
+  width: 1.75rem;
+  height: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 3px;
+  background: color-mix(in srgb, white 8%, transparent);
+  flex-shrink: 0;
+}
+
+.playable-nation-flag svg,
+.playable-nation-flag-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.playable-nation-code {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.playable-nation-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.playable-nation-card-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.playable-nation-card-code {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted, #8a8a8a);
+}
+
+.playable-nation-card-state {
+  width: 1rem;
+  text-align: center;
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
+.settings-menu .playable-nations-picker {
+  min-width: 18rem;
 }
 
 /* Legacy constrained panel (non-fullscreen). */

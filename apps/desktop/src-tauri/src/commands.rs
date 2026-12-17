@@ -1,0 +1,251 @@
+//! Coarse Tauri IPC for the Rust sim (v0.10).
+//! View DTOs only — never ship the full world over the bridge.
+
+use crate::AppSim;
+use serde::Serialize;
+use stadion_core::{AthleteId, ClubId};
+use stadion_football::{
+    advance_days, build_season_view, buy_athlete, decode_save, encode_save, managed_overview,
+    sell_athlete, set_club_matchday_squad_by_slug, set_club_tactics_by_slug,
+    set_playable_nations_by_slug, standings_view, start_campaign, start_next_season,
+    AdvanceSummary, ManagedOverview, MarketEvent, NextSeasonSummary, SeasonViewDto,
+    SetClubMatchdaySquadRequest, SetClubTacticsRequest, StandingsView, StartCampaignRequest,
+};
+use std::fs;
+use std::path::PathBuf;
+use tauri::State;
+
+#[derive(Debug, Serialize)]
+pub struct EngineInfo {
+    pub backend: &'static str,
+    pub schema_version: u16,
+}
+
+#[tauri::command]
+pub fn sim_engine_info() -> EngineInfo {
+    EngineInfo {
+        backend: "rust",
+        schema_version: stadion_football::SAVE_SCHEMA_VERSION,
+    }
+}
+
+#[tauri::command]
+pub async fn sim_start_campaign(
+    state: State<'_, AppSim>,
+    request: StartCampaignRequest,
+) -> Result<ManagedOverview, String> {
+    let world = tauri::async_runtime::spawn_blocking(move || start_campaign(request))
+        .await
+        .map_err(|e| e.to_string())?
+        .map_err(|e| e.to_string())?;
+    let overview = managed_overview(&world);
+    *state.world.lock().map_err(|e| e.to_string())? = Some(world);
+    Ok(overview)
+}
+
+#[tauri::command]
+pub fn sim_advance_days(state: State<'_, AppSim>, days: u32) -> Result<AdvanceSummary, String> {
+    let mut guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_mut()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    Ok(advance_days(world, days))
+}
+
+#[tauri::command]
+pub fn sim_get_managed_overview(state: State<'_, AppSim>) -> Result<ManagedOverview, String> {
+    let guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_ref()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    Ok(managed_overview(world))
+}
+
+#[tauri::command]
+pub fn sim_get_standings(
+    state: State<'_, AppSim>,
+    competition_slug: String,
+) -> Result<StandingsView, String> {
+    let guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_ref()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    standings_view(world, &competition_slug)
+        .ok_or_else(|| format!("unknown competition: {competition_slug}"))
+}
+
+#[tauri::command]
+pub fn sim_buy_athlete(
+    state: State<'_, AppSim>,
+    buyer_club_id: u32,
+    athlete_id: u32,
+) -> Result<MarketEvent, String> {
+    let mut guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_mut()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    buy_athlete(
+        world,
+        ClubId::from_raw(buyer_club_id),
+        AthleteId::from_raw(athlete_id),
+    )
+    .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn sim_start_next_season(state: State<'_, AppSim>) -> Result<NextSeasonSummary, String> {
+    let mut guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_mut()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    start_next_season(world).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn sim_save_campaign(state: State<'_, AppSim>, path: String) -> Result<(), String> {
+    let guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_ref()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    let bytes = encode_save(world).map_err(|e| e.to_string())?;
+    let path = PathBuf::from(path);
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    fs::write(&path, bytes).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn sim_load_campaign(
+    state: State<'_, AppSim>,
+    path: String,
+) -> Result<ManagedOverview, String> {
+    let bytes = fs::read(path).map_err(|e| e.to_string())?;
+    let world = decode_save(&bytes).map_err(|e| e.to_string())?;
+    let overview = managed_overview(&world);
+    *state.world.lock().map_err(|e| e.to_string())? = Some(world);
+    Ok(overview)
+}
+
+#[tauri::command]
+pub fn sim_encode_save(state: State<'_, AppSim>) -> Result<Vec<u8>, String> {
+    let guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_ref()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    encode_save(world).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn sim_load_campaign_bytes(
+    state: State<'_, AppSim>,
+    bytes: Vec<u8>,
+) -> Result<ManagedOverview, String> {
+    let world = decode_save(&bytes).map_err(|e| e.to_string())?;
+    let overview = managed_overview(&world);
+    *state.world.lock().map_err(|e| e.to_string())? = Some(world);
+    Ok(overview)
+}
+
+#[tauri::command]
+pub fn sim_get_season_view(state: State<'_, AppSim>) -> Result<SeasonViewDto, String> {
+    // Build under the lock — cloning WorldState just to move into spawn_blocking
+    // doubled peak memory and stalled the UI on large playable sets.
+    let guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_ref()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    Ok(build_season_view(world))
+}
+
+#[tauri::command]
+pub fn sim_buy_athlete_by_slug(
+    state: State<'_, AppSim>,
+    buyer_club_slug: String,
+    athlete_slug: String,
+) -> Result<MarketEvent, String> {
+    let mut guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_mut()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    let buyer = world
+        .club_slugs
+        .iter()
+        .position(|s| s == &buyer_club_slug)
+        .ok_or_else(|| format!("unknown club: {buyer_club_slug}"))?;
+    let athlete = world
+        .athlete_slugs
+        .iter()
+        .position(|s| s == &athlete_slug)
+        .ok_or_else(|| format!("unknown athlete: {athlete_slug}"))?;
+    buy_athlete(
+        world,
+        ClubId::from_raw(buyer as u32),
+        AthleteId::from_raw(athlete as u32),
+    )
+    .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn sim_sell_athlete_by_slug(
+    state: State<'_, AppSim>,
+    seller_club_slug: String,
+    athlete_slug: String,
+) -> Result<MarketEvent, String> {
+    let mut guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_mut()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    let seller = world
+        .club_slugs
+        .iter()
+        .position(|s| s == &seller_club_slug)
+        .ok_or_else(|| format!("unknown club: {seller_club_slug}"))?;
+    let athlete = world
+        .athlete_slugs
+        .iter()
+        .position(|s| s == &athlete_slug)
+        .ok_or_else(|| format!("unknown athlete: {athlete_slug}"))?;
+    sell_athlete(
+        world,
+        ClubId::from_raw(seller as u32),
+        AthleteId::from_raw(athlete as u32),
+    )
+    .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn sim_set_club_tactics(
+    state: State<'_, AppSim>,
+    request: SetClubTacticsRequest,
+) -> Result<(), String> {
+    let mut guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_mut()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    set_club_tactics_by_slug(world, request).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn sim_set_club_matchday_squad(
+    state: State<'_, AppSim>,
+    request: SetClubMatchdaySquadRequest,
+) -> Result<(), String> {
+    let mut guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_mut()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    set_club_matchday_squad_by_slug(world, request).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn sim_set_playable_nations(
+    state: State<'_, AppSim>,
+    nation_slugs: Vec<String>,
+) -> Result<Vec<String>, String> {
+    let mut guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_mut()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    set_playable_nations_by_slug(world, &nation_slugs).map_err(|e| e.to_string())
+}
