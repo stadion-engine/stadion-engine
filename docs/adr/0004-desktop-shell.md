@@ -23,10 +23,12 @@ Adotar **Tauri 2** + React (Vite) como shell desktop.
 ## Consequências
 
 - Requer toolchain Rust nos contribuidores que buildam o desktop
-- UI vive em `apps/desktop`; o núcleo continua sem depender de Tauri
-- Simulação roda em Worker Thread no frontend para não travar a interface
+- UI vive em `apps/desktop`; os crates headless de sim não dependem de Tauri
+- **v0.9 e antes:** a simulação corria num Worker Thread no frontend para não travar a UI
+- **v0.10+ (ADR 0009):** o motor de futebol vive em Rust no processo (`tauri::State`); a UI chama IPC grosso e só puxa recortes de vista. O Worker deixa de ser a fonte de verdade da campanha no desktop
 
 ## Pendências
 
 - [x] Registrar a decisão
 - [x] Publicar instruções de deps do sistema (WebKitGTK no Linux) no CONTRIBUTING
+- [x] Ownership da sim fora do Worker — ver [ADR 0009](0009-rust-sim-engine.md)

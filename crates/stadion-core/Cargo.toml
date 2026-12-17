@@ -1,0 +1,14 @@
+[package]
+name = "stadion-core"
+version = "0.10.0"
+description = "Headless simulation primitives for Stadion Engine (IDs, RNG, Poisson)"
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]

@@ -1,0 +1,16 @@
+[package]
+name = "stadion-football"
+version = "0.10.0"
+description = "Football simulation engine for Stadion Engine (world state, match, day loop)"
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+stadion-core = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+rayon = { workspace = true }
+postcard = { workspace = true }
+zstd = { workspace = true }
