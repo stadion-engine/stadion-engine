@@ -54,7 +54,33 @@ function countryLinksForContinent(continent: ContinentCode): DataPackSlotLink[] 
         source: { kind: "ranking" as const, competitionId: country.div1.id, offset: 0 },
         initialResolution: "exports" as const,
       };
+    })
+    .sort((a, b) => {
+      const densA = densityForCountry(a.targetScope);
+      const densB = densityForCountry(b.targetScope);
+      return densB.countryDiv1 - densA.countryDiv1 || a.targetScope.localeCompare(b.targetScope);
     });
+}
+
+/** Knockout bracket that starts at the first power-of-two round for `qualified` teams. */
+function knockoutRoundsForQualifiers(
+  qualified: number,
+  twoLegged: boolean,
+): Array<{
+  round: "round_of_16" | "quarter" | "semi" | "final";
+  teams: number;
+  twoLegged: boolean;
+}> {
+  const rounds: Array<{
+    round: "round_of_16" | "quarter" | "semi" | "final";
+    teams: number;
+    twoLegged: boolean;
+  }> = [];
+  if (qualified >= 16) rounds.push({ round: "round_of_16", teams: 16, twoLegged });
+  if (qualified >= 8) rounds.push({ round: "quarter", teams: 8, twoLegged });
+  if (qualified >= 4) rounds.push({ round: "semi", teams: 4, twoLegged });
+  rounds.push({ round: "final", teams: 2, twoLegged });
+  return rounds;
 }
 
 /**
@@ -166,49 +192,43 @@ export function buildContinentalPack(continentCode: ContinentCode, seed = 1): Da
       startMonth: def.startMonth,
       endMonth: def.endMonth,
       phases: def.groupCount
-        ? [
-            {
-              type: "group_stage",
-              name: "Group Stage",
-              order: 1,
-              format: "groups",
-              groupStage: {
-                groupCount: def.groupCount,
-                teamsPerGroup: def.teamsPerGroup ?? 4,
-                advancePerGroup: def.advancePerGroup ?? 2,
-                format: "round_robin",
+        ? (() => {
+            const advance = (def.groupCount ?? 4) * (def.advancePerGroup ?? 2);
+            return [
+              {
+                type: "group_stage" as const,
+                name: "Group Stage",
+                order: 1,
+                format: "groups" as const,
+                groupStage: {
+                  groupCount: def.groupCount!,
+                  teamsPerGroup: def.teamsPerGroup ?? 4,
+                  advancePerGroup: def.advancePerGroup ?? 2,
+                  format: "round_robin" as const,
+                },
+                teamsQualify: advance,
+                pointsCarryOver: false,
+                tieBreakers: [...TIE_BREAKERS],
               },
-              teamsQualify: (def.groupCount ?? 4) * (def.advancePerGroup ?? 2),
-              pointsCarryOver: false,
-              tieBreakers: [...TIE_BREAKERS],
-            },
-            {
-              type: "knockout",
-              name: "Knockout",
-              order: 2,
-              format: "knockout",
-              knockoutRounds: [
-                { round: "round_of_16", teams: 16, twoLegged: def.legs === 2 },
-                { round: "quarter", teams: 8, twoLegged: def.legs === 2 },
-                { round: "semi", teams: 4, twoLegged: def.legs === 2 },
-                { round: "final", teams: 2, twoLegged: def.legs === 2 },
-              ],
-              teamsQualify: 1,
-              pointsCarryOver: false,
-              tieBreakers: [...TIE_BREAKERS],
-            },
-          ]
+              {
+                type: "knockout" as const,
+                name: "Knockout",
+                order: 2,
+                format: "knockout" as const,
+                knockoutRounds: knockoutRoundsForQualifiers(advance, def.legs === 2),
+                teamsQualify: 1,
+                pointsCarryOver: false,
+                tieBreakers: [...TIE_BREAKERS],
+              },
+            ];
+          })()
         : [
             {
-              type: "knockout",
+              type: "knockout" as const,
               name: "Knockout",
               order: 1,
-              format: "knockout",
-              knockoutRounds: [
-                { round: "quarter", teams: 8, twoLegged: false },
-                { round: "semi", teams: 4, twoLegged: false },
-                { round: "final", teams: 2, twoLegged: false },
-              ],
+              format: "knockout" as const,
+              knockoutRounds: knockoutRoundsForQualifiers(def.totalTeams, false),
               teamsQualify: 1,
               pointsCarryOver: false,
               tieBreakers: [...TIE_BREAKERS],

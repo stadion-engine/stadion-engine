@@ -4,11 +4,15 @@ import { resolveDataPacks } from "@stadion-engine/pack-resolver";
 import { describe, expect, it } from "vitest";
 import { ATLAS_COUNTRIES } from "./atlas-data.js";
 import { buildAtlasPack } from "./build/atlas.js";
-import { listDefaultWorldCatalog } from "./build/catalog.js";
+import { defaultWorldSelectionPaths, listDefaultWorldCatalog } from "./build/catalog.js";
 import { buildContinentalPack } from "./build/continental.js";
 import { buildCountryPack, listRegionScopesForCountry } from "./build/country.js";
 import { buildLocalPack } from "./build/local.js";
-import { materializeDefaultWorldPack, materializeDefaultWorldPacks } from "./build/materialize.js";
+import {
+  materializeDefaultWorldPack,
+  materializeDefaultWorldPacks,
+  materializeDefaultWorldPaths,
+} from "./build/materialize.js";
 import { buildRegionPack, listLocalScopesForRegion } from "./build/region.js";
 import { buildWorldPack } from "./build/world.js";
 import { RESOLVED_COUNTRY_PACKS } from "./geo/countries.js";
@@ -234,5 +238,30 @@ describe("default-world resolve smoke", () => {
     expect(resolved.errors).toEqual([]);
     expect(resolved.ok).toBe(true);
     expect(resolved.mergedPack?.teams.length ?? 0).toBeGreaterThan(20);
+    const saCup = resolved.mergedPack?.competitions.find((c) => c.id === "sa_continental_cup");
+    expect(saCup?.teamIds).toHaveLength(16);
+  });
+
+  it("resolves the default world selection with exact group-stage field sizes", () => {
+    const packs = materializeDefaultWorldPaths(defaultWorldSelectionPaths(), 1);
+    const resolved = resolveDataPacks(packs, {
+      autoGenerateMissing: false,
+      saveSeed: 1,
+    });
+    expect(resolved.ok).toBe(true);
+    expect(resolved.errors).toEqual([]);
+    const sized = (resolved.mergedPack?.competitions ?? [])
+      .map((comp) => {
+        const gs = comp.calendar?.phases.find((p) => p.groupStage)?.groupStage;
+        if (!gs) return null;
+        return {
+          id: comp.id,
+          teams: comp.teamIds.length,
+          need: gs.groupCount * gs.teamsPerGroup,
+        };
+      })
+      .filter((row): row is { id: string; teams: number; need: number } => row != null);
+    expect(sized.length).toBeGreaterThan(0);
+    expect(sized.filter((row) => row.teams !== row.need)).toEqual([]);
   });
 });

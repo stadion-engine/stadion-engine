@@ -84,9 +84,29 @@ function candidatesFromChild(
   return rawIds.map((id) => childTeamMap.get(id) ?? id);
 }
 
+/** Target field size for linked upper competitions (group stage or opening knockout). */
+export function competitionLinkCapacity(comp: DataPackCompetition): number | undefined {
+  for (const phase of comp.calendar?.phases ?? []) {
+    if (phase.groupStage) {
+      return phase.groupStage.groupCount * phase.groupStage.teamsPerGroup;
+    }
+  }
+  let maxKnockout = 0;
+  for (const phase of comp.calendar?.phases ?? []) {
+    for (const round of phase.knockoutRounds ?? []) {
+      if (round.teams > maxKnockout) maxKnockout = round.teams;
+    }
+  }
+  return maxKnockout > 0 ? maxKnockout : undefined;
+}
+
 /**
  * Pass 2: populates upper competitions from child `exports` (or initial seed)
  * or parent `fallbackTeams` in leaves-to-roots topological order.
+ *
+ * `initialResolution: "exports"` replaces seed `teamIds` (placeholders) and
+ * fills up to the competition capacity so linked fields are not doubled.
+ * Unset/`seedTeamIds` keep append / keep-seed behavior for additive cups.
  */
 export function resolvePackLinks(ctx: ResolveLinksContext): ResolveLinksOutput {
   const linkBindings: LinkBinding[] = [];
@@ -101,6 +121,7 @@ export function resolvePackLinks(ctx: ResolveLinksContext): ResolveLinksOutput {
   const teamIdsInDb = new Set<string>(ctx.merged.teams.map((t) => t.id));
   const extraTeams: DataPackTeamRow[] = [];
   const extraAthletes: DataPackAthleteRow[] = [];
+  const exportsCleared = new Set<string>();
 
   const addFallbackTeamsForLink = (
     parent: DataPack,
@@ -142,8 +163,37 @@ export function resolvePackLinks(ctx: ResolveLinksContext): ResolveLinksOutput {
         return;
       }
 
+      const replaceSeeds = link.initialResolution === "exports";
+      if (replaceSeeds && !exportsCleared.has(finalCompId)) {
+        targetComp.teamIds = [];
+        exportsCleared.add(finalCompId);
+      }
+
       const existingSet = new Set(targetComp.teamIds);
+      const capacity = replaceSeeds ? competitionLinkCapacity(targetComp) : undefined;
+      const remaining =
+        capacity === undefined
+          ? Number.POSITIVE_INFINITY
+          : Math.max(0, capacity - targetComp.teamIds.length);
       const child = ctx.childByLinkKey.get(linkLookupKey(parent.manifest.id, idx));
+
+      if (remaining <= 0) {
+        linkBindings.push({
+          parentPackId: parent.manifest.id,
+          competitionId: finalCompId,
+          ...(link.phaseName !== undefined ? { phaseName: link.phaseName } : {}),
+          ...(link.targetType !== undefined ? { targetType: link.targetType } : {}),
+          targetScope: link.targetScope,
+          slots: link.slots,
+          mode: link.mode ?? "qualification",
+          source: link.source,
+          resolution: child ? "child_exports" : "fallback",
+          resolvedTeamIds: [],
+        });
+        return;
+      }
+
+      const slotsToFill = Math.min(link.slots, remaining);
 
       if (child) {
         if (link.initialResolution === "seedTeamIds" && targetComp.teamIds.length > 0) {
@@ -173,22 +223,22 @@ export function resolvePackLinks(ctx: ResolveLinksContext): ResolveLinksOutput {
         );
         const picked: string[] = [];
         for (const teamId of candidates) {
-          if (picked.length >= link.slots) break;
+          if (picked.length >= slotsToFill) break;
           if (existingSet.has(teamId)) continue;
           existingSet.add(teamId);
           picked.push(teamId);
         }
 
-        if (picked.length < link.slots) {
+        if (picked.length < slotsToFill) {
           warnings.push({
             path: `packs.${parent.manifest.id}.links[${idx}]`,
             code: "SLOTS_EXCEED_CHILD_TEAMS",
-            message: `${link.targetScope}: ${link.slots} slot(s) requested, child provided ${picked.length}`,
+            message: `${link.targetScope}: ${slotsToFill} slot(s) requested, child provided ${picked.length}`,
           });
           const toppedUp = addFallbackTeamsForLink(
             parent,
             link,
-            link.slots - picked.length,
+            slotsToFill - picked.length,
             existingSet,
           );
           if (toppedUp.length > 0) {
@@ -229,7 +279,7 @@ export function resolvePackLinks(ctx: ResolveLinksContext): ResolveLinksOutput {
         message: `Load module for scope "${link.targetScope}" or enable auto-generation`,
       });
 
-      const fbAdded = addFallbackTeamsForLink(parent, link, link.slots, existingSet);
+      const fbAdded = addFallbackTeamsForLink(parent, link, slotsToFill, existingSet);
       if (fbAdded.length > 0) {
         usedFallbackSet.add(link.targetScope);
         warnings.push({
@@ -240,11 +290,11 @@ export function resolvePackLinks(ctx: ResolveLinksContext): ResolveLinksOutput {
       }
       targetComp.teamIds = [...targetComp.teamIds, ...fbAdded];
 
-      if (fbAdded.length < link.slots) {
+      if (fbAdded.length < slotsToFill) {
         errors.push({
           path: `packs.${parent.manifest.id}.links[${idx}]`,
           code: "INSUFFICIENT_FALLBACKS",
-          message: `Scope ${link.targetScope} is missing (${link.slots} slot(s) needed, only ${fbAdded.length} fallback team(s) available)`,
+          message: `Scope ${link.targetScope} is missing (${slotsToFill} slot(s) needed, only ${fbAdded.length} fallback team(s) available)`,
         });
       }
 

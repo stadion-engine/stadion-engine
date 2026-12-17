@@ -30,11 +30,11 @@ export function validateMergedCompetitions(
       }
       if (phase.groupStage) {
         const required = phase.groupStage.groupCount * phase.groupStage.teamsPerGroup;
-        if (required > comp.teamIds.length) {
+        if (comp.teamIds.length !== required) {
           errors.push({
             path: `competitions.${comp.id}.calendar.phases.${phase.name}.groupStage`,
-            code: "group_teams_exceed",
-            message: `Group stage of "${comp.id}" requires ${required} teams, resolved ${comp.teamIds.length}`,
+            code: "group_teams_mismatch",
+            message: `Group stage of "${comp.id}" requires ${required} teams (${phase.groupStage.groupCount} groups × ${phase.groupStage.teamsPerGroup}), resolved ${comp.teamIds.length}`,
           });
         }
       }
