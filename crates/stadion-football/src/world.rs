@@ -73,7 +73,7 @@ pub struct Fixture {
     pub id: FixtureId,
     pub competition_id: CompetitionId,
     pub round: u16,
-    /// Calendar day when this fixture is played (MVP: round-1).
+    /// Calendar day when this fixture is played (0 = 1 Jan of season year).
     pub day_index: u32,
     pub home: ClubId,
     pub away: ClubId,

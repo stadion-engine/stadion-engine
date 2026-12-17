@@ -6,6 +6,7 @@
 
 #![forbid(unsafe_code)]
 
+mod calendar;
 mod campaign;
 mod club_orders;
 mod day;
@@ -20,6 +21,7 @@ mod tactics;
 mod view;
 mod world;
 
+pub use calendar::{assign_fixture_days, calendar_date, ScheduleConstraints};
 pub use campaign::{
     advance_days, managed_overview, set_playable_nations_by_slug, standings_view, start_campaign,
     start_campaign_stub, AdvanceSummary, CampaignError, ManagedOverview, StandingViewRow,

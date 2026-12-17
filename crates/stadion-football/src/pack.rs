@@ -272,6 +272,9 @@ fn competition_should_schedule(world: &WorldState, comp: &Competition) -> bool {
 /// Generate fixtures for in-scope competitions (playable nations).
 /// Round-robin leagues get a full calendar; knockout cups get the opening round only
 /// (later rounds are advanced after results — same shape as the TS campaign).
+///
+/// Dates use real-world spacing: league Saturdays, cup Wednesdays, min rest between
+/// club matches, and a rolling weekly match cap (see [`crate::ScheduleConstraints`]).
 pub fn schedule_world_competitions(world: &mut WorldState) {
     let mut fixtures = Vec::new();
     let mut serial = 0_u32;
@@ -292,7 +295,7 @@ pub fn schedule_world_competitions(world: &mut WorldState) {
                 id: stadion_core::FixtureId::from_raw(serial.wrapping_add(f.id.raw())),
                 competition_id: f.competition_id,
                 round: f.round,
-                day_index: u32::from(f.round.saturating_sub(1)),
+                day_index: 0,
                 home: f.home,
                 away: f.away,
                 played: false,
@@ -302,6 +305,12 @@ pub fn schedule_world_competitions(world: &mut WorldState) {
         }
         serial = serial.wrapping_add(50_000);
     }
+    crate::calendar::assign_fixture_days(
+        &mut fixtures,
+        &world.competitions,
+        world.season_year,
+        &crate::calendar::ScheduleConstraints::default(),
+    );
     world.fixtures = fixtures;
 }
 
@@ -347,6 +356,69 @@ mod tests {
         schedule_world_competitions(&mut world);
         assert_eq!(world.fixtures.len(), 12);
         assert_eq!(world.nation_slugs, vec!["FIC".to_string()]);
+    }
+
+    #[test]
+    fn spaces_league_and_cup_across_week() {
+        let pack = json!({
+            "manifest": { "sport": "football", "scope": { "countryCode": "BRA" } },
+            "teams": [
+                { "id": "a", "name": "A", "countryId": "BRA" },
+                { "id": "b", "name": "B", "countryId": "BRA" },
+                { "id": "c", "name": "C", "countryId": "BRA" },
+                { "id": "d", "name": "D", "countryId": "BRA" }
+            ],
+            "athletes": [],
+            "competitions": [
+                {
+                    "id": "bra_league",
+                    "format": "league_round_robin",
+                    "legs": 1,
+                    "tier": 1,
+                    "teamIds": ["a", "b", "c", "d"]
+                },
+                {
+                    "id": "bra_copa",
+                    "format": "pure_knockout",
+                    "legs": 1,
+                    "tier": 1,
+                    "teamIds": ["a", "b", "c", "d"]
+                }
+            ]
+        });
+        let mut world = world_from_pack_value(pack, 1, 2026).unwrap();
+        schedule_world_competitions(&mut world);
+        let constraints = crate::calendar::ScheduleConstraints::default();
+        let mut by_club: std::collections::HashMap<stadion_core::ClubId, Vec<u32>> =
+            std::collections::HashMap::new();
+        for f in &world.fixtures {
+            by_club.entry(f.home).or_default().push(f.day_index);
+            by_club.entry(f.away).or_default().push(f.day_index);
+        }
+        for days in by_club.values_mut() {
+            days.sort_unstable();
+            for window in days.windows(2) {
+                assert!(window[1] > window[0] + constraints.min_days_between_matches);
+            }
+        }
+        let league_days: Vec<_> = world
+            .fixtures
+            .iter()
+            .filter(|f| world.competition_slugs.get(f.competition_id.index()) == Some(&"bra_league".into()))
+            .map(|f| f.day_index)
+            .collect();
+        let cup_days: Vec<_> = world
+            .fixtures
+            .iter()
+            .filter(|f| world.competition_slugs.get(f.competition_id.index()) == Some(&"bra_copa".into()))
+            .map(|f| f.day_index)
+            .collect();
+        assert!(!league_days.is_empty());
+        assert!(!cup_days.is_empty());
+        // Cups should not share the league Saturday skeleton.
+        for &cup in &cup_days {
+            assert!(!league_days.contains(&cup));
+        }
     }
 
     #[test]

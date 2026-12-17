@@ -271,7 +271,13 @@ mod tests {
             playable_nation_slugs: vec![],
         })
         .unwrap();
-        let summary = advance_days(&mut world, 1);
+        let first_day = world
+            .fixtures
+            .iter()
+            .map(|f| f.day_index)
+            .min()
+            .unwrap_or(0);
+        let summary = advance_days(&mut world, first_day + 1);
         assert!(summary.matches_played > 0);
         let table = standings_view(&world, "bra_serie_a").unwrap();
         assert!(table.rows.iter().any(|r| r.played > 0));

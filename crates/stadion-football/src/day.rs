@@ -396,7 +396,13 @@ mod tests {
         });
         let mut world = world_from_pack_value(pack, 42, 2026).unwrap();
         schedule_world_competitions(&mut world);
-        let summary = advance_days(&mut world, 1);
+        let first_day = world
+            .fixtures
+            .iter()
+            .map(|f| f.day_index)
+            .min()
+            .unwrap_or(0);
+        let summary = advance_days(&mut world, first_day + 1);
         assert_eq!(summary.matches_played, 2);
         assert!(world.fixtures.iter().filter(|f| f.played).count() >= 2);
     }
@@ -406,8 +412,15 @@ mod tests {
         let mut a = world_from_pack_value(two_nation_pack(), 99, 2026).unwrap();
         schedule_world_competitions(&mut a);
         let mut b = a.clone();
-        let seq = advance_days_with_parallelism(&mut a, 1, false);
-        let par = advance_days_with_parallelism(&mut b, 1, true);
+        let first_day = a
+            .fixtures
+            .iter()
+            .map(|f| f.day_index)
+            .min()
+            .unwrap_or(0);
+        let days = first_day + 1;
+        let seq = advance_days_with_parallelism(&mut a, days, false);
+        let par = advance_days_with_parallelism(&mut b, days, true);
         assert_eq!(seq.matches_played, par.matches_played);
         assert!(par.parallel_domestic);
         for (fa, fb) in a.fixtures.iter().zip(b.fixtures.iter()) {

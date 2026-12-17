@@ -569,6 +569,21 @@ function fixtureConflicts(fixture: Fixture, date: string, fixtures: readonly Fix
   return fixture.participantIds.some((id) => busy.has(id));
 }
 
+/** Real-world spacing defaults used by season build and mid-season cup dating. */
+export interface ScheduleConstraints {
+  /** Block rematches within this many calendar days (3 → earliest rematch +4, Sat→Wed). */
+  minRestDays: number;
+  /** Max fixtures per club in any rolling 7-day window ending on the candidate day. */
+  maxMatchesPerWeek: number;
+  maxScan: number;
+}
+
+export const DEFAULT_SCHEDULE_CONSTRAINTS: ScheduleConstraints = {
+  minRestDays: 3,
+  maxMatchesPerWeek: 2,
+  maxScan: 60,
+};
+
 function hasFixtureNearDate(
   fixture: Fixture,
   candidateDate: string,
@@ -586,11 +601,45 @@ function hasFixtureNearDate(
   return false;
 }
 
+function exceedsWeeklyCap(
+  fixture: Fixture,
+  candidateDate: string,
+  scheduled: readonly Fixture[],
+  maxMatchesPerWeek: number,
+): boolean {
+  if (maxMatchesPerWeek <= 0) return false;
+  const windowStart = addDaysIso(candidateDate, -6);
+  for (const clubId of fixture.participantIds) {
+    let count = 1;
+    for (const existing of scheduled) {
+      if (!existing.scheduledOn) continue;
+      if (!existing.participantIds.includes(clubId)) continue;
+      if (existing.scheduledOn < windowStart || existing.scheduledOn > candidateDate) continue;
+      count += 1;
+      if (count > maxMatchesPerWeek) return true;
+    }
+  }
+  return false;
+}
+
+function dateViolatesConstraints(
+  fixture: Fixture,
+  candidateDate: string,
+  scheduled: readonly Fixture[],
+  constraints: ScheduleConstraints,
+): boolean {
+  if (fixtureConflicts(fixture, candidateDate, scheduled)) return true;
+  if (hasFixtureNearDate(fixture, candidateDate, scheduled, constraints.minRestDays)) return true;
+  if (exceedsWeeklyCap(fixture, candidateDate, scheduled, constraints.maxMatchesPerWeek)) {
+    return true;
+  }
+  return false;
+}
+
 /**
  * Finds the next calendar day at or after `fromDate` where none of the fixture's
  * clubs already play, scanning forward up to `maxScan` days (falls back to `fromDate`).
- * When `minRestDays > 0`, prefers dates giving clubs at least `minRestDays` rest within
- * the first week before falling back to strict non-overlap.
+ * Applies rest-gap and weekly-cap constraints when provided (defaults keep legacy soft rest).
  */
 export function findFreeMatchDate(
   fixture: Fixture,
@@ -598,12 +647,18 @@ export function findFreeMatchDate(
   scheduled: readonly Fixture[],
   maxScan = 60,
   minRestDays = 0,
+  maxMatchesPerWeek = 0,
 ): string {
-  if (minRestDays > 0) {
-    const restScan = Math.min(7, maxScan);
+  const constraints: ScheduleConstraints = {
+    minRestDays,
+    maxMatchesPerWeek,
+    maxScan,
+  };
+
+  if (minRestDays > 0 || maxMatchesPerWeek > 0) {
     let candidate = fromDate;
-    for (let i = 0; i < restScan; i += 1) {
-      if (!hasFixtureNearDate(fixture, candidate, scheduled, minRestDays)) return candidate;
+    for (let i = 0; i < maxScan; i += 1) {
+      if (!dateViolatesConstraints(fixture, candidate, scheduled, constraints)) return candidate;
       candidate = addDaysIso(candidate, 1);
     }
   }
@@ -1048,7 +1103,14 @@ export function assignDatesInRange(
     if (lastUsed && preferred <= lastUsed) preferred = addDaysIso(lastUsed, 1);
     for (const fixture of slotFixtures) {
       const scheduled = [...existingFixtures, ...allCompFixtures];
-      const date = findFreeMatchDate(fixture, preferred, scheduled, 60, 1);
+      const date = findFreeMatchDate(
+        fixture,
+        preferred,
+        scheduled,
+        DEFAULT_SCHEDULE_CONSTRAINTS.maxScan,
+        DEFAULT_SCHEDULE_CONSTRAINTS.minRestDays,
+        DEFAULT_SCHEDULE_CONSTRAINTS.maxMatchesPerWeek,
+      );
       fixture.scheduledOn = date;
       if (!lastUsed || date > lastUsed) lastUsed = date;
     }
@@ -1070,7 +1132,14 @@ function assignSimpleWeeklyDates(
     const preferred = addDaysIso(seasonStartDate, i * 7);
     for (const fixture of byRound.get(round) ?? []) {
       const scheduled = [...existingFixtures, ...allCompFixtures];
-      const date = findFreeMatchDate(fixture, preferred, scheduled);
+      const date = findFreeMatchDate(
+        fixture,
+        preferred,
+        scheduled,
+        DEFAULT_SCHEDULE_CONSTRAINTS.maxScan,
+        DEFAULT_SCHEDULE_CONSTRAINTS.minRestDays,
+        DEFAULT_SCHEDULE_CONSTRAINTS.maxMatchesPerWeek,
+      );
       fixture.scheduledOn = date;
     }
   }
@@ -1132,7 +1201,14 @@ export function scheduleNewFixtures(
   const leg1Preferred = alignToWeekday(notBefore, 3); // Wednesday
 
   for (const fixture of firstLeg) {
-    const date = findFreeMatchDate(fixture, leg1Preferred, [...existing, ...newFixtures]);
+    const date = findFreeMatchDate(
+      fixture,
+      leg1Preferred,
+      [...existing, ...newFixtures],
+      DEFAULT_SCHEDULE_CONSTRAINTS.maxScan,
+      DEFAULT_SCHEDULE_CONSTRAINTS.minRestDays,
+      DEFAULT_SCHEDULE_CONSTRAINTS.maxMatchesPerWeek,
+    );
     fixture.scheduledOn = date;
   }
 
@@ -1148,7 +1224,14 @@ export function scheduleNewFixtures(
     }
     const leg2Preferred = alignToWeekday(leg2Base, 3);
     for (const fixture of secondLeg) {
-      const date = findFreeMatchDate(fixture, leg2Preferred, [...existing, ...newFixtures]);
+      const date = findFreeMatchDate(
+        fixture,
+        leg2Preferred,
+        [...existing, ...newFixtures],
+        DEFAULT_SCHEDULE_CONSTRAINTS.maxScan,
+        DEFAULT_SCHEDULE_CONSTRAINTS.minRestDays,
+        DEFAULT_SCHEDULE_CONSTRAINTS.maxMatchesPerWeek,
+      );
       fixture.scheduledOn = date;
     }
   }

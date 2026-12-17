@@ -356,12 +356,7 @@ fn competition_kind(format: &str) -> &'static str {
 /// Map dense campaign day index → a display calendar date.
 /// Must stay in sync for `current_date` and fixture `scheduled_on`.
 fn calendar_date(season_year: u16, day_index: u32) -> String {
-    format!(
-        "{:04}-{:02}-{:02}",
-        season_year,
-        1 + (day_index / 30) % 12,
-        1 + day_index % 28
-    )
+    crate::calendar::calendar_date(season_year, day_index)
 }
 
 fn club_is_playable(world: &WorldState, club_id: ClubId) -> bool {
