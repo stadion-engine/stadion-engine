@@ -122,6 +122,15 @@
     "devOptions": "Development mode",
     "devOptionsHint": "Seed and team count — development builds only.",
     "starting": "Starting…",
+    "startProgress": {
+      "title": "Preparing campaign",
+      "hint": "Building the world, summer transfer window, and season calendar.",
+      "buildingUniverse": "Building the universe and clubs…",
+      "transferWindow": "Running the transfer window…",
+      "buildingSchedule": "Generating the fixture calendar…",
+      "finalizing": "Finalizing the opening season…"
+    },
+
     "loadingPack": "Loading…",
     "importStadion": "Import .stadion",
     "continueSaves": "Continue",

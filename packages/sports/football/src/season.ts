@@ -784,6 +784,26 @@ function buildStandingsMap(
   return map;
 }
 
+/** Progress phases while assembling a new campaign season. */
+export type CampaignInitProgressPhase =
+  "building_universe" | "transfer_window" | "building_schedule" | "finalizing";
+
+export interface CampaignInitProgressEvent {
+  phase: CampaignInitProgressPhase;
+  current: number;
+  total: number;
+}
+
+const CAMPAIGN_INIT_TOTAL_STEPS = 4;
+
+function reportCampaignInitProgress(
+  onProgress: ((event: CampaignInitProgressEvent) => void) | undefined,
+  phase: CampaignInitProgressPhase,
+  current: number,
+): void {
+  onProgress?.({ phase, current, total: CAMPAIGN_INIT_TOTAL_STEPS });
+}
+
 /**
  * Creates a pausable campaign: summer window done, fixtures scheduled, round 1 ready.
  */
@@ -796,13 +816,16 @@ export function createFootballCampaignFromUniverse(
     managedClubId?: string;
     linkBindings?: LinkBinding[];
     feederBridges?: DataPackFeederBridge[];
+    onProgress?: (event: CampaignInitProgressEvent) => void;
   },
 ): FootballCampaign {
+  reportCampaignInitProgress(options.onProgress, "transfer_window", 2);
   const seasonRng = createRng(seasonSeed);
   const marketEvents: MarketEvent[] = [
     ...runFootballTransferWindow(universe, seasonRng, { maxTransfers: 10 }),
   ];
 
+  reportCampaignInitProgress(options.onProgress, "building_schedule", 3);
   const schedule = buildSeasonSchedule(universe.competitions, universe.seasonYear);
   const standingsByCompetitionId = buildStandingsMap(universe.competitions, schedule.fixtures);
   const rounds = schedule.leagueRounds;
@@ -813,6 +836,7 @@ export function createFootballCampaignFromUniverse(
     throw new Error(`managedClubId "${managedClubId}" is not in the universe`);
   }
 
+  reportCampaignInitProgress(options.onProgress, "finalizing", 4);
   return {
     universe,
     fixtures: schedule.fixtures,
@@ -862,9 +886,14 @@ function applyStrategyOverrides(
   }
 }
 
-export function createFootballCampaign(options: RunSeasonOptions): FootballCampaign {
+export function createFootballCampaign(
+  options: RunSeasonOptions & {
+    onProgress?: (event: CampaignInitProgressEvent) => void;
+  },
+): FootballCampaign {
   const teams = options.teams ?? 20;
   const seasonYear = options.seasonYear ?? 2026;
+  reportCampaignInitProgress(options.onProgress, "building_universe", 1);
   const rng = createRng(options.seed);
   const universe = generateFootballUniverse(rng, { teamCount: teams, seasonYear });
   applyStrategyOverrides(universe, options.strategyByClubId);
@@ -873,6 +902,7 @@ export function createFootballCampaign(options: RunSeasonOptions): FootballCampa
     seed: options.seed,
     teams,
     ...(options.managedClubId === undefined ? {} : { managedClubId: options.managedClubId }),
+    ...(options.onProgress ? { onProgress: options.onProgress } : {}),
   });
 }
 
@@ -886,8 +916,10 @@ export function createFootballCampaignFromDataPack(
     managedClubId?: string;
     linkBindings?: LinkBinding[];
     feederBridges?: DataPackFeederBridge[];
+    onProgress?: (event: CampaignInitProgressEvent) => void;
   },
 ): FootballCampaign {
+  reportCampaignInitProgress(options.onProgress, "building_universe", 1);
   const universe = footballUniverseFromDataPack(pack, {
     seasonYear: options.seasonYear ?? 2026,
   });
@@ -902,6 +934,7 @@ export function createFootballCampaignFromDataPack(
     ...(feederBridges !== undefined && feederBridges.length > 0
       ? { feederBridges: [...feederBridges] }
       : {}),
+    ...(options.onProgress ? { onProgress: options.onProgress } : {}),
   });
 }
 
@@ -913,6 +946,7 @@ export function createFootballCampaignFromResolvedPacks(
     seasonYear?: number;
     strategyByClubId?: Readonly<Record<string, string>>;
     managedClubId?: string;
+    onProgress?: (event: CampaignInitProgressEvent) => void;
   },
 ): FootballCampaign {
   if (!resolved.ok || !resolved.mergedPack) {

@@ -36,6 +36,7 @@ import {
   setFootballClubLineup,
   setFootballClubTactics,
   startNextFootballSeason,
+  type CampaignInitProgressEvent,
   type CampaignWorldManifest,
   type FootballCampaign,
   type FootballLineupSlot,
@@ -760,6 +761,11 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
     }
 
     if (message.type === "startCampaign") {
+      const onProgress = (progress: CampaignInitProgressEvent) => {
+        const msg: WorkerResponse = { type: "startProgress", progress };
+        self.postMessage(msg);
+      };
+
       if (message.resolvedPacks?.ok && message.resolvedPacks.mergedPack) {
         const mergedPack = message.resolvedPacks.mergedPack;
         if (mergedPack.manifest.sport !== "football") {
@@ -780,6 +786,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
         activeGraphicsOverrides = packGraphicsToOverrides(mergedPack.graphics);
         const campaign = createFootballCampaignFromResolvedPacks(message.resolvedPacks, {
           seed: message.seed,
+          onProgress,
           ...(message.strategyByClubId ? { strategyByClubId: message.strategyByClubId } : {}),
           ...(message.managedClubId === undefined ? {} : { managedClubId: message.managedClubId }),
         });
@@ -809,6 +816,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
         activeGraphicsOverrides = packGraphicsToOverrides(message.pack.graphics);
         const campaign = createFootballCampaignFromDataPack(message.pack, {
           seed: message.seed,
+          onProgress,
           ...(message.strategyByClubId ? { strategyByClubId: message.strategyByClubId } : {}),
           ...(message.managedClubId === undefined ? {} : { managedClubId: message.managedClubId }),
         });
@@ -822,6 +830,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
       const campaign = createFootballCampaign({
         seed: message.seed,
         teams: message.teams,
+        onProgress,
         ...(message.strategyByClubId ? { strategyByClubId: message.strategyByClubId } : {}),
         ...(message.managedClubId === undefined ? {} : { managedClubId: message.managedClubId }),
       });

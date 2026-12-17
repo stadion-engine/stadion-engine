@@ -15,6 +15,7 @@ import { isDevBuild } from "../dev/isDevBuild";
 import { dateLocaleTag } from "../i18n/dateLocaleTag";
 import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
 import { CampaignSetupWizard } from "../lobby/CampaignSetupWizard";
+import { CampaignStartProgressModal } from "../lobby/CampaignStartProgressModal";
 import type { LobbyClubOption } from "../lobby/clubOptions";
 import { CustomizePacksStep } from "../lobby/CustomizePacksStep";
 import { WorldBuilderStep } from "../lobby/WorldBuilderStep";
@@ -24,6 +25,7 @@ import type { LobbyStepId } from "../state/types";
 import { exportPackToDataPacks } from "../userData/exportPackToDataPacks";
 import type { UserDataPackEntry } from "../userData/listDataPacks";
 import { DisplayModeSelect } from "../window/DisplayModeSelect";
+import type { CampaignInitProgressEvent } from "../worker/messages";
 
 export type LobbyCampaignMode = "observer" | "manager";
 export type { LobbyClubOption };
@@ -48,6 +50,8 @@ export interface LobbyScreenProps {
   selectedPackPaths: ReadonlySet<string>;
   autoGenerateMissing: boolean;
   resolveProgress: ResolveProgressEvent | null;
+  startProgress: CampaignInitProgressEvent | null;
+  startingCampaign: boolean;
   resolveErrors: readonly ValidationIssue[];
   packInputRef: RefObject<HTMLInputElement | null>;
   importInputRef: RefObject<HTMLInputElement | null>;
@@ -101,6 +105,8 @@ export function LobbyScreen({
   selectedPackPaths,
   autoGenerateMissing,
   resolveProgress,
+  startProgress,
+  startingCampaign,
   resolveErrors,
   packInputRef,
   importInputRef,
@@ -640,6 +646,8 @@ export function LobbyScreen({
           </section>
         </div>
       )}
+
+      <CampaignStartProgressModal open={startingCampaign} progress={startProgress} />
 
       {/* Validation Modal */}
       {validationModal.open && (

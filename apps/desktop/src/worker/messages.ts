@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { DataPack } from "@stadion-engine/data";
 import type {
+  CampaignInitProgressEvent,
+  CampaignInitProgressPhase,
   CampaignPhase,
   FootballSavePayload,
   SavePackSnapshot,
 } from "@stadion-engine/football";
 import type { ResolvedPacksResult, ResolveProgressEvent } from "@stadion-engine/pack-resolver";
+
+export type { CampaignInitProgressEvent, CampaignInitProgressPhase };
 
 export interface ResolvePacksRequest {
   type: "resolvePacks";
@@ -375,6 +379,7 @@ export type WorkerRequest =
 
 export type WorkerResponse =
   | { type: "resolveProgress"; progress: ResolveProgressEvent }
+  | { type: "startProgress"; progress: CampaignInitProgressEvent }
   | { type: "packsResolved"; result: ResolvedPacksResult }
   | { type: "ok"; season: SeasonView; savePayload: FootballSavePayload }
   | { type: "error"; message: string };

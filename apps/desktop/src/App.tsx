@@ -48,7 +48,12 @@ import {
 } from "./userData/listDataPacks";
 import { openUserDataFolder } from "./userData/openUserDataFolder";
 import { applyDisplayMode, readStoredDisplayMode } from "./window/displayMode";
-import type { LineupSlotView, SeasonView, WorkerResponse } from "./worker/messages";
+import type {
+  CampaignInitProgressEvent,
+  LineupSlotView,
+  SeasonView,
+  WorkerResponse,
+} from "./worker/messages";
 import SeasonWorker from "./worker/seasonWorker?worker";
 
 export function App() {
@@ -85,6 +90,8 @@ export function App() {
   >({});
   const [autoGenerateMissing, setAutoGenerateMissing] = useState(false);
   const [resolveProgress, setResolveProgress] = useState<ResolveProgressEvent | null>(null);
+  const [startProgress, setStartProgress] = useState<CampaignInitProgressEvent | null>(null);
+  const [startingCampaign, setStartingCampaign] = useState(false);
   const [resolveErrors, setResolveErrors] = useState<ValidationIssue[]>([]);
   const [skinName, setSkinName] = useState<string | null>(null);
   const [campaignMode, setCampaignMode] = useState<LobbyCampaignMode>("manager");
@@ -217,6 +224,10 @@ export function App() {
         setResolveProgress(data.progress);
         return;
       }
+      if (data.type === "startProgress") {
+        setStartProgress(data.progress);
+        return;
+      }
       if (data.type === "packsResolved") {
         setBusy(false);
         setResolveProgress(null);
@@ -241,6 +252,8 @@ export function App() {
       if (data.type === "error") {
         pendingEnterGame.current = false;
         pendingMarketStatus.current = null;
+        setStartingCampaign(false);
+        setStartProgress(null);
         setError(data.message);
         return;
       }
@@ -251,12 +264,16 @@ export function App() {
       applyWorkerOk(data, { resetSelection: entering });
       if (marketStatus) setStatus(marketStatus);
       if (entering) {
+        setStartingCampaign(false);
+        setStartProgress(null);
         setLobbyStep("menu");
         setScreen("game");
       }
     };
     worker.onerror = (event) => {
       pendingEnterGame.current = false;
+      setStartingCampaign(false);
+      setStartProgress(null);
       setBusy(false);
       setError(event.message || "Worker failed");
     };
@@ -515,6 +532,8 @@ export function App() {
     setCampaignMode("observer");
     setManagedClubId(null);
     pendingEnterGame.current = true;
+    setStartingCampaign(true);
+    setStartProgress({ phase: "building_universe", current: 0, total: 4 });
     setBusy(true);
     setError(null);
     setStatus(null);
@@ -537,6 +556,8 @@ export function App() {
     }
     const activePack = resolvedPacks?.mergedPack ?? dataPack;
     pendingEnterGame.current = true;
+    setStartingCampaign(true);
+    setStartProgress({ phase: "building_universe", current: 0, total: 4 });
     setBusy(true);
     setError(null);
     setStatus(null);
@@ -881,6 +902,8 @@ export function App() {
         selectedPackPaths={selectedPackPaths}
         autoGenerateMissing={autoGenerateMissing}
         resolveProgress={resolveProgress}
+        startProgress={startProgress}
+        startingCampaign={startingCampaign}
         resolveErrors={resolveErrors}
         packInputRef={packInputRef}
         importInputRef={importInputRef}

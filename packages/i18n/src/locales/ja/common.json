@@ -115,6 +115,15 @@
     "devOptions": "開発モード",
     "devOptionsHint": "シードとチーム数 — 開発ビルドのみ。",
     "starting": "開始中…",
+    "startProgress": {
+      "title": "キャンペーンを準備中",
+      "hint": "世界・夏の移籍市場・シーズン日程を構築しています。",
+      "buildingUniverse": "世界とクラブを構築中…",
+      "transferWindow": "移籍市場を処理中…",
+      "buildingSchedule": "試合日程を生成中…",
+      "finalizing": "開幕シーズンを仕上げ中…"
+    },
+
     "loadingPack": "読み込み中…",
     "importStadion": ".stadion をインポート",
     "continueSaves": "続ける",

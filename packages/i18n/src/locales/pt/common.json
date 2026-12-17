@@ -122,6 +122,15 @@
     "devOptions": "Modo desenvolvimento",
     "devOptionsHint": "Seed e quantidade de times — só no build de desenvolvimento.",
     "starting": "Iniciando…",
+    "startProgress": {
+      "title": "Preparando a campanha",
+      "hint": "Montando o universo, mercado de verão e calendário da temporada.",
+      "buildingUniverse": "Construindo o universo e os clubes…",
+      "transferWindow": "Rodando a janela de transferências…",
+      "buildingSchedule": "Gerando o calendário de jogos…",
+      "finalizing": "Finalizando a temporada inicial…"
+    },
+
     "loadingPack": "Carregando…",
     "importStadion": "Importar .stadion",
     "continueSaves": "Continuar",

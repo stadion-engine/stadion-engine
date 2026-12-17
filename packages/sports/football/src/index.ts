@@ -177,6 +177,8 @@ export {
   setFootballClubTactics,
   simulateFootballSeason,
   startNextFootballSeason,
+  type CampaignInitProgressEvent,
+  type CampaignInitProgressPhase,
   type CampaignPhase,
   type FootballCampaign,
   type MultiSeasonReport,
