@@ -154,6 +154,12 @@ pub fn world_from_pack_json(
             reputation: team.reputation,
             balance: team.balance,
             name: team.name.clone(),
+            strategy_id: "balanced".into(),
+            tactics: crate::tactics::FootballTactics::default(),
+            preferred_lineup: Vec::new(),
+            preferred_bench: Vec::new(),
+            has_custom_lineup: false,
+            has_custom_bench: false,
         });
     }
     world.club_slugs = clubs.slugs().to_vec();

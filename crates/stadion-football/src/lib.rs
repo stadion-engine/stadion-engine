@@ -7,6 +7,7 @@
 #![forbid(unsafe_code)]
 
 mod campaign;
+mod club_orders;
 mod day;
 mod market;
 mod match_engine;
@@ -23,6 +24,10 @@ pub use campaign::{
     advance_days, managed_overview, standings_view, start_campaign, start_campaign_stub,
     AdvanceSummary, CampaignError, ManagedOverview, StandingViewRow, StandingsView,
     StartCampaignRequest,
+};
+pub use club_orders::{
+    set_club_matchday_squad, set_club_matchday_squad_by_slug, set_club_tactics,
+    set_club_tactics_by_slug, ClubOrderError, SetClubMatchdaySquadRequest, SetClubTacticsRequest,
 };
 pub use day::advance_days_with_parallelism;
 pub use market::{
@@ -49,6 +54,6 @@ pub use tactics::{
 };
 pub use view::{build_season_view, SeasonViewDto};
 pub use world::{
-    Athlete, Club, Competition, Fixture, MarketEventRecord, StandingRow, WorldState, SAVE_MAGIC,
-    SAVE_SCHEMA_VERSION,
+    Athlete, Club, Competition, Fixture, MarketEventRecord, PreferredLineupSlot, StandingRow,
+    WorldState, SAVE_MAGIC, SAVE_SCHEMA_VERSION,
 };

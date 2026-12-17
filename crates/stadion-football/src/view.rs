@@ -175,14 +175,43 @@ fn club_name(world: &WorldState, id: ClubId) -> String {
         .unwrap_or_else(|| club_slug(world, id))
 }
 
-fn default_tactics() -> ClubTacticsAxesDto {
-    ClubTacticsAxesDto {
-        mentality: 50.0,
-        pressing: 50.0,
-        defensive_line: 50.0,
-        width: 50.0,
-        vertical_spread: 50.0,
+fn parse_position(raw: &str) -> &'static str {
+    match raw.to_ascii_lowercase().as_str() {
+        "gk" | "goalkeeper" => "gk",
+        "df" | "defender" | "cb" | "fb" | "wb" => "df",
+        "mf" | "midfielder" | "cm" | "dm" | "am" | "wm" => "mf",
+        "fw" | "forward" | "st" | "winger" => "fw",
+        _ => "mf",
     }
+}
+
+fn athlete_to_lineup_dto(
+    world: &WorldState,
+    athlete_id: stadion_core::AthleteId,
+    position: &str,
+) -> Option<LineupPlayerDto> {
+    let a = world.athletes.get(athlete_id.index())?;
+    let aid = world
+        .athlete_slugs
+        .get(a.id.index())
+        .cloned()
+        .unwrap_or_else(|| a.id.to_string());
+    let mut attributes = BTreeMap::new();
+    attributes.insert("finishing".into(), a.finishing);
+    attributes.insert("shooting".into(), a.shooting);
+    attributes.insert("passing".into(), a.passing);
+    attributes.insert("tackling".into(), a.tackling);
+    attributes.insert("positioning".into(), a.positioning);
+    attributes.insert("pace".into(), a.pace);
+    attributes.insert("stamina".into(), a.stamina);
+    Some(LineupPlayerDto {
+        athlete_id: aid,
+        name: a.name.clone(),
+        position: parse_position(position).into(),
+        current_ability: a.ability,
+        form: 1.0,
+        attributes,
+    })
 }
 
 fn build_club(world: &WorldState, club_id: ClubId) -> ClubViewDto {
@@ -198,37 +227,56 @@ fn build_club(world: &WorldState, club_id: ClubId) -> ClubViewDto {
     let positions = [
         "gk", "df", "df", "df", "df", "mf", "mf", "mf", "fw", "fw", "fw",
     ];
-    let mut lineup = Vec::new();
-    let mut preferred = Vec::new();
-    for (i, position) in positions.iter().enumerate() {
-        if let Some(a) = squad_athletes.get(i) {
-            let aid = world
-                .athlete_slugs
-                .get(a.id.index())
-                .cloned()
-                .unwrap_or_else(|| a.id.to_string());
-            let mut attributes = BTreeMap::new();
-            attributes.insert("finishing".into(), a.finishing);
-            attributes.insert("shooting".into(), a.shooting);
-            attributes.insert("passing".into(), a.passing);
-            attributes.insert("tackling".into(), a.tackling);
-            attributes.insert("positioning".into(), a.positioning);
-            attributes.insert("pace".into(), a.pace);
-            attributes.insert("stamina".into(), a.stamina);
-            lineup.push(LineupPlayerDto {
-                athlete_id: aid.clone(),
-                name: a.name.clone(),
-                position: (*position).into(),
-                current_ability: a.ability,
-                form: 1.0,
-                attributes,
-            });
-            preferred.push(LineupSlotDto {
-                athlete_id: aid,
-                position: (*position).into(),
-            });
+    let (lineup, preferred) = if club.has_custom_lineup && club.preferred_lineup.len() == 11 {
+        let preferred: Vec<_> = club
+            .preferred_lineup
+            .iter()
+            .map(|s| LineupSlotDto {
+                athlete_id: world
+                    .athlete_slugs
+                    .get(s.athlete_id.index())
+                    .cloned()
+                    .unwrap_or_else(|| s.athlete_id.to_string()),
+                position: parse_position(&s.position).into(),
+            })
+            .collect();
+        let lineup: Vec<_> = club
+            .preferred_lineup
+            .iter()
+            .filter_map(|s| athlete_to_lineup_dto(world, s.athlete_id, &s.position))
+            .collect();
+        (lineup, preferred)
+    } else {
+        let mut lineup = Vec::new();
+        let mut preferred = Vec::new();
+        for (i, position) in positions.iter().enumerate() {
+            if let Some(a) = squad_athletes.get(i) {
+                if let Some(dto) = athlete_to_lineup_dto(world, a.id, position) {
+                    preferred.push(LineupSlotDto {
+                        athlete_id: dto.athlete_id.clone(),
+                        position: (*position).into(),
+                    });
+                    lineup.push(dto);
+                }
+            }
         }
-    }
+        (lineup, preferred)
+    };
+
+    let preferred_bench: Vec<String> = if club.has_custom_bench {
+        club.preferred_bench
+            .iter()
+            .map(|id| {
+                world
+                    .athlete_slugs
+                    .get(id.index())
+                    .cloned()
+                    .unwrap_or_else(|| id.to_string())
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
 
     let mut wage_bill = 0_u32;
     let mut squad_value = 0_u32;
@@ -262,13 +310,19 @@ fn build_club(world: &WorldState, club_id: ClubId) -> ClubViewDto {
         id: slug,
         name: club.name.clone(),
         reputation: club.reputation,
-        strategy_id: "balanced".into(),
-        tactics_axes: default_tactics(),
+        strategy_id: club.strategy_id.clone(),
+        tactics_axes: ClubTacticsAxesDto {
+            mentality: club.tactics.mentality,
+            pressing: club.tactics.pressing,
+            defensive_line: club.tactics.defensive_line,
+            width: club.tactics.width,
+            vertical_spread: club.tactics.vertical_spread,
+        },
         lineup,
         preferred_lineup: preferred,
-        has_custom_lineup: false,
-        preferred_bench: Vec::new(),
-        has_custom_bench: false,
+        has_custom_lineup: club.has_custom_lineup,
+        preferred_bench,
+        has_custom_bench: club.has_custom_bench,
         squad,
         balance: club.balance,
         transfer_budget: club.balance / 4,

@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 
 /// Level-2 tactical axes on a 0–100 scale (50 = balanced).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct FootballTactics {
     pub mentality: f64,
     pub pressing: f64,

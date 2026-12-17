@@ -55,6 +55,8 @@ import {
   rustGetSeasonView,
   rustPlaceholderSave,
   rustSellAthleteBySlug,
+  rustSetClubMatchdaySquad,
+  rustSetClubTactics,
   rustStartCampaign,
   rustStartNextSeason,
 } from "./sim/rustSimBridge";
@@ -794,10 +796,24 @@ export function App() {
     slots: LineupSlotView[],
     benchAthleteIds: string[],
   ) {
-    if (!workerRef.current || busy) return;
+    if (busy) return;
     setBusy(true);
     setError(null);
     setStatus(null);
+    if (simBackend === "rust") {
+      void (async () => {
+        try {
+          await rustSetClubMatchdaySquad(clubId, slots, benchAthleteIds);
+          await applyRustSeason();
+        } catch (err) {
+          setError(err instanceof Error ? err.message : String(err));
+        } finally {
+          setBusy(false);
+        }
+      })();
+      return;
+    }
+    if (!workerRef.current) return;
     workerRef.current.postMessage({
       type: "setClubMatchdaySquad",
       clubId,
@@ -1003,9 +1019,24 @@ export function App() {
       verticalSpread: number;
     },
   ) {
-    if (!workerRef.current || busy) return;
+    if (busy) return;
     setError(null);
     setStrategyByClubId((current) => ({ ...current, [clubId]: strategyId }));
+    if (simBackend === "rust") {
+      void (async () => {
+        try {
+          setBusy(true);
+          await rustSetClubTactics(clubId, strategyId, tactics);
+          await applyRustSeason();
+        } catch (err) {
+          setError(err instanceof Error ? err.message : String(err));
+        } finally {
+          setBusy(false);
+        }
+      })();
+      return;
+    }
+    if (!workerRef.current) return;
     workerRef.current.postMessage({
       type: "setClubTactics",
       clubId,

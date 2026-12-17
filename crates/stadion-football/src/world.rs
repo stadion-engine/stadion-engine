@@ -1,12 +1,13 @@
 //! In-memory football world: dense vecs, playable nation set, fixtures, tables.
 
+use crate::tactics::FootballTactics;
 use serde::{Deserialize, Serialize};
 use stadion_core::{AthleteId, ClubId, CompetitionId, FixtureId, NationId};
 
 /// File magic for postcard+zstd saves (`STAD` little-endian intent).
 pub const SAVE_MAGIC: [u8; 4] = *b"STAD";
 /// Bump when `WorldState` layout changes incompatibly.
-pub const SAVE_SCHEMA_VERSION: u16 = 2;
+pub const SAVE_SCHEMA_VERSION: u16 = 3;
 
 /// Compact athlete record (attrs as u8 → ~32B + ids).
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -28,6 +29,13 @@ pub struct Athlete {
     pub wage: u32,
 }
 
+/// Preferred XI slot (manager override).
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct PreferredLineupSlot {
+    pub athlete_id: AthleteId,
+    pub position: String,
+}
+
 /// Club shell; roster lives as athlete → club links for cache locality.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Club {
@@ -36,6 +44,12 @@ pub struct Club {
     pub reputation: u16,
     pub balance: i64,
     pub name: String,
+    pub strategy_id: String,
+    pub tactics: FootballTactics,
+    pub preferred_lineup: Vec<PreferredLineupSlot>,
+    pub preferred_bench: Vec<AthleteId>,
+    pub has_custom_lineup: bool,
+    pub has_custom_bench: bool,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -177,6 +191,12 @@ mod tests {
             reputation: 5000,
             balance: 1_000_000,
             name: "Test FC".into(),
+            strategy_id: "balanced".into(),
+            tactics: FootballTactics::default(),
+            preferred_lineup: Vec::new(),
+            preferred_bench: Vec::new(),
+            has_custom_lineup: false,
+            has_custom_bench: false,
         });
         world.set_managed_club(ClubId::from_raw(0));
         assert_eq!(world.playable_nation_ids, vec![NationId::from_raw(0)]);

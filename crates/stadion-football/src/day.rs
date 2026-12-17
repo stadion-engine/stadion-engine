@@ -1,7 +1,11 @@
 //! Advance calendar days and simulate due fixtures (rayon by nation when domestic).
 
 use crate::match_engine::{simulate_level1, Level1Params, MatchResult, TeamStrength};
-use crate::strength::{compute_team_strength, FootballAttributes, FootballPosition, LineupPlayer};
+use crate::strength::{
+    apply_tactics_to_strength, compute_team_strength, FootballAttributes, FootballPosition,
+    LineupPlayer,
+};
+use crate::tactics::FootballTactics;
 use crate::world::{StandingRow, WorldState};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -16,7 +20,59 @@ pub struct AdvanceSummary {
     pub parallel_domestic: bool,
 }
 
+fn parse_position(raw: &str) -> FootballPosition {
+    match raw.to_ascii_lowercase().as_str() {
+        "gk" | "goalkeeper" => FootballPosition::Gk,
+        "df" | "defender" | "cb" | "fb" | "wb" => FootballPosition::Df,
+        "mf" | "midfielder" | "cm" | "dm" | "am" | "wm" => FootballPosition::Mf,
+        "fw" | "forward" | "st" | "winger" => FootballPosition::Fw,
+        _ => FootballPosition::Mf,
+    }
+}
+
+fn athlete_as_lineup_player(
+    athlete: &crate::world::Athlete,
+    position: FootballPosition,
+) -> LineupPlayer {
+    LineupPlayer {
+        athlete_id: athlete.id,
+        position,
+        attributes: FootballAttributes {
+            finishing: f64::from(athlete.finishing),
+            shooting: f64::from(athlete.shooting),
+            passing: f64::from(athlete.passing),
+            tackling: f64::from(athlete.tackling),
+            positioning: f64::from(athlete.positioning),
+            pace: f64::from(athlete.pace),
+            stamina: f64::from(athlete.stamina),
+        },
+        form: 1.0,
+        fatigue: f64::from(athlete.fatigue),
+        consistency: 50.0,
+        big_game: 50.0,
+    }
+}
+
 fn club_lineup(world: &WorldState, club: ClubId) -> Vec<LineupPlayer> {
+    if let Some(club_row) = world.clubs.get(club.index()) {
+        if club_row.has_custom_lineup && club_row.preferred_lineup.len() == 11 {
+            let mut lineup = Vec::with_capacity(11);
+            for slot in &club_row.preferred_lineup {
+                if let Some(athlete) = world.athletes.get(slot.athlete_id.index()) {
+                    if athlete.club_id == club {
+                        lineup.push(athlete_as_lineup_player(
+                            athlete,
+                            parse_position(&slot.position),
+                        ));
+                    }
+                }
+            }
+            if lineup.len() == 11 {
+                return lineup;
+            }
+        }
+    }
+
     let mut squad: Vec<_> = world
         .athletes
         .iter()
@@ -61,23 +117,7 @@ fn club_lineup(world: &WorldState, club: ClubId) -> Vec<LineupPlayer> {
     let mut lineup = Vec::with_capacity(11);
     for (i, position) in positions.into_iter().enumerate() {
         let athlete = squad.get(i % squad.len()).expect("non-empty");
-        lineup.push(LineupPlayer {
-            athlete_id: athlete.id,
-            position,
-            attributes: FootballAttributes {
-                finishing: f64::from(athlete.finishing),
-                shooting: f64::from(athlete.shooting),
-                passing: f64::from(athlete.passing),
-                tackling: f64::from(athlete.tackling),
-                positioning: f64::from(athlete.positioning),
-                pace: f64::from(athlete.pace),
-                stamina: f64::from(athlete.stamina),
-            },
-            form: 1.0,
-            fatigue: f64::from(athlete.fatigue),
-            consistency: 50.0,
-            big_game: 50.0,
-        });
+        lineup.push(athlete_as_lineup_player(athlete, position));
     }
     lineup
 }
@@ -110,7 +150,13 @@ fn apply_result(rows: &mut [StandingRow], home: ClubId, away: ClubId, hg: u32, a
 }
 
 fn strength_for(world: &WorldState, club: ClubId) -> TeamStrength {
-    compute_team_strength(&club_lineup(world, club), 0.0)
+    let base = compute_team_strength(&club_lineup(world, club), 0.0);
+    let tactics = world
+        .clubs
+        .get(club.index())
+        .map(|c| c.tactics)
+        .unwrap_or_default();
+    apply_tactics_to_strength(base, tactics, 0.0)
 }
 
 fn club_nation(world: &WorldState, club: ClubId) -> Option<NationId> {

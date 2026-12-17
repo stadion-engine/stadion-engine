@@ -82,6 +82,40 @@ export async function rustSellAthleteBySlug(sellerClubSlug: string, athleteSlug:
   return invoke("sim_sell_athlete_by_slug", { sellerClubSlug, athleteSlug });
 }
 
+export async function rustSetClubTactics(
+  clubSlug: string,
+  strategyId: string,
+  tactics: {
+    mentality: number;
+    pressing: number;
+    defensiveLine: number;
+    width: number;
+    verticalSpread: number;
+  },
+) {
+  return invoke("sim_set_club_tactics", {
+    request: {
+      clubSlug,
+      strategyId,
+      tactics,
+    },
+  });
+}
+
+export async function rustSetClubMatchdaySquad(
+  clubSlug: string,
+  slots: { athleteId: string; position: string }[],
+  benchAthleteIds: string[],
+) {
+  return invoke("sim_set_club_matchday_squad", {
+    request: {
+      clubSlug,
+      slots,
+      benchAthleteIds,
+    },
+  });
+}
+
 /** Minimal save blob so UI state stays typed until binary saves own the path. */
 export function rustPlaceholderSave(season: SeasonView): FootballSavePayload {
   return {
