@@ -5,10 +5,12 @@ use crate::AppSim;
 use serde::Serialize;
 use stadion_core::{AthleteId, ClubId};
 use stadion_football::{
-    advance_days, buy_athlete, managed_overview, standings_view, start_campaign, start_next_season,
-    AdvanceSummary, ManagedOverview, MarketEvent, NextSeasonSummary, StandingsView,
-    StartCampaignRequest,
+    advance_days, buy_athlete, decode_save, encode_save, managed_overview, standings_view,
+    start_campaign, start_next_season, AdvanceSummary, ManagedOverview, MarketEvent,
+    NextSeasonSummary, StandingsView, StartCampaignRequest,
 };
+use std::fs;
+use std::path::PathBuf;
 use tauri::State;
 
 #[derive(Debug, Serialize)]
@@ -92,4 +94,30 @@ pub fn sim_start_next_season(state: State<'_, AppSim>) -> Result<NextSeasonSumma
         .as_mut()
         .ok_or_else(|| "no active campaign".to_string())?;
     start_next_season(world).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn sim_save_campaign(state: State<'_, AppSim>, path: String) -> Result<(), String> {
+    let guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_ref()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    let bytes = encode_save(world).map_err(|e| e.to_string())?;
+    let path = PathBuf::from(path);
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    fs::write(&path, bytes).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn sim_load_campaign(
+    state: State<'_, AppSim>,
+    path: String,
+) -> Result<ManagedOverview, String> {
+    let bytes = fs::read(path).map_err(|e| e.to_string())?;
+    let world = decode_save(&bytes).map_err(|e| e.to_string())?;
+    let overview = managed_overview(&world);
+    *state.world.lock().map_err(|e| e.to_string())? = Some(world);
+    Ok(overview)
 }
