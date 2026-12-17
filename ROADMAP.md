@@ -93,6 +93,15 @@ Estimativas assumem desenvolvimento solo em tempo parcial e servem como referên
 - [x] Snapshots SHA-256 nos saves (`CampaignWorldManifest`) e verificação informativa no lobby
 - [x] Mundo Padrão geográfico (`@stadion-engine/default-world`): todos os países + pirâmide `country`/`region`/`local`, clubes = topônimos, CC BY-SA 4.0
 
+## v0.10 — Motor Rust in-process
+
+- [x] Crates `stadion-core` / `stadion-football` com IDs densos, rayon por nação e saves postcard+zstd
+- [x] Desktop cutover: campanha só em Rust; Worker TS só resolve packs
+- [x] Lobby multi-país jogável + hydrate leve da SeasonView
+- [x] Calendário com regras reais (liga sábado / copa quarta, descanso, teto semanal)
+- [x] Avanço automático de fases de mata-mata (Copa do Brasil e afins)
+- [ ] Depois: crest overrides no hydrate Rust; fases de liga multi-etapa no Rust
+
 ## Sustentabilidade
 
 - [ ] Após o Marco 2/3: GitHub Sponsors / Open Collective com transparência de gastos

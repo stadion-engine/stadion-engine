@@ -29,5 +29,6 @@ Até à v0.9 a simulação de futebol corre num Web Worker TypeScript. Em mundos
 
 - [x] Cutover desktop: sim só Rust; Worker TS só resolve packs
 - [x] UI multi-país jogável (lobby + in-save)
-- [ ] Paridade de produto (avanço de mata-mata, edge cases de market/schedule)
+- [x] Avanço de mata-mata + calendarização (liga fim de semana / copa meio de semana, descanso)
 - [ ] Overrides de crest do pack no hydrate Rust da SeasonView
+- [ ] Paridade residual (edge cases de market / fases de liga multi-etapa)

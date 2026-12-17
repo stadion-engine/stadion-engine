@@ -2,4 +2,4 @@
 "@stadion-engine/desktop": minor
 ---
 
-in-process rust sim (v0.10) behind VITE_STADION_SIM=rust with SeasonView IPC, buy/sell market, and postcard+zstd saves
+Rust-only football campaign sim in Tauri: SeasonView IPC, postcard+zstd saves, calendar spacing (league weekends / cup midweeks), and automatic knockout round advance
