@@ -200,10 +200,7 @@ fn find_free_day(
     for _ in 0..constraints.max_scan_days.saturating_mul(2) {
         let mut clash = false;
         for club in fixture_clubs(fixture) {
-            if club_days_scheduled(scheduled, club)
-                .iter()
-                .any(|&d| d == candidate)
-            {
+            if club_days_scheduled(scheduled, club).contains(&candidate) {
                 clash = true;
                 break;
             }

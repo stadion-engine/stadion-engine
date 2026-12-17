@@ -9,10 +9,7 @@ fn format_is_knockout(format: &str) -> bool {
     format.contains("knockout")
 }
 
-fn competition_fixtures<'a>(
-    fixtures: &'a [Fixture],
-    competition_id: CompetitionId,
-) -> Vec<&'a Fixture> {
+fn competition_fixtures(fixtures: &[Fixture], competition_id: CompetitionId) -> Vec<&Fixture> {
     fixtures
         .iter()
         .filter(|f| f.competition_id == competition_id)
