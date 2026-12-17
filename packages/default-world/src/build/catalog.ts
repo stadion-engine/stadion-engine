@@ -10,7 +10,8 @@ import {
 import { CONTINENT_DEFS } from "../atlas-data.js";
 import { CONTINENTAL_PACK_DEFS } from "../continental-data.js";
 import { RESOLVED_COUNTRY_PACKS } from "../geo/countries.js";
-import { densityForCountry, nationalClubSlots } from "../geo/tiers.js";
+import { densityForCountry } from "../geo/density-for-country.js";
+import { nationalClubSlots } from "../geo/tiers.js";
 import type { DefaultWorldCatalogItem } from "../types.js";
 import { WORLD_LINK_ALLOCATIONS } from "../world-data.js";
 

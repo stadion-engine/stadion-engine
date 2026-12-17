@@ -87,8 +87,8 @@ export const BRA_NATIONAL_DENSITY: TierDensitySpec = {
   continentalSlots: 4,
 };
 
+/** @deprecated Prefer importing from `./density-for-country.js` — kept for re-export stability. */
 export function densityForCountry(countryCode: string): TierDensitySpec {
-  if (countryCode.toUpperCase() === "BRA") return BRA_NATIONAL_DENSITY;
   return TIER_DENSITY[densityTierFor(countryCode)];
 }
 

@@ -1,462 +1,438 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import type { CountryPackDef } from "../types.js";
-import { buildClubs } from "./club-helper.js";
+import {
+  southAmericaDensityFor,
+  type BrazilRelativeScale,
+  brazilRelativeScaleFor,
+} from "../geo/population-scale.js";
+import {
+  divisionSizeForTier,
+  type NationalDivisionTier,
+  type TierDensitySpec,
+} from "../geo/tiers.js";
+import type { CompetitionNameSpec, CountryPackDef, CultureId } from "../types.js";
 
+type SaNationMeta = {
+  code: string;
+  name: string;
+  shortName: string;
+  fullName: string;
+  culture: CultureId;
+  startMonth?: number;
+  endMonth?: number;
+  cupStartMonth?: number;
+  cupEndMonth?: number;
+  /** Cup identity (names stay curated; division ladder is density-driven). */
+  cup: CompetitionNameSpec;
+  /** Optional hand-authored division labels (Brazil Séries). Others are generated. */
+  divisions?: Partial<Record<`div${NationalDivisionTier}`, CompetitionNameSpec>>;
+};
+
+/**
+ * Curated geographic division titles (no club/league trademarks).
+ * Index 0 = top flight; further entries open only when density requires them.
+ */
+const SA_DIVISION_TITLES: Readonly<
+  Record<string, readonly { name: string; shortName: string; code: string }[]>
+> = {
+  ARG: [
+    { name: "Primera División Argentina", shortName: "Primera", code: "AR1" },
+    { name: "Primera Nacional Argentina", shortName: "Nacional", code: "AR2" },
+    { name: "Primera B Metropolitana", shortName: "Primera B", code: "AR3" },
+    { name: "Primera C Argentina", shortName: "Primera C", code: "AR4" },
+  ],
+  COL: [
+    { name: "Primera A de Colombia", shortName: "Primera A", code: "CO1" },
+    { name: "Primera B de Colombia", shortName: "Primera B", code: "CO2" },
+    { name: "Primera C de Colombia", shortName: "Primera C", code: "CO3" },
+    { name: "Primera D de Colombia", shortName: "Primera D", code: "CO4" },
+  ],
+  CHI: [
+    { name: "Primera División de Chile", shortName: "Primera", code: "CL1" },
+    { name: "Primera B de Chile", shortName: "Primera B", code: "CL2" },
+    { name: "Segunda División de Chile", shortName: "Segunda", code: "CL3" },
+  ],
+  URU: [
+    { name: "Primera División Uruguaya", shortName: "Primera", code: "UY1" },
+    { name: "Segunda División Uruguaya", shortName: "Segunda", code: "UY2" },
+    { name: "Primera C Uruguaya", shortName: "Primera C", code: "UY3" },
+  ],
+  ECU: [
+    { name: "Serie A del Ecuador", shortName: "Serie A", code: "EC1" },
+    { name: "Serie B del Ecuador", shortName: "Serie B", code: "EC2" },
+    { name: "Segunda Categoría del Ecuador", shortName: "Segunda", code: "EC3" },
+  ],
+  PAR: [
+    { name: "Primera División Paraguaya", shortName: "Primera", code: "PY1" },
+    { name: "División Intermedia Paraguaya", shortName: "Intermedia", code: "PY2" },
+    { name: "Primera B Paraguaya", shortName: "Primera B", code: "PY3" },
+  ],
+  PER: [
+    { name: "Liga 1 del Perú", shortName: "Liga 1", code: "PE1" },
+    { name: "Liga 2 del Perú", shortName: "Liga 2", code: "PE2" },
+    { name: "Liga 3 del Perú", shortName: "Liga 3", code: "PE3" },
+  ],
+  BOL: [
+    { name: "División Profesional de Bolivia", shortName: "Profesional", code: "BO1" },
+    { name: "Nacional B de Bolivia", shortName: "Nacional B", code: "BO2" },
+    { name: "Primera A de Bolivia", shortName: "Primera A", code: "BO3" },
+  ],
+  VEN: [
+    { name: "Primera División Venezolana", shortName: "Primera", code: "VE1" },
+    { name: "Segunda División Venezolana", shortName: "Segunda", code: "VE2" },
+    { name: "Tercera División Venezolana", shortName: "Tercera", code: "VE3" },
+  ],
+  GUY: [
+    { name: "Guyana Premier League", shortName: "Premier", code: "GY1" },
+    { name: "Guyana Championship", shortName: "Championship", code: "GY2" },
+    { name: "Guyana League One", shortName: "League One", code: "GY3" },
+  ],
+  SUR: [
+    { name: "Surinaamse Hoofdklasse", shortName: "Hoofdklasse", code: "SR1" },
+    { name: "Surinaamse Eerste Divisie", shortName: "Eerste", code: "SR2" },
+    { name: "Surinaamse Tweede Divisie", shortName: "Tweede", code: "SR3" },
+  ],
+};
+
+const HISPANIC_FALLBACK = [
+  { full: "Primera División", short: "Primera" },
+  { full: "Segunda División", short: "Segunda" },
+  { full: "Tercera División", short: "Tercera" },
+  { full: "Cuarta División", short: "Cuarta" },
+  { full: "Quinta División", short: "Quinta" },
+  { full: "Sexta División", short: "Sexta" },
+] as const;
+
+function fallbackDivision(
+  culture: CultureId,
+  code: string,
+  countryLabel: string,
+  tier: NationalDivisionTier,
+): CompetitionNameSpec {
+  const lower = code.toLowerCase();
+  const prefix = code.slice(0, 2);
+  if (culture === "english") {
+    const labels = [
+      ["Premier League", "Premier"],
+      ["Championship", "Championship"],
+      ["League One", "League One"],
+      ["League Two", "League Two"],
+      ["National League", "National"],
+      ["Regional League", "Regional"],
+    ] as const;
+    const [name, shortName] = labels[tier - 1] ?? labels[5]!;
+    return {
+      id: `${lower}_div_${tier}`,
+      name: `${countryLabel} ${name}`,
+      shortName,
+      code: `${prefix}${tier}`,
+    };
+  }
+  if (culture === "dutch") {
+    const labels = [
+      ["Hoofdklasse", "Hoofdklasse"],
+      ["Eerste Divisie", "Eerste"],
+      ["Tweede Divisie", "Tweede"],
+      ["Derde Divisie", "Derde"],
+      ["Vierde Divisie", "Vierde"],
+      ["Vijfde Divisie", "Vijfde"],
+    ] as const;
+    const [name, shortName] = labels[tier - 1] ?? labels[5]!;
+    return {
+      id: `${lower}_div_${tier}`,
+      name: `${countryLabel} ${name}`,
+      shortName,
+      code: `${prefix}${tier}`,
+    };
+  }
+  const fb = HISPANIC_FALLBACK[tier - 1] ?? HISPANIC_FALLBACK[5]!;
+  return {
+    id: `${lower}_div_${tier}`,
+    name: `${fb.full} de ${countryLabel}`,
+    shortName: fb.short,
+    code: `${prefix}${tier}`,
+  };
+}
+
+function divisionTitleFor(
+  culture: CultureId,
+  code: string,
+  countryLabel: string,
+  tier: NationalDivisionTier,
+): CompetitionNameSpec {
+  const curated = SA_DIVISION_TITLES[code]?.[tier - 1];
+  if (curated) {
+    return {
+      id: `${code.toLowerCase()}_div_${tier}`,
+      name: curated.name,
+      shortName: curated.shortName,
+      code: curated.code,
+    };
+  }
+  return fallbackDivision(culture, code, countryLabel, tier);
+}
+
+/** Build div1…divN from Brazil-coefficient density for a South American nation. */
+export function saDivisionsFromDensity(
+  meta: Pick<SaNationMeta, "code" | "name" | "shortName" | "culture" | "divisions">,
+  density: TierDensitySpec,
+): Pick<CountryPackDef, "div1" | "div2" | "div3" | "div4" | "div5" | "div6"> {
+  const countryLabel =
+    meta.code === "COL"
+      ? "Colombia"
+      : meta.code === "PAR"
+        ? "Paraguay"
+        : meta.code === "URU"
+          ? "Uruguay"
+          : meta.code === "ECU"
+            ? "Ecuador"
+            : meta.code === "BOL"
+              ? "Bolivia"
+              : meta.code === "PER"
+                ? "Perú"
+                : meta.code === "GUY"
+                  ? "Guyana"
+                  : meta.name;
+
+  const out: Partial<Record<`div${NationalDivisionTier}`, CompetitionNameSpec>> = {};
+  for (const tier of [1, 2, 3, 4, 5, 6] as const) {
+    if (divisionSizeForTier(density, tier) <= 0) continue;
+    const key = `div${tier}` as const;
+    out[key] =
+      meta.divisions?.[key] ?? divisionTitleFor(meta.culture, meta.code, countryLabel, tier);
+  }
+  if (!out.div1) {
+    throw new Error(`SA density for ${meta.code} opened no Div. 1`);
+  }
+  return {
+    div1: out.div1,
+    ...(out.div2 ? { div2: out.div2 } : {}),
+    ...(out.div3 ? { div3: out.div3 } : {}),
+    ...(out.div4 ? { div4: out.div4 } : {}),
+    ...(out.div5 ? { div5: out.div5 } : {}),
+    ...(out.div6 ? { div6: out.div6 } : {}),
+  };
+}
+
+function saNation(meta: SaNationMeta): CountryPackDef {
+  const density = southAmericaDensityFor(meta.code);
+  if (!density) {
+    throw new Error(`Missing SA density for ${meta.code}`);
+  }
+  const divisions = saDivisionsFromDensity(meta, density);
+  return {
+    code: meta.code,
+    name: meta.name,
+    shortName: meta.shortName,
+    fullName: meta.fullName,
+    continent: "SA",
+    culture: meta.culture,
+    calendarType: "calendar_year",
+    startMonth: meta.startMonth ?? 2,
+    endMonth: meta.endMonth ?? 11,
+    cupStartMonth: meta.cupStartMonth ?? 3,
+    cupEndMonth: meta.cupEndMonth ?? 11,
+    ...divisions,
+    cup: meta.cup,
+    ...(density.promotionSlots > 0 ? { promotionSlots: density.promotionSlots } : {}),
+    continentalSlots: density.continentalSlots,
+    // City-clubs are filled by buildCountryPack from seed cities + density sizes.
+    clubs: [],
+  };
+}
+
+const SA_PYRAMID_CODES = [
+  "BRA",
+  "COL",
+  "ARG",
+  "PER",
+  "VEN",
+  "CHI",
+  "ECU",
+  "BOL",
+  "PAR",
+  "URU",
+  "GUY",
+  "SUR",
+] as const;
+
+/** Snapshot of SA pyramid sizing vs Brazil (for tooling / docs). */
+export function southAmericaPyramidTable(): BrazilRelativeScale[] {
+  return SA_PYRAMID_CODES.map((code) => brazilRelativeScaleFor(code)!);
+}
+
+/**
+ * South America curated nation packs.
+ * Division ladders are created from the Brazil population coefficient.
+ */
 export const SOUTH_AMERICA_COUNTRIES: readonly CountryPackDef[] = [
-  {
+  saNation({
     code: "BRA",
     name: "Brasil",
     shortName: "Brasil",
     fullName: "República Federativa do Brasil",
-    continent: "SA",
     culture: "lusophone",
-    calendarType: "calendar_year",
     startMonth: 4,
     endMonth: 12,
     cupStartMonth: 2,
     cupEndMonth: 11,
-    div1: {
-      id: "bra_serie_a",
-      name: "Campeonato Brasileiro Série A",
-      shortName: "Série A",
-      code: "BRA",
-    },
-    div2: {
-      id: "bra_serie_b",
-      name: "Campeonato Brasileiro Série B",
-      shortName: "Série B",
-      code: "BRB",
-    },
-    div3: {
-      id: "bra_serie_c",
-      name: "Campeonato Brasileiro Série C",
-      shortName: "Série C",
-      code: "BRC",
-    },
-    div4: {
-      id: "bra_serie_d",
-      name: "Campeonato Brasileiro Série D",
-      shortName: "Série D",
-      code: "BRD",
-    },
-    div5: {
-      id: "bra_serie_e",
-      name: "Campeonato Brasileiro Série E",
-      shortName: "Série E",
-      code: "BRE",
-    },
-    div6: {
-      id: "bra_serie_f",
-      name: "Campeonato Brasileiro Série F",
-      shortName: "Série F",
-      code: "BRF",
-    },
     cup: { id: "bra_copa", name: "Copa do Brasil", shortName: "Copa do Brasil", code: "CBR" },
-    promotionSlots: 4,
-    continentalSlots: 4,
-    // Clubs are filled by population ranking in buildCountryPack (bra-national-cities).
-    clubs: [],
-  },
-  {
+    divisions: {
+      div1: {
+        id: "bra_serie_a",
+        name: "Campeonato Brasileiro Série A",
+        shortName: "Série A",
+        code: "BRA",
+      },
+      div2: {
+        id: "bra_serie_b",
+        name: "Campeonato Brasileiro Série B",
+        shortName: "Série B",
+        code: "BRB",
+      },
+      div3: {
+        id: "bra_serie_c",
+        name: "Campeonato Brasileiro Série C",
+        shortName: "Série C",
+        code: "BRC",
+      },
+      div4: {
+        id: "bra_serie_d",
+        name: "Campeonato Brasileiro Série D",
+        shortName: "Série D",
+        code: "BRD",
+      },
+      div5: {
+        id: "bra_serie_e",
+        name: "Campeonato Brasileiro Série E",
+        shortName: "Série E",
+        code: "BRE",
+      },
+      div6: {
+        id: "bra_serie_f",
+        name: "Campeonato Brasileiro Série F",
+        shortName: "Série F",
+        code: "BRF",
+      },
+    },
+  }),
+  saNation({
     code: "ARG",
     name: "Argentina",
     shortName: "Argentina",
     fullName: "República Argentina",
-    continent: "SA",
     culture: "hispanic_latam",
-    calendarType: "calendar_year",
-    startMonth: 2,
-    endMonth: 11,
     cupStartMonth: 3,
     cupEndMonth: 11,
-    div1: {
-      id: "arg_div_1",
-      name: "Primera División de Argentina",
-      shortName: "Argentina Div. 1",
-      code: "AR1",
-    },
-    div2: {
-      id: "arg_div_2",
-      name: "Segunda División de Argentina",
-      shortName: "Argentina Div. 2",
-      code: "AR2",
-    },
     cup: {
       id: "arg_copa",
       name: "Copa de la República Argentina",
       shortName: "Copa Argentina",
       code: "CAR",
     },
-    promotionSlots: 3,
-    continentalSlots: 3,
-    clubs: buildClubs("arg", [
-      ["Comuna de Palermo", "Palermo", 1, 7800, "Buenos Aires"],
-      ["Comuna de Recoleta", "Recoleta", 1, 7700, "Buenos Aires"],
-      ["Comuna de Caballito", "Caballito", 1, 7600, "Buenos Aires"],
-      ["Partido de San Isidro", "San Isidro", 1, 7650, "Provincia de Buenos Aires"],
-      ["Partido de Vicente López", "Vicente López", 1, 7550, "Provincia de Buenos Aires"],
-      ["Partido de La Matanza", "La Matanza", 1, 7500, "Provincia de Buenos Aires"],
-      ["Municipio de Pilar", "Pilar", 1, 7400, "Provincia de Buenos Aires"],
-      ["Departamento de Punilla", "Punilla", 1, 7480, "Córdoba"],
-      ["Ciudad de Villa María", "Villa María", 1, 7360, "Córdoba"],
-      ["Departamento de Paraná", "Paraná", 1, 7320, "Entre Ríos"],
-      ["Ciudad de Santa Rosa", "Santa Rosa", 1, 7250, "La Pampa"],
-      ["Departamento de Maipú", "Maipú", 1, 7420, "Mendoza"],
-      ["Municipio de Luján", "Luján", 1, 7380, "Mendoza"],
-      ["Ciudad de Salta", "Salta", 1, 7300, "Salta"],
-      ["Departamento de Tafí", "Tafí", 1, 7280, "Tucumán"],
-      ["Municipio de Bariloche", "Bariloche", 1, 7220, "Río Negro"],
-      ["Partido de Pergamino", "Pergamino", 2, 6700, "Provincia de Buenos Aires"],
-      ["Municipio de Zárate", "Zárate", 2, 6650, "Provincia de Buenos Aires"],
-      ["Ciudad de Tandil", "Tandil", 2, 6680, "Provincia de Buenos Aires"],
-      ["Partido de Olavarría", "Olavarría", 2, 6600, "Provincia de Buenos Aires"],
-      ["Municipio de Junín", "Junín", 2, 6580, "Provincia de Buenos Aires"],
-      ["Ciudad de Río Cuarto", "Río Cuarto", 2, 6620, "Córdoba"],
-      ["Departamento de Concordia", "Concordia", 2, 6540, "Entre Ríos"],
-      ["Ciudad de Posadas", "Posadas", 2, 6520, "Misiones"],
-      ["Municipio de Resistencia", "Resistencia", 2, 6500, "Chaco"],
-      ["Ciudad de Corrientes", "Corrientes", 2, 6560, "Corrientes"],
-      ["Departamento de Neuquén", "Neuquén", 2, 6590, "Neuquén"],
-      ["Comodoro Rivadavia", "Comodoro Rivadavia", 2, 6460, "Chubut"],
-      ["Municipio de Trelew", "Trelew", 2, 6440, "Chubut"],
-      ["Ciudad de La Rioja", "La Rioja", 2, 6420, "La Rioja"],
-      ["Departamento de San Juan", "San Juan", 2, 6480, "San Juan"],
-      ["Ciudad de Ushuaia", "Ushuaia", 2, 6380, "Tierra del Fuego"],
-    ]),
-  },
-  {
+  }),
+  saNation({
     code: "COL",
     name: "Colômbia",
     shortName: "Colômbia",
     fullName: "República de Colombia",
-    continent: "SA",
     culture: "hispanic_latam",
-    calendarType: "calendar_year",
-    startMonth: 2,
-    endMonth: 11,
     cupStartMonth: 3,
     cupEndMonth: 11,
-    div1: {
-      id: "col_div_1",
-      name: "Primera División de Colombia",
-      shortName: "Colombia Div. 1",
-      code: "CO1",
-    },
-    div2: {
-      id: "col_div_2",
-      name: "Segunda División de Colombia",
-      shortName: "Colombia Div. 2",
-      code: "CO2",
-    },
     cup: { id: "col_copa", name: "Copa de Colombia", shortName: "Copa Colombia", code: "CCO" },
-    promotionSlots: 2,
-    continentalSlots: 2,
-    clubs: buildClubs("col", [
-      ["Distrito de Chapinero", "Chapinero", 1, 7450, "Bogotá"],
-      ["Localidad de Usaquén", "Usaquén", 1, 7350, "Bogotá"],
-      ["Municipio de Envigado", "Envigado", 1, 7300, "Antioquia"],
-      ["Ciudad de Rionegro", "Rionegro", 1, 7200, "Antioquia"],
-      ["Comuna del Poblado", "El Poblado", 1, 7400, "Antioquia"],
-      ["Municipio de Palmira", "Palmira", 1, 7250, "Valle del Cauca"],
-      ["Ciudad de Buga", "Buga", 1, 7120, "Valle del Cauca"],
-      ["Distrito de Cartagena", "Cartagena", 1, 7180, "Bolívar"],
-      ["Ciudad de Santa Marta", "Santa Marta", 1, 7150, "Magdalena"],
-      ["Municipio de Bucaramanga", "Santander", 1, 7220, "Santander"],
-      ["Ciudad de Manizales", "Caldas", 1, 7160, "Caldas"],
-      ["Municipio de Armenia", "Quindío", 1, 7100, "Quindío"],
-      ["Ciudad de Ibagué", "Tolima", 2, 6550, "Tolima"],
-      ["Municipio de Tunja", "Boyacá", 2, 6500, "Boyacá"],
-      ["Ciudad de Villavicencio", "Meta", 2, 6480, "Meta"],
-      ["Municipio de Neiva", "Huila", 2, 6460, "Huila"],
-      ["Ciudad de Popayán", "Cauca", 2, 6440, "Cauca"],
-      ["Municipio de Montería", "Córdoba", 2, 6420, "Córdoba"],
-      ["Ciudad de Sincelejo", "Sucre", 2, 6380, "Sucre"],
-      ["Municipio de Valledupar", "Cesar", 2, 6410, "Cesar"],
-      ["Ciudad de Riohacha", "Guajira", 2, 6350, "La Guajira"],
-      ["Municipio de Sogamoso", "Sogamoso", 2, 6390, "Boyacá"],
-      ["Ciudad de Girardot", "Girardot", 2, 6370, "Cundinamarca"],
-      ["Municipio de Yopal", "Casanare", 2, 6340, "Casanare"],
-    ]),
-  },
-  {
+  }),
+  saNation({
     code: "CHI",
     name: "Chile",
     shortName: "Chile",
     fullName: "República de Chile",
-    continent: "SA",
     culture: "hispanic_latam",
-    calendarType: "calendar_year",
-    startMonth: 2,
-    endMonth: 11,
     cupStartMonth: 3,
     cupEndMonth: 11,
-    div1: {
-      id: "chi_div_1",
-      name: "Primera División de Chile",
-      shortName: "Chile Div. 1",
-      code: "CL1",
-    },
-    div2: {
-      id: "chi_div_2",
-      name: "Segunda División de Chile",
-      shortName: "Chile Div. 2",
-      code: "CL2",
-    },
     cup: { id: "chi_copa", name: "Copa de Chile", shortName: "Copa Chile", code: "CCL" },
-    promotionSlots: 2,
-    continentalSlots: 1,
-    clubs: buildClubs("chi", [
-      ["Comuna de Providencia", "Providencia", 1, 7380, "Santiago"],
-      ["Comuna de Las Condes", "Las Condes", 1, 7340, "Santiago"],
-      ["Comuna de Maipú", "Maipú", 1, 7240, "Santiago"],
-      ["Ciudad de Viña del Mar", "Viña del Mar", 1, 7280, "Valparaíso"],
-      ["Región del Biobío", "Biobío", 1, 7260, "Biobío"],
-      ["Ciudad de Concepción", "Concepción", 1, 7220, "Biobío"],
-      ["Comuna de Rancagua", "Rancagua", 1, 7180, "O'Higgins"],
-      ["Ciudad de Temuco", "Temuco", 1, 7150, "Araucanía"],
-      ["Comuna de Valdivia", "Valdivia", 1, 7120, "Los Ríos"],
-      ["Ciudad de Puerto Montt", "Puerto Montt", 1, 7100, "Los Lagos"],
-      ["Región de Coquimbo", "Coquimbo", 1, 7160, "Coquimbo"],
-      ["Ciudad de Antofagasta", "Antofagasta", 1, 7200, "Antofagasta"],
-      ["Comuna de Iquique", "Iquique", 2, 6520, "Tarapacá"],
-      ["Ciudad de Arica", "Arica", 2, 6460, "Arica"],
-      ["Comuna de Calama", "Calama", 2, 6500, "Antofagasta"],
-      ["Ciudad de Copiapó", "Atacama", 2, 6440, "Atacama"],
-      ["Comuna de Talca", "Maule", 2, 6480, "Maule"],
-      ["Ciudad de Chillán", "Ñuble", 2, 6470, "Ñuble"],
-      ["Comuna de Osorno", "Osorno", 2, 6420, "Los Lagos"],
-      ["Ciudad de Quillota", "Quillota", 2, 6450, "Valparaíso"],
-      ["Comuna de San Felipe", "San Felipe", 2, 6400, "Valparaíso"],
-      ["Ciudad de Punta Arenas", "Magallanes", 2, 6360, "Magallanes"],
-      ["Comuna de Coyhaique", "Aysén", 2, 6340, "Aysén"],
-      ["Ciudad de Linares", "Linares", 2, 6380, "Maule"],
-    ]),
-  },
-  {
+  }),
+  saNation({
     code: "URU",
     name: "Uruguai",
     shortName: "Uruguai",
     fullName: "República Oriental del Uruguay",
-    continent: "SA",
     culture: "hispanic_latam",
-    calendarType: "calendar_year",
-    startMonth: 2,
-    endMonth: 11,
     cupStartMonth: 4,
     cupEndMonth: 10,
-    div1: {
-      id: "uru_div_1",
-      name: "Primera División del Uruguay",
-      shortName: "Uruguay Div. 1",
-      code: "UY1",
-    },
     cup: {
       id: "uru_copa",
       name: "Copa Oriental del Uruguay",
       shortName: "Copa Uruguay",
       code: "CUY",
     },
-    continentalSlots: 1,
-    clubs: buildClubs("uru", [
-      ["Barrio Pocitos", "Pocitos", 1, 7360, "Montevideo"],
-      ["Barrio Carrasco", "Carrasco", 1, 7280, "Montevideo"],
-      ["Barrio Parque Rodó", "Parque Rodó", 1, 7220, "Montevideo"],
-      ["Barrio del Prado", "El Prado", 1, 7180, "Montevideo"],
-      ["Municipio de Maldonado", "Maldonado", 1, 7160, "Maldonado"],
-      ["Ciudad de Punta del Este", "Punta del Este", 1, 7140, "Maldonado"],
-      ["Departamento de Canelones", "Canelones", 1, 7100, "Canelones"],
-      ["Ciudad de Salto", "Salto", 1, 7080, "Salto"],
-      ["Departamento de Paysandú", "Paysandú", 1, 7060, "Paysandú"],
-      ["Ciudad de Colonia", "Colonia", 1, 7040, "Colonia"],
-      ["Departamento de Rivera", "Rivera", 1, 6980, "Rivera"],
-      ["Ciudad de Tacuarembó", "Tacuarembó", 1, 6960, "Tacuarembó"],
-      ["Departamento de Durazno", "Durazno", 1, 6940, "Durazno"],
-      ["Ciudad de Mercedes", "Soriano", 1, 6920, "Soriano"],
-      ["Departamento de Rocha", "Rocha", 1, 6900, "Rocha"],
-      ["Ciudad de Minas", "Lavalleja", 1, 6880, "Lavalleja"],
-    ]),
-  },
-  {
+  }),
+  saNation({
     code: "ECU",
     name: "Equador",
     shortName: "Equador",
     fullName: "República del Ecuador",
-    continent: "SA",
     culture: "hispanic_latam",
-    calendarType: "calendar_year",
-    startMonth: 2,
-    endMonth: 11,
     cupStartMonth: 4,
     cupEndMonth: 10,
-    div1: {
-      id: "ecu_div_1",
-      name: "Primera División del Ecuador",
-      shortName: "Ecuador Div. 1",
-      code: "EC1",
-    },
     cup: { id: "ecu_copa", name: "Copa del Ecuador", shortName: "Copa Ecuador", code: "CEC" },
-    continentalSlots: 1,
-    clubs: buildClubs("ecu", [
-      ["Distrito de Quito Norte", "Quito Norte", 1, 7320, "Pichincha"],
-      ["Cantón de Rumiñahui", "Rumiñahui", 1, 7250, "Pichincha"],
-      ["Cantón de Guayaquil Sur", "Guayaquil Sur", 1, 7300, "Guayas"],
-      ["Ciudad de Samborondón", "Samborondón", 1, 7180, "Guayas"],
-      ["Cantón de Cuenca", "Cuenca", 1, 7160, "Azuay"],
-      ["Ciudad de Ambato", "Tungurahua", 1, 7120, "Tungurahua"],
-      ["Cantón de Manta", "Manta", 1, 7080, "Manabí"],
-      ["Ciudad de Portoviejo", "Manabí", 1, 7040, "Manabí"],
-      ["Cantón de Machala", "El Oro", 1, 7020, "El Oro"],
-      ["Ciudad de Loja", "Loja", 1, 6960, "Loja"],
-      ["Cantón de Esmeraldas", "Esmeraldas", 1, 6980, "Esmeraldas"],
-      ["Ciudad de Riobamba", "Chimborazo", 1, 6940, "Chimborazo"],
-      ["Cantón de Ibarra", "Imbabura", 1, 6920, "Imbabura"],
-      ["Ciudad de Santo Domingo", "Santo Domingo", 1, 6900, "Santo Domingo"],
-      ["Cantón de Latacunga", "Cotopaxi", 1, 6860, "Cotopaxi"],
-      ["Ciudad de Babahoyo", "Los Ríos", 1, 6840, "Los Ríos"],
-    ]),
-  },
-  {
+  }),
+  saNation({
     code: "PAR",
     name: "Paraguai",
     shortName: "Paraguai",
     fullName: "República del Paraguay",
-    continent: "SA",
     culture: "hispanic_latam",
-    calendarType: "calendar_year",
-    startMonth: 2,
-    endMonth: 11,
     cupStartMonth: 4,
     cupEndMonth: 10,
-    div1: {
-      id: "par_div_1",
-      name: "Primera División del Paraguay",
-      shortName: "Paraguay Div. 1",
-      code: "PY1",
-    },
     cup: { id: "par_copa", name: "Copa del Paraguay", shortName: "Copa Paraguay", code: "CPY" },
-    continentalSlots: 1,
-    clubs: buildClubs("par", [
-      ["Distrito de Sajonia", "Sajonia", 1, 7250, "Asunción"],
-      ["Barrio Villa Morra", "Villa Morra", 1, 7180, "Asunción"],
-      ["Ciudad de Luque", "Luque", 1, 7120, "Central"],
-      ["Municipio de San Lorenzo", "San Lorenzo", 1, 7080, "Central"],
-      ["Ciudad de Lambaré", "Lambaré", 1, 7040, "Central"],
-      ["Departamento del Alto Paraná", "Alto Paraná", 1, 7150, "Alto Paraná"],
-      ["Ciudad de Encarnación", "Itapúa", 1, 7020, "Itapúa"],
-      ["Municipio de Villarrica", "Guairá", 1, 6960, "Guairá"],
-      ["Ciudad de Pedro Juan", "Amambay", 1, 6940, "Amambay"],
-      ["Departamento de Cordillera", "Cordillera", 1, 6900, "Cordillera"],
-      ["Ciudad de Concepción Norte", "Concepción N.", 1, 6880, "Concepción"],
-      ["Municipio de Pilar Sur", "Ñeembucú", 1, 6840, "Ñeembucú"],
-    ]),
-  },
-  {
+  }),
+  saNation({
     code: "PER",
     name: "Peru",
     shortName: "Peru",
     fullName: "República del Perú",
-    continent: "SA",
     culture: "hispanic_latam",
-    calendarType: "calendar_year",
-    startMonth: 2,
-    endMonth: 11,
     cupStartMonth: 4,
     cupEndMonth: 10,
-    div1: {
-      id: "per_div_1",
-      name: "Primera División del Perú",
-      shortName: "Perú Div. 1",
-      code: "PE1",
-    },
     cup: { id: "per_copa", name: "Copa del Perú", shortName: "Copa Perú", code: "CPE" },
-    continentalSlots: 1,
-    clubs: buildClubs("per", [
-      ["Distrito de Miraflores", "Miraflores", 1, 7240, "Lima"],
-      ["Distrito de San Isidro", "San Isidro L.", 1, 7180, "Lima"],
-      ["Provincia del Callao", "Callao", 1, 7120, "Callao"],
-      ["Región de Arequipa", "Arequipa", 1, 7200, "Arequipa"],
-      ["Ciudad del Cusco", "Cusco", 1, 7160, "Cusco"],
-      ["Provincia de Trujillo", "La Libertad", 1, 7100, "La Libertad"],
-      ["Ciudad de Chiclayo", "Lambayeque", 1, 7040, "Lambayeque"],
-      ["Región de Piura", "Piura", 1, 7020, "Piura"],
-      ["Provincia de Huancayo", "Junín", 1, 7060, "Junín"],
-      ["Ciudad de Cajamarca", "Cajamarca", 1, 6960, "Cajamarca"],
-      ["Región de Puno", "Puno", 1, 6920, "Puno"],
-      ["Ciudad de Iquitos", "Loreto", 1, 6940, "Loreto"],
-      ["Provincia de Tacna", "Tacna", 1, 6880, "Tacna"],
-      ["Ciudad de Ayacucho", "Ayacucho", 1, 6860, "Ayacucho"],
-      ["Región de Áncash", "Áncash", 1, 6840, "Áncash"],
-      ["Provincia de Tarapoto", "San Martín", 1, 6820, "San Martín"],
-    ]),
-  },
-  {
+  }),
+  saNation({
     code: "BOL",
     name: "Bolívia",
     shortName: "Bolívia",
     fullName: "Estado Plurinacional de Bolivia",
-    continent: "SA",
     culture: "hispanic_latam",
-    calendarType: "calendar_year",
-    startMonth: 2,
-    endMonth: 11,
     cupStartMonth: 4,
     cupEndMonth: 10,
-    div1: {
-      id: "bol_div_1",
-      name: "Primera División de Bolivia",
-      shortName: "Bolivia Div. 1",
-      code: "BO1",
-    },
     cup: { id: "bol_copa", name: "Copa de Bolivia", shortName: "Copa Bolivia", code: "CBO" },
-    continentalSlots: 1,
-    clubs: buildClubs("bol", [
-      ["Ciudad de La Paz", "La Paz", 1, 7150, "La Paz"],
-      ["Municipio de El Alto", "El Alto", 1, 7080, "La Paz"],
-      ["Ciudad de Santa Cruz", "Santa Cruz", 1, 7120, "Santa Cruz"],
-      ["Municipio de Montero", "Montero", 1, 6960, "Santa Cruz"],
-      ["Ciudad de Cochabamba", "Cochabamba", 1, 7060, "Cochabamba"],
-      ["Municipio de Quillacollo", "Quillacollo", 1, 6920, "Cochabamba"],
-      ["Ciudad de Sucre", "Chuquisaca", 1, 6980, "Chuquisaca"],
-      ["Municipio de Oruro", "Oruro", 1, 6940, "Oruro"],
-      ["Ciudad de Potosí", "Potosí", 1, 6900, "Potosí"],
-      ["Departamento de Tarija", "Tarija", 1, 6880, "Tarija"],
-      ["Ciudad de Trinidad", "Beni", 1, 6800, "Beni"],
-      ["Departamento de Pando", "Pando", 1, 6760, "Pando"],
-    ]),
-  },
-  {
+  }),
+  saNation({
     code: "VEN",
     name: "Venezuela",
     shortName: "Venezuela",
     fullName: "República Bolivariana de Venezuela",
-    continent: "SA",
     culture: "hispanic_latam",
-    calendarType: "calendar_year",
-    startMonth: 2,
-    endMonth: 11,
     cupStartMonth: 4,
     cupEndMonth: 10,
-    div1: {
-      id: "ven_div_1",
-      name: "Primera División de Venezuela",
-      shortName: "Venezuela Div. 1",
-      code: "VE1",
-    },
     cup: { id: "ven_copa", name: "Copa de Venezuela", shortName: "Copa Venezuela", code: "CVE" },
-    continentalSlots: 1,
-    clubs: buildClubs("ven", [
-      ["Municipio de Chacao", "Chacao", 1, 7120, "Caracas"],
-      ["Municipio de Baruta", "Baruta", 1, 7060, "Caracas"],
-      ["Ciudad de Maracaibo", "Zulia", 1, 7040, "Zulia"],
-      ["Estado Táchira", "Táchira", 1, 7100, "Táchira"],
-      ["Ciudad de Valencia Sur", "Carabobo", 1, 7020, "Carabobo"],
-      ["Municipio de Maracay", "Aragua", 1, 6960, "Aragua"],
-      ["Ciudad de Barquisimeto", "Lara", 1, 6980, "Lara"],
-      ["Estado Mérida", "Mérida", 1, 6940, "Mérida"],
-      ["Ciudad de Maturín", "Monagas", 1, 6920, "Monagas"],
-      ["Municipio de Puerto Ordaz", "Bolívar", 1, 6900, "Bolívar"],
-      ["Barcelona", "Barcelona", 1, 6860, "Anzoátegui"],
-      ["Estado Nueva Esparta", "Margarita", 1, 6820, "Nueva Esparta"],
-    ]),
-  },
+  }),
+  saNation({
+    code: "GUY",
+    name: "Guiana",
+    shortName: "Guiana",
+    fullName: "Co-operative Republic of Guyana",
+    culture: "english",
+    cupStartMonth: 4,
+    cupEndMonth: 10,
+    cup: { id: "guy_copa", name: "Guyana National Cup", shortName: "Guyana Cup", code: "CGY" },
+  }),
+  saNation({
+    code: "SUR",
+    name: "Suriname",
+    shortName: "Suriname",
+    fullName: "Republiek Suriname",
+    culture: "dutch",
+    cupStartMonth: 4,
+    cupEndMonth: 10,
+    cup: { id: "sur_copa", name: "Surinaamse Beker", shortName: "Suriname Cup", code: "CSR" },
+  }),
 ];

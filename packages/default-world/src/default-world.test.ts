@@ -50,6 +50,13 @@ describe("default-world builders", () => {
       const result = validateDataPack(pack);
       expect(result.ok, result.ok ? "" : result.errors.map((e) => e.message).join("; ")).toBe(true);
     }
+
+    const sa = buildContinentalPack("SA", 42);
+    expect(sa.teams).toHaveLength(16);
+    expect(sa.teams.every((t) => !/copa am[eé]rica/i.test(t.name))).toBe(true);
+    expect(sa.teams.map((t) => t.name)).toEqual(
+      expect.arrayContaining(["São Paulo", "Buenos Aires", "Bogotá"]),
+    );
   });
 
   it("builds clean national BRA with Série A–F ranked by population (20×4 + 24×2 = 128)", () => {

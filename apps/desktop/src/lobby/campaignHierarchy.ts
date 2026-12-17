@@ -68,6 +68,38 @@ function isCupCompetition(comp: DataPackCompetition): boolean {
   return comp.isCup === true || CUP_FORMATS.has(comp.format);
 }
 
+/**
+ * Club-picker eligibility: league divisions only.
+ * Hides continental cups, world club cups, and national cups.
+ * Region/local league tables remain when those packs are loaded.
+ * Standalone world tournaments keep their main competition as the entry list.
+ */
+function isLeagueDivisionForClubPicker(comp: DataPackCompetition, pack: DataPack): boolean {
+  if (isCupCompetition(comp)) return false;
+
+  const pyramid = comp.pyramidId ?? "";
+  if (pyramid.startsWith("continental:")) return false;
+
+  if (pack.manifest.type === "world" && pack.manifest.standalone) {
+    return true;
+  }
+
+  if (pyramid.startsWith("world:")) return false;
+  if (comp.format === "league_cup_hybrid") return false;
+
+  if (
+    pyramid.startsWith("country:") ||
+    pyramid.startsWith("region:") ||
+    pyramid.startsWith("local:")
+  ) {
+    return true;
+  }
+
+  // State championships and tiered leagues without a pyramid prefix.
+  if (comp.format === "state_championship") return true;
+  return (comp.tier ?? 0) >= 1;
+}
+
 function sortClubsByName(clubs: readonly LobbyClubOption[]): LobbyClubOption[] {
   return [...clubs].sort((a, b) =>
     a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
@@ -538,8 +570,8 @@ export function buildAdaptiveCampaignHierarchy({
   };
 
   const clubById = new Map(clubOptions.map((club) => [club.id, club]));
-  // Full pyramid: national/continental/world leagues AND cups at every level.
-  const eligible = pack.competitions;
+  // Club selection lists league divisions only (no continental/national cups).
+  const eligible = pack.competitions.filter((comp) => isLeagueDivisionForClubPicker(comp, pack));
 
   const divisionsByTerritoryId = new Map<string, WizardDivisionNode[]>();
   const assignedClubIds = new Set<string>();
@@ -592,8 +624,11 @@ export function buildAdaptiveCampaignHierarchy({
     divisionsByTerritoryId.set(territory.id, list);
   }
 
+  // Only use the "other clubs" bucket when the pack has no national divisions
+  // at all (e.g. thin procedural packs). Never dump cup/continental leftovers
+  // into the club picker alongside real league tables.
   const unassigned = sortClubsByName(clubOptions.filter((club) => !assignedClubIds.has(club.id)));
-  if (unassigned.length > 0) {
+  if (unassigned.length > 0 && eligible.length === 0) {
     const list = divisionsByTerritoryId.get(defaultTerritory.id) ?? [];
     list.push({
       id: "other-clubs",

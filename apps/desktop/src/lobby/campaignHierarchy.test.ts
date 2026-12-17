@@ -431,22 +431,23 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
       otherClubsDivisionLabel: "Outros clubes",
     });
 
-    // Full pyramid: World → Continent → Country → Region → Local
+    // Club picker: league divisions only (no world/continental/national cups).
     expect(tree).toHaveLength(1);
     const world = tree[0]!;
     expect(world.id).toBe("WORLD");
     expect(world.kind).toBe("world");
-    expect(world.divisions.map((d) => d.name)).toEqual(["World Clubs Cup"]);
+    expect(world.divisions.map((d) => d.name)).toEqual([]);
     expect(world.children.map((c) => c.id)).toEqual(["cont_SA"]);
 
     const sa = world.children[0]!;
     expect(sa.kind).toBe("continent");
-    expect(sa.divisions.map((d) => d.name)).toEqual(["Copa América Sul"]);
+    expect(sa.divisions.map((d) => d.name)).toEqual([]);
     expect(sa.children.map((c) => c.id)).toEqual(["BRA"]);
 
     const brasil = sa.children[0]!;
     expect(brasil.id).toBe("BRA");
-    expect(brasil.divisions.map((d) => d.name)).toEqual(["Série A", "Copa do Brasil"]);
+    expect(brasil.divisions.map((d) => d.name)).toEqual(["Série A"]);
+    expect(brasil.divisions.every((d) => !d.isCup)).toBe(true);
     expect(brasil.children).toHaveLength(1);
 
     const sp = brasil.children[0]!;

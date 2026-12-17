@@ -2,32 +2,51 @@
 import { ATLAS_COUNTRIES } from "../atlas-data.js";
 import { ALL_COUNTRY_DEFS, COUNTRY_BY_CODE } from "../data/index.js";
 import { buildClubs } from "../data/club-helper.js";
-import type { CountryPackDef } from "../types.js";
+import type { CompetitionNameSpec, CountryPackDef } from "../types.js";
 import { admin1ForCountry } from "./admin1.js";
 import { cultureDefaultsFor } from "./culture.js";
 import { curatedCitiesForScope } from "./cities.js";
+import { densityForCountry } from "./density-for-country.js";
 import { geographicClubNames } from "./places.js";
-import { densityForCountry, densityTierFor, nationalClubSlots, type DensityTier } from "./tiers.js";
+import {
+  densityTierFor,
+  divisionSizeForTier,
+  nationalClubSlots,
+  nationalTierForIndex,
+  type DensityTier,
+  type NationalDivisionTier,
+  type TierDensitySpec,
+} from "./tiers.js";
 
-function competitionNames(code: string, countryName: string, hasDiv2: boolean) {
+const ORDINAL = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth"] as const;
+
+function divisionSpec(
+  code: string,
+  countryName: string,
+  tier: NationalDivisionTier,
+): CompetitionNameSpec {
   const lower = code.toLowerCase();
+  const ordinal = ORDINAL[tier - 1] ?? `Div ${tier}`;
   return {
-    div1: {
-      id: `${lower}_div_1`,
-      name: `${countryName} First Division`,
-      shortName: `${countryName} Div. 1`,
-      code: `${code.slice(0, 2)}1`,
-    },
-    ...(hasDiv2
-      ? {
-          div2: {
-            id: `${lower}_div_2`,
-            name: `${countryName} Second Division`,
-            shortName: `${countryName} Div. 2`,
-            code: `${code.slice(0, 2)}2`,
-          },
-        }
-      : {}),
+    id: `${lower}_div_${tier}`,
+    name: `${countryName} ${ordinal} Division`,
+    shortName: `${countryName} Div. ${tier}`,
+    code: `${code.slice(0, 2)}${tier}`,
+  };
+}
+
+function competitionNames(code: string, countryName: string, density: TierDensitySpec) {
+  const lower = code.toLowerCase();
+  const divisions: Partial<Record<`div${NationalDivisionTier}`, CompetitionNameSpec>> = {
+    div1: divisionSpec(code, countryName, 1),
+  };
+  for (const tier of [2, 3, 4, 5, 6] as const) {
+    if (divisionSizeForTier(density, tier) > 0) {
+      divisions[`div${tier}`] = divisionSpec(code, countryName, tier);
+    }
+  }
+  return {
+    ...divisions,
     cup: {
       id: `${lower}_cup`,
       name: `${countryName} National Cup`,
@@ -35,6 +54,21 @@ function competitionNames(code: string, countryName: string, hasDiv2: boolean) {
       code: `C${code.slice(0, 2)}`,
     },
   };
+}
+
+/** Fill missing div2–div6 labels when density opens those tiers. */
+export function ensureNationalDivisionNames(
+  country: CountryPackDef,
+  density: TierDensitySpec = densityForCountry(country.code),
+): CountryPackDef {
+  const name = country.shortName || country.name;
+  const next: CountryPackDef = { ...country };
+  for (const tier of [1, 2, 3, 4, 5, 6] as const) {
+    if (divisionSizeForTier(density, tier) <= 0) continue;
+    const key = `div${tier}` as const;
+    if (!next[key]) next[key] = divisionSpec(country.code, name, tier);
+  }
+  return next;
 }
 
 function synthesizeCountryPack(code: string): CountryPackDef {
@@ -45,7 +79,7 @@ function synthesizeCountryPack(code: string): CountryPackDef {
   const tier = densityTierFor(code);
   const density = densityForCountry(code);
   const defaults = cultureDefaultsFor(atlas);
-  const comps = competitionNames(code, atlas.shortName ?? atlas.name, density.countryDiv2 != null);
+  const comps = competitionNames(code, atlas.shortName ?? atlas.name, density);
   const regions = admin1ForCountry(code, tier, density.regions);
   const placeNames: string[] = [];
   const seen = new Set<string>();
@@ -72,17 +106,16 @@ function synthesizeCountryPack(code: string): CountryPackDef {
   );
   const clubs = buildClubs(
     code.toLowerCase(),
-    clubSeeds.map((club, idx) => [
-      club.name,
-      club.shortName,
-      (idx < density.countryDiv1 ? 1 : 2) as 1 | 2,
-      Math.round(
-        (idx < density.countryDiv1 ? 7200 : 6400) -
-          idx * 25 +
-          (tier === "A" ? 400 : tier === "B" ? 150 : 0),
-      ),
-      club.regionName,
-    ]),
+    clubSeeds.map((club, idx) => {
+      const divTier = nationalTierForIndex(idx, density);
+      return [
+        club.name,
+        club.shortName,
+        divTier,
+        Math.round(7600 - divTier * 350 - idx * 18 + (tier === "A" ? 400 : tier === "B" ? 150 : 0)),
+        club.regionName,
+      ];
+    }),
   );
 
   return {
@@ -97,8 +130,12 @@ function synthesizeCountryPack(code: string): CountryPackDef {
     endMonth: defaults.endMonth,
     cupStartMonth: defaults.cupStartMonth,
     cupEndMonth: defaults.cupEndMonth,
-    div1: comps.div1,
+    div1: comps.div1!,
     ...(comps.div2 ? { div2: comps.div2 } : {}),
+    ...(comps.div3 ? { div3: comps.div3 } : {}),
+    ...(comps.div4 ? { div4: comps.div4 } : {}),
+    ...(comps.div5 ? { div5: comps.div5 } : {}),
+    ...(comps.div6 ? { div6: comps.div6 } : {}),
     cup: comps.cup,
     ...(density.promotionSlots > 0 ? { promotionSlots: density.promotionSlots } : {}),
     continentalSlots: density.continentalSlots,
@@ -106,10 +143,23 @@ function synthesizeCountryPack(code: string): CountryPackDef {
   };
 }
 
+function applySouthAmericaDensity(country: CountryPackDef): CountryPackDef {
+  const density = densityForCountry(country.code);
+  const withNames = ensureNationalDivisionNames(country, density);
+  return {
+    ...withNames,
+    // Brazil population coefficient owns SA promo/continental sizing.
+    promotionSlots: density.promotionSlots > 0 ? density.promotionSlots : undefined,
+    continentalSlots: density.continentalSlots,
+  };
+}
+
 /** All playable country defs: curated overrides preferred, synthetic for the rest. */
 export const RESOLVED_COUNTRY_PACKS: readonly CountryPackDef[] = ATLAS_COUNTRIES.map((atlas) => {
   const curated = COUNTRY_BY_CODE.get(atlas.code);
-  if (curated) return curated;
+  if (curated) {
+    return atlas.continent === "SA" ? applySouthAmericaDensity(curated) : curated;
+  }
   return synthesizeCountryPack(atlas.code);
 });
 

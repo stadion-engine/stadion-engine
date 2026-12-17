@@ -11,7 +11,7 @@ import {
 } from "../constants.js";
 import { buildClubs } from "../data/club-helper.js";
 import { RESOLVED_COUNTRY_PACKS } from "../geo/countries.js";
-import { TIER_DENSITY, densityTierFor } from "../geo/tiers.js";
+import { densityForCountry } from "../geo/density-for-country.js";
 import type { ContinentCode, CultureId } from "../types.js";
 import {
   assignStrategies,
@@ -20,6 +20,7 @@ import {
   hashSeed,
   teamRowsFromClubs,
 } from "./common.js";
+import { buildCountryPack } from "./country.js";
 
 const CONTINENT_CULTURE: Record<ContinentCode, CultureId> = {
   SA: "hispanic_latam",
@@ -36,16 +37,14 @@ function countryLinksForContinent(continent: ContinentCode): DataPackSlotLink[] 
   return RESOLVED_COUNTRY_PACKS.filter((c) => c.continent === continent)
     .filter((c) => {
       const slots =
-        c.continentalSlots > 0
-          ? c.continentalSlots
-          : TIER_DENSITY[densityTierFor(c.code)].continentalSlots;
+        c.continentalSlots > 0 ? c.continentalSlots : densityForCountry(c.code).continentalSlots;
       return slots > 0;
     })
     .map((country) => {
       const slots =
         country.continentalSlots > 0
           ? country.continentalSlots
-          : TIER_DENSITY[densityTierFor(country.code)].continentalSlots;
+          : densityForCountry(country.code).continentalSlots;
       return {
         competitionId: def.competition.id,
         targetType: "country" as const,
@@ -58,31 +57,98 @@ function countryLinksForContinent(continent: ContinentCode): DataPackSlotLink[] 
     });
 }
 
+/**
+ * Seed the continental field with top national city-clubs (by Div. 1 ranking),
+ * not competition-named placeholders like "Copa América Sul Slot N".
+ */
+function continentalEntryClubs(
+  continentCode: ContinentCode,
+  links: readonly DataPackSlotLink[],
+  totalTeams: number,
+  seed: number,
+) {
+  const picked: Array<{
+    name: string;
+    shortName: string;
+    reputation: number;
+    countryCode: string;
+  }> = [];
+  const usedNames = new Set<string>();
+
+  const orderedLinks = [...links].sort((a, b) => {
+    const densA = densityForCountry(a.targetScope);
+    const densB = densityForCountry(b.targetScope);
+    return densB.countryDiv1 - densA.countryDiv1 || a.targetScope.localeCompare(b.targetScope);
+  });
+
+  for (const link of orderedLinks) {
+    if (picked.length >= totalTeams) break;
+    const countryPack = buildCountryPack(link.targetScope, seed);
+    const div1 = countryPack.competitions.find((c) => !c.isCup && (c.tier ?? 1) === 1);
+    const teamIds = div1?.teamIds ?? countryPack.teams.map((t) => t.id);
+    const byId = new Map(countryPack.teams.map((t) => [t.id, t]));
+    let taken = 0;
+    for (const teamId of teamIds) {
+      if (picked.length >= totalTeams || taken >= link.slots) break;
+      const team = byId.get(teamId);
+      if (!team) continue;
+      const key = team.name.toLowerCase();
+      if (usedNames.has(key)) continue;
+      usedNames.add(key);
+      picked.push({
+        name: team.name,
+        shortName: team.shortName || team.name,
+        reputation: team.reputation,
+        countryCode: link.targetScope,
+      });
+      taken += 1;
+    }
+  }
+
+  // Top up round-robin if links didn't fill the bracket.
+  let guard = 0;
+  while (picked.length < totalTeams && orderedLinks.length > 0 && guard < 10_000) {
+    guard += 1;
+    const link = orderedLinks[picked.length % orderedLinks.length]!;
+    const n = picked.length + 1;
+    const label = `${link.targetScope} Q${n}`;
+    if (usedNames.has(label.toLowerCase())) continue;
+    usedNames.add(label.toLowerCase());
+    picked.push({
+      name: label,
+      shortName: label,
+      reputation: 5200 - picked.length * 20,
+      countryCode: link.targetScope,
+    });
+  }
+
+  return buildClubs(
+    `cont_${continentCode.toLowerCase()}`,
+    picked
+      .slice(0, totalTeams)
+      .map(
+        (entry) =>
+          [entry.name, entry.shortName, 1 as const, entry.reputation, entry.countryCode] as const,
+      ),
+  );
+}
+
 export function buildContinentalPack(continentCode: ContinentCode, seed = 1): DataPack {
   const def = CONTINENTAL_BY_CODE.get(continentCode);
   if (!def) throw new Error(`Unknown continent: ${continentCode}`);
 
   const packId = continentalPackId(continentCode);
   const links = countryLinksForContinent(continentCode);
+  const entryClubs = continentalEntryClubs(continentCode, links, def.totalTeams, seed);
 
-  const placeholderClubs = buildClubs(
-    `cont_${continentCode.toLowerCase()}`,
-    Array.from({ length: def.totalTeams }, (_, i) => {
-      const country = links[i % Math.max(1, links.length)];
-      const label = country?.targetScope ?? continentCode;
-      return [
-        `${def.shortName} Slot ${i + 1} (${label})`,
-        `${label}${i + 1}`,
-        1 as const,
-        7800 - i * 40,
-        def.name,
-      ] as const;
-    }),
-  );
-
-  let teams = teamRowsFromClubs(placeholderClubs, {
+  let teams = teamRowsFromClubs(entryClubs, {
     territoryId: `cont_${continentCode}`,
     balanceScale: 1.4,
+  }).map((team, idx) => {
+    const club = entryClubs[idx];
+    return club?.regionName
+      ? { ...team, countryId: club.regionName, territoryId: club.regionName }
+      : team;
   });
   teams = assignStrategies(teams, hashSeed(packId, seed));
 
@@ -161,7 +227,7 @@ export function buildContinentalPack(continentCode: ContinentCode, seed = 1): Da
     fallbackTeams[link.targetScope] = teams.slice(0, link.slots).map((team, index) => ({
       ...team,
       id: `fb_${continentCode.toLowerCase()}_${link.targetScope.toLowerCase()}_${index + 1}`,
-      name: `${link.targetScope} Continental Qualifier ${index + 1}`,
+      name: `${link.targetScope} Q${index + 1}`,
       shortName: `${link.targetScope} Q${index + 1}`,
       canonicalId: `fb_${continentCode.toLowerCase()}_${link.targetScope.toLowerCase()}_${index + 1}`,
     }));

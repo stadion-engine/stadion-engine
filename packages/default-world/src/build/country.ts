@@ -11,9 +11,15 @@ import { buildClubs } from "../data/club-helper.js";
 import { admin1ForCountry, braUfCodeForRegionName } from "../geo/admin1.js";
 import { buildBraNationalClubs } from "../geo/bra-national-cities.js";
 import { curatedCitiesForScope, curatedRegionalCitiesOnly } from "../geo/cities.js";
-import { RESOLVED_COUNTRY_BY_CODE, tierForCountry } from "../geo/countries.js";
 import {
-  densityForCountry,
+  ensureNationalDivisionNames,
+  RESOLVED_COUNTRY_BY_CODE,
+  tierForCountry,
+} from "../geo/countries.js";
+import { densityForCountry } from "../geo/density-for-country.js";
+import { brazilCompensationScale } from "../geo/population-scale.js";
+import { buildSaNationalClubs, hasSaNationalCityRanking } from "../geo/sa-national-cities.js";
+import {
   divisionSizeForTier,
   nationalClubSlots,
   nationalTierForIndex,
@@ -137,6 +143,11 @@ function padClubsToDensity(country: CountryPackDef, density: TierDensitySpec): C
     return withBraUfCodes(buildBraNationalClubs(density, needed));
   }
 
+  // Other SA nations: same idea — largest cities open Div. 1, never alphabetical seed dumps.
+  if (hasSaNationalCityRanking(country.code) && country.clubs.length === 0) {
+    return buildSaNationalClubs(country.code, density, needed);
+  }
+
   const used = new Set(country.clubs.map((c) => c.name.toLowerCase()));
   const extras = collectPadCities(country, Math.max(0, needed - country.clubs.length), used);
 
@@ -151,7 +162,7 @@ function padClubsToDensity(country: CountryPackDef, density: TierDensitySpec): C
               entry.name,
               entry.name,
               tier,
-              5600 - tier * 350 - i * 6,
+              Math.max(3200, 7800 - tier * 420 - i * 12),
               entry.regionName,
             ] as const;
           }),
@@ -185,14 +196,15 @@ function clubsByDivision(
 }
 
 export function buildCountryPack(countryCode: string, seed = 1): DataPack {
-  const country = RESOLVED_COUNTRY_BY_CODE.get(countryCode);
-  if (!country) {
+  const raw = RESOLVED_COUNTRY_BY_CODE.get(countryCode);
+  if (!raw) {
     throw new Error(`Unknown country code: ${countryCode}`);
   }
   const density = densityForCountry(countryCode);
+  const country = ensureNationalDivisionNames(raw, density);
   const packId = countryPackId(countryCode);
   const pyramidId = `country:${countryCode}`;
-  const promo = country.promotionSlots ?? density.promotionSlots;
+  const promo = density.promotionSlots;
 
   const clubs = padClubsToDensity(country, density);
   const byTier = clubsByDivision(clubs, density);
@@ -200,6 +212,8 @@ export function buildCountryPack(countryCode: string, seed = 1): DataPack {
   let teams = teamRowsFromClubs(allClubs, {
     countryId: countryCode,
     territoryId: countryCode,
+    // SA peers: budgets scaled vs Brazil to offset the 16-club floor boost.
+    balanceScale: brazilCompensationScale(countryCode),
   }).map((team, idx) => {
     const club = allClubs[idx];
     const uf = countryCode === "BRA" ? braUfCodeForRegionName(club?.regionName) : null;

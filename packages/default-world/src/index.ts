@@ -46,15 +46,41 @@ export {
 } from "./geo/admin1.js";
 export { braNationalCitiesByPopulation, buildBraNationalClubs } from "./geo/bra-national-cities.js";
 export { RESOLVED_COUNTRY_BY_CODE, RESOLVED_COUNTRY_PACKS } from "./geo/countries.js";
+export { densityForCountry } from "./geo/density-for-country.js";
 export {
   BRA_NATIONAL_DENSITY,
-  densityForCountry,
   densityTierFor,
   nationalClubSlots,
   TIER_DENSITY,
   type DensityTier,
   type NationalDivisionTier,
 } from "./geo/tiers.js";
+export {
+  BRA_CLUBS_PER_MILLION,
+  BRA_DIVISION_SHAPE,
+  BRA_NATIONAL_CLUBS_REFERENCE,
+  BRA_NATIONAL_DIVISIONS_REFERENCE,
+  BRA_POPULATION_REFERENCE,
+  COUNTRY_POPULATION,
+  SA_CLUB_GROWTH_AMPLIFIER,
+  SA_DIVISION_SHAPE,
+  SA_EXTRA_DIVISION_SHARE_STEP,
+  SA_FLOOR_DIVISION_SIZE,
+  SA_MAX_CLUBS_PER_DIVISION,
+  SA_MIN_CLUBS_PER_DIVISION,
+  SA_MIN_NATIONAL_CLUBS,
+  SA_MIN_NATIONAL_DIVISIONS,
+  targetNationalDivisionsFromPopulation,
+  allocateDivisionSizes,
+  brazilCompensationScale,
+  brazilRelativeScaleFor,
+  isSouthAmericaCountry,
+  nationalDensityFromPopulation,
+  southAmericaDensityFor,
+  targetNationalClubsFromPopulation,
+  targetNationalDivisions,
+  type BrazilRelativeScale,
+} from "./geo/population-scale.js";
 export { BRA_UF_FLAGS, curatedBraUfFlag } from "./geo/bra-uf-flags.js";
 export {
   BRA_UF_GENTILICS,
