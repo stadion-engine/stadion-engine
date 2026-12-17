@@ -146,12 +146,17 @@ function synthesizeCountryPack(code: string): CountryPackDef {
 function applySouthAmericaDensity(country: CountryPackDef): CountryPackDef {
   const density = densityForCountry(country.code);
   const withNames = ensureNationalDivisionNames(country, density);
-  return {
+  const next: CountryPackDef = {
     ...withNames,
-    // Brazil population coefficient owns SA promo/continental sizing.
-    promotionSlots: density.promotionSlots > 0 ? density.promotionSlots : undefined,
     continentalSlots: density.continentalSlots,
   };
+  // Brazil population coefficient owns SA promo/continental sizing.
+  if (density.promotionSlots > 0) {
+    next.promotionSlots = density.promotionSlots;
+  } else {
+    delete next.promotionSlots;
+  }
+  return next;
 }
 
 /** All playable country defs: curated overrides preferred, synthetic for the rest. */

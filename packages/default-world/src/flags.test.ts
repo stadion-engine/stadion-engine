@@ -18,6 +18,7 @@ describe("regionFlagSpec", () => {
     expect(spec).toEqual({ kind: "diag", colors: ["#00923E", "#CE1126", "#FFDF00"] });
     const asset = renderFlagSvg(spec);
     expect(asset.kind).toBe("svg");
+    if (asset.kind !== "svg") throw new Error("expected svg crest asset");
     expect(asset.markup).toContain("#00923E");
     expect(asset.markup).toContain("#CE1126");
     expect(asset.markup).toContain("#FFDF00");
