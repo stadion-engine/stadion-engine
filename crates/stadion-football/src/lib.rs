@@ -16,6 +16,7 @@ mod progression;
 mod save;
 mod strength;
 mod tactics;
+mod view;
 mod world;
 
 pub use campaign::{
@@ -46,6 +47,7 @@ pub use tactics::{
     clamp_tactic_axis, compute_tactical_modifiers, normalize_tactics, FootballTactics,
     TacticalStrengthModifiers,
 };
+pub use view::{build_season_view, SeasonViewDto};
 pub use world::{
     Athlete, Club, Competition, Fixture, StandingRow, WorldState, SAVE_MAGIC, SAVE_SCHEMA_VERSION,
 };

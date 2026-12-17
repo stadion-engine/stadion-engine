@@ -13,6 +13,7 @@ pub const SAVE_SCHEMA_VERSION: u16 = 1;
 pub struct Athlete {
     pub id: AthleteId,
     pub club_id: ClubId,
+    pub name: String,
     pub age_days: u16,
     pub fatigue: u8,
     pub ability: u8,
@@ -34,6 +35,7 @@ pub struct Club {
     pub nation_id: NationId,
     pub reputation: u16,
     pub balance: i64,
+    pub name: String,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -43,6 +45,7 @@ pub struct Competition {
     pub tier: u8,
     pub legs: u8,
     pub club_ids: Vec<ClubId>,
+    pub name: String,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -155,6 +158,7 @@ mod tests {
             nation_id: NationId::from_raw(0),
             reputation: 5000,
             balance: 1_000_000,
+            name: "Test FC".into(),
         });
         world.set_managed_club(ClubId::from_raw(0));
         assert_eq!(world.playable_nation_ids, vec![NationId::from_raw(0)]);

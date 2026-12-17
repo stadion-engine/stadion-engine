@@ -87,6 +87,7 @@ mod tests {
         Athlete {
             id: AthleteId::from_raw(0),
             club_id: ClubId::from_raw(0),
+            name: "Test".into(),
             age_days: 22 * 365,
             fatigue: 40,
             ability: 12,

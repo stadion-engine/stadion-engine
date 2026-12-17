@@ -62,6 +62,8 @@ pub struct PackAthleteJson {
     pub id: String,
     #[serde(rename = "teamId")]
     pub team_id: String,
+    #[serde(default)]
+    pub name: Option<String>,
     #[serde(default, rename = "currentAbility")]
     pub current_ability: u8,
     #[serde(default, rename = "potentialAbility")]
@@ -91,6 +93,8 @@ pub struct PackAttributesJson {
 #[derive(Debug, Deserialize)]
 pub struct PackCompetitionJson {
     pub id: String,
+    #[serde(default)]
+    pub name: Option<String>,
     #[serde(default)]
     pub legs: u8,
     #[serde(default)]
@@ -149,6 +153,7 @@ pub fn world_from_pack_json(
             nation_id: nation,
             reputation: team.reputation,
             balance: team.balance,
+            name: team.name.clone(),
         });
     }
     world.club_slugs = clubs.slugs().to_vec();
@@ -167,6 +172,7 @@ pub fn world_from_pack_json(
         world.athletes.push(Athlete {
             id,
             club_id,
+            name: row.name.clone().unwrap_or_else(|| row.id.clone()),
             age_days: 25 * 365,
             fatigue: 0,
             ability,
@@ -210,6 +216,7 @@ pub fn world_from_pack_json(
             tier: comp.tier,
             club_ids: club_ids.clone(),
             legs: if comp.legs == 0 { 2 } else { comp.legs },
+            name: comp.name.clone().unwrap_or_else(|| comp.id.clone()),
         });
 
         // MVP: only schedule pure league round-robins.

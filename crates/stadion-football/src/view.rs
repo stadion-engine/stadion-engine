@@ -1,0 +1,453 @@
+//! SeasonView DTO for the desktop UI (camelCase JSON matching TS `SeasonView`).
+
+use crate::market::estimate_market_value;
+use crate::progression::athlete_age_years;
+use crate::world::WorldState;
+use serde::Serialize;
+use stadion_core::ClubId;
+use std::collections::BTreeMap;
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SeasonViewDto {
+    pub seed: u32,
+    pub teams: usize,
+    pub season_year: u16,
+    pub competitions: Vec<CompetitionViewDto>,
+    pub standings: Vec<StandingViewDto>,
+    pub standings_by_competition_id: BTreeMap<String, Vec<StandingViewDto>>,
+    pub clubs: Vec<ClubViewDto>,
+    pub fixtures: Vec<FixtureViewDto>,
+    pub market_events: Vec<serde_json::Value>,
+    pub finance_ledger: Vec<serde_json::Value>,
+    pub phase: String,
+    pub next_round: u16,
+    pub total_rounds: u16,
+    pub last_played_round: u16,
+    pub current_date: String,
+    pub season_start_date: String,
+    pub winter_date: String,
+    pub transfer_window_open: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub managed_club_id: Option<String>,
+    pub engine_backend: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CompetitionViewDto {
+    pub id: String,
+    pub name: String,
+    pub kind: String,
+    pub tier: u8,
+    pub reputation: u16,
+    pub participant_ids: Vec<String>,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StandingViewDto {
+    pub participant_id: String,
+    pub name: String,
+    pub played: u16,
+    pub won: u16,
+    pub drawn: u16,
+    pub lost: u16,
+    pub score_for: u16,
+    pub score_against: u16,
+    pub points: u16,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ClubTacticsAxesDto {
+    pub mentality: f64,
+    pub pressing: f64,
+    pub defensive_line: f64,
+    pub width: f64,
+    pub vertical_spread: f64,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SquadPlayerDto {
+    pub athlete_id: String,
+    pub name: String,
+    pub position: String,
+    pub current_ability: u8,
+    pub potential_ability: u8,
+    pub age: u16,
+    pub form: f64,
+    pub fatigue: u8,
+    pub market_value: u32,
+    pub wage: u32,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LineupPlayerDto {
+    pub athlete_id: String,
+    pub name: String,
+    pub position: String,
+    pub current_ability: u8,
+    pub form: f64,
+    pub attributes: BTreeMap<String, u8>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LineupSlotDto {
+    pub athlete_id: String,
+    pub position: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ClubViewDto {
+    pub id: String,
+    pub name: String,
+    pub reputation: u16,
+    pub strategy_id: String,
+    pub tactics_axes: ClubTacticsAxesDto,
+    pub lineup: Vec<LineupPlayerDto>,
+    pub preferred_lineup: Vec<LineupSlotDto>,
+    pub has_custom_lineup: bool,
+    pub preferred_bench: Vec<String>,
+    pub has_custom_bench: bool,
+    pub squad: Vec<SquadPlayerDto>,
+    pub balance: i64,
+    pub transfer_budget: i64,
+    pub wage_budget: i64,
+    pub wage_bill: u32,
+    pub squad_value: u32,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FixtureViewDto {
+    pub id: String,
+    pub competition_id: String,
+    pub competition_name: String,
+    pub round: u16,
+    pub home_id: String,
+    pub away_id: String,
+    pub home_name: String,
+    pub away_name: String,
+    pub home_score: Option<u32>,
+    pub away_score: Option<u32>,
+    pub scheduled_on: String,
+}
+
+fn club_slug(world: &WorldState, id: ClubId) -> String {
+    world
+        .club_slugs
+        .get(id.index())
+        .cloned()
+        .unwrap_or_else(|| id.to_string())
+}
+
+fn club_name(world: &WorldState, id: ClubId) -> String {
+    world
+        .clubs
+        .get(id.index())
+        .map(|c| c.name.clone())
+        .unwrap_or_else(|| club_slug(world, id))
+}
+
+fn default_tactics() -> ClubTacticsAxesDto {
+    ClubTacticsAxesDto {
+        mentality: 50.0,
+        pressing: 50.0,
+        defensive_line: 50.0,
+        width: 50.0,
+        vertical_spread: 50.0,
+    }
+}
+
+fn build_club(world: &WorldState, club_id: ClubId) -> ClubViewDto {
+    let club = &world.clubs[club_id.index()];
+    let slug = club_slug(world, club_id);
+    let mut squad_athletes: Vec<_> = world
+        .athletes
+        .iter()
+        .filter(|a| a.club_id == club_id)
+        .collect();
+    squad_athletes.sort_by_key(|a| std::cmp::Reverse(a.ability));
+
+    let positions = [
+        "gk", "df", "df", "df", "df", "mf", "mf", "mf", "fw", "fw", "fw",
+    ];
+    let mut lineup = Vec::new();
+    let mut preferred = Vec::new();
+    for (i, position) in positions.iter().enumerate() {
+        if let Some(a) = squad_athletes.get(i) {
+            let aid = world
+                .athlete_slugs
+                .get(a.id.index())
+                .cloned()
+                .unwrap_or_else(|| a.id.to_string());
+            let mut attributes = BTreeMap::new();
+            attributes.insert("finishing".into(), a.finishing);
+            attributes.insert("shooting".into(), a.shooting);
+            attributes.insert("passing".into(), a.passing);
+            attributes.insert("tackling".into(), a.tackling);
+            attributes.insert("positioning".into(), a.positioning);
+            attributes.insert("pace".into(), a.pace);
+            attributes.insert("stamina".into(), a.stamina);
+            lineup.push(LineupPlayerDto {
+                athlete_id: aid.clone(),
+                name: a.name.clone(),
+                position: (*position).into(),
+                current_ability: a.ability,
+                form: 1.0,
+                attributes,
+            });
+            preferred.push(LineupSlotDto {
+                athlete_id: aid,
+                position: (*position).into(),
+            });
+        }
+    }
+
+    let mut wage_bill = 0_u32;
+    let mut squad_value = 0_u32;
+    let squad: Vec<_> = squad_athletes
+        .iter()
+        .map(|a| {
+            let aid = world
+                .athlete_slugs
+                .get(a.id.index())
+                .cloned()
+                .unwrap_or_else(|| a.id.to_string());
+            let mv = estimate_market_value(a);
+            wage_bill = wage_bill.saturating_add(a.wage);
+            squad_value = squad_value.saturating_add(mv);
+            SquadPlayerDto {
+                athlete_id: aid,
+                name: a.name.clone(),
+                position: "mf".into(),
+                current_ability: a.ability,
+                potential_ability: a.potential,
+                age: athlete_age_years(a),
+                form: 1.0,
+                fatigue: a.fatigue,
+                market_value: mv,
+                wage: a.wage,
+            }
+        })
+        .collect();
+
+    ClubViewDto {
+        id: slug,
+        name: club.name.clone(),
+        reputation: club.reputation,
+        strategy_id: "balanced".into(),
+        tactics_axes: default_tactics(),
+        lineup,
+        preferred_lineup: preferred,
+        has_custom_lineup: false,
+        preferred_bench: Vec::new(),
+        has_custom_bench: false,
+        squad,
+        balance: club.balance,
+        transfer_budget: club.balance / 4,
+        wage_budget: i64::from(wage_bill.saturating_mul(2)),
+        wage_bill,
+        squad_value,
+    }
+}
+
+/// Build a UI SeasonView from the in-memory world.
+pub fn build_season_view(world: &WorldState) -> SeasonViewDto {
+    let mut standings_by = BTreeMap::new();
+    let mut primary_standings = Vec::new();
+    let mut primary_tier = u8::MAX;
+
+    for (comp_id, rows) in &world.standings {
+        let slug = world
+            .competition_slugs
+            .get(comp_id.index())
+            .cloned()
+            .unwrap_or_else(|| comp_id.to_string());
+        let mut view_rows: Vec<_> = rows
+            .iter()
+            .map(|r| StandingViewDto {
+                participant_id: club_slug(world, r.club_id),
+                name: club_name(world, r.club_id),
+                played: r.played,
+                won: r.won,
+                drawn: r.drawn,
+                lost: r.lost,
+                score_for: r.goals_for,
+                score_against: r.goals_against,
+                points: r.points,
+            })
+            .collect();
+        view_rows.sort_by(|a, b| {
+            b.points
+                .cmp(&a.points)
+                .then(
+                    (b.score_for as i32 - b.score_against as i32)
+                        .cmp(&(a.score_for as i32 - a.score_against as i32)),
+                )
+                .then(b.score_for.cmp(&a.score_for))
+        });
+        if let Some(comp) = world.competitions.iter().find(|c| c.id == *comp_id) {
+            if comp.tier < primary_tier {
+                primary_tier = comp.tier;
+                primary_standings = view_rows.clone();
+            }
+        }
+        standings_by.insert(slug, view_rows);
+    }
+
+    let competitions: Vec<_> = world
+        .competitions
+        .iter()
+        .map(|c| {
+            let id = world
+                .competition_slugs
+                .get(c.id.index())
+                .cloned()
+                .unwrap_or_else(|| c.id.to_string());
+            let avg_rep = if c.club_ids.is_empty() {
+                5000
+            } else {
+                let sum: u32 = c
+                    .club_ids
+                    .iter()
+                    .filter_map(|id| {
+                        world
+                            .clubs
+                            .get(id.index())
+                            .map(|cl| u32::from(cl.reputation))
+                    })
+                    .sum();
+                (sum / c.club_ids.len() as u32) as u16
+            };
+            CompetitionViewDto {
+                id,
+                name: c.name.clone(),
+                kind: "roundRobin".into(),
+                tier: c.tier,
+                reputation: avg_rep,
+                participant_ids: c.club_ids.iter().map(|id| club_slug(world, *id)).collect(),
+            }
+        })
+        .collect();
+
+    let fixtures: Vec<_> = world
+        .fixtures
+        .iter()
+        .map(|f| {
+            let comp_name = world
+                .competitions
+                .iter()
+                .find(|c| c.id == f.competition_id)
+                .map(|c| c.name.clone())
+                .unwrap_or_default();
+            let comp_id = world
+                .competition_slugs
+                .get(f.competition_id.index())
+                .cloned()
+                .unwrap_or_else(|| f.competition_id.to_string());
+            let day = f.day_index;
+            let scheduled = format!(
+                "{:04}-{:02}-{:02}",
+                world.season_year,
+                1 + (day / 30) % 12,
+                1 + day % 28
+            );
+            FixtureViewDto {
+                id: format!("fx-{}", f.id.raw()),
+                competition_id: comp_id,
+                competition_name: comp_name,
+                round: f.round,
+                home_id: club_slug(world, f.home),
+                away_id: club_slug(world, f.away),
+                home_name: club_name(world, f.home),
+                away_name: club_name(world, f.away),
+                home_score: if f.played { Some(f.home_goals) } else { None },
+                away_score: if f.played { Some(f.away_goals) } else { None },
+                scheduled_on: scheduled,
+            }
+        })
+        .collect();
+
+    let last_played = world
+        .fixtures
+        .iter()
+        .filter(|f| f.played)
+        .map(|f| f.round)
+        .max()
+        .unwrap_or(0);
+    let total_rounds = world.fixtures.iter().map(|f| f.round).max().unwrap_or(0);
+    let next_round = if world.fixtures.iter().all(|f| f.played) && !world.fixtures.is_empty() {
+        total_rounds
+    } else {
+        world
+            .fixtures
+            .iter()
+            .filter(|f| !f.played)
+            .map(|f| f.round)
+            .min()
+            .unwrap_or(1)
+    };
+    let phase = if world.fixtures.is_empty() || world.fixtures.iter().all(|f| f.played) {
+        "ended"
+    } else {
+        "playing"
+    };
+
+    let managed = world.managed_club_id.map(|id| club_slug(world, id));
+
+    SeasonViewDto {
+        seed: world.seed,
+        teams: world.clubs.len(),
+        season_year: world.season_year,
+        competitions,
+        standings: primary_standings,
+        standings_by_competition_id: standings_by,
+        clubs: world
+            .clubs
+            .iter()
+            .map(|c| build_club(world, c.id))
+            .collect(),
+        fixtures,
+        market_events: Vec::new(),
+        finance_ledger: Vec::new(),
+        phase: phase.into(),
+        next_round,
+        total_rounds,
+        last_played_round: last_played,
+        current_date: format!("{:04}-01-01", world.season_year),
+        season_start_date: format!("{:04}-01-01", world.season_year),
+        winter_date: format!("{:04}-07-01", world.season_year),
+        transfer_window_open: false,
+        managed_club_id: managed,
+        engine_backend: "rust".into(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::campaign::{start_campaign, StartCampaignRequest};
+
+    #[test]
+    fn season_view_has_clubs_and_fixtures() {
+        let world = start_campaign(StartCampaignRequest {
+            seed: 1,
+            season_year: 2026,
+            merged_pack: None,
+            managed_club_slug: Some("bra-porto-alegre-fc".into()),
+            playable_nation_slugs: vec![],
+        })
+        .unwrap();
+        let view = build_season_view(&world);
+        assert!(!view.clubs.is_empty());
+        assert!(!view.fixtures.is_empty());
+        assert_eq!(view.phase, "playing");
+        assert_eq!(view.engine_backend, "rust");
+    }
+}

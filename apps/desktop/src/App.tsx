@@ -48,6 +48,15 @@ import {
 } from "./userData/listDataPacks";
 import { openUserDataFolder } from "./userData/openUserDataFolder";
 import { applyDisplayMode, readStoredDisplayMode } from "./window/displayMode";
+import {
+  resolveSimBackend,
+  rustAdvanceDays,
+  rustBuyAthleteBySlug,
+  rustGetSeasonView,
+  rustPlaceholderSave,
+  rustStartCampaign,
+  rustStartNextSeason,
+} from "./sim/rustSimBridge";
 import type {
   CampaignInitProgressEvent,
   LineupSlotView,
@@ -58,6 +67,7 @@ import SeasonWorker from "./worker/seasonWorker?worker";
 
 export function App() {
   const { t, ready: localeReady } = useLocale();
+  const simBackend = resolveSimBackend();
   const workerRef = useRef<Worker | null>(null);
   const saveRepoRef = useRef<AsyncSaveGameRepository>(createDefaultSaveRepository());
   const pendingEnterGame = useRef(false);
@@ -140,32 +150,33 @@ export function App() {
     });
   }
 
-  function applyWorkerOk(
-    data: Extract<WorkerResponse, { type: "ok" }>,
+  function applySeasonState(
+    nextSeason: SeasonView,
+    nextSave: FootballSavePayload,
     options?: { resetSelection?: boolean },
   ) {
     setError(null);
-    setSeason(data.season);
-    setSavePayload(data.savePayload);
-    setSeed(data.season.seed);
-    setTeams(data.season.teams);
+    setSeason(nextSeason);
+    setSavePayload(nextSave);
+    setSeed(nextSeason.seed);
+    setTeams(nextSeason.teams);
     const nextStrategies: Record<string, string> = {};
-    for (const club of data.season.clubs) {
+    for (const club of nextSeason.clubs) {
       nextStrategies[club.id] = club.strategyId;
     }
     setStrategyByClubId(nextStrategies);
 
-    const focusRound = data.season.lastPlayedRound;
+    const focusRound = nextSeason.lastPlayedRound;
     const focusFixture =
-      data.season.fixtures.find(
+      nextSeason.fixtures.find(
         (fixture) => fixture.round === focusRound && fixture.homeScore !== null,
       ) ??
-      data.season.fixtures.find(
-        (fixture) => data.season.phase === "playing" && fixture.round === data.season.nextRound,
+      nextSeason.fixtures.find(
+        (fixture) => nextSeason.phase === "playing" && fixture.round === nextSeason.nextRound,
       ) ??
-      data.season.fixtures.find((fixture) => fixture.homeScore !== null);
+      nextSeason.fixtures.find((fixture) => fixture.homeScore !== null);
 
-    const managed = data.season.managedClubId;
+    const managed = nextSeason.managedClubId;
     if (managed) {
       setManagedClubId(managed);
       setFocusedClubId(managed);
@@ -173,17 +184,29 @@ export function App() {
     }
 
     if (options?.resetSelection) {
-      const firstClub = data.season.clubs[0];
+      const firstClub = nextSeason.clubs[0];
       setFocusedClubId(managed ?? firstClub?.id ?? null);
       setSelectedFixtureId(focusFixture?.id ?? null);
       return;
     }
 
     setFocusedClubId((current) => {
-      if (current && data.season.clubs.some((club) => club.id === current)) return current;
-      return managed ?? data.season.clubs[0]?.id ?? null;
+      if (current && nextSeason.clubs.some((club) => club.id === current)) return current;
+      return managed ?? nextSeason.clubs[0]?.id ?? null;
     });
     setSelectedFixtureId(focusFixture?.id ?? null);
+  }
+
+  function applyWorkerOk(
+    data: Extract<WorkerResponse, { type: "ok" }>,
+    options?: { resetSelection?: boolean },
+  ) {
+    applySeasonState(data.season, data.savePayload, options);
+  }
+
+  async function applyRustSeason(options?: { resetSelection?: boolean }) {
+    const nextSeason = await rustGetSeasonView();
+    applySeasonState(nextSeason, rustPlaceholderSave(nextSeason), options);
   }
 
   const availableWorldPacks = useMemo<UserDataPackEntry[]>(() => {
@@ -526,7 +549,7 @@ export function App() {
   }
 
   function startObserverCampaign() {
-    if (!workerRef.current || busy) return;
+    if (busy) return;
     const nextSeed = isDevBuild ? seed : randomCampaignSeed();
     if (!isDevBuild) setSeed(nextSeed);
     setCampaignMode("observer");
@@ -537,6 +560,32 @@ export function App() {
     setBusy(true);
     setError(null);
     setStatus(null);
+    if (simBackend === "rust") {
+      void (async () => {
+        try {
+          const activePack = resolvedPacks?.mergedPack ?? dataPack;
+          await rustStartCampaign({
+            seed: nextSeed,
+            season_year: 2026,
+            ...(activePack ? { merged_pack: activePack } : {}),
+          });
+          await applyRustSeason({ resetSelection: true });
+          setStartingCampaign(false);
+          setStartProgress(null);
+          setLobbyStep("menu");
+          setScreen("game");
+        } catch (err) {
+          setStartingCampaign(false);
+          setStartProgress(null);
+          setError(err instanceof Error ? err.message : String(err));
+        } finally {
+          setBusy(false);
+          pendingEnterGame.current = false;
+        }
+      })();
+      return;
+    }
+    if (!workerRef.current) return;
     workerRef.current.postMessage({
       type: "startCampaign",
       seed: nextSeed,
@@ -549,7 +598,7 @@ export function App() {
   }
 
   function startCampaign() {
-    if (!workerRef.current || busy) return;
+    if (busy) return;
     if (campaignMode === "manager" && !managedClubId) {
       setError(t("desktop.pickClubHint"));
       return;
@@ -561,6 +610,34 @@ export function App() {
     setBusy(true);
     setError(null);
     setStatus(null);
+    if (simBackend === "rust") {
+      void (async () => {
+        try {
+          await rustStartCampaign({
+            seed,
+            season_year: 2026,
+            ...(activePack ? { merged_pack: activePack } : {}),
+            ...(campaignMode === "manager" && managedClubId
+              ? { managed_club_slug: managedClubId }
+              : {}),
+          });
+          await applyRustSeason({ resetSelection: true });
+          setStartingCampaign(false);
+          setStartProgress(null);
+          setLobbyStep("menu");
+          setScreen("game");
+        } catch (err) {
+          setStartingCampaign(false);
+          setStartProgress(null);
+          setError(err instanceof Error ? err.message : String(err));
+        } finally {
+          setBusy(false);
+          pendingEnterGame.current = false;
+        }
+      })();
+      return;
+    }
+    if (!workerRef.current) return;
     workerRef.current.postMessage({
       type: "startCampaign",
       seed,
@@ -668,18 +745,46 @@ export function App() {
   }
 
   function advanceDay() {
-    if (!workerRef.current || busy || !season || season.phase !== "playing") return;
+    if (busy || !season || season.phase !== "playing") return;
     setBusy(true);
     setError(null);
     setStatus(null);
+    if (simBackend === "rust") {
+      void (async () => {
+        try {
+          await rustAdvanceDays(1);
+          await applyRustSeason();
+        } catch (err) {
+          setError(err instanceof Error ? err.message : String(err));
+        } finally {
+          setBusy(false);
+        }
+      })();
+      return;
+    }
+    if (!workerRef.current) return;
     workerRef.current.postMessage({ type: "advanceDay" });
   }
 
   function startNextSeason() {
-    if (!workerRef.current || busy || !season || season.phase !== "ended") return;
+    if (busy || !season || season.phase !== "ended") return;
     setBusy(true);
     setError(null);
     setStatus(null);
+    if (simBackend === "rust") {
+      void (async () => {
+        try {
+          await rustStartNextSeason();
+          await applyRustSeason({ resetSelection: true });
+        } catch (err) {
+          setError(err instanceof Error ? err.message : String(err));
+        } finally {
+          setBusy(false);
+        }
+      })();
+      return;
+    }
+    if (!workerRef.current) return;
     workerRef.current.postMessage({ type: "startNextSeason" });
   }
 
@@ -706,7 +811,7 @@ export function App() {
 
   function buyAthlete(athleteId: string) {
     const buyerId = season?.managedClubId ?? focusedClubId;
-    if (!workerRef.current || busy || !season || !buyerId) return;
+    if (busy || !season || !buyerId) return;
     const name =
       season.clubs.flatMap((club) => club.squad).find((player) => player.athleteId === athleteId)
         ?.name ?? athleteId;
@@ -714,6 +819,22 @@ export function App() {
     setBusy(true);
     setError(null);
     setStatus(null);
+    if (simBackend === "rust") {
+      void (async () => {
+        try {
+          await rustBuyAthleteBySlug(buyerId, athleteId);
+          await applyRustSeason();
+          setStatus(pendingMarketStatus.current);
+        } catch (err) {
+          setError(err instanceof Error ? err.message : String(err));
+        } finally {
+          pendingMarketStatus.current = null;
+          setBusy(false);
+        }
+      })();
+      return;
+    }
+    if (!workerRef.current) return;
     workerRef.current.postMessage({
       type: "buyAthlete",
       buyerId,

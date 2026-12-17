@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
  * Coarse IPC bridge to the in-process Rust sim (v0.10).
- * Opt-in via `STADION_SIM=rust` (Vite: `import.meta.env.VITE_STADION_SIM`).
- * Until cutover, the TS Worker remains the default path.
+ * Opt-in via Vite `VITE_STADION_SIM=rust`. Until cutover, the TS Worker is default.
  */
+
+import type { FootballSavePayload } from "@stadion-engine/football";
+import type { SeasonView } from "../worker/messages";
 
 export type RustSimBackend = "rust" | "ts";
 
@@ -14,11 +16,6 @@ export function resolveSimBackend(): RustSimBackend {
     undefined;
   if (fromEnv === "rust") return "rust";
   return "ts";
-}
-
-export interface RustEngineInfo {
-  backend: string;
-  schema_version: number;
 }
 
 export interface RustManagedOverview {
@@ -46,14 +43,9 @@ export interface RustStartCampaignRequest {
   playable_nation_slugs?: string[];
 }
 
-/** Dynamic import keeps Vite builds working when not on Tauri. */
 async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
   const { invoke: tauriInvoke } = await import("@tauri-apps/api/core");
   return tauriInvoke<T>(cmd, args);
-}
-
-export async function rustEngineInfo(): Promise<RustEngineInfo> {
-  return invoke("sim_engine_info");
 }
 
 export async function rustStartCampaign(
@@ -66,12 +58,8 @@ export async function rustAdvanceDays(days: number): Promise<RustAdvanceSummary>
   return invoke("sim_advance_days", { days });
 }
 
-export async function rustGetManagedOverview(): Promise<RustManagedOverview> {
-  return invoke("sim_get_managed_overview");
-}
-
-export async function rustGetStandings(competitionSlug: string) {
-  return invoke("sim_get_standings", { competitionSlug });
+export async function rustGetSeasonView(): Promise<SeasonView> {
+  return invoke<SeasonView>("sim_get_season_view");
 }
 
 export async function rustSaveCampaign(path: string): Promise<void> {
@@ -84,4 +72,31 @@ export async function rustLoadCampaign(path: string): Promise<RustManagedOvervie
 
 export async function rustStartNextSeason() {
   return invoke("sim_start_next_season");
+}
+
+export async function rustBuyAthleteBySlug(buyerClubSlug: string, athleteSlug: string) {
+  return invoke("sim_buy_athlete_by_slug", { buyerClubSlug, athleteSlug });
+}
+
+/** Minimal save blob so UI state stays typed until binary saves own the path. */
+export function rustPlaceholderSave(season: SeasonView): FootballSavePayload {
+  return {
+    universe: {
+      seasonYear: season.seasonYear,
+      participants: [],
+      athletes: {},
+      competitions: [],
+    },
+    standings: [],
+    fixtures: [],
+    phase: season.phase,
+    seasonSeed: season.seed,
+    teams: season.teams,
+    nextRound: season.nextRound,
+    totalRounds: season.totalRounds,
+    currentDate: season.currentDate,
+    seasonStartDate: season.seasonStartDate,
+    winterDate: season.winterDate,
+    ...(season.managedClubId !== undefined ? { managedClubId: season.managedClubId } : {}),
+  } as FootballSavePayload;
 }

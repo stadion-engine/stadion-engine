@@ -5,9 +5,9 @@ use crate::AppSim;
 use serde::Serialize;
 use stadion_core::{AthleteId, ClubId};
 use stadion_football::{
-    advance_days, buy_athlete, decode_save, encode_save, managed_overview, standings_view,
-    start_campaign, start_next_season, AdvanceSummary, ManagedOverview, MarketEvent,
-    NextSeasonSummary, StandingsView, StartCampaignRequest,
+    advance_days, build_season_view, buy_athlete, decode_save, encode_save, managed_overview,
+    standings_view, start_campaign, start_next_season, AdvanceSummary, ManagedOverview, MarketEvent,
+    NextSeasonSummary, SeasonViewDto, StandingsView, StartCampaignRequest,
 };
 use std::fs;
 use std::path::PathBuf;
@@ -120,4 +120,41 @@ pub fn sim_load_campaign(
     let overview = managed_overview(&world);
     *state.world.lock().map_err(|e| e.to_string())? = Some(world);
     Ok(overview)
+}
+
+#[tauri::command]
+pub fn sim_get_season_view(state: State<'_, AppSim>) -> Result<SeasonViewDto, String> {
+    let guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_ref()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    Ok(build_season_view(world))
+}
+
+#[tauri::command]
+pub fn sim_buy_athlete_by_slug(
+    state: State<'_, AppSim>,
+    buyer_club_slug: String,
+    athlete_slug: String,
+) -> Result<MarketEvent, String> {
+    let mut guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_mut()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    let buyer = world
+        .club_slugs
+        .iter()
+        .position(|s| s == &buyer_club_slug)
+        .ok_or_else(|| format!("unknown club: {buyer_club_slug}"))?;
+    let athlete = world
+        .athlete_slugs
+        .iter()
+        .position(|s| s == &athlete_slug)
+        .ok_or_else(|| format!("unknown athlete: {athlete_slug}"))?;
+    buy_athlete(
+        world,
+        ClubId::from_raw(buyer as u32),
+        AthleteId::from_raw(athlete as u32),
+    )
+    .map_err(|e| e.to_string())
 }
