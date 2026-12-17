@@ -3321,6 +3321,7 @@ version = "0.9.0"
 dependencies = [
  "serde",
  "serde_json",
+ "stadion-core",
  "stadion-football",
  "tauri",
  "tauri-build",

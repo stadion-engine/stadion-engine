@@ -178,6 +178,7 @@ pub fn world_from_pack_json(
             positioning: attr_u8(attrs.positioning),
             pace: attr_u8(attrs.pace),
             stamina: attr_u8(attrs.stamina),
+            wage: u32::from(ability) * 100,
         });
     }
     world.athlete_slugs = athletes.slugs().to_vec();

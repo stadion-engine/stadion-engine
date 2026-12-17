@@ -180,9 +180,12 @@ fn simulate_due_fixture(world: &WorldState, idx: usize, day: u32) -> PendingResu
 }
 
 fn apply_pending(world: &mut WorldState, mut pending: Vec<PendingResult>) -> u32 {
+    use crate::progression::{apply_match_fatigue, recover_between_matchdays};
+
     // Deterministic apply order regardless of parallel scheduling.
     pending.sort_by_key(|p| world.fixtures[p.fixture_index].id.raw());
     let mut matches_played = 0_u32;
+    let mut played_clubs = std::collections::HashSet::new();
     for p in pending {
         {
             let f = &mut world.fixtures[p.fixture_index];
@@ -199,7 +202,25 @@ fn apply_pending(world: &mut WorldState, mut pending: Vec<PendingResult>) -> u32
                 p.result.away_goals,
             );
         }
+        played_clubs.insert(p.home);
+        played_clubs.insert(p.away);
+        let mut rng = Rng::new(
+            world
+                .seed
+                .wrapping_add(p.result.home_goals)
+                .wrapping_add(p.result.away_goals.wrapping_mul(17)),
+        );
+        for athlete in &mut world.athletes {
+            if athlete.club_id == p.home || athlete.club_id == p.away {
+                apply_match_fatigue(athlete, true, &mut rng);
+            }
+        }
         matches_played = matches_played.saturating_add(1);
+    }
+    for athlete in &mut world.athletes {
+        if !played_clubs.contains(&athlete.club_id) {
+            recover_between_matchdays(athlete);
+        }
     }
     matches_played
 }

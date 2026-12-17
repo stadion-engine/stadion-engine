@@ -24,6 +24,7 @@ pub struct Athlete {
     pub positioning: u8,
     pub pace: u8,
     pub stamina: u8,
+    pub wage: u32,
 }
 
 /// Club shell; roster lives as athlete → club links for cache locality.

@@ -8,8 +8,11 @@
 
 mod campaign;
 mod day;
+mod market;
 mod match_engine;
+mod next_season;
 mod pack;
+mod progression;
 mod save;
 mod strength;
 mod tactics;
@@ -21,11 +24,19 @@ pub use campaign::{
     StartCampaignRequest,
 };
 pub use day::advance_days_with_parallelism;
+pub use market::{
+    buy_athlete, estimate_market_value, execute_transfer, run_transfer_window, MarketError,
+    MarketEvent,
+};
 pub use match_engine::{
     compute_expected_goals, simulate_level1, simulate_match, ExpectedGoals, Level1Params,
     MatchResult, MatchSimulateInput, MatchWinner, SimulateOptions, TeamStrength,
 };
+pub use next_season::{start_next_season, NextSeasonError, NextSeasonSummary};
 pub use pack::{world_from_pack_json, world_from_pack_value, PackError, PackJson};
+pub use progression::{
+    apply_match_fatigue, athlete_age_years, develop_athlete, recover_between_matchdays,
+};
 pub use save::{decode_save, encode_save, SaveError};
 pub use strength::{
     apply_tactics_to_strength, compute_team_strength, FootballAttributes, FootballPosition,
