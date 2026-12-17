@@ -1,0 +1,5 @@
+id,name,shortName,code,reputation,balance,transferBudget,wageBudget,strategyId,countryId,regionId,territoryId,canonicalId
+north-fc,North FC,North,NOR,4200,900000,180000,70000,balanced,FIC,FIC-NTH,FIC-NTH,FIC:north-fc
+west-athletic,West Athletic,West Ath,WES,4300,950000,200000,75000,balanced,FIC,FIC-NTH,FIC-NTH,FIC:west-athletic
+frost-rovers,Frost Rovers,Frost,FRO,2600,320000,70000,28000,defensive,FIC,FIC-NTH,FIC-NTH,
+pine-united,Pine United,Pine Utd,PIN,2500,300000,65000,26000,attacking,FIC,FIC-NTH,FIC-NTH,

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import type { DataPack } from "@stadion-engine/data";
+import type { DataPack, DataPackFeederBridge } from "@stadion-engine/data";
+import type { LinkBinding, ResolvedPacksResult } from "@stadion-engine/pack-resolver";
+import { applyRegionalFeederBridges } from "./feeder-bridge.js";
 import {
   advanceKnockoutAfterResults,
   applyFixtureResult,
@@ -114,6 +116,10 @@ export interface FootballCampaign {
   tacticsAxesByClubId?: Record<string, FootballTacticsAxesOverride>;
   /** Opening-round knockout byes keyed by competition id. */
   knockoutByeIdsByCompetition?: Record<string, ParticipantId[]>;
+  /** Resolved inter-module qualification/bridge bindings updated at season rollover. */
+  linkBindings?: LinkBinding[];
+  /** English-style geographic feeder bridges (e.g. Norte/Sul → Gaúcho C). */
+  feederBridges?: DataPackFeederBridge[];
 }
 
 /** Top-tier round-robin league, or first competition as fallback. */
@@ -778,19 +784,48 @@ function buildStandingsMap(
   return map;
 }
 
+/** Progress phases while assembling a new campaign season. */
+export type CampaignInitProgressPhase =
+  "building_universe" | "transfer_window" | "building_schedule" | "finalizing";
+
+export interface CampaignInitProgressEvent {
+  phase: CampaignInitProgressPhase;
+  current: number;
+  total: number;
+}
+
+const CAMPAIGN_INIT_TOTAL_STEPS = 4;
+
+function reportCampaignInitProgress(
+  onProgress: ((event: CampaignInitProgressEvent) => void) | undefined,
+  phase: CampaignInitProgressPhase,
+  current: number,
+): void {
+  onProgress?.({ phase, current, total: CAMPAIGN_INIT_TOTAL_STEPS });
+}
+
 /**
  * Creates a pausable campaign: summer window done, fixtures scheduled, round 1 ready.
  */
 export function createFootballCampaignFromUniverse(
   universe: FootballUniverse,
   seasonSeed: number,
-  options: { seed: number; teams: number; managedClubId?: string },
+  options: {
+    seed: number;
+    teams: number;
+    managedClubId?: string;
+    linkBindings?: LinkBinding[];
+    feederBridges?: DataPackFeederBridge[];
+    onProgress?: (event: CampaignInitProgressEvent) => void;
+  },
 ): FootballCampaign {
+  reportCampaignInitProgress(options.onProgress, "transfer_window", 2);
   const seasonRng = createRng(seasonSeed);
   const marketEvents: MarketEvent[] = [
     ...runFootballTransferWindow(universe, seasonRng, { maxTransfers: 10 }),
   ];
 
+  reportCampaignInitProgress(options.onProgress, "building_schedule", 3);
   const schedule = buildSeasonSchedule(universe.competitions, universe.seasonYear);
   const standingsByCompetitionId = buildStandingsMap(universe.competitions, schedule.fixtures);
   const rounds = schedule.leagueRounds;
@@ -801,6 +836,7 @@ export function createFootballCampaignFromUniverse(
     throw new Error(`managedClubId "${managedClubId}" is not in the universe`);
   }
 
+  reportCampaignInitProgress(options.onProgress, "finalizing", 4);
   return {
     universe,
     fixtures: schedule.fixtures,
@@ -825,6 +861,17 @@ export function createFootballCampaignFromUniverse(
     benchByClubId: {},
     tacticsAxesByClubId: {},
     knockoutByeIdsByCompetition: schedule.knockoutByeIdsByCompetition,
+    ...(options.linkBindings !== undefined
+      ? {
+          linkBindings: options.linkBindings.map((b) => ({
+            ...b,
+            resolvedTeamIds: [...b.resolvedTeamIds],
+          })),
+        }
+      : {}),
+    ...(options.feederBridges !== undefined && options.feederBridges.length > 0
+      ? { feederBridges: options.feederBridges.map((b) => ({ ...b })) }
+      : {}),
   };
 }
 
@@ -839,9 +886,14 @@ function applyStrategyOverrides(
   }
 }
 
-export function createFootballCampaign(options: RunSeasonOptions): FootballCampaign {
+export function createFootballCampaign(
+  options: RunSeasonOptions & {
+    onProgress?: (event: CampaignInitProgressEvent) => void;
+  },
+): FootballCampaign {
   const teams = options.teams ?? 20;
   const seasonYear = options.seasonYear ?? 2026;
+  reportCampaignInitProgress(options.onProgress, "building_universe", 1);
   const rng = createRng(options.seed);
   const universe = generateFootballUniverse(rng, { teamCount: teams, seasonYear });
   applyStrategyOverrides(universe, options.strategyByClubId);
@@ -850,6 +902,7 @@ export function createFootballCampaign(options: RunSeasonOptions): FootballCampa
     seed: options.seed,
     teams,
     ...(options.managedClubId === undefined ? {} : { managedClubId: options.managedClubId }),
+    ...(options.onProgress ? { onProgress: options.onProgress } : {}),
   });
 }
 
@@ -861,17 +914,49 @@ export function createFootballCampaignFromDataPack(
     seasonYear?: number;
     strategyByClubId?: Readonly<Record<string, string>>;
     managedClubId?: string;
+    linkBindings?: LinkBinding[];
+    feederBridges?: DataPackFeederBridge[];
+    onProgress?: (event: CampaignInitProgressEvent) => void;
   },
 ): FootballCampaign {
+  reportCampaignInitProgress(options.onProgress, "building_universe", 1);
   const universe = footballUniverseFromDataPack(pack, {
     seasonYear: options.seasonYear ?? 2026,
   });
   applyStrategyOverrides(universe, options.strategyByClubId);
   const seasonSeed = (options.seed + 17) >>> 0;
+  const feederBridges = options.feederBridges ?? pack.manifest.feederBridges;
   return createFootballCampaignFromUniverse(universe, seasonSeed, {
     seed: options.seed,
     teams: universe.participants.length,
     ...(options.managedClubId === undefined ? {} : { managedClubId: options.managedClubId }),
+    ...(options.linkBindings === undefined ? {} : { linkBindings: options.linkBindings }),
+    ...(feederBridges !== undefined && feederBridges.length > 0
+      ? { feederBridges: [...feederBridges] }
+      : {}),
+    ...(options.onProgress ? { onProgress: options.onProgress } : {}),
+  });
+}
+
+/** Starts a campaign from a resolved multi-pack universe, preserving `linkBindings` for future seasons. */
+export function createFootballCampaignFromResolvedPacks(
+  resolved: ResolvedPacksResult,
+  options: {
+    seed: number;
+    seasonYear?: number;
+    strategyByClubId?: Readonly<Record<string, string>>;
+    managedClubId?: string;
+    onProgress?: (event: CampaignInitProgressEvent) => void;
+  },
+): FootballCampaign {
+  if (!resolved.ok || !resolved.mergedPack) {
+    throw new Error(
+      resolved.errors.map((e) => e.message).join("; ") || "Resolved packs bundle is not playable",
+    );
+  }
+  return createFootballCampaignFromDataPack(resolved.mergedPack, {
+    ...options,
+    linkBindings: resolved.linkBindings,
   });
 }
 
@@ -1133,18 +1218,11 @@ export function playFootballCampaignToEndByDay(campaign: FootballCampaign): Foot
   return campaign;
 }
 
-/** Apply promotion/relegation between adjacent round-robin tiers. */
-export function applyPromotionRelegation(
-  universe: FootballUniverse,
-  campaign: FootballCampaign,
-): void {
-  const leagues = universe.competitions
-    .filter((c) => c.format.kind === "roundRobin")
-    .sort((a, b) => (a.tier ?? 99) - (b.tier ?? 99));
-
-  for (let index = 0; index < leagues.length - 1; index += 1) {
-    const upper = leagues[index]!;
-    const lower = leagues[index + 1]!;
+function applyPyramidPromotionRelegation(leagues: Competition[], campaign: FootballCampaign): void {
+  const sorted = [...leagues].sort((a, b) => (a.tier ?? 99) - (b.tier ?? 99));
+  for (let index = 0; index < sorted.length - 1; index += 1) {
+    const upper = sorted[index]!;
+    const lower = sorted[index + 1]!;
     if ((lower.tier ?? 0) !== (upper.tier ?? 0) + 1) continue;
 
     const slots = upper.relegationSlots ?? lower.promotionSlots ?? 0;
@@ -1184,23 +1262,215 @@ export function applyPromotionRelegation(
     upper.participantIds = [...upperSet] as ParticipantId[];
     lower.participantIds = [...lowerSet] as ParticipantId[];
   }
+}
 
-  // Cups: refresh participant list to all clubs still in any league (or keep all universe clubs).
-  const leagueClubIds = new Set<string>();
+/** Apply promotion/relegation independently inside each competition pyramid (`pyramidId`). */
+export function applyPromotionRelegation(
+  universe: FootballUniverse,
+  campaign: FootballCampaign,
+): void {
+  const leagues = universe.competitions.filter((c) => c.format.kind === "roundRobin");
+  const leaguesByPyramid = new Map<string, Competition[]>();
   for (const league of leagues) {
-    for (const id of league.participantIds) leagueClubIds.add(id);
+    const key = league.pyramidId ?? "__default__";
+    const group = leaguesByPyramid.get(key) ?? [];
+    group.push(league);
+    leaguesByPyramid.set(key, group);
   }
+
+  for (const pyramidLeagues of leaguesByPyramid.values()) {
+    applyPyramidPromotionRelegation(pyramidLeagues, campaign);
+  }
+
+  const linkedCompIds = new Set((campaign.linkBindings ?? []).map((b) => b.competitionId));
+  const leagueClubsByPyramid = new Map<string, Set<string>>();
+  for (const [key, pyramidLeagues] of leaguesByPyramid) {
+    const ids = new Set<string>();
+    for (const league of pyramidLeagues) {
+      for (const id of league.participantIds) ids.add(id);
+    }
+    leagueClubsByPyramid.set(key, ids);
+  }
+
   for (const competition of universe.competitions) {
     if (competition.format.kind !== "knockout") continue;
+    if (linkedCompIds.has(competition.id)) continue;
+
+    if (competition.pyramidId !== undefined) {
+      const samePyramidClubs = leagueClubsByPyramid.get(competition.pyramidId);
+      if (samePyramidClubs && samePyramidClubs.size > 0) {
+        competition.participantIds = universe.participants
+          .map((p) => p.id)
+          .filter((id) => samePyramidClubs.has(id));
+      }
+      continue;
+    }
+
+    const allLeagueClubs = new Set<string>();
+    for (const set of leagueClubsByPyramid.values()) {
+      for (const id of set) allLeagueClubs.add(id);
+    }
     competition.participantIds = universe.participants
       .map((p) => p.id)
-      .filter((id) => leagueClubIds.size === 0 || leagueClubIds.has(id));
+      .filter((id) => allLeagueClubs.size === 0 || allLeagueClubs.has(id));
+  }
+}
+
+function findCompletedCupWinner(
+  compId: string,
+  fixtures: readonly Fixture[],
+): ParticipantId | undefined {
+  const played = fixtures
+    .filter(
+      (f) =>
+        isFixtureOfCompetition(f.competitionId, compId) &&
+        f.result?.winner &&
+        f.result.winner !== "draw",
+    )
+    .sort((a, b) => {
+      if (b.round !== a.round) return b.round - a.round;
+      return (b.scheduledOn ?? "").localeCompare(a.scheduledOn ?? "");
+    });
+  const finalWinner = played[0]?.result?.winner;
+  return finalWinner && finalWinner !== "draw" ? finalWinner : undefined;
+}
+
+function locateSourceCompetition(
+  universe: FootballUniverse,
+  binding: LinkBinding,
+): Competition | undefined {
+  if (binding.source.competitionId) {
+    const targetId = binding.source.competitionId;
+    const direct = universe.competitions.find(
+      (c) => c.id === targetId || c.id.endsWith(`:${targetId}`),
+    );
+    if (direct) return direct;
+  }
+
+  const scopedMatches = universe.competitions.filter((c) => {
+    if (binding.targetType && c.pyramidId === `${binding.targetType}:${binding.targetScope}`) {
+      return true;
+    }
+    if (c.pyramidId?.endsWith(`:${binding.targetScope}`)) return true;
+    return (
+      c.regionId === binding.targetScope ||
+      c.countryId === binding.targetScope ||
+      c.territoryId === binding.targetScope
+    );
+  });
+  if (scopedMatches.length === 0) return undefined;
+
+  if (binding.source.kind === "cupWinner") {
+    const cup = scopedMatches.find((c) => c.format.kind === "knockout");
+    if (cup) return cup;
+  }
+  const leagues = scopedMatches
+    .filter((c) => c.format.kind === "roundRobin")
+    .sort((a, b) => (a.tier ?? 99) - (b.tier ?? 99));
+  return leagues[0] ?? scopedMatches[0];
+}
+
+function extractBindingCandidatesForNextSeason(
+  universe: FootballUniverse,
+  campaign: FootballCampaign,
+  binding: LinkBinding,
+): ParticipantId[] {
+  const sourceComp = locateSourceCompetition(universe, binding);
+  if (!sourceComp) return [];
+
+  if (binding.source.kind === "cupWinner") {
+    const winner = findCompletedCupWinner(sourceComp.id, campaign.fixtures);
+    if (winner) return [winner];
+  }
+
+  if (sourceComp.format.kind === "knockout") {
+    const winner = findCompletedCupWinner(sourceComp.id, campaign.fixtures);
+    return winner ? [winner] : [...sourceComp.participantIds];
+  }
+
+  const standingsKey = primaryPhaseStandingsIdFor(sourceComp, campaign.standingsByCompetitionId);
+  const rawTable =
+    campaign.standingsByCompetitionId[standingsKey] ??
+    campaign.standingsByCompetitionId[sourceComp.id] ??
+    createEmptyStandings(sourceComp.participantIds);
+  const sorted = sortedStandingsFor(rawTable, campaign.fixtures, standingsKey);
+
+  if (binding.source.kind === "champion") {
+    const first = sorted[0]?.participantId;
+    return first ? [first] : [];
+  }
+
+  const offset = binding.source.kind === "ranking" ? (binding.source.offset ?? 0) : 0;
+  return sorted.slice(offset).map((row) => row.participantId);
+}
+
+/**
+ * Updates inter-module competition participants from completed Season N standings/winners
+ * using the `LinkBinding[]` topological order preserved on the campaign.
+ */
+function refreshLinkedCompetitionsForNextSeason(
+  universe: FootballUniverse,
+  campaign: FootballCampaign,
+): void {
+  const bindings = campaign.linkBindings;
+  if (!bindings || bindings.length === 0) return;
+
+  const byTargetComp = new Map<string, LinkBinding[]>();
+  for (const binding of bindings) {
+    const list = byTargetComp.get(binding.competitionId) ?? [];
+    list.push(binding);
+    byTargetComp.set(binding.competitionId, list);
+  }
+
+  for (const [compId, compBindings] of byTargetComp) {
+    const targetComp = universe.competitions.find((c) => c.id === compId);
+    if (!targetComp) continue;
+
+    const prevLinkedIds = new Set(compBindings.flatMap((b) => b.resolvedTeamIds));
+    const baseParticipants = targetComp.participantIds.filter((id) => !prevLinkedIds.has(id));
+    const nextIds: ParticipantId[] = [...baseParticipants];
+    const taken = new Set<string>(baseParticipants);
+
+    for (const binding of compBindings) {
+      if (binding.resolution === "fallback") {
+        const kept: ParticipantId[] = [];
+        for (const id of binding.resolvedTeamIds) {
+          if (taken.has(id)) continue;
+          taken.add(id);
+          kept.push(id as ParticipantId);
+        }
+        nextIds.push(...kept);
+        continue;
+      }
+
+      const candidates = extractBindingCandidatesForNextSeason(universe, campaign, binding);
+      const picked: ParticipantId[] = [];
+      for (const id of candidates) {
+        if (picked.length >= binding.slots) break;
+        if (taken.has(id)) continue;
+        taken.add(id);
+        picked.push(id);
+      }
+      if (picked.length < binding.slots) {
+        for (const prevId of binding.resolvedTeamIds) {
+          if (picked.length >= binding.slots) break;
+          if (taken.has(prevId)) continue;
+          taken.add(prevId);
+          picked.push(prevId as ParticipantId);
+        }
+      }
+
+      binding.resolvedTeamIds = picked.map(String);
+      nextIds.push(...picked);
+    }
+
+    targetComp.participantIds = nextIds;
   }
 }
 
 /**
- * Starts the next season after `phase === "ended"`: promo/relegation, new fixtures,
- * summer window, calendar reset. Keeps managed club, lineups, finances, and squads.
+ * Starts the next season after `phase === "ended"`: promo/relegation, inter-module links,
+ * new fixtures, summer window, calendar reset. Keeps managed club, lineups, finances, and squads.
  */
 export function startNextFootballSeason(campaign: FootballCampaign): FootballCampaign {
   if (campaign.phase !== "ended") {
@@ -1208,6 +1478,8 @@ export function startNextFootballSeason(campaign: FootballCampaign): FootballCam
   }
 
   applyPromotionRelegation(campaign.universe, campaign);
+  applyRegionalFeederBridges(campaign);
+  refreshLinkedCompetitionsForNextSeason(campaign.universe, campaign);
 
   const seasonSeed = (campaign.seasonSeed + 1_000_003) >>> 0;
   const seasonRng = createRng(seasonSeed);

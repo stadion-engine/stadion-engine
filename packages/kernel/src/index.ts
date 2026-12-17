@@ -31,6 +31,7 @@ export type {
   MatchOutcome,
   Participant,
   PromotionRelegationRule,
+  Territory,
   TieBreakCriterion,
 } from "./types.js";
 export type {
@@ -68,7 +69,7 @@ export {
 } from "./table.js";
 export { formatStandingsTable, type FormatStandingsOptions } from "./format.js";
 export { samplePoisson } from "./poisson.js";
-export type { SaveGame, SaveGameRepository, SaveMeta } from "./repository.js";
+export type { SaveGame, SaveGameRepository, SaveMeta, SavePackSnapshotMeta } from "./repository.js";
 export {
   applyMatchdayRevenue,
   executeTransfer,

@@ -81,7 +81,17 @@ Estimativas assumem desenvolvimento solo em tempo parcial e servem como referên
 - [x] Scheduler sem conflito de clube/dia; avanço de fases da copa
 - [x] `startNextFootballSeason` com promoção/rebaixamento
 - [x] Desktop: seletor de competição + CTA “Nova temporada”
-- [ ] Depois: continentais, playoffs de liga, pênaltis ricos, schema freeze
+- [ ] Depois: pênaltis ricos, congelamento final de schema
+
+## v0.9 — Data Packs Modulares e Montagem do Mundo
+
+- [x] Schema v2 modular (`type` obrigatório em 7 camadas, `scope`, `links`, `exports`, `territories.json`, `pyramidId`, `canonicalId`)
+- [x] Novo pacote `@stadion-engine/pack-resolver` (Kahn DAG, merge topológico, fallbacks e resolução de vínculos)
+- [x] Calendário multi-camada com descanso preferencial e isolamento de acesso/rebaixamento por `pyramidId`
+- [x] Auto-geração procedural 100% fictícia determinística por seed para escopos ausentes (`generateScopePack`)
+- [x] Montagem do Mundo (`WorldBuilderStep`) e Wizard com colunas adaptativas de profundidade livre estilo Mac Finder
+- [x] Snapshots SHA-256 nos saves (`CampaignWorldManifest`) e verificação informativa no lobby
+- [x] Mundo Padrão geográfico (`@stadion-engine/default-world`): todos os países + pirâmide `country`/`region`/`local`, clubes = topônimos, CC BY-SA 4.0
 
 ## Sustentabilidade
 

@@ -1,15 +1,39 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "sample-fictional",
   "name": "Sample Fictional League",
+  "shortName": "Sample Fictional",
+  "code": "FIC",
+  "version": "1.0.0",
+  "type": "country",
+  "scope": {
+    "code": "FIC",
+    "countryCode": "FIC",
+    "territoryId": "FIC"
+  },
   "sport": "football",
   "license": "CC-BY-SA-4.0",
   "author": "Stadion Engine",
-  "description": "Tiny official-style example pack for schema v1 (fictional clubs only).",
+  "description": "Official 100% fictional country module fixture (schema v2) with 4 divisions and national cup.",
+  "exports": {
+    "ranking": ["west-athletic", "north-fc", "south-united", "river-united", "bay-united"],
+    "champions": {
+      "sample_serie_a": "west-athletic",
+      "sample_serie_b": "west-athletic-b"
+    },
+    "cupWinners": {
+      "sample_cup": "north-fc"
+    },
+    "rankingsByCompetition": {
+      "sample_serie_a": ["west-athletic", "north-fc", "south-united", "river-united", "bay-united"]
+    }
+  },
   "files": {
     "teams": "teams.csv",
     "athletes": "athletes.csv",
     "competitions": "competitions.json",
+    "territories": "territories.json",
     "graphics": "graphics.json"
-  }
+  },
+  "competitionSchemaVersion": 2
 }

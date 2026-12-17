@@ -55,6 +55,9 @@ importers:
       "@stadion-engine/data":
         specifier: workspace:*
         version: link:../../packages/data
+      "@stadion-engine/default-world":
+        specifier: workspace:*
+        version: link:../../packages/default-world
       "@stadion-engine/football":
         specifier: workspace:*
         version: link:../../packages/sports/football
@@ -67,6 +70,9 @@ importers:
       "@stadion-engine/kernel":
         specifier: workspace:*
         version: link:../../packages/kernel
+      "@stadion-engine/pack-resolver":
+        specifier: workspace:*
+        version: link:../../packages/pack-resolver
       "@tauri-apps/api":
         specifier: ^2
         version: 2.13.0
@@ -128,6 +134,21 @@ importers:
 
   packages/data: {}
 
+  packages/default-world:
+    dependencies:
+      "@stadion-engine/data":
+        specifier: workspace:*
+        version: link:../data
+      "@stadion-engine/graphics":
+        specifier: workspace:*
+        version: link:../graphics
+      "@stadion-engine/kernel":
+        specifier: workspace:*
+        version: link:../kernel
+      "@stadion-engine/pack-resolver":
+        specifier: workspace:*
+        version: link:../pack-resolver
+
   packages/graphics: {}
 
   packages/i18n:
@@ -137,6 +158,15 @@ importers:
         version: 25.10.10(typescript@5.9.3)
 
   packages/kernel: {}
+
+  packages/pack-resolver:
+    dependencies:
+      "@stadion-engine/data":
+        specifier: workspace:*
+        version: link:../data
+      "@stadion-engine/kernel":
+        specifier: workspace:*
+        version: link:../kernel
 
   packages/persist:
     dependencies:
@@ -161,9 +191,15 @@ importers:
       "@stadion-engine/data":
         specifier: workspace:*
         version: link:../../data
+      "@stadion-engine/graphics":
+        specifier: workspace:*
+        version: link:../../graphics
       "@stadion-engine/kernel":
         specifier: workspace:*
         version: link:../../kernel
+      "@stadion-engine/pack-resolver":
+        specifier: workspace:*
+        version: link:../../pack-resolver
       "@stadion-engine/persist":
         specifier: workspace:*
         version: link:../../persist

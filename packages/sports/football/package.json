@@ -13,7 +13,9 @@
   },
   "dependencies": {
     "@stadion-engine/data": "workspace:*",
+    "@stadion-engine/graphics": "workspace:*",
     "@stadion-engine/kernel": "workspace:*",
+    "@stadion-engine/pack-resolver": "workspace:*",
     "@stadion-engine/persist": "workspace:*"
   }
 }

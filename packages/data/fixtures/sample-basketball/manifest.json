@@ -2,6 +2,11 @@
   "schemaVersion": 1,
   "id": "sample-basketball",
   "name": "Sample Basketball League",
+  "type": "country",
+  "scope": {
+    "code": "FICTIONAL-BB",
+    "countryCode": "FICTIONAL-BB"
+  },
   "sport": "basketball",
   "license": "CC-BY-SA-4.0",
   "author": "Stadion Engine",

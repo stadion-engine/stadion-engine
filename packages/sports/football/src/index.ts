@@ -32,7 +32,20 @@ export {
   generateFootballUniverse,
   type FootballUniverse,
 } from "./generate.js";
+export {
+  calibrateAbilityFromReputation,
+  calibrateScopeReputation,
+  deriveScopeSeed,
+  generateScopePack,
+  type GenerateScopePackOptions,
+  type ScopeReputationProfile,
+} from "./generate-scope.js";
 export { footballUniverseFromDataPack } from "./from-datapack.js";
+export {
+  applyFeederBridge,
+  applyRegionalFeederBridges,
+  type FeederBridgeCampaign,
+} from "./feeder-bridge.js";
 export {
   clampHiddenTrait,
   computeMatchOccasion,
@@ -148,6 +161,7 @@ export {
   applyPromotionRelegation,
   createFootballCampaign,
   createFootballCampaignFromDataPack,
+  createFootballCampaignFromResolvedPacks,
   createFootballCampaignFromUniverse,
   finishFootballSeason,
   footballCampaignSnapshot,
@@ -163,6 +177,8 @@ export {
   setFootballClubTactics,
   simulateFootballSeason,
   startNextFootballSeason,
+  type CampaignInitProgressEvent,
+  type CampaignInitProgressPhase,
   type CampaignPhase,
   type FootballCampaign,
   type MultiSeasonReport,
@@ -177,10 +193,13 @@ export {
   footballCampaignFromSavePayload,
   footballSavePayloadFromCampaign,
   rehydrateFootballPayload,
+  type CampaignWorldManifest,
   type FootballCampaignSaveFields,
   type FootballSaveCrest,
   type FootballSaveGraphicsOverride,
   type FootballSavePayload,
+  type SaveGeneratedScopeSnapshot,
+  type SavePackSnapshot,
 } from "./save.js";
 export {
   applyTacticsToStrength,

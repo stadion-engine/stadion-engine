@@ -1,0 +1,346 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import type { DataPack, DataPackCompetition, DataPackSlotLink } from "@stadion-engine/data";
+import {
+  countryPackId,
+  DEFAULT_WORLD_AUTHOR,
+  DEFAULT_WORLD_LICENSE,
+  DEFAULT_WORLD_VERSION,
+  regionPackId,
+} from "../constants.js";
+import { buildClubs } from "../data/club-helper.js";
+import { admin1ForCountry, braUfCodeForRegionName } from "../geo/admin1.js";
+import { buildBraNationalClubs } from "../geo/bra-national-cities.js";
+import { curatedCitiesForScope, curatedRegionalCitiesOnly } from "../geo/cities.js";
+import {
+  ensureNationalDivisionNames,
+  RESOLVED_COUNTRY_BY_CODE,
+  tierForCountry,
+} from "../geo/countries.js";
+import { densityForCountry } from "../geo/density-for-country.js";
+import { brazilCompensationScale } from "../geo/population-scale.js";
+import { buildSaNationalClubs, hasSaNationalCityRanking } from "../geo/sa-national-cities.js";
+import {
+  divisionSizeForTier,
+  nationalClubSlots,
+  nationalTierForIndex,
+  type NationalDivisionTier,
+  type TierDensitySpec,
+} from "../geo/tiers.js";
+import type { ClubSeedDef, CompetitionNameSpec, CountryPackDef } from "../types.js";
+import {
+  assignStrategies,
+  cupCompetition,
+  generateAthletesForTeams,
+  graphicsForTeams,
+  graphicsForTeamsWithUfFlags,
+  hashSeed,
+  leagueCompetition,
+  teamRowsFromClubs,
+} from "./common.js";
+
+const NATIONAL_TIERS: readonly NationalDivisionTier[] = [1, 2, 3, 4, 5, 6];
+
+/**
+ * Optional country→region link helpers for **custom** packs that extend a nation.
+ * Shipped default-world country packs intentionally declare no region links
+ * (national-clean baseline; regionals only via user Data Packs).
+ */
+export function countryRegionLinks(countryCode: string): DataPackSlotLink[] {
+  const country = RESOLVED_COUNTRY_BY_CODE.get(countryCode);
+  if (!country) return [];
+  const density = densityForCountry(countryCode);
+  const regions = admin1ForCountry(countryCode, tierForCountry(countryCode), density.regions);
+  const links: DataPackSlotLink[] = [];
+  for (const region of regions) {
+    const scope = `${countryCode}-${region.code}`;
+    links.push({
+      competitionId: country.div1.id,
+      targetType: "region",
+      targetScope: scope,
+      slots: 1,
+      mode: "qualification",
+      source: { kind: "champion", competitionId: `${scope.toLowerCase()}_a` },
+      initialResolution: "exports",
+    });
+  }
+  return links;
+}
+
+function competitionForTier(
+  country: CountryPackDef,
+  tier: NationalDivisionTier,
+): CompetitionNameSpec | undefined {
+  if (tier === 1) return country.div1;
+  if (tier === 2) return country.div2;
+  if (tier === 3) return country.div3;
+  if (tier === 4) return country.div4;
+  if (tier === 5) return country.div5;
+  return country.div6;
+}
+
+function withBraUfCodes(clubs: readonly ClubSeedDef[]): ClubSeedDef[] {
+  return clubs.map((club) => {
+    const uf = braUfCodeForRegionName(club.regionName);
+    return uf ? { ...club, code: uf } : club;
+  });
+}
+
+/**
+ * Fill missing national slots by round-robin across admin-1 regions so lower
+ * divisions (e.g. BRA Série E/F) are not stacked with a single UF.
+ */
+function collectPadCities(
+  country: CountryPackDef,
+  neededExtra: number,
+  usedNames: Set<string>,
+): { name: string; regionName: string }[] {
+  if (neededExtra <= 0) return [];
+  const regions = admin1ForCountry(country.code, tierForCountry(country.code), 27);
+  const queues = regions.map((region) => {
+    const pool =
+      country.code === "BRA"
+        ? curatedRegionalCitiesOnly(country.code, region.code)
+        : curatedCitiesForScope(country.code, region.code);
+    const cities = pool.filter((city) => !usedNames.has(city.toLowerCase()));
+    return { regionName: region.name, cities: [...cities] };
+  });
+
+  const extras: { name: string; regionName: string }[] = [];
+  let progressed = true;
+  while (extras.length < neededExtra && progressed) {
+    progressed = false;
+    for (const queue of queues) {
+      if (extras.length >= neededExtra) break;
+      while (queue.cities.length > 0) {
+        const city = queue.cities.shift()!;
+        const key = city.toLowerCase();
+        if (usedNames.has(key)) continue;
+        usedNames.add(key);
+        extras.push({ name: city, regionName: queue.regionName });
+        progressed = true;
+        break;
+      }
+    }
+  }
+
+  if (extras.length < neededExtra) {
+    for (const city of curatedCitiesForScope(country.code)) {
+      if (extras.length >= neededExtra) break;
+      const key = city.toLowerCase();
+      if (usedNames.has(key)) continue;
+      usedNames.add(key);
+      extras.push({ name: city, regionName: country.name });
+    }
+  }
+  return extras;
+}
+
+function padClubsToDensity(country: CountryPackDef, density: TierDensitySpec): ClubSeedDef[] {
+  const needed = nationalClubSlots(density);
+
+  // Brazil: rank by municipality population (IBGE-approx), not hand order / UF round-robin.
+  if (country.code === "BRA") {
+    return withBraUfCodes(buildBraNationalClubs(density, needed));
+  }
+
+  // Other SA nations: same idea — largest cities open Div. 1, never alphabetical seed dumps.
+  if (hasSaNationalCityRanking(country.code) && country.clubs.length === 0) {
+    return buildSaNationalClubs(country.code, density, needed);
+  }
+
+  const used = new Set(country.clubs.map((c) => c.name.toLowerCase()));
+  const extras = collectPadCities(country, Math.max(0, needed - country.clubs.length), used);
+
+  const padded =
+    extras.length > 0
+      ? buildClubs(
+          country.code.toLowerCase(),
+          extras.map((entry, i) => {
+            const idx = country.clubs.length + i;
+            const tier = nationalTierForIndex(idx, density);
+            return [
+              entry.name,
+              entry.name,
+              tier,
+              Math.max(3200, 7800 - tier * 420 - i * 12),
+              entry.regionName,
+            ] as const;
+          }),
+        )
+      : [];
+
+  return [...country.clubs, ...padded].slice(0, needed).map((club, idx) => {
+    const tier = nationalTierForIndex(idx, density);
+    return club.tier === tier ? club : { ...club, tier };
+  });
+}
+
+function clubsByDivision(
+  clubs: readonly ClubSeedDef[],
+  density: TierDensitySpec,
+): Record<NationalDivisionTier, ClubSeedDef[]> {
+  const out: Record<NationalDivisionTier, ClubSeedDef[]> = {
+    1: [],
+    2: [],
+    3: [],
+    4: [],
+    5: [],
+    6: [],
+  };
+  for (const club of clubs) {
+    const tier = club.tier as NationalDivisionTier;
+    if (!out[tier]) continue;
+    if (out[tier].length < divisionSizeForTier(density, tier)) out[tier].push(club);
+  }
+  return out;
+}
+
+export function buildCountryPack(countryCode: string, seed = 1): DataPack {
+  const raw = RESOLVED_COUNTRY_BY_CODE.get(countryCode);
+  if (!raw) {
+    throw new Error(`Unknown country code: ${countryCode}`);
+  }
+  const density = densityForCountry(countryCode);
+  const country = ensureNationalDivisionNames(raw, density);
+  const packId = countryPackId(countryCode);
+  const pyramidId = `country:${countryCode}`;
+  const promo = density.promotionSlots;
+
+  const clubs = padClubsToDensity(country, density);
+  const byTier = clubsByDivision(clubs, density);
+  const allClubs = NATIONAL_TIERS.flatMap((tier) => byTier[tier]);
+  let teams = teamRowsFromClubs(allClubs, {
+    countryId: countryCode,
+    territoryId: countryCode,
+    // SA peers: budgets scaled vs Brazil to offset the 16-club floor boost.
+    balanceScale: brazilCompensationScale(countryCode),
+  }).map((team, idx) => {
+    const club = allClubs[idx];
+    const uf = countryCode === "BRA" ? braUfCodeForRegionName(club?.regionName) : null;
+    if (!uf) return team;
+    return {
+      ...team,
+      code: uf,
+      regionId: `${countryCode}-${uf}`,
+    };
+  });
+  teams = assignStrategies(teams, hashSeed(packId, seed));
+
+  const competitions: DataPackCompetition[] = [];
+  const rankingsByCompetition: Record<string, string[]> = {};
+  const champions: Record<string, string> = {};
+
+  for (const tier of NATIONAL_TIERS) {
+    const spec = competitionForTier(country, tier);
+    const tierClubs = byTier[tier];
+    if (!spec || tierClubs.length === 0 || divisionSizeForTier(density, tier) <= 0) continue;
+
+    const hasLower = NATIONAL_TIERS.some((t) => t > tier && divisionSizeForTier(density, t) > 0);
+    const hasUpper = tier > 1;
+
+    competitions.push(
+      leagueCompetition({
+        id: spec.id,
+        name: spec.name,
+        shortName: spec.shortName,
+        code: spec.code,
+        teamIds: tierClubs.map((c) => c.slug),
+        tier,
+        calendarType: country.calendarType,
+        startMonth: country.startMonth,
+        endMonth: country.endMonth,
+        ...(hasUpper && promo > 0 ? { promotionSlots: promo } : {}),
+        ...(hasLower && promo > 0 ? { relegationSlots: promo } : {}),
+        pyramidId,
+        countryId: countryCode,
+        territoryId: countryCode,
+      }),
+    );
+    rankingsByCompetition[spec.id] = tierClubs.map((c) => c.slug);
+    champions[spec.id] = tierClubs[0]?.slug ?? "";
+  }
+
+  competitions.push(
+    cupCompetition({
+      id: country.cup.id,
+      name: country.cup.name,
+      shortName: country.cup.shortName,
+      code: country.cup.code,
+      teamIds: allClubs.map((c) => c.slug),
+      calendarType: country.calendarType,
+      startMonth: country.cupStartMonth,
+      endMonth: country.cupEndMonth,
+      pyramidId,
+      countryId: countryCode,
+      territoryId: countryCode,
+      legs: 1,
+    }),
+  );
+
+  const ranking = byTier[1].map((c) => c.slug);
+  const athletes = generateAthletesForTeams(
+    teams,
+    country.culture,
+    hashSeed(packId, seed, "ath"),
+    countryCode,
+  );
+
+  return {
+    manifest: {
+      schemaVersion: 2,
+      id: packId,
+      name: country.name,
+      shortName: country.shortName,
+      code: countryCode,
+      version: DEFAULT_WORLD_VERSION,
+      type: "country",
+      scope: {
+        code: countryCode,
+        countryCode,
+        continentCode: country.continent,
+        territoryId: countryCode,
+        parentScope: country.continent,
+      },
+      playable: true,
+      standalone: true,
+      sport: "football",
+      license: DEFAULT_WORLD_LICENSE,
+      author: DEFAULT_WORLD_AUTHOR,
+      description: `Geographic national pyramid for ${country.name} (divisions + cup only). Clubs are cities/districts/municipalities — no club trademarks. Regionals arrive via custom Data Packs.`,
+      links: [],
+      exports: {
+        ranking,
+        champions: {
+          ...champions,
+          ...(ranking[0] ? { [country.div1.id]: ranking[0] } : {}),
+        },
+        cupWinners: { [country.cup.id]: ranking[0] ?? "" },
+        rankingsByCompetition,
+      },
+      files: {
+        teams: "teams.csv",
+        athletes: "athletes.csv",
+        competitions: "competitions.json",
+        graphics: "graphics.json",
+      },
+      competitionSchemaVersion: 2,
+    },
+    teams,
+    athletes,
+    competitions,
+    graphics: countryCode === "BRA" ? graphicsForTeamsWithUfFlags(teams) : graphicsForTeams(teams),
+  };
+}
+
+export function listRegionScopesForCountry(countryCode: string): string[] {
+  const density = densityForCountry(countryCode);
+  return admin1ForCountry(countryCode, tierForCountry(countryCode), density.regions).map(
+    (r) => `${countryCode}-${r.code}`,
+  );
+}
+
+export function regionPackIdForScope(scope: string): string {
+  const [country, region] = scope.split("-");
+  if (!country || !region) return regionPackId(scope, "X");
+  return regionPackId(country, region);
+}

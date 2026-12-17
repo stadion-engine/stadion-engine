@@ -1,23 +1,31 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
-import type { DataPack } from "@stadion-engine/data";
+import type { DataPack, ValidationIssue } from "@stadion-engine/data";
 import {
   bytesToDataUrl,
   isImageAssetPath,
   loadDataPackFromFileMap,
   type ValidateDataPackResult,
 } from "@stadion-engine/data";
+import { isBuiltinDefaultWorldPath } from "@stadion-engine/default-world";
 import type { SaveMeta } from "@stadion-engine/kernel";
+import type { ResolvedPacksResult, ResolveProgressEvent } from "@stadion-engine/pack-resolver";
 import { isDevBuild } from "../dev/isDevBuild";
 import { dateLocaleTag } from "../i18n/dateLocaleTag";
 import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
 import { CampaignSetupWizard } from "../lobby/CampaignSetupWizard";
+import { CampaignStartProgressModal } from "../lobby/CampaignStartProgressModal";
 import type { LobbyClubOption } from "../lobby/clubOptions";
-import { isTauriRuntime } from "../pack/loadPackFolder";
+import { CustomizePacksStep } from "../lobby/CustomizePacksStep";
+import { WorldBuilderStep } from "../lobby/WorldBuilderStep";
+import { validateDataPackFromDirectory } from "../pack/loadPackFolder";
+import type { SavePackStatusEntry } from "../save/packSnapshots";
 import type { LobbyStepId } from "../state/types";
+import { exportPackToDataPacks } from "../userData/exportPackToDataPacks";
 import type { UserDataPackEntry } from "../userData/listDataPacks";
 import { DisplayModeSelect } from "../window/DisplayModeSelect";
+import type { CampaignInitProgressEvent } from "../worker/messages";
 
 export type LobbyCampaignMode = "observer" | "manager";
 export type { LobbyClubOption };
@@ -27,31 +35,44 @@ export interface LobbyScreenProps {
   seed: number;
   teams: number;
   dataPack: DataPack | null;
+  resolvedPacks: ResolvedPacksResult | null;
   skinName: string | null;
   busy: boolean;
   error: string | null;
   status: string | null;
   saves: SaveMeta[];
+  savePackStatusBySaveId: Readonly<Record<string, SavePackStatusEntry[]>>;
   campaignMode: LobbyCampaignMode;
   managedClubId: string | null;
   clubOptions: LobbyClubOption[];
   userDataRoot: string | null;
-  userDataPacks: UserDataPackEntry[];
-  loadingPackPath: string | null;
+  availableWorldPacks: UserDataPackEntry[];
+  selectedPackPaths: ReadonlySet<string>;
+  autoGenerateMissing: boolean;
+  resolveProgress: ResolveProgressEvent | null;
+  startProgress: CampaignInitProgressEvent | null;
+  startingCampaign: boolean;
+  resolveErrors: readonly ValidationIssue[];
   packInputRef: RefObject<HTMLInputElement | null>;
   importInputRef: RefObject<HTMLInputElement | null>;
   skinInputRef: RefObject<HTMLInputElement | null>;
   onStepChange: (step: LobbyStepId) => void;
+  onBackFromClubSelect: () => void;
   onSeedChange: (value: number) => void;
+  onRandomizeSeed: () => void;
   onTeamsChange: (value: number) => void;
+  onCampaignModeChange: (mode: LobbyCampaignMode) => void;
   onManagedClubChange: (id: string) => void;
+  onToggleWorldPack: (paths: readonly string[]) => void;
+  onSetSelectedWorldPacks: (paths: readonly string[]) => void;
+  onAutoGenerateChange: (enabled: boolean) => void;
+  onContinueWorldBuilder: () => void;
   onStartNewCampaign: () => void;
   onStartDevCampaign: () => void;
   onStartObserver: () => void;
   onConfirmClubStart: () => void;
   onOpenUserDataFolder: () => void;
   onRefreshUserDataPacks: () => void;
-  onUseUserDataPack: (path: string) => void;
   onPickDataPack: () => void;
   onClearDataPack: () => void;
   onPickSkin: () => void;
@@ -69,30 +90,44 @@ export function LobbyScreen({
   seed,
   teams,
   dataPack,
+  resolvedPacks,
   skinName,
   busy,
   error,
   status,
   saves,
+  savePackStatusBySaveId,
+  campaignMode,
   managedClubId,
   clubOptions,
   userDataRoot,
-  userDataPacks,
-  loadingPackPath,
+  availableWorldPacks,
+  selectedPackPaths,
+  autoGenerateMissing,
+  resolveProgress,
+  startProgress,
+  startingCampaign,
+  resolveErrors,
   packInputRef,
   importInputRef,
   skinInputRef,
   onStepChange,
+  onBackFromClubSelect,
   onSeedChange,
+  onRandomizeSeed,
   onTeamsChange,
+  onCampaignModeChange,
   onManagedClubChange,
+  onToggleWorldPack,
+  onSetSelectedWorldPacks,
+  onAutoGenerateChange,
+  onContinueWorldBuilder,
   onStartNewCampaign,
   onStartDevCampaign,
   onStartObserver,
   onConfirmClubStart,
   onOpenUserDataFolder,
   onRefreshUserDataPacks,
-  onUseUserDataPack,
   onPickDataPack,
   onClearDataPack,
   onPickSkin,
@@ -109,6 +144,11 @@ export function LobbyScreen({
   const latestSave = saves[0] ?? null;
   const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
   const [pendingDeleteSave, setPendingDeleteSave] = useState<SaveMeta | null>(null);
+  const [exportBusy, setExportBusy] = useState(false);
+  const [exportFeedback, setExportFeedback] = useState<{
+    kind: "ok" | "error";
+    message: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!exitConfirmOpen && !pendingDeleteSave) return;
@@ -171,6 +211,56 @@ export function LobbyScreen({
     fileInputRef.current?.click();
   }
 
+  async function handleValidateEntry(entry: UserDataPackEntry) {
+    if (isBuiltinDefaultWorldPath(entry.path)) return;
+    setValidationModal({ open: true, result: null, loading: true, sourcePack: null });
+    try {
+      const result = await validateDataPackFromDirectory(entry.path);
+      const sourcePack = result.ok ? result.pack : null;
+      setValidationModal({ open: true, result, loading: false, sourcePack });
+    } catch (err) {
+      setValidationModal({
+        open: true,
+        result: {
+          ok: false,
+          errors: [{ path: "files", code: "read_error", message: String(err) }],
+          warnings: [],
+        },
+        loading: false,
+        sourcePack: null,
+      });
+    }
+  }
+
+  async function handleExportAsTemplate(entry: UserDataPackEntry) {
+    setExportBusy(true);
+    setExportFeedback(null);
+    try {
+      const outcome = await exportPackToDataPacks(entry, { seed });
+      if (outcome.ok) {
+        setExportFeedback({
+          kind: "ok",
+          message: t("desktop.exportTemplateOk", { folder: outcome.folderName }),
+        });
+        onRefreshUserDataPacks();
+      } else {
+        setExportFeedback({
+          kind: "error",
+          message: t("desktop.exportTemplateFail", { message: outcome.message }),
+        });
+      }
+    } catch (err) {
+      setExportFeedback({
+        kind: "error",
+        message: t("desktop.exportTemplateFail", {
+          message: err instanceof Error ? err.message : String(err),
+        }),
+      });
+    } finally {
+      setExportBusy(false);
+    }
+  }
+
   // Download validation report
   function handleDownloadReport() {
     if (!validationModal.result) return;
@@ -185,28 +275,81 @@ export function LobbyScreen({
     URL.revokeObjectURL(url);
   }
 
-  return (
-    <div className="app app-lobby">
-      <div className="lobby-locale">
-        <LanguageSelect id="lobby-language" />
-      </div>
+  const wizardFullscreen =
+    step === "world-builder" || step === "club-select" || step === "customize";
 
-      {step === "club-select" ? (
-        <div className="lobby-wizard-shell">
-          <CampaignSetupWizard
-            dataPack={dataPack}
-            clubOptions={clubOptions}
-            managedClubId={managedClubId}
+  return (
+    <div className={`app app-lobby${wizardFullscreen ? " app-lobby-fullscreen" : ""}`}>
+      {!wizardFullscreen ? (
+        <div className="lobby-locale">
+          <LanguageSelect id="lobby-language" />
+        </div>
+      ) : null}
+
+      {step === "customize" ? (
+        <div className="lobby-wizard-shell lobby-wizard-shell-fullscreen">
+          <CustomizePacksStep
+            entries={availableWorldPacks}
+            userDataRoot={userDataRoot}
             busy={busy}
-            onManagedClubChange={onManagedClubChange}
+            exportBusy={exportBusy}
+            exportFeedback={exportFeedback}
+            onBack={() => {
+              setExportFeedback(null);
+              onStepChange("menu");
+            }}
+            onRefreshPacks={() => void onRefreshUserDataPacks()}
+            onOpenDataPacksFolder={() => void onOpenUserDataFolder()}
+            onValidatePicker={handleOpenValidationPicker}
+            onValidateEntry={(entry) => void handleValidateEntry(entry)}
+            onExportAsTemplate={(entry) => void handleExportAsTemplate(entry)}
+          />
+        </div>
+      ) : step === "world-builder" ? (
+        <div className="lobby-wizard-shell lobby-wizard-shell-fullscreen">
+          <WorldBuilderStep
+            entries={availableWorldPacks}
+            selectedPaths={selectedPackPaths}
+            autoGenerateMissing={autoGenerateMissing}
+            seed={seed}
+            userDataRoot={userDataRoot}
+            busy={busy}
+            resolveProgress={resolveProgress}
+            resolveErrors={resolveErrors}
+            onTogglePack={onToggleWorldPack}
+            onSetSelectedPaths={onSetSelectedWorldPacks}
+            onAutoGenerateChange={onAutoGenerateChange}
+            onSeedChange={onSeedChange}
+            onRandomizeSeed={onRandomizeSeed}
+            onRefreshPacks={() => void onRefreshUserDataPacks()}
+            onOpenDataPacksFolder={() => void onOpenUserDataFolder()}
+            onPickPackFolder={() => void onPickDataPack()}
+            onValidatePack={handleOpenValidationPicker}
             onBack={() => {
               onClearDataPack();
               onStepChange("menu");
             }}
+            onContinue={onContinueWorldBuilder}
+          />
+          {error ? <p className="status error wb-status-banner">{error}</p> : null}
+          {status ? <p className="status status-ok wb-status-banner">{status}</p> : null}
+        </div>
+      ) : step === "club-select" ? (
+        <div className="lobby-wizard-shell lobby-wizard-shell-fullscreen">
+          <CampaignSetupWizard
+            dataPack={dataPack}
+            resolvedPacks={resolvedPacks}
+            clubOptions={clubOptions}
+            campaignMode={campaignMode}
+            managedClubId={managedClubId}
+            busy={busy}
+            onCampaignModeChange={onCampaignModeChange}
+            onManagedClubChange={onManagedClubChange}
+            onBack={onBackFromClubSelect}
             onConfirmStart={onConfirmClubStart}
           />
-          {error ? <p className="status error">{error}</p> : null}
-          {status ? <p className="status status-ok">{status}</p> : null}
+          {error ? <p className="status error wb-status-banner">{error}</p> : null}
+          {status ? <p className="status status-ok wb-status-banner">{status}</p> : null}
         </div>
       ) : (
         <div className="lobby-split" aria-label="Lobby">
@@ -245,17 +388,20 @@ export function LobbyScreen({
                   className="btn btn-secondary"
                   type="button"
                   disabled={busy}
-                  onClick={() => onStepChange("load-saves")}
+                  onClick={() => {
+                    setExportFeedback(null);
+                    onStepChange("customize");
+                  }}
                 >
-                  {t("desktop.load")}
+                  {t("desktop.customize")}
                 </button>
                 <button
                   className="btn btn-secondary"
                   type="button"
                   disabled={busy}
-                  onClick={() => onStepChange("custom-pack")}
+                  onClick={() => onStepChange("load-saves")}
                 >
-                  {t("desktop.customDatabase")}
+                  {t("desktop.load")}
                 </button>
                 <button
                   className="btn btn-secondary"
@@ -301,157 +447,81 @@ export function LobbyScreen({
                   <p className="muted">{t("desktop.noSavesYet")}</p>
                 ) : (
                   <ul className="save-list">
-                    {saves.map((entry) => (
-                      <li key={entry.id} className="save-row">
-                        <div>
-                          <strong>{entry.label ?? entry.id}</strong>
-                          <p className="muted">
-                            {new Date(entry.createdAt).toLocaleString(dateLocale)}
-                          </p>
-                        </div>
-                        <div className="save-actions">
-                          <button
-                            className="btn btn-compact"
-                            type="button"
-                            disabled={busy}
-                            onClick={() => onLoad(entry.id)}
-                          >
-                            {t("desktop.load")}
-                          </button>
-                          <button
-                            className="btn btn-compact btn-secondary"
-                            type="button"
-                            onClick={() => setPendingDeleteSave(entry)}
-                          >
-                            {t("desktop.delete")}
-                          </button>
-                        </div>
-                      </li>
-                    ))}
+                    {saves.map((entry) => {
+                      const statuses = savePackStatusBySaveId[entry.id] ?? [];
+                      const statusByPackId = new Map(
+                        statuses.map((s) => [s.snapshot.id, s.status]),
+                      );
+                      const hasChanges = statuses.some((s) => s.status !== "unchanged");
+
+                      return (
+                        <li key={entry.id} className="save-row">
+                          <div className="save-row-info">
+                            <strong>{entry.label ?? entry.id}</strong>
+                            <p className="muted">
+                              {new Date(entry.createdAt).toLocaleString(dateLocale)}
+                            </p>
+                            {entry.packSnapshots && entry.packSnapshots.length > 0 ? (
+                              <div className="save-pack-badges">
+                                {entry.packSnapshots.map((snap) => {
+                                  const st = statusByPackId.get(snap.id);
+                                  const statusLabel =
+                                    st === "unchanged"
+                                      ? t("desktop.saves.packUnchanged")
+                                      : st === "updated"
+                                        ? t("desktop.saves.packUpdated")
+                                        : st === "removed"
+                                          ? t("desktop.saves.packRemoved")
+                                          : null;
+
+                                  return (
+                                    <span
+                                      key={`${snap.id}:${snap.scopeCode}`}
+                                      className={`save-pack-badge${
+                                        st ? ` save-pack-badge--${st}` : ""
+                                      }`}
+                                    >
+                                      <span>
+                                        {snap.name} ({snap.version})
+                                      </span>
+                                      {statusLabel ? (
+                                        <span className="save-pack-badge-status">
+                                          · {statusLabel}
+                                        </span>
+                                      ) : null}
+                                    </span>
+                                  );
+                                })}
+                              </div>
+                            ) : null}
+                            {hasChanges ? (
+                              <p className="muted save-pack-hint">
+                                {t("desktop.saves.snapshotPlayableHint")}
+                              </p>
+                            ) : null}
+                          </div>
+                          <div className="save-actions">
+                            <button
+                              className="btn btn-compact"
+                              type="button"
+                              disabled={busy}
+                              onClick={() => onLoad(entry.id)}
+                            >
+                              {t("desktop.load")}
+                            </button>
+                            <button
+                              className="btn btn-compact btn-secondary"
+                              type="button"
+                              onClick={() => setPendingDeleteSave(entry)}
+                            >
+                              {t("desktop.delete")}
+                            </button>
+                          </div>
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
-              </div>
-            ) : null}
-
-            {step === "custom-pack" ? (
-              <div className="lobby-step" aria-label={t("desktop.customDatabase")}>
-                <button
-                  className="btn btn-secondary btn-compact"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => onStepChange("menu")}
-                >
-                  {t("desktop.back")}
-                </button>
-                <h2 className="lobby-step-title">{t("desktop.customDatabase")}</h2>
-                <p className="muted">{t("desktop.customDatabaseHint")}</p>
-                {userDataRoot ? (
-                  <>
-                    <p className="lobby-path">
-                      <span className="muted">{t("desktop.userDataPath")}</span>
-                      <code>{userDataRoot}</code>
-                    </p>
-                    <div className="lobby-cta">
-                      <button
-                        className="btn btn-secondary"
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void onOpenUserDataFolder()}
-                      >
-                        {t("desktop.openUserDataFolder")}
-                      </button>
-                      <button
-                        className="btn btn-secondary"
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void onRefreshUserDataPacks()}
-                      >
-                        {t("desktop.refreshPacks")}
-                      </button>
-                    </div>
-                    {userDataPacks.length === 0 ? (
-                      <p className="muted">{t("desktop.noUserPacks")}</p>
-                    ) : (
-                      <ul className="save-list pack-list">
-                        {userDataPacks.map((pack) => (
-                          <li key={pack.path} className="save-row">
-                            <div>
-                              <strong>{pack.name}</strong>
-                              <p className="muted">
-                                {pack.id}
-                                {pack.teams != null
-                                  ? ` · ${pack.teams} ${t("desktop.teams").toLowerCase()}`
-                                  : ""}
-                                {pack.license ? ` · ${pack.license}` : ""}
-                              </p>
-                            </div>
-                            <div className="save-actions">
-                              <button
-                                className="btn btn-compact"
-                                type="button"
-                                disabled={busy}
-                                onClick={() => void onUseUserDataPack(pack.path)}
-                              >
-                                {loadingPackPath === pack.path ? (
-                                  <>
-                                    <span className="btn-spinner" aria-hidden="true" />
-                                    {t("desktop.loadingPack")}
-                                  </>
-                                ) : (
-                                  t("desktop.usePack")
-                                )}
-                              </button>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </>
-                ) : (
-                  <p className="muted">{t("desktop.userDataBrowserOnly")}</p>
-                )}
-                <div className="lobby-cta">
-                  <button
-                    className="btn btn-secondary"
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void onPickDataPack()}
-                  >
-                    {busy && !loadingPackPath ? (
-                      <>
-                        <span className="btn-spinner" aria-hidden="true" />
-                        {t("desktop.loadingPack")}
-                      </>
-                    ) : isTauriRuntime() ? (
-                      t("desktop.loadDataPack")
-                    ) : (
-                      t("desktop.loadDataPackFiles")
-                    )}
-                  </button>
-                  <button
-                    className="btn btn-outline"
-                    type="button"
-                    disabled={busy}
-                    onClick={handleOpenValidationPicker}
-                  >
-                    {t("desktop.validateDataPack")}
-                  </button>
-                </div>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  multiple
-                  webkitdirectory
-                  // @ts-expect-error - directory is a non-standard attribute for directory picker
-                  directory
-                  accept=".json,.csv,.svg,.png,.jpg,.jpeg,.webp"
-                  onChange={(event) => {
-                    const files = event.target.files;
-                    event.target.value = "";
-                    handleValidateFiles(files);
-                  }}
-                  className="visually-hidden"
-                />
               </div>
             ) : null}
 
@@ -479,6 +549,14 @@ export function LobbyScreen({
                     onClick={() => importInputRef.current?.click()}
                   >
                     {t("desktop.importStadion")}
+                  </button>
+                  <button
+                    className="btn btn-secondary"
+                    type="button"
+                    disabled={busy}
+                    onClick={handleOpenValidationPicker}
+                  >
+                    {t("desktop.validateDataPack")}
                   </button>
                   <button
                     className="btn btn-secondary"
@@ -565,170 +643,172 @@ export function LobbyScreen({
 
             {error ? <p className="status error">{error}</p> : null}
             {status ? <p className="status status-ok">{status}</p> : null}
-
-            {/* Validation Modal */}
-            {validationModal.open && (
-              <div
-                className="modal-overlay"
-                onClick={() =>
-                  setValidationModal({
-                    open: false,
-                    result: null,
-                    loading: false,
-                    sourcePack: null,
-                  })
-                }
-              >
-                <div
-                  className={`modal validation-modal ${validationModal.result?.ok ? "valid" : "invalid"}`}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <header className="modal-header">
-                    <h2>
-                      {validationModal.loading ? (
-                        <>⏳ {t("desktop.validatingDataPack")}</>
-                      ) : validationModal.result?.ok ? (
-                        <>✅ {t("desktop.datapackValid")}</>
-                      ) : (
-                        <>❌ {t("desktop.datapackInvalid")}</>
-                      )}
-                    </h2>
-                  </header>
-
-                  {validationModal.loading ? (
-                    <div className="modal-body loading">
-                      <div className="spinner" />
-                      <p>{t("desktop.validatingDataPackDesc")}</p>
-                    </div>
-                  ) : validationModal.result ? (
-                    <div className="modal-body">
-                      {/* Valid datapack (result.ok === true) */}
-                      {validationModal.result.ok && validationModal.result.pack && (
-                        <div>
-                          <section className="validation-section summary">
-                            <h3>📋 {t("desktop.datapackSummary")}</h3>
-                            <table className="summary-table">
-                              <tbody>
-                                <tr>
-                                  <td>{t("desktop.name")}</td>
-                                  <td>{validationModal.result.pack.manifest.name}</td>
-                                </tr>
-                                <tr>
-                                  <td>{t("desktop.sport")}</td>
-                                  <td>{validationModal.result.pack.manifest.sport}</td>
-                                </tr>
-                                <tr>
-                                  <td>{t("desktop.teams")}</td>
-                                  <td>{validationModal.result.pack.teams.length}</td>
-                                </tr>
-                                <tr>
-                                  <td>{t("desktop.athletes")}</td>
-                                  <td>{validationModal.result.pack.athletes.length}</td>
-                                </tr>
-                                <tr>
-                                  <td>{t("desktop.competitions")}</td>
-                                  <td>{validationModal.result.pack.competitions.length}</td>
-                                </tr>
-                              </tbody>
-                            </table>
-                            <details>
-                              <summary>
-                                {t("desktop.viewCompetitions")} (
-                                {validationModal.result.pack.competitions.length})
-                              </summary>
-                              <table className="competitions-table">
-                                <thead>
-                                  <tr>
-                                    <th>{t("desktop.name")}</th>
-                                    <th>{t("desktop.format")}</th>
-                                    <th>{t("desktop.teams")}</th>
-                                    <th>{t("desktop.type")}</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {validationModal.result.pack.competitions.map((c, i) => (
-                                    <tr key={i}>
-                                      <td>{c.name}</td>
-                                      <td>
-                                        <span className="badge">{c.format}</span>
-                                      </td>
-                                      <td>{c.teamIds.length}</td>
-                                      <td>
-                                        {"isCup" in c && c.isCup
-                                          ? t("desktop.cup")
-                                          : t("desktop.leagueType")}
-                                      </td>
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
-                            </details>
-                          </section>
-
-                          <footer className="modal-footer">
-                            <button className="btn btn-outline" onClick={handleDownloadReport}>
-                              💾 {t("desktop.downloadReport")}
-                            </button>
-                            <button
-                              className="btn btn-secondary"
-                              onClick={() =>
-                                setValidationModal({
-                                  open: false,
-                                  result: null,
-                                  loading: false,
-                                  sourcePack: null,
-                                })
-                              }
-                            >
-                              {t("desktop.close")}
-                            </button>
-                          </footer>
-                        </div>
-                      )}
-
-                      {/* Invalid datapack (result.ok === false) */}
-                      {!validationModal.result.ok && (
-                        <div>
-                          <section className="validation-section errors">
-                            <h3>
-                              🚨 {t("desktop.errors")} ({validationModal.result.errors.length})
-                            </h3>
-                            <ul>
-                              {validationModal.result.errors.map((e, i) => (
-                                <li key={i}>
-                                  <code>{e.path}</code>
-                                  <span className="badge badge-error">[{e.code}]</span>
-                                  <span>{e.message}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </section>
-                          <footer className="modal-footer">
-                            <button className="btn btn-outline" onClick={handleDownloadReport}>
-                              💾 {t("desktop.downloadReport")}
-                            </button>
-                            <button
-                              className="btn btn-secondary"
-                              onClick={() =>
-                                setValidationModal({
-                                  open: false,
-                                  result: null,
-                                  loading: false,
-                                  sourcePack: null,
-                                })
-                              }
-                            >
-                              {t("desktop.close")}
-                            </button>
-                          </footer>
-                        </div>
-                      )}
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-            )}
           </section>
+        </div>
+      )}
+
+      <CampaignStartProgressModal open={startingCampaign} progress={startProgress} />
+
+      {/* Validation Modal */}
+      {validationModal.open && (
+        <div
+          className="modal-overlay"
+          onClick={() =>
+            setValidationModal({
+              open: false,
+              result: null,
+              loading: false,
+              sourcePack: null,
+            })
+          }
+        >
+          <div
+            className={`modal validation-modal ${validationModal.result?.ok ? "valid" : "invalid"}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <header className="modal-header">
+              <h2>
+                {validationModal.loading ? (
+                  <>⏳ {t("desktop.validatingDataPack")}</>
+                ) : validationModal.result?.ok ? (
+                  <>✅ {t("desktop.datapackValid")}</>
+                ) : (
+                  <>❌ {t("desktop.datapackInvalid")}</>
+                )}
+              </h2>
+            </header>
+
+            {validationModal.loading ? (
+              <div className="modal-body loading">
+                <div className="spinner" />
+                <p>{t("desktop.validatingDataPackDesc")}</p>
+              </div>
+            ) : validationModal.result ? (
+              <div className="modal-body">
+                {/* Valid datapack (result.ok === true) */}
+                {validationModal.result.ok && validationModal.result.pack && (
+                  <div>
+                    <section className="validation-section summary">
+                      <h3>📋 {t("desktop.datapackSummary")}</h3>
+                      <table className="summary-table">
+                        <tbody>
+                          <tr>
+                            <td>{t("desktop.name")}</td>
+                            <td>{validationModal.result.pack.manifest.name}</td>
+                          </tr>
+                          <tr>
+                            <td>{t("desktop.sport")}</td>
+                            <td>{validationModal.result.pack.manifest.sport}</td>
+                          </tr>
+                          <tr>
+                            <td>{t("desktop.teams")}</td>
+                            <td>{validationModal.result.pack.teams.length}</td>
+                          </tr>
+                          <tr>
+                            <td>{t("desktop.athletes")}</td>
+                            <td>{validationModal.result.pack.athletes.length}</td>
+                          </tr>
+                          <tr>
+                            <td>{t("desktop.competitions")}</td>
+                            <td>{validationModal.result.pack.competitions.length}</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                      <details>
+                        <summary>
+                          {t("desktop.viewCompetitions")} (
+                          {validationModal.result.pack.competitions.length})
+                        </summary>
+                        <table className="competitions-table">
+                          <thead>
+                            <tr>
+                              <th>{t("desktop.name")}</th>
+                              <th>{t("desktop.format")}</th>
+                              <th>{t("desktop.teams")}</th>
+                              <th>{t("desktop.type")}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {validationModal.result.pack.competitions.map((c, i) => (
+                              <tr key={i}>
+                                <td>{c.name}</td>
+                                <td>
+                                  <span className="badge">{c.format}</span>
+                                </td>
+                                <td>{c.teamIds.length}</td>
+                                <td>
+                                  {"isCup" in c && c.isCup
+                                    ? t("desktop.cup")
+                                    : t("desktop.leagueType")}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </details>
+                    </section>
+
+                    <footer className="modal-footer">
+                      <button className="btn btn-outline" onClick={handleDownloadReport}>
+                        💾 {t("desktop.downloadReport")}
+                      </button>
+                      <button
+                        className="btn btn-secondary"
+                        onClick={() =>
+                          setValidationModal({
+                            open: false,
+                            result: null,
+                            loading: false,
+                            sourcePack: null,
+                          })
+                        }
+                      >
+                        {t("desktop.close")}
+                      </button>
+                    </footer>
+                  </div>
+                )}
+
+                {/* Invalid datapack (result.ok === false) */}
+                {!validationModal.result.ok && (
+                  <div>
+                    <section className="validation-section errors">
+                      <h3>
+                        🚨 {t("desktop.errors")} ({validationModal.result.errors.length})
+                      </h3>
+                      <ul>
+                        {validationModal.result.errors.map((e, i) => (
+                          <li key={i}>
+                            <code>{e.path}</code>
+                            <span className="badge badge-error">[{e.code}]</span>
+                            <span>{e.message}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                    <footer className="modal-footer">
+                      <button className="btn btn-outline" onClick={handleDownloadReport}>
+                        💾 {t("desktop.downloadReport")}
+                      </button>
+                      <button
+                        className="btn btn-secondary"
+                        onClick={() =>
+                          setValidationModal({
+                            open: false,
+                            result: null,
+                            loading: false,
+                            sourcePack: null,
+                          })
+                        }
+                      >
+                        {t("desktop.close")}
+                      </button>
+                    </footer>
+                  </div>
+                )}
+              </div>
+            ) : null}
+          </div>
         </div>
       )}
 
@@ -821,6 +901,21 @@ export function LobbyScreen({
         </div>
       ) : null}
 
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        webkitdirectory
+        // @ts-expect-error - directory is a non-standard attribute for directory picker
+        directory
+        accept=".json,.csv,.svg,.png,.jpg,.jpeg,.webp"
+        onChange={(event) => {
+          const files = event.target.files;
+          event.target.value = "";
+          handleValidateFiles(files);
+        }}
+        className="visually-hidden"
+      />
       <input
         ref={packInputRef}
         className="visually-hidden"

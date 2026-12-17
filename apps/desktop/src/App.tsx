@@ -1,13 +1,30 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { DataPack } from "@stadion-engine/data";
-import { createFootballSaveGame, type FootballSavePayload } from "@stadion-engine/football";
+import type { DataPack, ValidationIssue } from "@stadion-engine/data";
+import {
+  createFootballSaveGame,
+  type FootballSavePayload,
+  type SavePackSnapshot,
+} from "@stadion-engine/football";
 import { type SaveMeta } from "@stadion-engine/kernel";
+import type { ResolvedPacksResult, ResolveProgressEvent } from "@stadion-engine/pack-resolver";
 import { isDevBuild } from "./dev/isDevBuild";
 import { randomCampaignSeed } from "./dev/randomCampaignSeed";
 import { useLocale } from "./i18n/LocaleProvider";
 import { clubOptionsFromDataPack, clubOptionsFromGenerated } from "./lobby/clubOptions";
-import { isTauriRuntime, packFromFileList, pickDataPackFolder } from "./pack/loadPackFolder";
+import {
+  computeDirectoryPackHash,
+  isTauriRuntime,
+  loadDataPacksWithHashesFromDirectories,
+  packWithHashFromFileList,
+  pickDataPackFolder,
+} from "./pack/loadPackFolder";
+import {
+  compareSavePackSnapshots,
+  computeDataPackContentHash,
+  createSavePackSnapshot,
+  type SavePackStatusEntry,
+} from "./save/packSnapshots";
 import { createDefaultSaveRepository, type AsyncSaveGameRepository } from "./save/saveRepository";
 import { decodeStadionSave, encodeStadionSave, stadionDownloadName } from "./save/stadionFile";
 import { LobbyScreen, type LobbyCampaignMode } from "./screens/LobbyScreen";
@@ -17,11 +34,26 @@ import { applySkinPack, clearPersistedSkin, restorePersistedSkin } from "./skin/
 import { pickSkinFolder, skinPackFromFileList } from "./skin/loadSkinFolder";
 import { seasonMetaParams, type AppScreenId, type LobbyStepId } from "./state/types";
 import { ensureUserDataFolder, type UserDataFolderInfo } from "./userData/ensureUserDataFolder";
-import { listUserDataPacks, type UserDataPackEntry } from "./userData/listDataPacks";
-import { loadUserDataPack } from "./userData/loadPackFromPath";
+import {
+  catalogItemByPath,
+  defaultWorldSelectionPaths,
+  isBuiltinDefaultWorldPath,
+  packIdFromBuiltinPath,
+} from "@stadion-engine/default-world";
+import {
+  entryFromLoadedPack,
+  listAvailableWorldPacks,
+  listUserDataPacks,
+  type UserDataPackEntry,
+} from "./userData/listDataPacks";
 import { openUserDataFolder } from "./userData/openUserDataFolder";
 import { applyDisplayMode, readStoredDisplayMode } from "./window/displayMode";
-import type { LineupSlotView, SeasonView, WorkerResponse } from "./worker/messages";
+import type {
+  CampaignInitProgressEvent,
+  LineupSlotView,
+  SeasonView,
+  WorkerResponse,
+} from "./worker/messages";
 import SeasonWorker from "./worker/seasonWorker?worker";
 
 export function App() {
@@ -33,6 +65,9 @@ export function App() {
   const [screen, setScreen] = useState<AppScreenId>("splash");
   const [splashBootReady, setSplashBootReady] = useState(false);
   const [lobbyStep, setLobbyStep] = useState<LobbyStepId>("menu");
+  const [clubSelectReturnStep, setClubSelectReturnStep] = useState<"world-builder" | "dev">(
+    "world-builder",
+  );
   const [seed, setSeed] = useState(() => randomCampaignSeed());
   const [teams, setTeams] = useState(12);
   const [busy, setBusy] = useState(false);
@@ -45,12 +80,24 @@ export function App() {
   const [selectedFixtureId, setSelectedFixtureId] = useState<string | null>(null);
   const [saves, setSaves] = useState<SaveMeta[]>([]);
   const [dataPack, setDataPack] = useState<DataPack | null>(null);
+  const [resolvedPacks, setResolvedPacks] = useState<ResolvedPacksResult | null>(null);
+  const [selectedPackPaths, setSelectedPackPaths] = useState<Set<string>>(() => new Set());
+  const [manualPacksByPath, setManualPacksByPath] = useState<Record<string, DataPack>>({});
+  const [manualPackHashesByPath, setManualPackHashesByPath] = useState<Record<string, string>>({});
+  const [activePackSnapshots, setActivePackSnapshots] = useState<SavePackSnapshot[]>([]);
+  const [savePackStatusBySaveId, setSavePackStatusBySaveId] = useState<
+    Record<string, SavePackStatusEntry[]>
+  >({});
+  const [autoGenerateMissing, setAutoGenerateMissing] = useState(false);
+  const [resolveProgress, setResolveProgress] = useState<ResolveProgressEvent | null>(null);
+  const [startProgress, setStartProgress] = useState<CampaignInitProgressEvent | null>(null);
+  const [startingCampaign, setStartingCampaign] = useState(false);
+  const [resolveErrors, setResolveErrors] = useState<ValidationIssue[]>([]);
   const [skinName, setSkinName] = useState<string | null>(null);
   const [campaignMode, setCampaignMode] = useState<LobbyCampaignMode>("manager");
   const [managedClubId, setManagedClubId] = useState<string | null>(null);
   const [userData, setUserData] = useState<UserDataFolderInfo | null>(null);
   const [userDataPacks, setUserDataPacks] = useState<UserDataPackEntry[]>([]);
-  const [loadingPackPath, setLoadingPackPath] = useState<string | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
   const packInputRef = useRef<HTMLInputElement | null>(null);
   const skinInputRef = useRef<HTMLInputElement | null>(null);
@@ -65,10 +112,21 @@ export function App() {
 
   async function refreshUserDataPacks() {
     try {
-      const packs = await listUserDataPacks();
+      const packs = await listAvailableWorldPacks();
       setUserDataPacks(packs);
     } catch {
-      setUserDataPacks([]);
+      try {
+        setUserDataPacks(await listUserDataPacks());
+      } catch {
+        setUserDataPacks([]);
+      }
+    }
+  }
+
+  function applyDefaultWorldSelection(diskPacks: UserDataPackEntry[]) {
+    const custom = diskPacks.filter((entry) => !isBuiltinDefaultWorldPath(entry.path));
+    if (custom.length === 0) {
+      setSelectedPackPaths(new Set(defaultWorldSelectionPaths()));
     }
   }
 
@@ -128,16 +186,28 @@ export function App() {
     setSelectedFixtureId(focusFixture?.id ?? null);
   }
 
+  const availableWorldPacks = useMemo<UserDataPackEntry[]>(() => {
+    const byPath = new Map<string, UserDataPackEntry>();
+    for (const entry of userDataPacks) {
+      byPath.set(entry.path, entry);
+    }
+    for (const [path, pack] of Object.entries(manualPacksByPath)) {
+      byPath.set(path, entryFromLoadedPack(pack, path));
+    }
+    return [...byPath.values()];
+  }, [manualPacksByPath, userDataPacks]);
+
   const clubOptions = useMemo(() => {
-    if (dataPack) {
-      return clubOptionsFromDataPack(dataPack);
+    const activePack = resolvedPacks?.mergedPack ?? dataPack;
+    if (activePack) {
+      return clubOptionsFromDataPack(activePack);
     }
     try {
       return clubOptionsFromGenerated(seed, teams);
     } catch {
       return [];
     }
-  }, [dataPack, seed, teams]);
+  }, [dataPack, resolvedPacks, seed, teams]);
 
   useEffect(() => {
     if (campaignMode !== "manager") return;
@@ -149,11 +219,41 @@ export function App() {
     const worker = new SeasonWorker();
     workerRef.current = worker;
     worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
-      setBusy(false);
       const data = event.data;
+      if (data.type === "resolveProgress") {
+        setResolveProgress(data.progress);
+        return;
+      }
+      if (data.type === "startProgress") {
+        setStartProgress(data.progress);
+        return;
+      }
+      if (data.type === "packsResolved") {
+        setBusy(false);
+        setResolveProgress(null);
+        if (!data.result.ok || !data.result.mergedPack) {
+          setResolveErrors(data.result.errors);
+          setError(
+            data.result.errors.map((e) => e.message).join("; ") || "Failed to resolve packs",
+          );
+          return;
+        }
+        setResolveErrors([]);
+        setError(null);
+        setResolvedPacks(data.result);
+        setDataPack(data.result.mergedPack);
+        setTeams(data.result.mergedPack.teams.length);
+        setCampaignMode("manager");
+        setManagedClubId(null);
+        setLobbyStep("club-select");
+        return;
+      }
+      setBusy(false);
       if (data.type === "error") {
         pendingEnterGame.current = false;
         pendingMarketStatus.current = null;
+        setStartingCampaign(false);
+        setStartProgress(null);
         setError(data.message);
         return;
       }
@@ -164,12 +264,16 @@ export function App() {
       applyWorkerOk(data, { resetSelection: entering });
       if (marketStatus) setStatus(marketStatus);
       if (entering) {
+        setStartingCampaign(false);
+        setStartProgress(null);
         setLobbyStep("menu");
         setScreen("game");
       }
     };
     worker.onerror = (event) => {
       pendingEnterGame.current = false;
+      setStartingCampaign(false);
+      setStartProgress(null);
       setBusy(false);
       setError(event.message || "Worker failed");
     };
@@ -196,8 +300,11 @@ export function App() {
         const folder = await ensureUserDataFolder(t("desktop.userDataReadme"));
         if (!cancelled && folder) {
           setUserData(folder);
-          const packs = await listUserDataPacks();
-          if (!cancelled) setUserDataPacks(packs);
+        }
+        const packs = await listAvailableWorldPacks();
+        if (!cancelled) {
+          setUserDataPacks(packs);
+          applyDefaultWorldSelection(packs);
         }
       } catch (err) {
         if (!cancelled) {
@@ -214,27 +321,208 @@ export function App() {
     // Run once when i18n is ready (t is already bound in that render).
   }, [localeReady]);
 
+  useEffect(() => {
+    if (screen !== "lobby" || lobbyStep !== "load-saves") return;
+    const withSnapshots = saves.filter((s) => (s.packSnapshots?.length ?? 0) > 0);
+    if (withSnapshots.length === 0) {
+      setSavePackStatusBySaveId({});
+      return;
+    }
+
+    let cancelled = false;
+    async function verifyDiskPackIntegrity() {
+      const currentByPackId = new Map<string, { fileHash: string; version?: string }>();
+      if (isTauriRuntime()) {
+        for (const entry of userDataPacks) {
+          if (!entry.validManifest) continue;
+          const packId = entry.manifestId ?? entry.id;
+          try {
+            const fileHash = await computeDirectoryPackHash(entry.path);
+            currentByPackId.set(packId, {
+              fileHash,
+              ...(entry.version !== undefined ? { version: entry.version } : {}),
+            });
+          } catch {
+            // Skip unreadable folders cleanly
+          }
+        }
+      }
+      if (cancelled) return;
+      const next: Record<string, SavePackStatusEntry[]> = {};
+      for (const save of withSnapshots) {
+        next[save.id] = compareSavePackSnapshots(save.packSnapshots ?? [], currentByPackId);
+      }
+      setSavePackStatusBySaveId(next);
+    }
+
+    void verifyDiskPackIntegrity();
+    return () => {
+      cancelled = true;
+    };
+  }, [lobbyStep, saves, screen, userDataPacks]);
+
   const finishSplash = useCallback(() => {
     setScreen((current) => (current === "splash" ? "lobby" : current));
   }, []);
 
-  function beginManagerSetup(options?: { keepPack?: boolean; randomizeSeed?: boolean }) {
-    if (!options?.keepPack) setDataPack(null);
-    if (options?.randomizeSeed) {
-      setSeed(randomCampaignSeed());
-    }
+  function startNewCampaignFromMenu() {
+    setDataPack(null);
+    setResolvedPacks(null);
+    setActivePackSnapshots([]);
+    setResolveErrors([]);
+    setResolveProgress(null);
+    setManagedClubId(null);
     setCampaignMode("manager");
+    setSeed(randomCampaignSeed());
     setError(null);
     setStatus(null);
-    setLobbyStep("club-select");
-  }
-
-  function startNewCampaignFromMenu() {
-    beginManagerSetup({ keepPack: false, randomizeSeed: true });
+    void (async () => {
+      try {
+        const packs = await listAvailableWorldPacks();
+        setUserDataPacks(packs);
+        applyDefaultWorldSelection(packs);
+      } catch {
+        setUserDataPacks([]);
+      }
+    })();
+    setClubSelectReturnStep("world-builder");
+    setLobbyStep("world-builder");
   }
 
   function startNewCampaignKeepingDevSeed() {
-    beginManagerSetup({ keepPack: Boolean(dataPack), randomizeSeed: false });
+    setResolvedPacks(null);
+    setCampaignMode("manager");
+    setError(null);
+    setStatus(null);
+    setClubSelectReturnStep("dev");
+    setLobbyStep("club-select");
+  }
+
+  /** Toggle a pack and its World Builder subtree: select all if incomplete, clear all if complete. */
+  function toggleWorldPackSelection(paths: readonly string[]) {
+    if (paths.length === 0) return;
+    setResolveErrors([]);
+    setError(null);
+    setSelectedPackPaths((prev) => {
+      const next = new Set(prev);
+      const allSelected = paths.every((path) => prev.has(path));
+      if (allSelected) {
+        for (const path of paths) next.delete(path);
+      } else {
+        for (const path of paths) next.add(path);
+      }
+      return next;
+    });
+  }
+
+  function setSelectedWorldPackPaths(paths: readonly string[]) {
+    setResolveErrors([]);
+    setError(null);
+    setSelectedPackPaths(new Set(paths));
+  }
+
+  async function resolveSelectedWorld(pathsOverride?: string[]) {
+    if (!workerRef.current || busy) return;
+    const paths = pathsOverride ?? [...selectedPackPaths];
+    const selectedEntries = availableWorldPacks.filter((entry) => paths.includes(entry.path));
+    const hasPlayable = selectedEntries.some(
+      (entry) => entry.validManifest && entry.type !== "atlas" && entry.playable,
+    );
+
+    if (!hasPlayable) {
+      setResolvedPacks(null);
+      setDataPack(null);
+      setActivePackSnapshots([]);
+      setResolveErrors([]);
+      setManagedClubId(null);
+      setCampaignMode("manager");
+      setError(null);
+      setStatus(null);
+      setClubSelectReturnStep("world-builder");
+      setLobbyStep("club-select");
+      return;
+    }
+
+    setBusy(true);
+    setError(null);
+    setStatus(null);
+    setResolveErrors([]);
+    setResolveProgress(null);
+    setClubSelectReturnStep("world-builder");
+
+    try {
+      const manualPacks: DataPack[] = [];
+      const snapshots: SavePackSnapshot[] = [];
+      const diskPaths: string[] = [];
+      const builtinPackIds: string[] = [];
+      for (const path of paths) {
+        if (isBuiltinDefaultWorldPath(path)) {
+          const id = packIdFromBuiltinPath(path);
+          if (id) {
+            builtinPackIds.push(id);
+            const catalog = catalogItemByPath(path);
+            if (catalog) {
+              const hash = await computeDataPackContentHash({
+                manifest: {
+                  schemaVersion: 2,
+                  id: catalog.id,
+                  name: catalog.name,
+                  shortName: catalog.shortName,
+                  version: "1.0.0",
+                  type: catalog.type,
+                  scope: catalog.scope,
+                  playable: catalog.playable,
+                  standalone: catalog.standalone,
+                  sport: "football",
+                  license: catalog.license,
+                  author: "Stadion Engine",
+                  files: {},
+                },
+                teams: [],
+                athletes: [],
+                competitions: [],
+              });
+              snapshots.push({
+                id: catalog.id,
+                name: catalog.name,
+                version: "1.0.0",
+                type: catalog.type,
+                scopeCode: catalog.scope.code,
+                fileHash: hash,
+              });
+            }
+          }
+          continue;
+        }
+        const manual = manualPacksByPath[path];
+        if (manual) {
+          manualPacks.push(manual);
+          const hash = manualPackHashesByPath[path] ?? (await computeDataPackContentHash(manual));
+          snapshots.push(createSavePackSnapshot(manual, hash));
+        } else {
+          diskPaths.push(path);
+        }
+      }
+      const diskLoaded =
+        diskPaths.length > 0 ? await loadDataPacksWithHashesFromDirectories(diskPaths) : [];
+      for (const item of diskLoaded) {
+        snapshots.push(createSavePackSnapshot(item.pack, item.fileHash));
+      }
+      const packs = [...manualPacks, ...diskLoaded.map((item) => item.pack)];
+      setActivePackSnapshots(snapshots);
+      workerRef.current.postMessage({
+        type: "resolvePacks",
+        packs,
+        ...(builtinPackIds.length > 0 ? { builtinPackIds } : {}),
+        autoGenerateMissing,
+        saveSeed: seed,
+        seasonYear: 2026,
+      });
+    } catch (err) {
+      setBusy(false);
+      setResolveProgress(null);
+      setError(err instanceof Error ? err.message : String(err));
+    }
   }
 
   function startObserverCampaign() {
@@ -244,6 +532,8 @@ export function App() {
     setCampaignMode("observer");
     setManagedClubId(null);
     pendingEnterGame.current = true;
+    setStartingCampaign(true);
+    setStartProgress({ phase: "building_universe", current: 0, total: 4 });
     setBusy(true);
     setError(null);
     setStatus(null);
@@ -252,6 +542,8 @@ export function App() {
       seed: nextSeed,
       teams: dataPack?.teams.length ?? teams,
       strategyByClubId,
+      ...(activePackSnapshots.length > 0 ? { packSnapshots: activePackSnapshots } : {}),
+      worldSeed: nextSeed,
       ...(dataPack ? { pack: dataPack } : {}),
     });
   }
@@ -262,24 +554,32 @@ export function App() {
       setError(t("desktop.pickClubHint"));
       return;
     }
+    const activePack = resolvedPacks?.mergedPack ?? dataPack;
     pendingEnterGame.current = true;
+    setStartingCampaign(true);
+    setStartProgress({ phase: "building_universe", current: 0, total: 4 });
     setBusy(true);
     setError(null);
     setStatus(null);
     workerRef.current.postMessage({
       type: "startCampaign",
       seed,
-      teams: dataPack?.teams.length ?? teams,
+      teams: activePack?.teams.length ?? teams,
       strategyByClubId,
-      ...(dataPack ? { pack: dataPack } : {}),
+      ...(activePackSnapshots.length > 0 ? { packSnapshots: activePackSnapshots } : {}),
+      worldSeed: seed,
+      ...(resolvedPacks ? { resolvedPacks } : dataPack ? { pack: dataPack } : {}),
       ...(campaignMode === "manager" && managedClubId ? { managedClubId } : {}),
     });
   }
 
-  async function applyLoadedPack(pack: DataPack) {
-    setDataPack(pack);
-    setTeams(pack.teams.length);
-    setCampaignMode("manager");
+  function addManualPackToWorldBuilder(pack: DataPack, fileHash?: string) {
+    const manualPath = `manual:${pack.manifest.id}`;
+    setManualPacksByPath((prev) => ({ ...prev, [manualPath]: pack }));
+    if (fileHash) {
+      setManualPackHashesByPath((prev) => ({ ...prev, [manualPath]: fileHash }));
+    }
+    setSelectedPackPaths((prev) => new Set([...prev, manualPath]));
     setError(null);
     setStatus(
       t("desktop.status.dataPackReady", {
@@ -287,8 +587,6 @@ export function App() {
         teams: pack.teams.length,
       }),
     );
-    if (!isDevBuild) setSeed(randomCampaignSeed());
-    setLobbyStep("club-select");
   }
 
   async function handlePickDataPack() {
@@ -302,9 +600,9 @@ export function App() {
     try {
       const pack = await pickDataPackFolder();
       if (!pack) return;
-      await applyLoadedPack(pack);
+      const hash = await computeDataPackContentHash(pack);
+      addManualPackToWorldBuilder(pack, hash);
     } catch (err) {
-      setDataPack(null);
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setBusy(false);
@@ -317,36 +615,19 @@ export function App() {
     setError(null);
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     try {
-      const pack = await packFromFileList(fileList);
-      await applyLoadedPack(pack);
-    } catch (err) {
-      setDataPack(null);
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleUseUserDataPack(path: string) {
-    if (busy) return;
-    setBusy(true);
-    setLoadingPackPath(path);
-    setError(null);
-    setStatus(null);
-    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-    try {
-      const pack = await loadUserDataPack(path);
-      await applyLoadedPack(pack);
+      const { pack, fileHash } = await packWithHashFromFileList(fileList);
+      addManualPackToWorldBuilder(pack, fileHash);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setBusy(false);
-      setLoadingPackPath(null);
     }
   }
 
   function clearDataPack() {
     setDataPack(null);
+    setResolvedPacks(null);
+    setActivePackSnapshots([]);
   }
 
   async function handlePickSkin() {
@@ -562,6 +843,10 @@ export function App() {
     setError(null);
     setBusy(false);
     setDataPack(null);
+    setResolvedPacks(null);
+    setActivePackSnapshots([]);
+    setResolveErrors([]);
+    setResolveProgress(null);
     setCampaignMode("manager");
     if (!isDevBuild) setSeed(randomCampaignSeed());
     pendingEnterGame.current = false;
@@ -602,31 +887,44 @@ export function App() {
         seed={seed}
         teams={teams}
         dataPack={dataPack}
+        resolvedPacks={resolvedPacks}
         skinName={skinName}
         busy={busy}
         error={error}
         status={status}
         saves={saves}
+        savePackStatusBySaveId={savePackStatusBySaveId}
         campaignMode={campaignMode}
         managedClubId={managedClubId}
         clubOptions={clubOptions}
         userDataRoot={userData?.root ?? null}
-        userDataPacks={userDataPacks}
-        loadingPackPath={loadingPackPath}
+        availableWorldPacks={availableWorldPacks}
+        selectedPackPaths={selectedPackPaths}
+        autoGenerateMissing={autoGenerateMissing}
+        resolveProgress={resolveProgress}
+        startProgress={startProgress}
+        startingCampaign={startingCampaign}
+        resolveErrors={resolveErrors}
         packInputRef={packInputRef}
         importInputRef={importInputRef}
         skinInputRef={skinInputRef}
         onStepChange={setLobbyStep}
+        onBackFromClubSelect={() => setLobbyStep(clubSelectReturnStep)}
         onSeedChange={setSeed}
+        onRandomizeSeed={() => setSeed(randomCampaignSeed())}
         onTeamsChange={setTeams}
+        onCampaignModeChange={setCampaignMode}
         onManagedClubChange={setManagedClubId}
+        onToggleWorldPack={toggleWorldPackSelection}
+        onSetSelectedWorldPacks={setSelectedWorldPackPaths}
+        onAutoGenerateChange={setAutoGenerateMissing}
+        onContinueWorldBuilder={() => void resolveSelectedWorld()}
         onStartNewCampaign={startNewCampaignFromMenu}
         onStartDevCampaign={startNewCampaignKeepingDevSeed}
         onStartObserver={startObserverCampaign}
         onConfirmClubStart={startCampaign}
         onOpenUserDataFolder={() => void openUserDataFolder("dataPacks")}
         onRefreshUserDataPacks={() => void refreshUserDataPacks()}
-        onUseUserDataPack={(path) => void handleUseUserDataPack(path)}
         onPickDataPack={() => void handlePickDataPack()}
         onClearDataPack={clearDataPack}
         onPickSkin={() => void handlePickSkin()}

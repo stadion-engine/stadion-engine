@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { DatabaseSync } from "node:sqlite";
-import type { SaveGame, SaveGameRepository, SaveMeta } from "@stadion-engine/kernel";
+import type {
+  SaveGame,
+  SaveGameRepository,
+  SaveMeta,
+  SavePackSnapshotMeta,
+} from "@stadion-engine/kernel";
 
 interface SaveRow {
   id: string;
@@ -13,7 +18,31 @@ interface SaveRow {
   payload_json: string;
 }
 
+function extractPackSnapshots(payloadJson: string): SavePackSnapshotMeta[] | undefined {
+  try {
+    const parsed = JSON.parse(payloadJson) as { worldManifest?: { packSnapshots?: unknown } };
+    const raw = parsed?.worldManifest?.packSnapshots;
+    if (!Array.isArray(raw) || raw.length === 0) return undefined;
+    const valid = raw.filter((item): item is SavePackSnapshotMeta => {
+      if (!item || typeof item !== "object") return false;
+      const obj = item as Record<string, unknown>;
+      return (
+        typeof obj.id === "string" &&
+        typeof obj.name === "string" &&
+        typeof obj.version === "string" &&
+        typeof obj.type === "string" &&
+        typeof obj.scopeCode === "string" &&
+        typeof obj.fileHash === "string"
+      );
+    });
+    return valid.length > 0 ? valid : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function rowToMeta(row: SaveRow): SaveMeta {
+  const packSnapshots = extractPackSnapshots(row.payload_json);
   const meta: SaveMeta = {
     id: row.id,
     createdAt: row.created_at,
@@ -24,6 +53,9 @@ function rowToMeta(row: SaveRow): SaveMeta {
   };
   if (row.label !== null) {
     meta.label = row.label;
+  }
+  if (packSnapshots !== undefined) {
+    meta.packSnapshots = packSnapshots;
   }
   return meta;
 }

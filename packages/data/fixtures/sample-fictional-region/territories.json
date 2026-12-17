@@ -1,0 +1,10 @@
+[
+  {
+    "id": "FIC-NTH",
+    "parentId": "FIC",
+    "kind": "region",
+    "name": "Northland",
+    "shortName": "Northland",
+    "code": "FIC-NTH"
+  }
+]

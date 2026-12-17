@@ -4,20 +4,31 @@ export { bytesToDataUrl, isImageAssetPath, isSvgAssetPath, mimeForAssetPath } fr
 export { parseCsv, toCsv } from "./csv.js";
 export { formatValidationIssues } from "./format.js";
 export { loadDataPackFromContents, loadDataPackFromFileMap } from "./load-contents.js";
+export { dataPackToFileContents } from "./serialize.js";
 export {
   DATA_PACK_SCHEMA_VERSION,
+  DATA_PACK_TYPES,
   IMPLEMENTED_DATA_PACK_SPORTS,
   type DataPackAthleteRow,
   type DataPackCompetition,
   type DataPackCountry,
   type DataPackCrestAsset,
+  type DataPackExports,
+  type DataPackFeederBridge,
   type DataPackGraphicsColors,
   type DataPackGraphicsEntry,
   type DataPackGroupDefinition,
   type DataPackKitOverride,
   type DataPackManifest,
+  type DataPackRegion,
+  type DataPackRulePrecedence,
+  type DataPackScope,
+  type DataPackSlotLink,
+  type DataPackSlotLinkSource,
   type DataPackSportId,
   type DataPackTeamRow,
+  type DataPackTerritory,
+  type DataPackType,
   type DataPack,
   type ValidateDataPackResult,
   type ValidationIssue,
@@ -37,7 +48,9 @@ export {
   parseCompetitions,
   parseCountries,
   parseGraphics,
+  parseRegions,
   parseTeamRows,
+  parseTerritories,
   validateDataPack,
   validateManifest,
 } from "./validate.js";

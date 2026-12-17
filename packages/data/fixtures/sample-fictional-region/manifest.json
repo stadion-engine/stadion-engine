@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "id": "sample-fictional-region",
+  "name": "Northland Regional Championship",
+  "shortName": "Northland",
+  "code": "FIC-NTH",
+  "version": "1.0.0",
+  "type": "region",
+  "scope": {
+    "code": "FIC-NTH",
+    "parentScope": "FIC",
+    "countryCode": "FIC",
+    "regionCode": "FIC-NTH",
+    "territoryId": "FIC-NTH"
+  },
+  "sport": "football",
+  "license": "CC-BY-SA-4.0",
+  "author": "Stadion Engine",
+  "description": "100% fictional regional module with A1/A2 pyramid sharing clubs with sample-fictional.",
+  "exports": {
+    "ranking": ["north-fc", "west-athletic"],
+    "champions": {
+      "nth_a1": "north-fc",
+      "nth_a2": "frost-rovers"
+    },
+    "rankingsByCompetition": {
+      "nth_a1": ["north-fc", "west-athletic"],
+      "nth_a2": ["frost-rovers", "pine-united"]
+    }
+  },
+  "files": {
+    "teams": "teams.csv",
+    "athletes": "athletes.csv",
+    "competitions": "competitions.json",
+    "territories": "territories.json"
+  },
+  "competitionSchemaVersion": 2
+}

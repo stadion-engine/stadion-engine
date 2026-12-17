@@ -70,6 +70,10 @@ export interface Participant {
   reputation: number;
   squad: AthleteId[];
   defaultStrategyId?: string;
+  /** Optional owning territory id linking participant to a Territory node. */
+  territoryId?: string;
+  /** Optional canonical identity used to merge shared clubs across pack layers. */
+  canonicalId?: string;
   finances: Finances;
 }
 
@@ -168,6 +172,21 @@ export interface Country {
   flag?: CrestAsset;
 }
 
+/**
+ * Recursive territory node (continent, country, region/state, city, district, etc.).
+ * Supports arbitrary geographic or fictional hierarchy depth via `parentId`.
+ */
+export interface Territory {
+  id: string;
+  parentId?: string;
+  kind: string;
+  name: string;
+  shortName?: string;
+  fullName?: string;
+  code: string;
+  flag?: CrestAsset;
+}
+
 export interface Competition {
   id: CompetitionId;
   name: string;
@@ -186,6 +205,12 @@ export interface Competition {
   logo?: CrestAsset;
   /** Optional owning country id (links competition to a Country entry). */
   countryId?: string;
+  /** Optional owning region id (links competition to a regional/state entry). */
+  regionId?: string;
+  /** Optional owning territory id (links competition to any Territory depth). */
+  territoryId?: string;
+  /** Optional pyramid identifier scoping promotion/relegation independently per module. */
+  pyramidId?: string;
   /** Calendar configuration with phases (group stage, knockout, etc.). */
   calendar?: CalendarConfig;
 }

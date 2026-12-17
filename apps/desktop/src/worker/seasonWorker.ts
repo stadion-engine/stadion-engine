@@ -12,10 +12,12 @@ import {
   buyFootballAthlete,
   createFootballCampaign,
   createFootballCampaignFromDataPack,
+  createFootballCampaignFromResolvedPacks,
   createFootballSportPack,
   footballCampaignFromSavePayload,
   footballCampaignSnapshot,
   footballSavePayloadFromCampaign,
+  generateScopePack,
   isFixtureOfCompetition,
   isFootballTransferWindowOpen,
   manualFootballTransferFee,
@@ -34,6 +36,8 @@ import {
   setFootballClubLineup,
   setFootballClubTactics,
   startNextFootballSeason,
+  type CampaignInitProgressEvent,
+  type CampaignWorldManifest,
   type FootballCampaign,
   type FootballLineupSlot,
   type FootballPosition,
@@ -42,6 +46,11 @@ import {
 } from "@stadion-engine/football";
 import { resolveClubGraphics, type ClubGraphicsOverride } from "@stadion-engine/graphics";
 import { sortStandings, type StandingRow } from "@stadion-engine/kernel";
+import {
+  materializeDefaultWorldPacks,
+  type MaterializeProgress,
+} from "@stadion-engine/default-world";
+import { resolveDataPacks } from "@stadion-engine/pack-resolver";
 import type {
   ClubGraphicsView,
   ClubView,
@@ -58,6 +67,7 @@ import type {
 let activeCampaign: FootballCampaign | null = null;
 let activePackMeta: { id: string; name: string } | null = null;
 let activeGraphicsOverrides: ReadonlyMap<string, ClubGraphicsOverride> = new Map();
+let activeWorldManifest: CampaignWorldManifest | null = null;
 
 function packGraphicsToOverrides(
   entries: readonly DataPackGraphicsEntry[] | undefined,
@@ -469,6 +479,7 @@ function graphicsOverridesForSave(): FootballSavePayload["graphicsOverrides"] {
 function restoreGraphicsFromSave(payload: FootballSavePayload): void {
   activePackMeta =
     payload.packId && payload.packName ? { id: payload.packId, name: payload.packName } : null;
+  activeWorldManifest = payload.worldManifest ?? null;
   const map = new Map<string, ClubGraphicsOverride>();
   for (const entry of payload.graphicsOverrides ?? []) {
     const override: ClubGraphicsOverride = { teamId: entry.teamId };
@@ -490,9 +501,19 @@ function respondCampaign(campaign: FootballCampaign): WorkerResponse {
   activeCampaign = campaign;
   const base = footballSavePayloadFromCampaign(campaign);
   const graphicsOverrides = graphicsOverridesForSave();
+  const worldManifest: CampaignWorldManifest | undefined = activeWorldManifest
+    ? {
+        ...activeWorldManifest,
+        linkBindings: campaign.linkBindings ?? activeWorldManifest.linkBindings,
+      }
+    : undefined;
+  if (worldManifest) {
+    activeWorldManifest = worldManifest;
+  }
   const savePayload: FootballSavePayload = {
     ...base,
     ...(activePackMeta ? { packId: activePackMeta.id, packName: activePackMeta.name } : {}),
+    ...(worldManifest === undefined ? {} : { worldManifest }),
     ...(graphicsOverrides === undefined ? {} : { graphicsOverrides }),
   };
   return {
@@ -700,7 +721,79 @@ function seasonViewFromEndedPayload(
 self.onmessage = (event: MessageEvent<WorkerRequest>) => {
   const message = event.data;
   try {
+    if (message.type === "resolvePacks") {
+      const builtinIds = message.builtinPackIds ?? [];
+      let builtinPacks: typeof message.packs = [];
+      if (builtinIds.length > 0) {
+        const onMaterialize: MaterializeProgress = (info) => {
+          const msg: WorkerResponse = {
+            type: "resolveProgress",
+            progress: {
+              phase: "materializing_builtin",
+              packId: info.packId,
+              current: info.completed,
+              total: Math.max(info.total, 1),
+              message: `Materializing ${info.packId}`,
+            },
+          };
+          self.postMessage(msg);
+        };
+        builtinPacks = materializeDefaultWorldPacks(
+          builtinIds,
+          typeof message.saveSeed === "number" ? message.saveSeed : Number(message.saveSeed) || 1,
+          onMaterialize,
+        );
+      }
+      const packs = [...message.packs, ...builtinPacks];
+      const result = resolveDataPacks(packs, {
+        autoGenerateMissing: message.autoGenerateMissing,
+        saveSeed: message.saveSeed,
+        ...(message.seasonYear !== undefined ? { seasonYear: message.seasonYear } : {}),
+        scopeGenerator: (opts) => generateScopePack(opts),
+        onProgress: (progress) => {
+          const msg: WorkerResponse = { type: "resolveProgress", progress };
+          self.postMessage(msg);
+        },
+      });
+      const response: WorkerResponse = { type: "packsResolved", result };
+      self.postMessage(response);
+      return;
+    }
+
     if (message.type === "startCampaign") {
+      const onProgress = (progress: CampaignInitProgressEvent) => {
+        const msg: WorkerResponse = { type: "startProgress", progress };
+        self.postMessage(msg);
+      };
+
+      if (message.resolvedPacks?.ok && message.resolvedPacks.mergedPack) {
+        const mergedPack = message.resolvedPacks.mergedPack;
+        if (mergedPack.manifest.sport !== "football") {
+          throw new Error(
+            `Desktop observer supports football packs only (got "${mergedPack.manifest.sport}")`,
+          );
+        }
+        activePackMeta = {
+          id: mergedPack.manifest.id,
+          name: mergedPack.manifest.name,
+        };
+        activeWorldManifest = {
+          packSnapshots: message.packSnapshots ?? [],
+          generatedScopes: message.resolvedPacks.generatedScopes,
+          linkBindings: message.resolvedPacks.linkBindings,
+          worldSeed: message.worldSeed ?? message.seed,
+        };
+        activeGraphicsOverrides = packGraphicsToOverrides(mergedPack.graphics);
+        const campaign = createFootballCampaignFromResolvedPacks(message.resolvedPacks, {
+          seed: message.seed,
+          onProgress,
+          ...(message.strategyByClubId ? { strategyByClubId: message.strategyByClubId } : {}),
+          ...(message.managedClubId === undefined ? {} : { managedClubId: message.managedClubId }),
+        });
+        self.postMessage(respondCampaign(campaign));
+        return;
+      }
+
       if (message.pack) {
         if (message.pack.manifest.sport !== "football") {
           throw new Error(
@@ -711,9 +804,19 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
           id: message.pack.manifest.id,
           name: message.pack.manifest.name,
         };
+        activeWorldManifest =
+          message.packSnapshots && message.packSnapshots.length > 0
+            ? {
+                packSnapshots: message.packSnapshots,
+                generatedScopes: [],
+                linkBindings: [],
+                worldSeed: message.worldSeed ?? message.seed,
+              }
+            : null;
         activeGraphicsOverrides = packGraphicsToOverrides(message.pack.graphics);
         const campaign = createFootballCampaignFromDataPack(message.pack, {
           seed: message.seed,
+          onProgress,
           ...(message.strategyByClubId ? { strategyByClubId: message.strategyByClubId } : {}),
           ...(message.managedClubId === undefined ? {} : { managedClubId: message.managedClubId }),
         });
@@ -722,10 +825,12 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
       }
 
       activePackMeta = null;
+      activeWorldManifest = null;
       activeGraphicsOverrides = new Map();
       const campaign = createFootballCampaign({
         seed: message.seed,
         teams: message.teams,
+        onProgress,
         ...(message.strategyByClubId ? { strategyByClubId: message.strategyByClubId } : {}),
         ...(message.managedClubId === undefined ? {} : { managedClubId: message.managedClubId }),
       });
@@ -905,6 +1010,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
 
     if (message.type === "simulate") {
       activePackMeta = null;
+      activeWorldManifest = null;
       activeGraphicsOverrides = new Map();
       const campaign = createFootballCampaign({
         seed: message.seed,

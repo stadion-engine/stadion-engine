@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import type { CampaignInitProgressEvent, CampaignInitProgressPhase } from "../worker/messages";
+import { useLocale } from "../i18n/LocaleProvider";
+
+const PHASE_ORDER: readonly CampaignInitProgressPhase[] = [
+  "building_universe",
+  "transfer_window",
+  "building_schedule",
+  "finalizing",
+];
+
+function phaseLabelKey(phase: CampaignInitProgressPhase): string {
+  const keys: Record<CampaignInitProgressPhase, string> = {
+    building_universe: "desktop.startProgress.buildingUniverse",
+    transfer_window: "desktop.startProgress.transferWindow",
+    building_schedule: "desktop.startProgress.buildingSchedule",
+    finalizing: "desktop.startProgress.finalizing",
+  };
+  return keys[phase];
+}
+
+export interface CampaignStartProgressModalProps {
+  progress: CampaignInitProgressEvent | null;
+  /** True while the campaign start request is in flight (shows modal even before first event). */
+  open: boolean;
+}
+
+export function CampaignStartProgressModal({ progress, open }: CampaignStartProgressModalProps) {
+  const { t } = useLocale();
+  if (!open) return null;
+
+  const current = progress?.current ?? 0;
+  const total = progress?.total ?? PHASE_ORDER.length;
+  const activePhase = progress?.phase ?? "building_universe";
+  const percent = Math.max(4, Math.min(100, Math.round((current / Math.max(total, 1)) * 100)));
+
+  return (
+    <div className="modal-overlay campaign-start-overlay" role="presentation">
+      <div
+        className="modal validation-modal campaign-start-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="campaign-start-title"
+        aria-busy="true"
+      >
+        <header className="modal-header">
+          <h2 id="campaign-start-title">{t("desktop.startProgress.title")}</h2>
+        </header>
+        <div className="modal-body campaign-start-body">
+          <p className="muted">{t("desktop.startProgress.hint")}</p>
+
+          <div
+            className="campaign-start-bar"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={percent}
+            aria-label={t("desktop.startProgress.title")}
+          >
+            <span className="campaign-start-bar-fill" style={{ width: `${percent}%` }} />
+          </div>
+
+          <p className="campaign-start-step">
+            <span className="btn-spinner" aria-hidden="true" />
+            <span>
+              {t(phaseLabelKey(activePhase))}
+              {progress ? ` (${progress.current}/${progress.total})` : null}
+            </span>
+          </p>
+
+          <ol className="campaign-start-phases">
+            {PHASE_ORDER.map((phase, index) => {
+              const step = index + 1;
+              const done = current > step;
+              const active = phase === activePhase;
+              return (
+                <li
+                  key={phase}
+                  className={`campaign-start-phase${done ? " is-done" : ""}${active ? " is-active" : ""}`}
+                >
+                  <span className="campaign-start-phase-num">{step}</span>
+                  <span>{t(phaseLabelKey(phase))}</span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </div>
+    </div>
+  );
+}

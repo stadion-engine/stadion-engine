@@ -569,24 +569,66 @@ function fixtureConflicts(fixture: Fixture, date: string, fixtures: readonly Fix
   return fixture.participantIds.some((id) => busy.has(id));
 }
 
+function hasFixtureNearDate(
+  fixture: Fixture,
+  candidateDate: string,
+  scheduled: readonly Fixture[],
+  minRestDays: number,
+): boolean {
+  for (const existing of scheduled) {
+    if (!existing.scheduledOn) continue;
+    const diff = Math.abs(dateDifferenceInDays(existing.scheduledOn, candidateDate));
+    if (diff > minRestDays) continue;
+    if (existing.participantIds.some((id) => fixture.participantIds.includes(id))) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /**
  * Finds the next calendar day at or after `fromDate` where none of the fixture's
  * clubs already play, scanning forward up to `maxScan` days (falls back to `fromDate`).
- * Days are scanned in order, so the earliest free day inside a phase window wins; a
- * crowded window spills over instead of double-booking a club on the window's last day.
+ * When `minRestDays > 0`, prefers dates giving clubs at least `minRestDays` rest within
+ * the first week before falling back to strict non-overlap.
  */
 export function findFreeMatchDate(
   fixture: Fixture,
   fromDate: string,
   scheduled: readonly Fixture[],
   maxScan = 60,
+  minRestDays = 0,
 ): string {
+  if (minRestDays > 0) {
+    const restScan = Math.min(7, maxScan);
+    let candidate = fromDate;
+    for (let i = 0; i < restScan; i += 1) {
+      if (!hasFixtureNearDate(fixture, candidate, scheduled, minRestDays)) return candidate;
+      candidate = addDaysIso(candidate, 1);
+    }
+  }
+
   let candidate = fromDate;
   for (let i = 0; i < maxScan; i += 1) {
     if (!fixtureConflicts(fixture, candidate, scheduled)) return candidate;
     candidate = addDaysIso(candidate, 1);
   }
   return fromDate;
+}
+
+function scheduleLayerPriority(competition: Competition): number {
+  const pyramid = competition.pyramidId ?? "";
+  if (pyramid.startsWith("world:")) return 0;
+  if (
+    pyramid.startsWith("local:") ||
+    pyramid.startsWith("custom:") ||
+    pyramid.startsWith("region:")
+  ) {
+    return 1;
+  }
+  if (pyramid.startsWith("country:") && competition.format.kind === "knockout") return 2;
+  if (pyramid.startsWith("continental:")) return 3;
+  return 4;
 }
 
 function dateDifferenceInDays(fromDate: string, toDate: string): number {
@@ -617,7 +659,17 @@ export function buildSeasonSchedule(
   const startMonth = calendarStartMonths.length > 0 ? Math.min(...calendarStartMonths) : 8;
   const seasonStartDate = `${seasonYear}-${String(startMonth).padStart(2, "0")}-10`;
 
-  for (const competition of competitions) {
+  const orderedCompetitions = [...competitions].sort((a, b) => {
+    const layerDiff = scheduleLayerPriority(a) - scheduleLayerPriority(b);
+    if (layerDiff !== 0) return layerDiff;
+    const monthDiff = (a.calendar?.startMonth ?? 8) - (b.calendar?.startMonth ?? 8);
+    if (monthDiff !== 0) return monthDiff;
+    const tierDiff = (a.tier ?? 99) - (b.tier ?? 99);
+    if (tierDiff !== 0) return tierDiff;
+    return a.id.localeCompare(b.id);
+  });
+
+  for (const competition of orderedCompetitions) {
     const compFixtures: Fixture[] = [];
     const baseRound = 1;
 
@@ -996,7 +1048,7 @@ export function assignDatesInRange(
     if (lastUsed && preferred <= lastUsed) preferred = addDaysIso(lastUsed, 1);
     for (const fixture of slotFixtures) {
       const scheduled = [...existingFixtures, ...allCompFixtures];
-      const date = findFreeMatchDate(fixture, preferred, scheduled);
+      const date = findFreeMatchDate(fixture, preferred, scheduled, 60, 1);
       fixture.scheduledOn = date;
       if (!lastUsed || date > lastUsed) lastUsed = date;
     }
@@ -1044,6 +1096,19 @@ function calculateWinterDate(
       !f.competitionId.includes("knockout") &&
       !f.competitionId.includes("group"),
   );
+  if (leagueFixtures.length === 0) {
+    const dated = fixtures
+      .map((f) => f.scheduledOn)
+      .filter((d): d is string => typeof d === "string" && d.length > 0)
+      .sort();
+    const earliest = dated[0];
+    const latest = dated[dated.length - 1];
+    if (earliest && latest) {
+      const span = Math.max(0, dateDifferenceInDays(earliest, latest));
+      return addDaysIso(earliest, Math.floor(span / 2));
+    }
+    return seasonStartDate;
+  }
   const byRound = groupFixturesByRound(leagueFixtures);
   const rounds = [...byRound.keys()].sort((a, b) => a - b);
   const winterRound = rounds[Math.floor(rounds.length / 2)] ?? 0;

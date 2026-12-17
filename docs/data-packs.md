@@ -1,87 +1,91 @@
-# Data Packs (schema v1)
+# Data Packs Modulares (v0.9 · schema v2)
 
 > **Português** | [English](data-packs.en.md)
 
-Status: Marco 5 — formato inicial para criadores. O schema **ainda pode evoluir** até estabilizar.
+Na **v0.9**, os Data Packs funcionam como **módulos independentes e componíveis em grafo (DAG)** de profundidade arbitrária. O **motor** (`kernel`, sport packs) não embute nomes/marcas de clubes reais. O universo da campanha vem dos módulos selecionados — incluindo o **Mundo Padrão geográfico** oficial (`@stadion-engine/default-world`), packs do usuário, ou geração 100% fictícia.
 
-Fixtures de exemplo: `packages/data/fixtures/sample-fictional` (futebol) e `packages/data/fixtures/sample-basketball` (basquete).
+> Especificação arquitetural completa em [docs/v0.9/README.md](v0.9/README.md).
+> Mundo padrão (geográfico, CC BY-SA 4.0): pacote [`packages/default-world`](../packages/default-world) — países reais, clubes = topônimos (cidades/regiões/municípios), pirâmide `country` + `region` + `local`.
+> Fixtures 100% fictícias de referência: [packages/data/fixtures/sample-fictional](../packages/data/fixtures/sample-fictional) (`country`), [packages/data/fixtures/sample-fictional-region](../packages/data/fixtures/sample-fictional-region) (`region`) e [packages/data/fixtures/sample-basketball](../packages/data/fixtures/sample-basketball).
 
-## O que é
+## Tipos de Módulo (`manifest.type`)
 
-Um Data Pack é um diretório (ou `.zip` extraído) com dados de clubes, atletas e competições. O motor valida o pack e, no futebol, converte para um universo jogável.
+**Todo Data Pack exige `manifest.type` explícito** (packs sem `type` são rejeitados com `missing_pack_type`, sem fallback legado):
 
-Exemplo oficial fictício: `packages/data/fixtures/sample-fictional/`.
+| `type`        | Jogável | Papel na pirâmide                                              |
+| :------------ | :------ | :------------------------------------------------------------- |
+| `atlas`       | Não     | Catálogo geográfico (continentes, países, regiões, bandeiras)  |
+| `world`       | Sim     | Torneios globais / seleções (suporta `standalone: true`)       |
+| `continental` | Sim     | Copas continentais vinculando módulos `country`                |
+| `country`     | Sim     | Ligas e copas nacionais (`Série A/B`, `Copa Nacional`)         |
+| `region`      | Sim     | Campeonatos estaduais/regionais com 1..N divisões (`A1/A2`)    |
+| `local`       | Sim     | Ligas municipais, distritais ou amadoras de profundidade livre |
+| `custom`      | Sim     | Estruturas fictícias personalizadas                            |
 
-## Layout
+## Layout do Diretório
 
 ```text
 meu-pack/
-  manifest.json
-  teams.csv
-  athletes.csv
-  competitions.json
-  graphics.json          # opcional: cores / brasões / kits
+  manifest.json        # obrigatório (type, scope, license, files)
+  teams.csv            # obrigatório para módulos jogáveis
+  athletes.csv         # obrigatório para módulos jogáveis
+  competitions.json    # obrigatório para módulos jogáveis
+  territories.json     # opcional: árvore territorial recursiva (parentId livre)
+  countries.json       # opcional: países (id, name, shortName, fullName, code, flag)
+  regions.json         # opcional: regiões/estados vinculados a countryId
+  graphics.json        # opcional: cores / brasões / kits
 ```
 
-### `manifest.json`
+## `manifest.json` (v0.9)
 
-| Campo                | Obrigatório | Notas                                                   |
-| :------------------- | :---------- | :------------------------------------------------------ |
-| `schemaVersion`      | sim         | `1`                                                     |
-| `id`                 | sim         | slug estável                                            |
-| `name`               | sim         | nome legível                                            |
-| `sport`              | sim         | ex.: `football`                                         |
-| `license`            | sim         | ex.: `CC-BY-SA-4.0` (packs oficiais)                    |
-| `author`             | sim         |                                                         |
-| `description`        | não         |                                                         |
-| `files.teams`        | sim         | caminho CSV                                             |
-| `files.athletes`     | sim         | caminho CSV                                             |
-| `files.competitions` | sim         | caminho JSON                                            |
-| `files.graphics`     | não         | caminho JSON (usa `graphics.json` se o arquivo existir) |
+| Campo                      | Obrigatório | Notas                                                                             |
+| :------------------------- | :---------- | :-------------------------------------------------------------------------------- |
+| `schemaVersion`            | sim         | `2` (recomendado) ou `1`                                                          |
+| `id`                       | sim         | slug estável (`[a-zA-Z0-9_-]{1,64}`)                                              |
+| `name` / `shortName`       | sim / não   | nome completo e versão curta                                                      |
+| `type`                     | sim         | `atlas \| world \| continental \| country \| region \| local \| custom`           |
+| `scope`                    | sim         | `{ code, parentScope?, territoryId?, countryCode?, regionCode?, continentCode? }` |
+| `playable`                 | não         | default `false` para `atlas`, `true` nos demais                                   |
+| `standalone`               | não         | `true` habilita atalho "Jogar apenas este torneio"                                |
+| `sport`                    | sim         | ex.: `football`, `basketball`                                                     |
+| `license`                  | sim         | obrigatório (ex.: `CC-BY-SA-4.0`, `Fair use`)                                     |
+| `author` / `version`       | sim / não   | autoria e versão semântica                                                        |
+| `links`                    | não         | array unidirecional superior → inferior (proibido em `atlas` e self-link)         |
+| `exports`                  | não         | `ranking`, `champions`, `cupWinners`, `rankingsByCompetition`                     |
+| `fallbackTeams`            | não         | times substitutos por `targetScope` caso filho não esteja carregado               |
+| `rulePrecedence`           | não         | `{ foreignPlayerLimit?, youthPlayerRequirements?, transferWindows? }`             |
+| `files`                    | sim         | caminhos para CSVs/JSONs existentes no diretório                                  |
+| `competitionSchemaVersion` | não         | `2`                                                                               |
 
-### `teams.csv`
+## Vínculos entre Módulos (`links` e `canonicalId`)
 
-Colunas: `id,name,reputation,balance,transferBudget,wageBudget,strategyId`
+- **Direção única:** módulos superiores referenciam escopos inferiores em `links` (`targetType`, `targetScope`, `slots`, `source: { kind: "ranking" | "champion" | "cupWinner", competitionId?, offset? }`). Ciclos são rejeitados pelo `@stadion-engine/pack-resolver`.
+- **Identidade compartilhada (`canonicalId`):** um mesmo clube pode aparecer em um módulo `region` e em um módulo `country` sem duplicação de elenco usando `canonicalId` igual em `teams.csv`. O módulo superior prevalece sobre metadados do clube, preservando elencos únicos.
+- **Auto-geração 100% fictícia:** quando um `targetScope` referenciado por `links` não foi carregado e `autoGenerateMissing` está ativo na Montagem do Mundo, o motor sintetiza deterministicamente clubes, elencos e gráficos procedurais pela seed da campanha.
 
-### `athletes.csv`
+## `teams.csv` e `athletes.csv`
 
-Colunas fixas: `id,teamId,name,birthDate,positions,currentAbility,potentialAbility,wage,contractExpires`
+- **`teams.csv` obrigatórias:** `id,name,reputation,balance,transferBudget,wageBudget,strategyId`
+- **`teams.csv` opcionais:** `shortName,code,countryId,regionId,territoryId,canonicalId`
+- **`athletes.csv` fixas:** `id,teamId,name,birthDate,positions,currentAbility,potentialAbility,wage,contractExpires`
+- **`athletes.csv` opcionais + atributos:** `nationalityCountryId` e colunas numéricas (`finishing`, `shooting`, `passing`, `tackling`, `positioning`, `pace`, `stamina`).
 
-- `positions`: valores separados por `|` (ex.: `mf|fw`)
-- Colunas extras numéricas viram atributos do sport pack (no futebol: `finishing`, `shooting`, …)
+## `competitions.json` (schema v2)
 
-### `competitions.json`
+Cada competição suporta `id`, `name`, `shortName`, `code`, `format` (`league_round_robin`, `league_with_playoffs`, `group_knockout`, `pure_knockout`, `state_championship`, `super_cup`, etc.), `legs`, `teamIds`, `tieBreakers`, `tier`, `promotionSlots`, `relegationSlots`, `isCup`, `countryId`, `regionId`, `territoryId`, `pyramidId` e `calendar` com `phases`.
 
-Array de objetos. Campos comuns: `id`, `name`, `format` (`roundRobin` | `knockout`), `legs` (`1` ou `2`), `teamIds`, `tieBreakers`.
+- **`pyramidId`:** isola promoção e rebaixamento por pirâmide independente (ex.: `country:FIC`, `region:FIC-NTH`), permitindo múltiplas ligas estaduais, municipais e nacionais na mesma temporada sem colisões de tabela ou datas.
 
-Campos opcionais para multi-torneio / multi-temporada:
+## `graphics.json` (opcional)
 
-| Campo             | Notas                                                                                              |
-| :---------------- | :------------------------------------------------------------------------------------------------- |
-| `tier`            | Divisão (1 = topo). Obrigatório em cada `roundRobin` quando o pack tem 2+ ligas.                   |
-| `promotionSlots`  | Clubes promovidos **para** esta liga a partir da divisão inferior (`tier + 1`).                    |
-| `relegationSlots` | Clubes rebaixados **desta** liga para a divisão inferior. Deve bater com `promotionSlots` vizinha. |
+Overrides visuais por `teamId` (`colors.primary/secondary/accent`, `crest` via `svg` inline, `image` ou `ref`, e `kits.home/away`). Times sem entrada recebem cores, escudos e uniformes procedurais do `@stadion-engine/graphics`.
 
-O motor importa **todas** as competições do pack: ligas geram calendário round-robin completo; copas (`knockout`) geram a 1ª fase e avançam fases conforme os resultados. O pack de exemplo `sample-fictional` inclui 1ª divisão, 2ª divisão e uma copa.
-
-### `graphics.json` (opcional)
-
-Array de overrides de identidade visual por clube. Sem entrada (ou sem arquivo), o motor gera cores, brasão e kits de forma **procedural** via `@stadion-engine/graphics`.
-
-| Campo                             | Notas                                                                                                                                                                                            |
-| :-------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `teamId`                          | deve bater com um time (ids desconhecidos geram warning)                                                                                                                                         |
-| `colors.primary/secondary/accent` | `#RRGGBB` opcional                                                                                                                                                                               |
-| `crest`                           | `{ "kind": "svg", "markup": "..." }`, `{ "kind": "image", "path": "logos/clube.png" }` (png/jpg/webp/gif → data URL no load), ou `{ "kind": "ref", "path": "…" }` (`.svg` → svg; imagem → image) |
-| `kits.home` / `kits.away`         | `style` opcional (`solid` \| `stripes` \| `hoops` \| `sash`), hex de camisa/calção/meião/detalhe, ou `markup` SVG completo                                                                       |
-
-Exemplo: `packages/data/fixtures/sample-fictional/graphics.json`.
-
-## Comandos
+## Validação via CLI
 
 ```bash
-# validar
+# validar pack individual (exige type, scope, license e regras intra-pack)
 pnpm sim --validate-pack packages/data/fixtures/sample-fictional
+pnpm sim --validate-pack packages/data/fixtures/sample-fictional-region
 
 # simular temporada a partir do pack
 pnpm sim --sport football --pack packages/data/fixtures/sample-fictional --seed 42
@@ -89,4 +93,4 @@ pnpm sim --sport football --pack packages/data/fixtures/sample-fictional --seed 
 
 ## Licença dos packs oficiais
 
-Sugestão registrada no ADR 0002: **CC BY-SA 4.0**. O campo `license` do manifesto deve refletir isso.
+Conforme o [ADR 0002](adr/0002-licenciamento-e-data-packs.md), os exemplos oficiais 100% fictícios usam **CC BY-SA 4.0**. Packs criados pela comunidade devem declarar explicitamente seu `license` no manifesto.

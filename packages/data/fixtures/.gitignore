@@ -3,5 +3,7 @@
 !.gitignore
 !sample-fictional/
 !sample-fictional/**
+!sample-fictional-region/
+!sample-fictional-region/**
 !sample-basketball/
 !sample-basketball/**
