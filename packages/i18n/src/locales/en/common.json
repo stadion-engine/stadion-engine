@@ -155,6 +155,10 @@
       "title": "Campaign setup",
       "stepWorld": "World",
       "stepClub": "Club",
+      "stepPlayable": "Nations",
+      "continueToPlayable": "Continue",
+      "playableNationsTitle": "Playable nations",
+      "playableNationsSubtitleClub": "Managing {{club}} — pick which countries stay active",
       "countries": "Countries",
       "territories": "Territories",
       "divisions": "Competitions",
@@ -179,7 +183,8 @@
       "playableNationsAll": "All",
       "playableNationsHomeOnly": "Home only",
       "playableNationsFootnote": "Add more countries to browse their leagues and transfer markets.",
-      "playableNationLocked": "Locked to your managed club’s nation"
+      "playableNationLocked": "Locked to your managed club’s nation",
+      "playableNationsRequired": "Select at least one playable nation before starting."
     },
     "worldBuilder": {
       "title": "World Builder",

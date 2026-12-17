@@ -148,6 +148,10 @@
       "title": "キャンペーン設定",
       "stepWorld": "ワールド",
       "stepClub": "クラブ",
+      "stepPlayable": "国",
+      "continueToPlayable": "次へ",
+      "playableNationsTitle": "プレイ可能国",
+      "playableNationsSubtitleClub": "{{club}} を指揮 — 有効にする国を選択",
       "countries": "国",
       "territories": "地域・テリトリー",
       "divisions": "大会",
@@ -172,7 +176,8 @@
       "playableNationsAll": "すべて",
       "playableNationsHomeOnly": "自国のみ",
       "playableNationsFootnote": "他国を追加すると、そのリーグと移籍市場も使えます。",
-      "playableNationLocked": "管理クラブの国に固定"
+      "playableNationLocked": "管理クラブの国に固定",
+      "playableNationsRequired": "開始前にプレイ可能国を1つ以上選んでください。"
     },
     "worldBuilder": {
       "title": "ワールド構築",

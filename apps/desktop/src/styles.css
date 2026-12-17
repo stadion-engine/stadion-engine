@@ -6017,11 +6017,31 @@ button.lineup-role-flag:focus-visible {
   background: rgba(255, 255, 255, 0.03);
 }
 
-.lobby-wizard-playable-slot {
-  flex-shrink: 0;
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--line);
-  background: color-mix(in srgb, var(--bg-surface-raised, #1a1a1a) 88%, transparent);
+.lobby-wizard-playable-step {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.playable-nations-step-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-5) var(--space-4) var(--space-4);
+}
+
+.playable-nations-step-body .playable-nations-picker {
+  max-width: 56rem;
+  margin: 0 auto;
+}
+
+.playable-nations-step-body .playable-nations-grid {
+  max-height: none;
+}
+
+.lobby-wizard-actions--end {
+  justify-content: flex-end;
+  width: 100%;
 }
 
 .playable-nations-picker {

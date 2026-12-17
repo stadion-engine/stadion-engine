@@ -14,22 +14,17 @@ import {
 } from "./campaignHierarchy";
 import type { LobbyClubOption } from "./clubOptions";
 import { LobbyWizardShell } from "./LobbyWizardShell";
-import { PlayableNationsPicker } from "./PlayableNationsPicker";
-import type { PlayableNationOption } from "./playableNations";
-
 export interface CampaignSetupWizardProps {
   dataPack: DataPack | null;
   resolvedPacks?: ResolvedPacksResult | null;
   clubOptions: readonly LobbyClubOption[];
   campaignMode?: LobbyCampaignMode;
   managedClubId: string | null;
-  playableNationOptions?: readonly PlayableNationOption[];
-  playableNationSlugs?: readonly string[];
-  lockedPlayableNationSlug?: string | null;
+  /** When true, confirm advances to playable-nations instead of starting. */
+  continueToPlayableNations?: boolean;
   busy: boolean;
   onCampaignModeChange?: (mode: LobbyCampaignMode) => void;
   onManagedClubChange: (clubId: string) => void;
-  onPlayableNationsChange?: (slugs: string[]) => void;
   onBack: () => void;
   onConfirmStart: () => void;
 }
@@ -85,13 +80,10 @@ export function CampaignSetupWizard({
   clubOptions,
   campaignMode = "manager",
   managedClubId,
-  playableNationOptions = [],
-  playableNationSlugs = [],
-  lockedPlayableNationSlug = null,
+  continueToPlayableNations = false,
   busy,
   onCampaignModeChange,
   onManagedClubChange,
-  onPlayableNationsChange,
   onBack,
   onConfirmStart,
 }: CampaignSetupWizardProps) {
@@ -403,18 +395,6 @@ export function CampaignSetupWizard({
         </section>
       </div>
 
-      {onPlayableNationsChange && playableNationOptions.length > 1 ? (
-        <div className="lobby-wizard-playable-slot">
-          <PlayableNationsPicker
-            options={playableNationOptions}
-            selectedSlugs={playableNationSlugs}
-            lockedSlug={lockedPlayableNationSlug}
-            busy={busy}
-            onChange={onPlayableNationsChange}
-          />
-        </div>
-      ) : null}
-
       <footer className="lobby-wizard-footer">
         <div className="lobby-wizard-selection">
           <div className="lobby-wizard-breadcrumb">
@@ -479,7 +459,9 @@ export function CampaignSetupWizard({
             disabled={busy || (campaignMode === "manager" && !selectedClub)}
             onClick={onConfirmStart}
           >
-            {busy ? (
+            {continueToPlayableNations ? (
+              t("desktop.wizard.continueToPlayable")
+            ) : busy ? (
               <>
                 <span className="btn-spinner" aria-hidden="true" />
                 {t("desktop.starting")}

@@ -595,13 +595,22 @@ export function App() {
       void (async () => {
         try {
           const activePack = resolvedPacks?.mergedPack ?? dataPack;
+          const nations =
+            playableNationSlugs.length > 0
+              ? [...playableNationSlugs]
+              : lockedPlayableNationSlug
+                ? [lockedPlayableNationSlug]
+                : playableNationOptions[0]
+                  ? [playableNationOptions[0].slug]
+                  : [];
+          if (nations.length === 0) {
+            throw new Error(t("desktop.wizard.playableNationsRequired"));
+          }
           await rustStartCampaign({
             seed: nextSeed,
             season_year: 2026,
             ...(activePack ? { merged_pack: activePack } : {}),
-            ...(playableNationSlugs.length > 0
-              ? { playable_nation_slugs: [...playableNationSlugs] }
-              : {}),
+            playable_nation_slugs: nations,
           });
           await applyRustSeason({ resetSelection: true });
           setStartingCampaign(false);
@@ -647,6 +656,18 @@ export function App() {
     if (simBackend === "rust") {
       void (async () => {
         try {
+          setStartProgress({ phase: "building_universe", current: 1, total: 3 });
+          const nations =
+            playableNationSlugs.length > 0
+              ? [...playableNationSlugs]
+              : lockedPlayableNationSlug
+                ? [lockedPlayableNationSlug]
+                : playableNationOptions[0]
+                  ? [playableNationOptions[0].slug]
+                  : [];
+          if (nations.length === 0) {
+            throw new Error(t("desktop.wizard.playableNationsRequired"));
+          }
           await rustStartCampaign({
             seed,
             season_year: 2026,
@@ -654,11 +675,11 @@ export function App() {
             ...(campaignMode === "manager" && managedClubId
               ? { managed_club_slug: managedClubId }
               : {}),
-            ...(playableNationSlugs.length > 0
-              ? { playable_nation_slugs: [...playableNationSlugs] }
-              : {}),
+            playable_nation_slugs: nations,
           });
+          setStartProgress({ phase: "building_universe", current: 2, total: 3 });
           await applyRustSeason({ resetSelection: true });
+          setStartProgress({ phase: "building_universe", current: 3, total: 3 });
           setStartingCampaign(false);
           setStartProgress(null);
           setLobbyStep("menu");
@@ -1146,6 +1167,19 @@ export function App() {
         onCampaignModeChange={setCampaignMode}
         onManagedClubChange={setManagedClubId}
         onPlayableNationsChange={handlePlayableNationsChange}
+        onConfirmClubContinue={() => {
+          if (campaignMode === "manager" && !managedClubId) {
+            setError(t("desktop.pickClubHint"));
+            return;
+          }
+          if (playableNationOptions.length > 1) {
+            setError(null);
+            setLobbyStep("playable-nations");
+            return;
+          }
+          startCampaign();
+        }}
+        onBackFromPlayableNations={() => setLobbyStep("club-select")}
         onToggleWorldPack={toggleWorldPackSelection}
         onSetSelectedWorldPacks={setSelectedWorldPackPaths}
         onAutoGenerateChange={setAutoGenerateMissing}

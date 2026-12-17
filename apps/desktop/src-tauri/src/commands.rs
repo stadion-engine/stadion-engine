@@ -30,11 +30,14 @@ pub fn sim_engine_info() -> EngineInfo {
 }
 
 #[tauri::command]
-pub fn sim_start_campaign(
+pub async fn sim_start_campaign(
     state: State<'_, AppSim>,
     request: StartCampaignRequest,
 ) -> Result<ManagedOverview, String> {
-    let world = start_campaign(request).map_err(|e| e.to_string())?;
+    let world = tauri::async_runtime::spawn_blocking(move || start_campaign(request))
+        .await
+        .map_err(|e| e.to_string())?
+        .map_err(|e| e.to_string())?;
     let overview = managed_overview(&world);
     *state.world.lock().map_err(|e| e.to_string())? = Some(world);
     Ok(overview)
@@ -125,12 +128,17 @@ pub fn sim_load_campaign(
 }
 
 #[tauri::command]
-pub fn sim_get_season_view(state: State<'_, AppSim>) -> Result<SeasonViewDto, String> {
-    let guard = state.world.lock().map_err(|e| e.to_string())?;
-    let world = guard
-        .as_ref()
-        .ok_or_else(|| "no active campaign".to_string())?;
-    Ok(build_season_view(world))
+pub async fn sim_get_season_view(state: State<'_, AppSim>) -> Result<SeasonViewDto, String> {
+    let world = {
+        let guard = state.world.lock().map_err(|e| e.to_string())?;
+        guard
+            .as_ref()
+            .ok_or_else(|| "no active campaign".to_string())?
+            .clone()
+    };
+    tauri::async_runtime::spawn_blocking(move || build_season_view(&world))
+        .await
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]

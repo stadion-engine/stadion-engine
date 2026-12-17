@@ -155,6 +155,10 @@
       "title": "Configurar campanha",
       "stepWorld": "Mundo",
       "stepClub": "Clube",
+      "stepPlayable": "Países",
+      "continueToPlayable": "Continuar",
+      "playableNationsTitle": "Países jogáveis",
+      "playableNationsSubtitleClub": "Comandando {{club}} — escolha os países ativos",
       "countries": "Países",
       "territories": "Territórios",
       "divisions": "Competições",
@@ -179,7 +183,8 @@
       "playableNationsAll": "Todos",
       "playableNationsHomeOnly": "Só o seu",
       "playableNationsFootnote": "Inclua mais países para ver ligas e mercado deles.",
-      "playableNationLocked": "Fixado ao país do seu clube"
+      "playableNationLocked": "Fixado ao país do seu clube",
+      "playableNationsRequired": "Selecione ao menos um país jogável antes de iniciar."
     },
     "worldBuilder": {
       "title": "Montagem do Mundo",

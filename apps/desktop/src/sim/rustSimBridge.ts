@@ -48,24 +48,96 @@ async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T
   return tauriInvoke<T>(cmd, args);
 }
 
-/** Drop graphics/flags/etc. — Rust only needs teams, athletes, competitions. */
-function slimPackForRust(pack: unknown): unknown {
+type PackTeam = { id?: string; countryId?: string; [k: string]: unknown };
+type PackAthlete = { teamId?: string; [k: string]: unknown };
+type PackCompetition = { teamIds?: string[]; [k: string]: unknown };
+
+/**
+ * Drop graphics/flags and keep only the playable-nation subgraph.
+ * Full default-world packs freeze Tauri IPC / Rust ingest if sent whole.
+ */
+export function slimPackForRust(
+  pack: unknown,
+  playableNationSlugs: readonly string[] = [],
+): unknown {
   if (!pack || typeof pack !== "object") return pack;
   const p = pack as Record<string, unknown>;
+  const manifest = (p.manifest ?? {}) as Record<string, unknown>;
+  const scope = (manifest.scope ?? {}) as Record<string, unknown>;
+  const fallbackNation = String(
+    scope.countryCode ?? scope.code ?? manifest.countryId ?? manifest.country ?? "",
+  ).trim();
+
+  const allTeams = Array.isArray(p.teams) ? (p.teams as PackTeam[]) : [];
+  const allAthletes = Array.isArray(p.athletes) ? (p.athletes as PackAthlete[]) : [];
+  const allCompetitions = Array.isArray(p.competitions)
+    ? (p.competitions as PackCompetition[])
+    : [];
+
+  const playable = new Set(playableNationSlugs.map((s) => s.trim().toLowerCase()).filter(Boolean));
+
+  let teams = allTeams;
+  if (playable.size > 0) {
+    const seedTeamIds = new Set<string>();
+    for (const team of allTeams) {
+      const nation = String(team.countryId ?? fallbackNation)
+        .trim()
+        .toLowerCase();
+      if (team.id && playable.has(nation)) seedTeamIds.add(team.id);
+    }
+    // Pull competitions that touch playable clubs, then every club those comps need.
+    const keepComp = allCompetitions.filter((comp) =>
+      (comp.teamIds ?? []).some((id) => seedTeamIds.has(id)),
+    );
+    const keepTeamIds = new Set(seedTeamIds);
+    for (const comp of keepComp) {
+      for (const id of comp.teamIds ?? []) keepTeamIds.add(id);
+    }
+    teams = allTeams.filter((team) => team.id !== undefined && keepTeamIds.has(team.id));
+    const teamIds = new Set(teams.map((t) => t.id).filter(Boolean) as string[]);
+    const athletes = allAthletes.filter((a) => a.teamId !== undefined && teamIds.has(a.teamId));
+    const competitions = keepComp.map((comp) => ({
+      ...comp,
+      teamIds: (comp.teamIds ?? []).filter((id) => teamIds.has(id)),
+    }));
+    return {
+      manifest: {
+        sport: manifest.sport ?? "football",
+        scope:
+          scope.countryCode || scope.code
+            ? { countryCode: scope.countryCode ?? scope.code }
+            : undefined,
+      },
+      teams,
+      athletes,
+      competitions,
+    };
+  }
+
   return {
-    manifest: p.manifest,
-    teams: p.teams ?? [],
-    athletes: p.athletes ?? [],
-    competitions: p.competitions ?? [],
+    manifest: {
+      sport: manifest.sport ?? "football",
+      scope:
+        scope.countryCode || scope.code
+          ? { countryCode: scope.countryCode ?? scope.code }
+          : undefined,
+    },
+    teams,
+    athletes: allAthletes,
+    competitions: allCompetitions,
   };
 }
 
 export async function rustStartCampaign(
   request: RustStartCampaignRequest,
 ): Promise<RustManagedOverview> {
+  const playable = request.playable_nation_slugs ?? [];
   const slimmed =
     request.merged_pack !== undefined
-      ? { ...request, merged_pack: slimPackForRust(request.merged_pack) }
+      ? {
+          ...request,
+          merged_pack: slimPackForRust(request.merged_pack, playable),
+        }
       : request;
   return invoke("sim_start_campaign", { request: slimmed });
 }
