@@ -415,12 +415,7 @@ mod tests {
         let mut a = world_from_pack_value(two_nation_pack(), 99, 2026).unwrap();
         schedule_world_competitions(&mut a);
         let mut b = a.clone();
-        let first_day = a
-            .fixtures
-            .iter()
-            .map(|f| f.day_index)
-            .min()
-            .unwrap_or(0);
+        let first_day = a.fixtures.iter().map(|f| f.day_index).min().unwrap_or(0);
         let days = first_day + 1;
         let seq = advance_days_with_parallelism(&mut a, days, false);
         let par = advance_days_with_parallelism(&mut b, days, true);

@@ -59,7 +59,12 @@ fn tie_complete(round_fixtures: &[&Fixture], indices: &[usize], legs: u8) -> boo
     indices.iter().all(|&i| round_fixtures[i].played)
 }
 
-fn tie_winner(round_fixtures: &[&Fixture], home: ClubId, away: ClubId, indices: &[usize]) -> ClubId {
+fn tie_winner(
+    round_fixtures: &[&Fixture],
+    home: ClubId,
+    away: ClubId,
+    indices: &[usize],
+) -> ClubId {
     let mut goals_home = 0_u32;
     let mut goals_away = 0_u32;
     for &i in indices {
@@ -119,7 +124,11 @@ fn advance_one_cup(
     }
 
     let max_round = cup.iter().map(|f| f.round).max().unwrap_or(0);
-    let round_fixtures: Vec<&Fixture> = cup.iter().copied().filter(|f| f.round == max_round).collect();
+    let round_fixtures: Vec<&Fixture> = cup
+        .iter()
+        .copied()
+        .filter(|f| f.round == max_round)
+        .collect();
     if round_fixtures.is_empty() {
         return;
     }
@@ -132,7 +141,10 @@ fn advance_one_cup(
         .unwrap_or(1);
 
     let ties = group_ties(&round_fixtures, legs);
-    if ties.is_empty() || !ties.iter().all(|(_, _, idxs)| tie_complete(&round_fixtures, idxs, legs))
+    if ties.is_empty()
+        || !ties
+            .iter()
+            .all(|(_, _, idxs)| tie_complete(&round_fixtures, idxs, legs))
     {
         return;
     }
@@ -231,11 +243,25 @@ mod tests {
         assert_eq!(world.fixtures.len(), 4);
         assert!(world.fixtures.iter().all(|f| f.round == 1));
 
-        let first = world.fixtures.iter().map(|f| f.day_index).min().unwrap_or(0);
-        let last_r1 = world.fixtures.iter().map(|f| f.day_index).max().unwrap_or(0);
+        let first = world
+            .fixtures
+            .iter()
+            .map(|f| f.day_index)
+            .min()
+            .unwrap_or(0);
+        let last_r1 = world
+            .fixtures
+            .iter()
+            .map(|f| f.day_index)
+            .max()
+            .unwrap_or(0);
         advance_days(&mut world, last_r1 + 1);
 
-        assert!(world.fixtures.iter().filter(|f| f.round == 1).all(|f| f.played));
+        assert!(world
+            .fixtures
+            .iter()
+            .filter(|f| f.round == 1)
+            .all(|f| f.played));
         let round2: Vec<_> = world.fixtures.iter().filter(|f| f.round == 2).collect();
         assert_eq!(round2.len(), 2, "quarter-final field of 4 → 2 ties");
         assert!(round2.iter().all(|f| !f.played));

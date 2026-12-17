@@ -25,7 +25,6 @@ mod world;
 pub use calendar::{
     assign_fixture_days, calendar_date, schedule_new_cup_fixtures, ScheduleConstraints,
 };
-pub use knockout::maybe_advance_knockouts;
 pub use campaign::{
     advance_days, managed_overview, set_playable_nations_by_slug, standings_view, start_campaign,
     start_campaign_stub, AdvanceSummary, CampaignError, ManagedOverview, StandingViewRow,
@@ -36,6 +35,7 @@ pub use club_orders::{
     set_club_tactics_by_slug, ClubOrderError, SetClubMatchdaySquadRequest, SetClubTacticsRequest,
 };
 pub use day::advance_days_with_parallelism;
+pub use knockout::maybe_advance_knockouts;
 pub use market::{
     buy_athlete, estimate_market_value, execute_transfer, run_transfer_window, sell_athlete,
     MarketError, MarketEvent, MIN_SQUAD_FOR_SALE,

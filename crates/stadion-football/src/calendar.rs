@@ -120,7 +120,10 @@ fn format_is_knockout(format: &str) -> bool {
     format.contains("knockout")
 }
 
-fn competition_is_cup(competitions: &[Competition], competition_id: stadion_core::CompetitionId) -> bool {
+fn competition_is_cup(
+    competitions: &[Competition],
+    competition_id: stadion_core::CompetitionId,
+) -> bool {
     competitions
         .iter()
         .find(|c| c.id == competition_id)
@@ -131,10 +134,7 @@ fn fixture_clubs(fixture: &Fixture) -> [ClubId; 2] {
     [fixture.home, fixture.away]
 }
 
-fn club_days_scheduled(
-    scheduled: &HashMap<ClubId, Vec<u32>>,
-    club: ClubId,
-) -> &[u32] {
+fn club_days_scheduled(scheduled: &HashMap<ClubId, Vec<u32>>, club: ClubId) -> &[u32] {
     scheduled.get(&club).map(Vec::as_slice).unwrap_or(&[])
 }
 
@@ -516,7 +516,10 @@ mod tests {
             }
             for &day in days.iter() {
                 let week_start = day.saturating_sub(6);
-                let count = days.iter().filter(|&&d| d >= week_start && d <= day).count();
+                let count = days
+                    .iter()
+                    .filter(|&&d| d >= week_start && d <= day)
+                    .count();
                 assert!(count as u32 <= constraints.max_matches_per_week);
             }
         }

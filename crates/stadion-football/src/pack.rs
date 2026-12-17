@@ -404,13 +404,17 @@ mod tests {
         let league_days: Vec<_> = world
             .fixtures
             .iter()
-            .filter(|f| world.competition_slugs.get(f.competition_id.index()) == Some(&"bra_league".into()))
+            .filter(|f| {
+                world.competition_slugs.get(f.competition_id.index()) == Some(&"bra_league".into())
+            })
             .map(|f| f.day_index)
             .collect();
         let cup_days: Vec<_> = world
             .fixtures
             .iter()
-            .filter(|f| world.competition_slugs.get(f.competition_id.index()) == Some(&"bra_copa".into()))
+            .filter(|f| {
+                world.competition_slugs.get(f.competition_id.index()) == Some(&"bra_copa".into())
+            })
             .map(|f| f.day_index)
             .collect();
         assert!(!league_days.is_empty());
