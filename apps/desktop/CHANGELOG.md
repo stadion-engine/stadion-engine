@@ -1,5 +1,21 @@
 # @stadion-engine/desktop
 
+## 0.10.0
+
+### Minor Changes
+
+- [#71](https://github.com/stadion-engine/stadion-engine/pull/71) [`01dcc53`](https://github.com/stadion-engine/stadion-engine/commit/01dcc5353c2543158b7f4cdb0bf6775f551ed9e486d75dc450ef5c8c74c8d958) Thanks [@adrianoanschau](https://github.com/adrianoanschau)! - Rust-only football campaign sim in Tauri: SeasonView IPC, postcard+zstd saves, calendar spacing (league weekends / cup midweeks), and automatic knockout round advance
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @stadion-engine/data@0.10.0
+  - @stadion-engine/default-world@0.10.0
+  - @stadion-engine/i18n@0.10.0
+  - @stadion-engine/kernel@0.10.0
+  - @stadion-engine/pack-resolver@0.10.0
+  - @stadion-engine/football@0.10.0
+
 ## 0.9.0
 
 ### Minor Changes
