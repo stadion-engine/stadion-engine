@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Runs the Stadion CLI from this checkout. Symlink it onto PATH as `stadion`.
+set -euo pipefail
+
+source="${BASH_SOURCE[0]}"
+while [[ -L "$source" ]]; do
+  dir="$(cd "$(dirname "$source")" && pwd)"
+  target="$(readlink "$source")"
+  if [[ "$target" != /* ]]; then
+    source="$dir/$target"
+  else
+    source="$target"
+  fi
+done
+
+root="$(cd "$(dirname "$source")/.." && pwd)"
+bin="$root/target/release/stadion"
+
+needs_build=0
+if [[ ! -x "$bin" ]]; then
+  needs_build=1
+elif find "$root/crates/stadion-core/src" "$root/crates/stadion-football/src" \
+  -name '*.rs' -newer "$bin" -print -quit | grep -q .; then
+  needs_build=1
+fi
+
+if [[ "$needs_build" -eq 1 ]]; then
+  cargo build --release --manifest-path "$root/Cargo.toml" -p stadion-football --bin stadion
+fi
+
+exec "$bin" "$@"

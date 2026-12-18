@@ -7,7 +7,7 @@ use stadion_core::{AthleteId, ClubId, CompetitionId, FixtureId, NationId};
 /// File magic for postcard+zstd saves (`STAD` little-endian intent).
 pub const SAVE_MAGIC: [u8; 4] = *b"STAD";
 /// Bump when `WorldState` layout changes incompatibly.
-pub const SAVE_SCHEMA_VERSION: u16 = 5;
+pub const SAVE_SCHEMA_VERSION: u16 = 6;
 
 /// Pack crest / palette kept on the club so the season view does not invent one.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -111,10 +111,33 @@ pub struct Competition {
     /// Set on a group or later-phase row spawned from a parent competition.
     #[serde(default)]
     pub parent_slug: String,
+    /// Clubs promoted into this league from the tier below. `0` disables promotion.
+    #[serde(default)]
+    pub promotion_slots: u8,
+    /// Clubs relegated from this league into the tier below. `0` disables relegation.
+    #[serde(default)]
+    pub relegation_slots: u8,
+    /// Leagues that share a pyramid exchange clubs. Empty pyramids stay inside one nation.
+    #[serde(default)]
+    pub pyramid_id: String,
+    /// First month matches may be played (1–12). `1` opens the season in January.
+    #[serde(default = "default_start_month")]
+    pub start_month: u8,
+    /// Last month matches should fall in (1–12). A month before [`Self::start_month`] crosses into the next year.
+    #[serde(default = "default_end_month")]
+    pub end_month: u8,
 }
 
 fn default_comp_format() -> String {
     "league_round_robin".into()
+}
+
+fn default_start_month() -> u8 {
+    1
+}
+
+fn default_end_month() -> u8 {
+    12
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

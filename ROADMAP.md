@@ -116,8 +116,8 @@ Estimativas assumem desenvolvimento solo em tempo parcial e servem como referên
 
 ## v0.13 — Simulação na CLI
 
-- [ ] Simular um jogo e uma temporada inteira pela CLI, no mesmo motor Rust do desktop, com seed fixa, para validar resultados
-- [ ] Relato legível para devlog: o jogo, os placares da temporada e a tabela final
+- [x] Simular um jogo e uma temporada inteira pela CLI, no mesmo motor Rust do desktop, com seed fixa, para validar resultados
+- [x] Relato legível para devlog: o jogo, os placares da temporada e a tabela final
 
 ## v0.14 — Tick da partida em Rust
 

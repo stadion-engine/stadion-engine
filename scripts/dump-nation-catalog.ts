@@ -48,6 +48,11 @@ interface CatalogCompetition {
   tier: number;
   teamIds: string[];
   phases: CatalogPhase[];
+  promotionSlots: number;
+  relegationSlots: number;
+  pyramidId: string;
+  startMonth: number;
+  endMonth: number;
 }
 
 const nations = [];
@@ -89,6 +94,11 @@ for (const [code, country] of RESOLVED_COUNTRY_BY_CODE) {
       twoLegged: phase.knockoutRounds?.some((round) => round.twoLegged) ?? false,
       teamsQualify: phase.teamsQualify ?? 0,
     })),
+    promotionSlots: comp.promotionSlots ?? 0,
+    relegationSlots: comp.relegationSlots ?? 0,
+    pyramidId: comp.pyramidId ?? "",
+    startMonth: comp.calendar?.startMonth ?? 1,
+    endMonth: comp.calendar?.endMonth ?? 12,
   }));
   nations.push({
     code,

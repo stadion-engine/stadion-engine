@@ -120,6 +120,59 @@ fn format_is_knockout(format: &str) -> bool {
     format.contains("knockout")
 }
 
+fn competition_by_id(
+    competitions: &[Competition],
+    id: stadion_core::CompetitionId,
+) -> Option<&Competition> {
+    competitions.iter().find(|competition| competition.id == id)
+}
+
+/// Inclusive day-index window for a competition. Months are 1–12.
+/// An end month earlier than the start month finishes in the following year.
+pub fn season_window(competition: &Competition, season_year: u16) -> (u32, u32) {
+    let start_month = match competition.start_month {
+        0 => 1,
+        month => month.min(12),
+    };
+    let end_month = match competition.end_month {
+        0 => 12,
+        month => month.min(12),
+    };
+    let start = month_start_index(season_year, start_month);
+    let end_year = if end_month < start_month {
+        season_year.saturating_add(1)
+    } else {
+        season_year
+    };
+    let end = month_end_index(season_year, end_year, end_month);
+    (start, end.max(start))
+}
+
+fn month_start_index(season_year: u16, month: u8) -> u32 {
+    let year = i32::from(season_year);
+    let mut day = 0_u32;
+    for current in 1..u32::from(month) {
+        day += days_in_month(year, current);
+    }
+    day
+}
+
+fn month_end_index(origin_year: u16, year: u16, month: u8) -> u32 {
+    let mut day = 0_u32;
+    let mut cursor = i32::from(origin_year);
+    let target_year = i32::from(year);
+    while cursor < target_year {
+        for current in 1..=12 {
+            day += days_in_month(cursor, current);
+        }
+        cursor += 1;
+    }
+    for current in 1..=u32::from(month) {
+        day += days_in_month(cursor, current);
+    }
+    day.saturating_sub(1)
+}
+
 fn competition_is_cup(
     competitions: &[Competition],
     competition_id: stadion_core::CompetitionId,
@@ -254,41 +307,65 @@ pub fn assign_fixture_days(
         (f.round, f.competition_id.raw(), f.id.raw())
     });
 
-    // --- Leagues: one Saturday skeleton shared across divisions ---
-    let mut league_round_day: HashMap<u16, u32> = HashMap::new();
-    let mut last_league_day: Option<u32> = None;
+    // --- Leagues: Saturday slots inside each competition's month window ---
+    let mut league_comps: Vec<stadion_core::CompetitionId> = Vec::new();
     for &idx in &league_indices {
-        let round = fixtures[idx].round;
-        let preferred = if let Some(&day) = league_round_day.get(&round) {
-            day
-        } else {
-            let base = last_league_day
-                .map(|d| d.saturating_add(constraints.league_matchday_gap))
-                .unwrap_or(0);
-            let day = align_to_weekday(season_year, base, constraints.league_weekday);
-            league_round_day.insert(round, day);
-            last_league_day = Some(day);
-            day
-        };
-        let day = find_free_day(
-            &fixtures[idx],
-            preferred,
-            season_year,
-            Some(constraints.league_weekday),
-            &scheduled,
-            constraints,
-        );
-        fixtures[idx].day_index = day;
-        remember(&mut scheduled, &fixtures[idx], day);
-        if last_league_day.map(|d| day > d).unwrap_or(true) {
-            last_league_day = Some(day);
+        let id = fixtures[idx].competition_id;
+        if !league_comps.contains(&id) {
+            league_comps.push(id);
+        }
+    }
+    league_comps.sort_by_key(|id| {
+        competition_by_id(competitions, *id)
+            .map(|competition| competition.tier)
+            .unwrap_or(u8::MAX)
+    });
+
+    for comp_id in league_comps {
+        let window_start = competition_by_id(competitions, comp_id)
+            .map(|competition| season_window(competition, season_year).0)
+            .unwrap_or(0);
+        let indices: Vec<usize> = league_indices
+            .iter()
+            .copied()
+            .filter(|&idx| fixtures[idx].competition_id == comp_id)
+            .collect();
+        let mut round_day: HashMap<u16, u32> = HashMap::new();
+        let mut last_league_day: Option<u32> = None;
+        for idx in indices {
+            let round = fixtures[idx].round;
+            let preferred = if let Some(&day) = round_day.get(&round) {
+                day
+            } else {
+                let base = last_league_day
+                    .map(|day| day.saturating_add(constraints.league_matchday_gap))
+                    .unwrap_or(window_start)
+                    .max(window_start);
+                let day = align_to_weekday(season_year, base, constraints.league_weekday);
+                round_day.insert(round, day);
+                last_league_day = Some(day);
+                day
+            };
+            let day = find_free_day(
+                &fixtures[idx],
+                preferred,
+                season_year,
+                Some(constraints.league_weekday),
+                &scheduled,
+                constraints,
+            );
+            fixtures[idx].day_index = day;
+            remember(&mut scheduled, &fixtures[idx], day);
+            if last_league_day.map(|placed| day > placed).unwrap_or(true) {
+                last_league_day = Some(day);
+            }
         }
     }
 
-    // --- Cups: midweek slots, legs of the same round spaced apart ---
+    // --- Cups: midweek slots inside each cup's month window ---
     let mut cup_slot_day: HashMap<(stadion_core::CompetitionId, u16, u8), u32> = HashMap::new();
     let mut placed_pair: HashSet<(stadion_core::CompetitionId, ClubId, ClubId)> = HashSet::new();
-    let mut last_cup_day: Option<u32> = None;
+    let mut last_cup_day: HashMap<stadion_core::CompetitionId, u32> = HashMap::new();
 
     for &idx in &cup_indices {
         let fixture = fixtures[idx].clone();
@@ -296,6 +373,9 @@ pub fn assign_fixture_days(
         let is_second_leg = placed_pair.contains(&(fixture.competition_id, reverse.0, reverse.1));
         let leg: u8 = if is_second_leg { 2 } else { 1 };
         let key = (fixture.competition_id, fixture.round, leg);
+        let window_start = competition_by_id(competitions, fixture.competition_id)
+            .map(|competition| season_window(competition, season_year).0)
+            .unwrap_or(0);
 
         let preferred = if let Some(&day) = cup_slot_day.get(&key) {
             day
@@ -304,22 +384,19 @@ pub fn assign_fixture_days(
             let after = cup_slot_day
                 .get(&first_key)
                 .copied()
-                .or(last_cup_day)
-                .unwrap_or(0)
-                .saturating_add(constraints.cup_matchday_gap);
+                .or_else(|| last_cup_day.get(&fixture.competition_id).copied())
+                .unwrap_or(window_start)
+                .saturating_add(constraints.cup_matchday_gap)
+                .max(window_start);
             let day = align_to_weekday(season_year, after, constraints.cup_weekday);
             cup_slot_day.insert(key, day);
             day
         } else {
-            // Prefer the first Wednesday that sits between league Saturdays when possible.
             let base = last_cup_day
-                .map(|d| d.saturating_add(constraints.cup_matchday_gap))
-                .unwrap_or_else(|| {
-                    // Start cups before the first league Saturday when the season allows,
-                    // otherwise the Wednesday after week 0's Saturday.
-                    let first_league = league_round_day.values().copied().min().unwrap_or(7);
-                    first_league.saturating_sub(4)
-                });
+                .get(&fixture.competition_id)
+                .map(|day| day.saturating_add(constraints.cup_matchday_gap))
+                .unwrap_or(window_start)
+                .max(window_start);
             let day = align_to_weekday(season_year, base, constraints.cup_weekday);
             cup_slot_day.insert(key, day);
             day
@@ -336,8 +413,12 @@ pub fn assign_fixture_days(
         fixtures[idx].day_index = day;
         remember(&mut scheduled, &fixtures[idx], day);
         placed_pair.insert((fixture.competition_id, fixture.home, fixture.away));
-        if last_cup_day.map(|d| day > d).unwrap_or(true) {
-            last_cup_day = Some(day);
+        if last_cup_day
+            .get(&fixture.competition_id)
+            .map(|placed| day > *placed)
+            .unwrap_or(true)
+        {
+            last_cup_day.insert(fixture.competition_id, day);
         }
     }
 }
@@ -452,6 +533,11 @@ mod tests {
             format: "league_round_robin".into(),
             phases: Vec::new(),
             parent_slug: String::new(),
+            promotion_slots: 0,
+            relegation_slots: 0,
+            pyramid_id: String::new(),
+            start_month: 1,
+            end_month: 12,
         }
     }
 
@@ -466,6 +552,11 @@ mod tests {
             format: "pure_knockout".into(),
             phases: Vec::new(),
             parent_slug: String::new(),
+            promotion_slots: 0,
+            relegation_slots: 0,
+            pyramid_id: String::new(),
+            start_month: 1,
+            end_month: 12,
         }
     }
 
@@ -491,6 +582,24 @@ mod tests {
         assert_eq!(fixtures[0].day_index, fixtures[1].day_index);
         assert_eq!(weekday_of(2026, fixtures[2].day_index), 6);
         assert!(fixtures[2].day_index >= fixtures[0].day_index + 7);
+    }
+
+    #[test]
+    fn league_starts_inside_the_datapack_window() {
+        let mut comp = league_comp(0);
+        comp.start_month = 8;
+        comp.end_month = 5;
+        let mut fixtures = vec![fixture(1, 0, 1, 0, 1), fixture(2, 0, 1, 2, 3)];
+        assign_fixture_days(
+            &mut fixtures,
+            &[comp.clone()],
+            2026,
+            &ScheduleConstraints::default(),
+        );
+        let (start, end) = season_window(&comp, 2026);
+        assert!(fixtures[0].day_index >= start);
+        assert!(fixtures[0].day_index <= end);
+        assert!(calendar_date(2026, fixtures[0].day_index).starts_with("2026-08"));
     }
 
     #[test]

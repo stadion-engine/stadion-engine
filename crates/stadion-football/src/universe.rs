@@ -43,6 +43,14 @@ struct CatalogClub {
     crest: String,
 }
 
+fn default_start_month() -> u8 {
+    1
+}
+
+fn default_end_month() -> u8 {
+    12
+}
+
 #[derive(Debug, Deserialize)]
 struct CatalogCompetition {
     id: String,
@@ -54,6 +62,16 @@ struct CatalogCompetition {
     team_ids: Vec<String>,
     #[serde(default)]
     phases: Vec<CatalogPhase>,
+    #[serde(default, rename = "promotionSlots")]
+    promotion_slots: u8,
+    #[serde(default, rename = "relegationSlots")]
+    relegation_slots: u8,
+    #[serde(default, rename = "pyramidId")]
+    pyramid_id: String,
+    #[serde(default = "default_start_month", rename = "startMonth")]
+    start_month: u8,
+    #[serde(default = "default_end_month", rename = "endMonth")]
+    end_month: u8,
 }
 
 #[derive(Debug, Deserialize)]
@@ -331,6 +349,19 @@ fn add_nation(
                 })
                 .collect(),
             parent_slug: String::new(),
+            promotion_slots: comp.promotion_slots,
+            relegation_slots: comp.relegation_slots,
+            pyramid_id: comp.pyramid_id.clone(),
+            start_month: if comp.start_month == 0 {
+                1
+            } else {
+                comp.start_month
+            },
+            end_month: if comp.end_month == 0 {
+                12
+            } else {
+                comp.end_month
+            },
         });
         if round_robin {
             world.standings.push((
@@ -432,4 +463,41 @@ pub fn overlay_user_packs(
         overlay_pack_json(world, pack)?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::build_nations;
+    use crate::WorldState;
+
+    fn competition<'a>(world: &'a WorldState, slug: &str) -> &'a crate::world::Competition {
+        let raw = world
+            .competition_slugs
+            .iter()
+            .position(|entry| entry == slug)
+            .unwrap() as u32;
+        world
+            .competitions
+            .iter()
+            .find(|competition| competition.id.raw() == raw)
+            .unwrap()
+    }
+
+    #[test]
+    fn default_world_ships_promotion_and_calendar() {
+        let world = build_nations(1, 2026, &["BRA".into(), "ENG".into()]).unwrap();
+        let serie_a = competition(&world, "bra_serie_a");
+        let serie_b = competition(&world, "bra_serie_b");
+        assert_eq!(serie_a.relegation_slots, 4);
+        assert_eq!(serie_a.promotion_slots, 0);
+        assert_eq!(serie_b.promotion_slots, 4);
+        assert_eq!(serie_a.start_month, 4);
+        assert_eq!(serie_a.end_month, 12);
+        let premier = competition(&world, "eng_div_1");
+        let championship = competition(&world, "eng_div_2");
+        assert_eq!(premier.relegation_slots, 3);
+        assert_eq!(championship.promotion_slots, 3);
+        assert_eq!(premier.start_month, 8);
+        assert_eq!(premier.end_month, 5);
+    }
 }

@@ -42,6 +42,8 @@ pub fn start_next_season(world: &mut WorldState) -> Result<NextSeasonSummary, Ne
 
     let market_deals = run_transfer_window(world, &mut rng, 24).len();
 
+    apply_promotion_relegation(world);
+
     // Reset standings shells, then schedule only in-scope (playable) competitions.
     let mut standings = Vec::new();
     for comp in &world.competitions {
@@ -69,6 +71,207 @@ pub fn start_next_season(world: &mut WorldState) -> Result<NextSeasonSummary, Ne
         fixture_count: world.fixtures.len(),
         market_deals,
     })
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DivisionOutcome {
+    pub competition_id: stadion_core::CompetitionId,
+    pub champion: stadion_core::ClubId,
+    pub champion_points: u16,
+    pub promoted: Vec<stadion_core::ClubId>,
+    pub relegated: Vec<stadion_core::ClubId>,
+}
+
+struct Exchange {
+    upper: usize,
+    lower: usize,
+    promoted: Vec<stadion_core::ClubId>,
+    relegated: Vec<stadion_core::ClubId>,
+}
+
+/// Champion, promoted and relegated clubs for each played league, in pyramid and tier order.
+pub fn division_outcomes(world: &WorldState) -> Vec<DivisionOutcome> {
+    let leagues = league_indexes(world);
+    let exchanges = planned_exchanges(world, &leagues);
+    let mut outcomes = Vec::new();
+    for index in leagues {
+        let competition = &world.competitions[index];
+        let Some(rows) = sorted_table(world, competition.id) else {
+            continue;
+        };
+        if rows.iter().all(|row| row.played == 0) {
+            continue;
+        }
+        let champion = &rows[0];
+        let promoted = exchanges
+            .iter()
+            .find(|movement| movement.lower == index)
+            .map(|movement| movement.promoted.clone())
+            .unwrap_or_default();
+        let relegated = exchanges
+            .iter()
+            .find(|movement| movement.upper == index)
+            .map(|movement| movement.relegated.clone())
+            .unwrap_or_default();
+        outcomes.push(DivisionOutcome {
+            competition_id: competition.id,
+            champion: champion.club_id,
+            champion_points: champion.points,
+            promoted,
+            relegated,
+        });
+    }
+    outcomes
+}
+
+fn apply_promotion_relegation(world: &mut WorldState) {
+    let leagues = league_indexes(world);
+    for movement in planned_exchanges(world, &leagues) {
+        move_clubs(
+            &mut world.competitions[movement.upper].club_ids,
+            &movement.relegated,
+            &movement.promoted,
+        );
+        move_clubs(
+            &mut world.competitions[movement.lower].club_ids,
+            &movement.promoted,
+            &movement.relegated,
+        );
+    }
+}
+
+fn league_indexes(world: &WorldState) -> Vec<usize> {
+    let mut leagues: Vec<usize> = world
+        .competitions
+        .iter()
+        .enumerate()
+        .filter(|(_, competition)| {
+            competition.parent_slug.is_empty() && is_league(&competition.format)
+        })
+        .map(|(index, _)| index)
+        .collect();
+    leagues.sort_by_key(|&index| {
+        let competition = &world.competitions[index];
+        (pyramid_key(competition), competition.tier, index)
+    });
+    leagues
+}
+
+fn planned_exchanges(world: &WorldState, leagues: &[usize]) -> Vec<Exchange> {
+    let mut exchanges = Vec::new();
+    for pair in leagues.windows(2) {
+        let upper = pair[0];
+        let lower = pair[1];
+        let same_ladder = same_pyramid(&world.competitions[upper], &world.competitions[lower]);
+        let adjacent =
+            world.competitions[lower].tier == world.competitions[upper].tier.saturating_add(1);
+        if !same_ladder || !adjacent {
+            continue;
+        }
+        let slots = exchange_slots(&world.competitions[upper], &world.competitions[lower]);
+        if slots == 0 {
+            continue;
+        }
+        let upper_id = world.competitions[upper].id;
+        let lower_id = world.competitions[lower].id;
+        let Some(relegated) = table_edge(world, upper_id, slots, false) else {
+            continue;
+        };
+        let Some(promoted) = table_edge(world, lower_id, slots, true) else {
+            continue;
+        };
+        if relegated.iter().any(|club| promoted.contains(club)) {
+            continue;
+        }
+        exchanges.push(Exchange {
+            upper,
+            lower,
+            promoted,
+            relegated,
+        });
+    }
+    exchanges
+}
+
+fn is_league(format: &str) -> bool {
+    let format = format.to_ascii_lowercase();
+    format.contains("round_robin") || format == "league"
+}
+
+fn pyramid_key(competition: &crate::world::Competition) -> String {
+    if competition.pyramid_id.is_empty() {
+        competition
+            .nation_id
+            .map(|nation| format!("nation:{}", nation.raw()))
+            .unwrap_or_else(|| "nation:none".into())
+    } else {
+        competition.pyramid_id.clone()
+    }
+}
+
+fn same_pyramid(upper: &crate::world::Competition, lower: &crate::world::Competition) -> bool {
+    pyramid_key(upper) == pyramid_key(lower)
+}
+
+fn exchange_slots(upper: &crate::world::Competition, lower: &crate::world::Competition) -> usize {
+    let configured = if upper.relegation_slots > 0 {
+        upper.relegation_slots
+    } else {
+        lower.promotion_slots
+    };
+    let cap = upper.club_ids.len().min(lower.club_ids.len()) / 2;
+    usize::from(configured).min(cap)
+}
+
+fn sorted_table(
+    world: &WorldState,
+    competition_id: stadion_core::CompetitionId,
+) -> Option<Vec<StandingRow>> {
+    let mut rows = world.standings(competition_id)?.to_vec();
+    rows.sort_by(|left, right| {
+        right
+            .points
+            .cmp(&left.points)
+            .then_with(|| goal_diff(right).cmp(&goal_diff(left)))
+            .then(right.goals_for.cmp(&left.goals_for))
+    });
+    Some(rows)
+}
+
+fn table_edge(
+    world: &WorldState,
+    competition_id: stadion_core::CompetitionId,
+    slots: usize,
+    top: bool,
+) -> Option<Vec<stadion_core::ClubId>> {
+    let rows = sorted_table(world, competition_id)?;
+    if rows.len() < slots.saturating_mul(2) {
+        return None;
+    }
+    let picked = if top {
+        rows.iter().take(slots).map(|row| row.club_id).collect()
+    } else {
+        let start = rows.len() - slots;
+        rows.iter().skip(start).map(|row| row.club_id).collect()
+    };
+    Some(picked)
+}
+
+fn goal_diff(row: &StandingRow) -> i32 {
+    i32::from(row.goals_for) - i32::from(row.goals_against)
+}
+
+fn move_clubs(
+    clubs: &mut Vec<stadion_core::ClubId>,
+    leaving: &[stadion_core::ClubId],
+    arriving: &[stadion_core::ClubId],
+) {
+    clubs.retain(|club| !leaving.contains(club));
+    for club in arriving {
+        if !clubs.contains(club) {
+            clubs.push(*club);
+        }
+    }
 }
 
 #[cfg(test)]
@@ -114,5 +317,81 @@ mod tests {
         assert_eq!(summary.season_year, 2027);
         assert!(summary.fixture_count > 0);
         assert!(world.fixtures.iter().all(|f| !f.played));
+    }
+
+    #[test]
+    fn promotion_swaps_the_configured_slots() {
+        let pack = json!({
+            "manifest": { "sport": "football", "scope": { "countryCode": "FIC" } },
+            "teams": [
+                { "id": "a", "name": "A", "reputation": 6000, "balance": 1, "countryId": "FIC" },
+                { "id": "b", "name": "B", "reputation": 5000, "balance": 1, "countryId": "FIC" },
+                { "id": "c", "name": "C", "reputation": 4000, "balance": 1, "countryId": "FIC" },
+                { "id": "d", "name": "D", "reputation": 3000, "balance": 1, "countryId": "FIC" },
+                { "id": "e", "name": "E", "reputation": 2000, "balance": 1, "countryId": "FIC" },
+                { "id": "f", "name": "F", "reputation": 1500, "balance": 1, "countryId": "FIC" },
+                { "id": "g", "name": "G", "reputation": 1200, "balance": 1, "countryId": "FIC" },
+                { "id": "h", "name": "H", "reputation": 1000, "balance": 1, "countryId": "FIC" }
+            ],
+            "athletes": [],
+            "competitions": [
+                {
+                    "id": "div1",
+                    "format": "league_round_robin",
+                    "tier": 1,
+                    "teamIds": ["a", "b", "c", "d"],
+                    "relegationSlots": 1,
+                    "pyramidId": "country:FIC"
+                },
+                {
+                    "id": "div2",
+                    "format": "league_round_robin",
+                    "tier": 2,
+                    "teamIds": ["e", "f", "g", "h"],
+                    "promotionSlots": 1,
+                    "pyramidId": "country:FIC"
+                }
+            ]
+        });
+        let mut world = world_from_pack_value(pack, 1, 2026).unwrap();
+        write_table(&mut world, 0, &[(0, 9), (1, 6), (2, 3), (3, 0)]);
+        write_table(&mut world, 1, &[(4, 9), (5, 6), (6, 3), (7, 0)]);
+        let outcomes = division_outcomes(&world);
+        assert_eq!(outcomes[0].champion, stadion_core::ClubId::from_raw(0));
+        assert_eq!(outcomes[0].champion_points, 9);
+        assert!(outcomes[0].promoted.is_empty());
+        assert_eq!(
+            outcomes[0].relegated,
+            vec![stadion_core::ClubId::from_raw(3)]
+        );
+        assert_eq!(
+            outcomes[1].promoted,
+            vec![stadion_core::ClubId::from_raw(4)]
+        );
+        assert!(outcomes[1].relegated.is_empty());
+        apply_promotion_relegation(&mut world);
+        let div1 = &world.competitions[0].club_ids;
+        let div2 = &world.competitions[1].club_ids;
+        assert!(div1.contains(&stadion_core::ClubId::from_raw(4)));
+        assert!(!div1.contains(&stadion_core::ClubId::from_raw(3)));
+        assert!(div2.contains(&stadion_core::ClubId::from_raw(3)));
+        assert!(!div2.contains(&stadion_core::ClubId::from_raw(4)));
+    }
+
+    fn write_table(world: &mut WorldState, competition_index: usize, rows: &[(u32, u16)]) {
+        let competition_id = world.competitions[competition_index].id;
+        let table = world.standings_mut(competition_id).unwrap();
+        for (index, (club, points)) in rows.iter().enumerate() {
+            table[index] = StandingRow {
+                club_id: stadion_core::ClubId::from_raw(*club),
+                played: 3,
+                won: *points / 3,
+                drawn: 0,
+                lost: 3 - (*points / 3),
+                goals_for: *points,
+                goals_against: 0,
+                points: *points,
+            };
+        }
     }
 }

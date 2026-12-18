@@ -93,6 +93,11 @@ fn child_shell(
         format: format.into(),
         phases: Vec::new(),
         parent_slug: parent_slug.into(),
+        promotion_slots: 0,
+        relegation_slots: 0,
+        pyramid_id: parent.pyramid_id.clone(),
+        start_month: parent.start_month,
+        end_month: parent.end_month,
     }
 }
 

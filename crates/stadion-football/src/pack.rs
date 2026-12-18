@@ -117,12 +117,24 @@ pub struct PackCompetitionJson {
     pub format: Option<String>,
     #[serde(default)]
     pub calendar: Option<PackCalendarJson>,
+    #[serde(default, rename = "promotionSlots")]
+    pub promotion_slots: Option<u8>,
+    #[serde(default, rename = "relegationSlots")]
+    pub relegation_slots: Option<u8>,
+    #[serde(default, rename = "pyramidId")]
+    pub pyramid_id: Option<String>,
 }
 
 #[derive(Debug, Default, Deserialize)]
 pub struct PackCalendarJson {
     #[serde(default)]
     pub phases: Vec<PackPhaseJson>,
+    /// 1–12. `0` means the caller did not set a window.
+    #[serde(default, rename = "startMonth")]
+    pub start_month: u8,
+    /// 1–12. A month earlier than `startMonth` runs into the next calendar year.
+    #[serde(default, rename = "endMonth")]
+    pub end_month: u8,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -326,6 +338,11 @@ pub fn world_from_pack_json(
             format: format.to_string(),
             phases: phases_of(comp),
             parent_slug: String::new(),
+            promotion_slots: comp.promotion_slots.unwrap_or(0),
+            relegation_slots: comp.relegation_slots.unwrap_or(0),
+            pyramid_id: comp.pyramid_id.clone().unwrap_or_default(),
+            start_month: pack_window(comp).0,
+            end_month: pack_window(comp).1,
         });
         // Points tables only for league formats — pure knockout cups use fixtures only.
         if format_is_round_robin(format) {
@@ -457,6 +474,15 @@ pub fn overlay_pack_json(world: &mut WorldState, pack: PackJson) -> Result<(), P
 
     for comp in &pack.competitions {
         if comps.get(&comp.id).is_some() {
+            if let Some(raw) = comps.get(&comp.id) {
+                if let Some(row) = world
+                    .competitions
+                    .iter_mut()
+                    .find(|competition| competition.id.raw() == raw)
+                {
+                    apply_pack_rules(row, comp);
+                }
+            }
             continue;
         }
         let format = comp.format.as_deref().unwrap_or("league_round_robin");
@@ -489,6 +515,11 @@ pub fn overlay_pack_json(world: &mut WorldState, pack: PackJson) -> Result<(), P
             format: format.to_string(),
             phases: phases_of(comp),
             parent_slug: String::new(),
+            promotion_slots: comp.promotion_slots.unwrap_or(0),
+            relegation_slots: comp.relegation_slots.unwrap_or(0),
+            pyramid_id: comp.pyramid_id.clone().unwrap_or_default(),
+            start_month: pack_window(comp).0,
+            end_month: pack_window(comp).1,
         });
         if format_is_round_robin(format) {
             world.standings.push((
@@ -512,6 +543,38 @@ pub fn overlay_pack_json(world: &mut WorldState, pack: PackJson) -> Result<(), P
     world.competition_slugs = comps.slugs().to_vec();
     apply_graphics(world, &pack.graphics);
     Ok(())
+}
+
+fn pack_window(comp: &PackCompetitionJson) -> (u8, u8) {
+    let Some(calendar) = &comp.calendar else {
+        return (1, 12);
+    };
+    let start = match calendar.start_month {
+        0 => 1,
+        month => month.min(12),
+    };
+    let end = match calendar.end_month {
+        0 => 12,
+        month => month.min(12),
+    };
+    (start, end)
+}
+
+fn apply_pack_rules(row: &mut Competition, comp: &PackCompetitionJson) {
+    if let Some(slots) = comp.promotion_slots {
+        row.promotion_slots = slots;
+    }
+    if let Some(slots) = comp.relegation_slots {
+        row.relegation_slots = slots;
+    }
+    if let Some(pyramid) = &comp.pyramid_id {
+        row.pyramid_id = pyramid.clone();
+    }
+    if comp.calendar.is_some() {
+        let (start, end) = pack_window(comp);
+        row.start_month = start;
+        row.end_month = end;
+    }
 }
 
 fn phases_of(comp: &PackCompetitionJson) -> Vec<CompetitionPhase> {

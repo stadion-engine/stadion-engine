@@ -161,7 +161,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:AFG",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "afg_cup",
@@ -196,7 +201,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:AFG",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -523,7 +533,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:ALB",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "alb_div_2",
@@ -560,7 +575,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:ALB",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "alb_cup",
@@ -611,7 +631,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ALB",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -938,7 +963,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:ALG",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "alg_div_2",
@@ -975,7 +1005,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:ALG",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "alg_cup",
@@ -1026,7 +1061,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ALG",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -1169,7 +1209,12 @@
               "twoLegged": false,
               "teamsQualify": 10
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:AND",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "and_cup",
@@ -1202,7 +1247,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:AND",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -1367,7 +1417,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ANG",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "ang_cup",
@@ -1402,7 +1457,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ANG",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -2075,7 +2135,12 @@
               "twoLegged": false,
               "teamsQualify": 20
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 4,
+          "pyramidId": "country:ARG",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "arg_div_2",
@@ -2116,7 +2181,12 @@
               "twoLegged": false,
               "teamsQualify": 18
             }
-          ]
+          ],
+          "promotionSlots": 4,
+          "relegationSlots": 4,
+          "pyramidId": "country:ARG",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "arg_div_3",
@@ -2151,7 +2221,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 4,
+          "relegationSlots": 4,
+          "pyramidId": "country:ARG",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "arg_div_4",
@@ -2186,7 +2261,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 4,
+          "relegationSlots": 0,
+          "pyramidId": "country:ARG",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "arg_copa",
@@ -2271,7 +2351,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ARG",
+          "startMonth": 3,
+          "endMonth": 11
         }
       ]
     },
@@ -2598,7 +2683,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:ARM",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "arm_div_2",
@@ -2635,7 +2725,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:ARM",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "arm_cup",
@@ -2686,7 +2781,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ARM",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -2840,7 +2940,12 @@
               "twoLegged": false,
               "teamsQualify": 11
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ATG",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "atg_cup",
@@ -2874,7 +2979,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ATG",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -3243,7 +3353,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:AUS",
+          "startMonth": 10,
+          "endMonth": 5
         },
         {
           "id": "aus_div_2",
@@ -3282,7 +3397,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:AUS",
+          "startMonth": 10,
+          "endMonth": 5
         },
         {
           "id": "aus_cup",
@@ -3337,7 +3457,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:AUS",
+          "startMonth": 7,
+          "endMonth": 10
         }
       ]
     },
@@ -3706,7 +3831,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:AUT",
+          "startMonth": 7,
+          "endMonth": 5
         },
         {
           "id": "aut_div_2",
@@ -3745,7 +3875,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:AUT",
+          "startMonth": 7,
+          "endMonth": 5
         },
         {
           "id": "aut_cup",
@@ -3800,7 +3935,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:AUT",
+          "startMonth": 8,
+          "endMonth": 5
         }
       ]
     },
@@ -4127,7 +4267,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:AZE",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "aze_div_2",
@@ -4164,7 +4309,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:AZE",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "aze_cup",
@@ -4215,7 +4365,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:AZE",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -4380,7 +4535,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BAH",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "bah_cup",
@@ -4415,7 +4575,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BAH",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -4580,7 +4745,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BAN",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "ban_cup",
@@ -4615,7 +4785,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BAN",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -4780,7 +4955,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BDI",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "bdi_cup",
@@ -4815,7 +4995,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BDI",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -5184,7 +5369,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:BEL",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "bel_div_2",
@@ -5223,7 +5413,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:BEL",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "bel_beker",
@@ -5278,7 +5473,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BEL",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -5443,7 +5643,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BEN",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "ben_cup",
@@ -5478,7 +5683,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BEN",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -5643,7 +5853,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BFA",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "bfa_cup",
@@ -5678,7 +5893,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BFA",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -5810,7 +6030,12 @@
               "twoLegged": false,
               "teamsQualify": 9
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BHR",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "bhr_cup",
@@ -5842,7 +6067,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BHR",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -6169,7 +6399,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:BIH",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "bih_div_2",
@@ -6206,7 +6441,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:BIH",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "bih_cup",
@@ -6257,7 +6497,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BIH",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -6584,7 +6829,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:BLR",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "blr_div_2",
@@ -6621,7 +6871,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:BLR",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "blr_cup",
@@ -6672,7 +6927,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BLR",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -6837,7 +7097,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BLZ",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "blz_cup",
@@ -6872,7 +7137,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BLZ",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -7325,7 +7595,12 @@
               "twoLegged": false,
               "teamsQualify": 20
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 4,
+          "pyramidId": "country:BOL",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "bol_div_2",
@@ -7368,7 +7643,12 @@
               "twoLegged": false,
               "teamsQualify": 20
             }
-          ]
+          ],
+          "promotionSlots": 4,
+          "relegationSlots": 0,
+          "pyramidId": "country:BOL",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "bol_copa",
@@ -7431,7 +7711,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BOL",
+          "startMonth": 4,
+          "endMonth": 10
         }
       ]
     },
@@ -7596,7 +7881,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BOT",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "bot_cup",
@@ -7631,7 +7921,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BOT",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -8964,7 +9259,12 @@
               "twoLegged": false,
               "teamsQualify": 20
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 4,
+          "pyramidId": "country:BRA",
+          "startMonth": 4,
+          "endMonth": 12
         },
         {
           "id": "bra_serie_b",
@@ -9007,7 +9307,12 @@
               "twoLegged": false,
               "teamsQualify": 20
             }
-          ]
+          ],
+          "promotionSlots": 4,
+          "relegationSlots": 4,
+          "pyramidId": "country:BRA",
+          "startMonth": 4,
+          "endMonth": 12
         },
         {
           "id": "bra_serie_c",
@@ -9050,7 +9355,12 @@
               "twoLegged": false,
               "teamsQualify": 20
             }
-          ]
+          ],
+          "promotionSlots": 4,
+          "relegationSlots": 4,
+          "pyramidId": "country:BRA",
+          "startMonth": 4,
+          "endMonth": 12
         },
         {
           "id": "bra_serie_d",
@@ -9093,7 +9403,12 @@
               "twoLegged": false,
               "teamsQualify": 20
             }
-          ]
+          ],
+          "promotionSlots": 4,
+          "relegationSlots": 4,
+          "pyramidId": "country:BRA",
+          "startMonth": 4,
+          "endMonth": 12
         },
         {
           "id": "bra_serie_e",
@@ -9140,7 +9455,12 @@
               "twoLegged": false,
               "teamsQualify": 24
             }
-          ]
+          ],
+          "promotionSlots": 4,
+          "relegationSlots": 4,
+          "pyramidId": "country:BRA",
+          "startMonth": 4,
+          "endMonth": 12
         },
         {
           "id": "bra_serie_f",
@@ -9187,7 +9507,12 @@
               "twoLegged": false,
               "teamsQualify": 24
             }
-          ]
+          ],
+          "promotionSlots": 4,
+          "relegationSlots": 0,
+          "pyramidId": "country:BRA",
+          "startMonth": 4,
+          "endMonth": 12
         },
         {
           "id": "bra_copa",
@@ -9338,7 +9663,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BRA",
+          "startMonth": 2,
+          "endMonth": 11
         }
       ]
     },
@@ -9448,7 +9778,12 @@
               "twoLegged": false,
               "teamsQualify": 7
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BRB",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "brb_cup",
@@ -9478,7 +9813,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BRB",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -9610,7 +9950,12 @@
               "twoLegged": false,
               "teamsQualify": 9
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BRU",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "bru_cup",
@@ -9642,7 +9987,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BRU",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -9807,7 +10157,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BTN",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "btn_cup",
@@ -9842,7 +10197,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BTN",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -10169,7 +10529,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:BUL",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "bul_div_2",
@@ -10206,7 +10571,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:BUL",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "bul_cup",
@@ -10257,7 +10627,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BUL",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -10422,7 +10797,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CAF",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "caf_cup",
@@ -10457,7 +10837,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CAF",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -10622,7 +11007,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CAM",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "cam_cup",
@@ -10657,7 +11047,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CAM",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -10984,7 +11379,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:CAN",
+          "startMonth": 4,
+          "endMonth": 11
         },
         {
           "id": "can_div_2",
@@ -11021,7 +11421,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:CAN",
+          "startMonth": 4,
+          "endMonth": 11
         },
         {
           "id": "can_cup",
@@ -11072,7 +11477,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CAN",
+          "startMonth": 5,
+          "endMonth": 10
         }
       ]
     },
@@ -11237,7 +11647,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CGO",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "cgo_cup",
@@ -11272,7 +11687,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CGO",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -11437,7 +11857,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CHA",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "cha_cup",
@@ -11472,7 +11897,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CHA",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -11983,7 +12413,12 @@
               "twoLegged": false,
               "teamsQualify": 18
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 4,
+          "pyramidId": "country:CHI",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "chi_div_2",
@@ -12022,7 +12457,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 4,
+          "relegationSlots": 4,
+          "pyramidId": "country:CHI",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "chi_div_3",
@@ -12057,7 +12497,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 4,
+          "relegationSlots": 0,
+          "pyramidId": "country:CHI",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "chi_copa",
@@ -12126,7 +12571,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CHI",
+          "startMonth": 3,
+          "endMonth": 11
         }
       ]
     },
@@ -12453,7 +12903,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:CHN",
+          "startMonth": 3,
+          "endMonth": 11
         },
         {
           "id": "chn_div_2",
@@ -12490,7 +12945,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:CHN",
+          "startMonth": 3,
+          "endMonth": 11
         },
         {
           "id": "chn_cup",
@@ -12541,7 +13001,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CHN",
+          "startMonth": 4,
+          "endMonth": 11
         }
       ]
     },
@@ -12868,7 +13333,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:CIV",
+          "startMonth": 9,
+          "endMonth": 5
         },
         {
           "id": "civ_div_2",
@@ -12905,7 +13375,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:CIV",
+          "startMonth": 9,
+          "endMonth": 5
         },
         {
           "id": "civ_cup",
@@ -12956,7 +13431,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CIV",
+          "startMonth": 10,
+          "endMonth": 5
         }
       ]
     },
@@ -13283,7 +13763,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:CMR",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "cmr_div_2",
@@ -13320,7 +13805,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:CMR",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "cmr_cup",
@@ -13371,7 +13861,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CMR",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -13698,7 +14193,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:COD",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "cod_div_2",
@@ -13735,7 +14235,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:COD",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "cod_cup",
@@ -13786,7 +14291,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:COD",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -14519,7 +15029,12 @@
               "twoLegged": false,
               "teamsQualify": 20
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 4,
+          "pyramidId": "country:COL",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "col_div_2",
@@ -14562,7 +15077,12 @@
               "twoLegged": false,
               "teamsQualify": 20
             }
-          ]
+          ],
+          "promotionSlots": 4,
+          "relegationSlots": 4,
+          "pyramidId": "country:COL",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "col_div_3",
@@ -14601,7 +15121,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 4,
+          "relegationSlots": 4,
+          "pyramidId": "country:COL",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "col_div_4",
@@ -14636,7 +15161,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 4,
+          "relegationSlots": 0,
+          "pyramidId": "country:COL",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "col_copa",
@@ -14727,7 +15257,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:COL",
+          "startMonth": 3,
+          "endMonth": 11
         }
       ]
     },
@@ -14892,7 +15427,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:COM",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "com_cup",
@@ -14927,7 +15467,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:COM",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -15092,7 +15637,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CPV",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "cpv_cup",
@@ -15127,7 +15677,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CPV",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -15454,7 +16009,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:CRC",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "crc_div_2",
@@ -15491,7 +16051,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:CRC",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "crc_copa",
@@ -15542,7 +16107,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CRC",
+          "startMonth": 9,
+          "endMonth": 4
         }
       ]
     },
@@ -15911,7 +16481,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:CRO",
+          "startMonth": 7,
+          "endMonth": 5
         },
         {
           "id": "cro_div_2",
@@ -15950,7 +16525,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:CRO",
+          "startMonth": 7,
+          "endMonth": 5
         },
         {
           "id": "cro_cup",
@@ -16005,7 +16585,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CRO",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -16170,7 +16755,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CUB",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "cub_cup",
@@ -16205,7 +16795,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CUB",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -16532,7 +17127,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:CYP",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "cyp_div_2",
@@ -16569,7 +17169,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:CYP",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "cyp_cup",
@@ -16620,7 +17225,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CYP",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -16947,7 +17557,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:CZE",
+          "startMonth": 7,
+          "endMonth": 5
         },
         {
           "id": "cze_div_2",
@@ -16984,7 +17599,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:CZE",
+          "startMonth": 7,
+          "endMonth": 5
         },
         {
           "id": "cze_cup",
@@ -17035,7 +17655,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CZE",
+          "startMonth": 8,
+          "endMonth": 5
         }
       ]
     },
@@ -17404,7 +18029,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:DEN",
+          "startMonth": 7,
+          "endMonth": 5
         },
         {
           "id": "den_div_2",
@@ -17443,7 +18073,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:DEN",
+          "startMonth": 7,
+          "endMonth": 5
         },
         {
           "id": "den_cup",
@@ -17498,7 +18133,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:DEN",
+          "startMonth": 8,
+          "endMonth": 5
         }
       ]
     },
@@ -17663,7 +18303,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:DJI",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "dji_cup",
@@ -17698,7 +18343,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:DJI",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -17863,7 +18513,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:DMA",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "dma_cup",
@@ -17898,7 +18553,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:DMA",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -18063,7 +18723,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:DOM",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "dom_cup",
@@ -18098,7 +18763,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:DOM",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -18587,7 +19257,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:ECU",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "ecu_div_2",
@@ -18626,7 +19301,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 3,
+          "pyramidId": "country:ECU",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "ecu_div_3",
@@ -18661,7 +19341,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:ECU",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "ecu_copa",
@@ -18728,7 +19413,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ECU",
+          "startMonth": 4,
+          "endMonth": 10
         }
       ]
     },
@@ -19097,7 +19787,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:EGY",
+          "startMonth": 8,
+          "endMonth": 6
         },
         {
           "id": "egy_div_2",
@@ -19136,7 +19831,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:EGY",
+          "startMonth": 8,
+          "endMonth": 6
         },
         {
           "id": "egy_cup",
@@ -19191,7 +19891,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:EGY",
+          "startMonth": 9,
+          "endMonth": 6
         }
       ]
     },
@@ -19560,7 +20265,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:ENG",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "eng_div_2",
@@ -19599,7 +20309,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:ENG",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "eng_cup",
@@ -19654,7 +20369,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ENG",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -19819,7 +20539,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:EQG",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "eqg_cup",
@@ -19854,7 +20579,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:EQG",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -20008,7 +20738,12 @@
               "twoLegged": false,
               "teamsQualify": 11
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ERI",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "eri_cup",
@@ -20042,7 +20777,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ERI",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -20411,7 +21151,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:ESP",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "esp_div_2",
@@ -20450,7 +21195,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:ESP",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "esp_copa",
@@ -20505,7 +21255,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ESP",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -20832,7 +21587,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:EST",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "est_div_2",
@@ -20869,7 +21629,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:EST",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "est_cup",
@@ -20920,7 +21685,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:EST",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -21085,7 +21855,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ETH",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "eth_cup",
@@ -21120,7 +21895,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ETH",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -21447,7 +22227,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:FIJ",
+          "startMonth": 3,
+          "endMonth": 11
         },
         {
           "id": "fij_div_2",
@@ -21484,7 +22269,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:FIJ",
+          "startMonth": 3,
+          "endMonth": 11
         },
         {
           "id": "fij_cup",
@@ -21535,7 +22325,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:FIJ",
+          "startMonth": 5,
+          "endMonth": 10
         }
       ]
     },
@@ -21862,7 +22657,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:FIN",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "fin_div_2",
@@ -21899,7 +22699,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:FIN",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "fin_cup",
@@ -21950,7 +22755,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:FIN",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -22319,7 +23129,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:FRA",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "fra_div_2",
@@ -22358,7 +23173,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:FRA",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "fra_coupe",
@@ -22413,7 +23233,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:FRA",
+          "startMonth": 10,
+          "endMonth": 5
         }
       ]
     },
@@ -22578,7 +23403,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:FSM",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "fsm_cup",
@@ -22613,7 +23443,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:FSM",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -22778,7 +23613,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:GAB",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "gab_cup",
@@ -22813,7 +23653,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:GAB",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -22978,7 +23823,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:GAM",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "gam_cup",
@@ -23013,7 +23863,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:GAM",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -23340,7 +24195,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:GEO",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "geo_div_2",
@@ -23377,7 +24237,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:GEO",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "geo_cup",
@@ -23428,7 +24293,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:GEO",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -23797,7 +24667,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:GER",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "ger_div_2",
@@ -23836,7 +24711,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:GER",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "ger_pokal",
@@ -23891,7 +24771,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:GER",
+          "startMonth": 8,
+          "endMonth": 5
         }
       ]
     },
@@ -24218,7 +25103,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:GHA",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "gha_div_2",
@@ -24255,7 +25145,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:GHA",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "gha_cup",
@@ -24306,7 +25201,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:GHA",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -24471,7 +25371,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:GNB",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "gnb_cup",
@@ -24506,7 +25411,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:GNB",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -24833,7 +25743,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:GRE",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "gre_div_2",
@@ -24870,7 +25785,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:GRE",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "gre_cup",
@@ -24921,7 +25841,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:GRE",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -25031,7 +25956,12 @@
               "twoLegged": false,
               "teamsQualify": 7
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:GRN",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "grn_cup",
@@ -25061,7 +25991,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:GRN",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -25388,7 +26323,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:GUA",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "gua_div_2",
@@ -25425,7 +26365,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:GUA",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "gua_cup",
@@ -25476,7 +26421,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:GUA",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -25641,7 +26591,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:GUI",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "gui_cup",
@@ -25676,7 +26631,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:GUI",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -26067,7 +27027,12 @@
               "twoLegged": false,
               "teamsQualify": 18
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 4,
+          "pyramidId": "country:GUY",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "guy_div_2",
@@ -26106,7 +27071,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 4,
+          "relegationSlots": 0,
+          "pyramidId": "country:GUY",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "guy_copa",
@@ -26163,7 +27133,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:GUY",
+          "startMonth": 4,
+          "endMonth": 10
         }
       ]
     },
@@ -26328,7 +27303,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:HAI",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "hai_cup",
@@ -26363,7 +27343,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:HAI",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -26690,7 +27675,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:HON",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "hon_div_2",
@@ -26727,7 +27717,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:HON",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "hon_cup",
@@ -26778,7 +27773,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:HON",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -27105,7 +28105,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:HUN",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "hun_div_2",
@@ -27142,7 +28147,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:HUN",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "hun_cup",
@@ -27193,7 +28203,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:HUN",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -27520,7 +28535,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:IDN",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "idn_div_2",
@@ -27557,7 +28577,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:IDN",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "idn_cup",
@@ -27608,7 +28633,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:IDN",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -27935,7 +28965,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:IND",
+          "startMonth": 9,
+          "endMonth": 4
         },
         {
           "id": "ind_div_2",
@@ -27972,7 +29007,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:IND",
+          "startMonth": 9,
+          "endMonth": 4
         },
         {
           "id": "ind_cup",
@@ -28023,7 +29063,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:IND",
+          "startMonth": 8,
+          "endMonth": 3
         }
       ]
     },
@@ -28350,7 +29395,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:IRL",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "irl_div_2",
@@ -28387,7 +29437,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:IRL",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "irl_cup",
@@ -28438,7 +29493,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:IRL",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -28765,7 +29825,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:IRN",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "irn_div_2",
@@ -28802,7 +29867,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:IRN",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "irn_cup",
@@ -28853,7 +29923,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:IRN",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -29180,7 +30255,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:IRQ",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "irq_div_2",
@@ -29217,7 +30297,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:IRQ",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "irq_cup",
@@ -29268,7 +30353,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:IRQ",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -29595,7 +30685,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:ISL",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "isl_div_2",
@@ -29632,7 +30727,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:ISL",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "isl_cup",
@@ -29683,7 +30783,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ISL",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -30010,7 +31115,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:ISR",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "isr_div_2",
@@ -30047,7 +31157,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:ISR",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "isr_cup",
@@ -30098,7 +31213,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ISR",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -30467,7 +31587,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:ITA",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "ita_div_2",
@@ -30506,7 +31631,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:ITA",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "ita_coppa",
@@ -30561,7 +31691,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ITA",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -30888,7 +32023,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:JAM",
+          "startMonth": 9,
+          "endMonth": 5
         },
         {
           "id": "jam_div_2",
@@ -30925,7 +32065,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:JAM",
+          "startMonth": 9,
+          "endMonth": 5
         },
         {
           "id": "jam_cup",
@@ -30976,7 +32121,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:JAM",
+          "startMonth": 10,
+          "endMonth": 4
         }
       ]
     },
@@ -31141,7 +32291,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:JOR",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "jor_cup",
@@ -31176,7 +32331,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:JOR",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -31545,7 +32705,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:JPN",
+          "startMonth": 2,
+          "endMonth": 12
         },
         {
           "id": "jpn_div_2",
@@ -31584,7 +32749,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:JPN",
+          "startMonth": 2,
+          "endMonth": 12
         },
         {
           "id": "jpn_cup",
@@ -31639,7 +32809,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:JPN",
+          "startMonth": 4,
+          "endMonth": 11
         }
       ]
     },
@@ -31804,7 +32979,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:KAZ",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "kaz_cup",
@@ -31839,7 +33019,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:KAZ",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -32004,7 +33189,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:KEN",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "ken_cup",
@@ -32039,7 +33229,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:KEN",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -32204,7 +33399,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:KGZ",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "kgz_cup",
@@ -32239,7 +33439,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:KGZ",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -32404,7 +33609,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:KIR",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "kir_cup",
@@ -32439,7 +33649,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:KIR",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -32808,7 +34023,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:KOR",
+          "startMonth": 3,
+          "endMonth": 11
         },
         {
           "id": "kor_div_2",
@@ -32847,7 +34067,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:KOR",
+          "startMonth": 3,
+          "endMonth": 11
         },
         {
           "id": "kor_cup",
@@ -32902,7 +34127,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:KOR",
+          "startMonth": 4,
+          "endMonth": 10
         }
       ]
     },
@@ -33067,7 +34297,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:KOS",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "kos_cup",
@@ -33102,7 +34337,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:KOS",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -33429,7 +34669,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:KSA",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "ksa_div_2",
@@ -33466,7 +34711,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:KSA",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "ksa_cup",
@@ -33517,7 +34767,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:KSA",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -33682,7 +34937,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:KUW",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "kuw_cup",
@@ -33717,7 +34977,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:KUW",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -33882,7 +35147,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:LAO",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "lao_cup",
@@ -33917,7 +35187,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:LAO",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -34082,7 +35357,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:LBN",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "lbn_cup",
@@ -34117,7 +35397,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:LBN",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -34282,7 +35567,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:LBR",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "lbr_cup",
@@ -34317,7 +35607,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:LBR",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -34482,7 +35777,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:LBY",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "lby_cup",
@@ -34517,7 +35817,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:LBY",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -34682,7 +35987,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:LCA",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "lca_cup",
@@ -34717,7 +36027,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:LCA",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -34882,7 +36197,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:LES",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "les_cup",
@@ -34917,7 +36237,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:LES",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -35071,7 +36396,12 @@
               "twoLegged": false,
               "teamsQualify": 11
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:LIE",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "lie_cup",
@@ -35105,7 +36435,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:LIE",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -35432,7 +36767,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:LTU",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "ltu_div_2",
@@ -35469,7 +36809,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:LTU",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "ltu_cup",
@@ -35520,7 +36865,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:LTU",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -35847,7 +37197,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:LUX",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "lux_div_2",
@@ -35884,7 +37239,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:LUX",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "lux_cup",
@@ -35935,7 +37295,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:LUX",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -36262,7 +37627,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:LVA",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "lva_div_2",
@@ -36299,7 +37669,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:LVA",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "lva_cup",
@@ -36350,7 +37725,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:LVA",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -36482,7 +37862,12 @@
               "twoLegged": false,
               "teamsQualify": 9
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MAD",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "mad_cup",
@@ -36514,7 +37899,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MAD",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -36883,7 +38273,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:MAR",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "mar_div_2",
@@ -36922,7 +38317,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:MAR",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "mar_cup",
@@ -36977,7 +38377,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MAR",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -37142,7 +38547,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MAS",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "mas_cup",
@@ -37177,7 +38587,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MAS",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -37342,7 +38757,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MCO",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "mco_cup",
@@ -37377,7 +38797,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MCO",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -37542,7 +38967,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MDA",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "mda_cup",
@@ -37577,7 +39007,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MDA",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -37742,7 +39177,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MDV",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "mdv_cup",
@@ -37777,7 +39217,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MDV",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -38146,7 +39591,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:MEX",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "mex_div_2",
@@ -38185,7 +39635,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:MEX",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "mex_copa",
@@ -38240,7 +39695,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MEX",
+          "startMonth": 9,
+          "endMonth": 4
         }
       ]
     },
@@ -38405,7 +39865,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MHL",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "mhl_cup",
@@ -38440,7 +39905,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MHL",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -38767,7 +40237,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:MKD",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "mkd_div_2",
@@ -38804,7 +40279,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:MKD",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "mkd_cup",
@@ -38855,7 +40335,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MKD",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -39020,7 +40505,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MLI",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "mli_cup",
@@ -39055,7 +40545,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MLI",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -39382,7 +40877,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:MLT",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "mlt_div_2",
@@ -39419,7 +40919,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:MLT",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "mlt_cup",
@@ -39470,7 +40975,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MLT",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -39797,7 +41307,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:MNE",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "mne_div_2",
@@ -39834,7 +41349,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:MNE",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "mne_cup",
@@ -39885,7 +41405,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MNE",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -40050,7 +41575,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MNG",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "mng_cup",
@@ -40085,7 +41615,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MNG",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -40250,7 +41785,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MOZ",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "moz_cup",
@@ -40285,7 +41825,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MOZ",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -40450,7 +41995,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MRI",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "mri_cup",
@@ -40485,7 +42035,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MRI",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -40650,7 +42205,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MTN",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "mtn_cup",
@@ -40685,7 +42245,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MTN",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -40850,7 +42415,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MWI",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "mwi_cup",
@@ -40885,7 +42455,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MWI",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -41050,7 +42625,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MYA",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "mya_cup",
@@ -41085,7 +42665,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MYA",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -41250,7 +42835,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:NAM",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "nam_cup",
@@ -41285,7 +42875,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:NAM",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -41450,7 +43045,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:NCA",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "nca_cup",
@@ -41485,7 +43085,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:NCA",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -41854,7 +43459,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:NED",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "ned_div_2",
@@ -41893,7 +43503,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:NED",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "ned_beker",
@@ -41948,7 +43563,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:NED",
+          "startMonth": 9,
+          "endMonth": 4
         }
       ]
     },
@@ -42113,7 +43733,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:NEP",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "nep_cup",
@@ -42148,7 +43773,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:NEP",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -42517,7 +44147,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:NGA",
+          "startMonth": 9,
+          "endMonth": 6
         },
         {
           "id": "nga_div_2",
@@ -42556,7 +44191,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:NGA",
+          "startMonth": 9,
+          "endMonth": 6
         },
         {
           "id": "nga_cup",
@@ -42611,7 +44251,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:NGA",
+          "startMonth": 10,
+          "endMonth": 5
         }
       ]
     },
@@ -42776,7 +44421,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:NIG",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "nig_cup",
@@ -42811,7 +44461,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:NIG",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -43138,7 +44793,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:NIR",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "nir_div_2",
@@ -43175,7 +44835,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:NIR",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "nir_cup",
@@ -43226,7 +44891,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:NIR",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -43553,7 +45223,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:NOR",
+          "startMonth": 4,
+          "endMonth": 11
         },
         {
           "id": "nor_div_2",
@@ -43590,7 +45265,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:NOR",
+          "startMonth": 4,
+          "endMonth": 11
         },
         {
           "id": "nor_cup",
@@ -43641,7 +45321,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:NOR",
+          "startMonth": 5,
+          "endMonth": 11
         }
       ]
     },
@@ -43751,7 +45436,12 @@
               "twoLegged": false,
               "teamsQualify": 7
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:NRU",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "nru_cup",
@@ -43781,7 +45471,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:NRU",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -44108,7 +45803,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:NZL",
+          "startMonth": 3,
+          "endMonth": 11
         },
         {
           "id": "nzl_div_2",
@@ -44145,7 +45845,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:NZL",
+          "startMonth": 3,
+          "endMonth": 11
         },
         {
           "id": "nzl_cup",
@@ -44196,7 +45901,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:NZL",
+          "startMonth": 4,
+          "endMonth": 10
         }
       ]
     },
@@ -44361,7 +46071,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:OMA",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "oma_cup",
@@ -44396,7 +46111,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:OMA",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -44561,7 +46281,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:PAK",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "pak_cup",
@@ -44596,7 +46321,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:PAK",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -44923,7 +46653,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:PAN",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "pan_div_2",
@@ -44960,7 +46695,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:PAN",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "pan_copa",
@@ -45011,7 +46751,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:PAN",
+          "startMonth": 4,
+          "endMonth": 10
         }
       ]
     },
@@ -45444,7 +47189,12 @@
               "twoLegged": false,
               "teamsQualify": 20
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 4,
+          "pyramidId": "country:PAR",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "par_div_2",
@@ -45485,7 +47235,12 @@
               "twoLegged": false,
               "teamsQualify": 18
             }
-          ]
+          ],
+          "promotionSlots": 4,
+          "relegationSlots": 0,
+          "pyramidId": "country:PAR",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "par_copa",
@@ -45546,7 +47301,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:PAR",
+          "startMonth": 4,
+          "endMonth": 10
         }
       ]
     },
@@ -46159,7 +47919,12 @@
               "twoLegged": false,
               "teamsQualify": 20
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 4,
+          "pyramidId": "country:PER",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "per_div_2",
@@ -46202,7 +47967,12 @@
               "twoLegged": false,
               "teamsQualify": 20
             }
-          ]
+          ],
+          "promotionSlots": 4,
+          "relegationSlots": 4,
+          "pyramidId": "country:PER",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "per_div_3",
@@ -46241,7 +48011,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 4,
+          "relegationSlots": 0,
+          "pyramidId": "country:PER",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "per_copa",
@@ -46320,7 +48095,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:PER",
+          "startMonth": 4,
+          "endMonth": 10
         }
       ]
     },
@@ -46647,7 +48427,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:PHI",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "phi_div_2",
@@ -46684,7 +48469,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:PHI",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "phi_cup",
@@ -46735,7 +48525,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:PHI",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -46900,7 +48695,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:PLE",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "ple_cup",
@@ -46935,7 +48735,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:PLE",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -47100,7 +48905,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:PLW",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "plw_cup",
@@ -47135,7 +48945,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:PLW",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -47300,7 +49115,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:PNG",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "png_cup",
@@ -47335,7 +49155,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:PNG",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -47704,7 +49529,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:POL",
+          "startMonth": 7,
+          "endMonth": 5
         },
         {
           "id": "pol_div_2",
@@ -47743,7 +49573,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:POL",
+          "startMonth": 7,
+          "endMonth": 5
         },
         {
           "id": "pol_cup",
@@ -47798,7 +49633,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:POL",
+          "startMonth": 8,
+          "endMonth": 5
         }
       ]
     },
@@ -48167,7 +50007,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:POR",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "por_div_2",
@@ -48206,7 +50051,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:POR",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "por_taca",
@@ -48261,7 +50111,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:POR",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -48426,7 +50281,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:PRK",
+          "startMonth": 2,
+          "endMonth": 12
         },
         {
           "id": "prk_cup",
@@ -48461,7 +50321,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:PRK",
+          "startMonth": 4,
+          "endMonth": 11
         }
       ]
     },
@@ -48778,7 +50643,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:QAT",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "qat_div_2",
@@ -48814,7 +50684,12 @@
               "twoLegged": false,
               "teamsQualify": 13
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:QAT",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "qat_cup",
@@ -48864,7 +50739,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:QAT",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -49191,7 +51071,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:ROU",
+          "startMonth": 7,
+          "endMonth": 5
         },
         {
           "id": "rou_div_2",
@@ -49228,7 +51113,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:ROU",
+          "startMonth": 7,
+          "endMonth": 5
         },
         {
           "id": "rou_cup",
@@ -49279,7 +51169,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ROU",
+          "startMonth": 8,
+          "endMonth": 5
         }
       ]
     },
@@ -49606,7 +51501,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:RSA",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "rsa_div_2",
@@ -49643,7 +51543,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:RSA",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "rsa_cup",
@@ -49694,7 +51599,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:RSA",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -50021,7 +51931,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:RUS",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "rus_div_2",
@@ -50058,7 +51973,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:RUS",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "rus_cup",
@@ -50109,7 +52029,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:RUS",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -50274,7 +52199,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:RWA",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "rwa_cup",
@@ -50309,7 +52239,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:RWA",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -50474,7 +52409,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SAM",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "sam_cup",
@@ -50509,7 +52449,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SAM",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -50836,7 +52781,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:SCO",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "sco_div_2",
@@ -50873,7 +52823,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:SCO",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "sco_cup",
@@ -50924,7 +52879,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SCO",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -51293,7 +53253,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:SEN",
+          "startMonth": 10,
+          "endMonth": 6
         },
         {
           "id": "sen_div_2",
@@ -51332,7 +53297,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:SEN",
+          "startMonth": 10,
+          "endMonth": 6
         },
         {
           "id": "sen_cup",
@@ -51387,7 +53357,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SEN",
+          "startMonth": 11,
+          "endMonth": 6
         }
       ]
     },
@@ -51519,7 +53494,12 @@
               "twoLegged": false,
               "teamsQualify": 9
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SEY",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "sey_cup",
@@ -51551,7 +53531,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SEY",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -51716,7 +53701,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SGP",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "sgp_cup",
@@ -51751,7 +53741,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SGP",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -51916,7 +53911,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SKN",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "skn_cup",
@@ -51951,7 +53951,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SKN",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -52116,7 +54121,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SLE",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "sle_cup",
@@ -52151,7 +54161,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SLE",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -52478,7 +54493,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:SLV",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "slv_div_2",
@@ -52515,7 +54535,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:SLV",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "slv_cup",
@@ -52566,7 +54591,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SLV",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -52698,7 +54728,12 @@
               "twoLegged": false,
               "teamsQualify": 9
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SMR",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "smr_cup",
@@ -52730,7 +54765,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SMR",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -52840,7 +54880,12 @@
               "twoLegged": false,
               "teamsQualify": 7
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SOL",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "sol_cup",
@@ -52870,7 +54915,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SOL",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -53035,7 +55085,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SOM",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "som_cup",
@@ -53070,7 +55125,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SOM",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -53397,7 +55457,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:SRB",
+          "startMonth": 7,
+          "endMonth": 5
         },
         {
           "id": "srb_div_2",
@@ -53434,7 +55499,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:SRB",
+          "startMonth": 7,
+          "endMonth": 5
         },
         {
           "id": "srb_cup",
@@ -53485,7 +55555,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SRB",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -53650,7 +55725,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SRI",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "sri_cup",
@@ -53685,7 +55765,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SRI",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -53850,7 +55935,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SSD",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "ssd_cup",
@@ -53885,7 +55975,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SSD",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -53995,7 +56090,12 @@
               "twoLegged": false,
               "teamsQualify": 7
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:STP",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "stp_cup",
@@ -54025,7 +56125,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:STP",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -54190,7 +56295,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SUD",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "sud_cup",
@@ -54225,7 +56335,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SUD",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -54594,7 +56709,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:SUI",
+          "startMonth": 7,
+          "endMonth": 5
         },
         {
           "id": "sui_div_2",
@@ -54633,7 +56753,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:SUI",
+          "startMonth": 7,
+          "endMonth": 5
         },
         {
           "id": "sui_cup",
@@ -54688,7 +56813,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SUI",
+          "startMonth": 8,
+          "endMonth": 5
         }
       ]
     },
@@ -55057,7 +57187,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:SUR",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "sur_div_2",
@@ -55096,7 +57231,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:SUR",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "sur_copa",
@@ -55151,7 +57291,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SUR",
+          "startMonth": 4,
+          "endMonth": 10
         }
       ]
     },
@@ -55478,7 +57623,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:SVK",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "svk_div_2",
@@ -55515,7 +57665,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:SVK",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "svk_cup",
@@ -55566,7 +57721,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SVK",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -55893,7 +58053,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:SVN",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "svn_div_2",
@@ -55930,7 +58095,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:SVN",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "svn_cup",
@@ -55981,7 +58151,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SVN",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -56350,7 +58525,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:SWE",
+          "startMonth": 4,
+          "endMonth": 11
         },
         {
           "id": "swe_div_2",
@@ -56389,7 +58569,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:SWE",
+          "startMonth": 4,
+          "endMonth": 11
         },
         {
           "id": "swe_cup",
@@ -56444,7 +58629,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SWE",
+          "startMonth": 2,
+          "endMonth": 5
         }
       ]
     },
@@ -56609,7 +58799,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SWZ",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "swz_cup",
@@ -56644,7 +58839,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SWZ",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -56809,7 +59009,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SYR",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "syr_cup",
@@ -56844,7 +59049,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:SYR",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -57009,7 +59219,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TAN",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "tan_cup",
@@ -57044,7 +59259,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TAN",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -57165,7 +59385,12 @@
               "twoLegged": false,
               "teamsQualify": 8
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TGA",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "tga_cup",
@@ -57196,7 +59421,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TGA",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -57523,7 +59753,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:THA",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "tha_div_2",
@@ -57560,7 +59795,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:THA",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "tha_cup",
@@ -57611,7 +59851,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:THA",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -57776,7 +60021,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TJK",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "tjk_cup",
@@ -57811,7 +60061,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TJK",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -57976,7 +60231,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TKM",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "tkm_cup",
@@ -58011,7 +60271,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TKM",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -58176,7 +60441,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TLS",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "tls_cup",
@@ -58211,7 +60481,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TLS",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -58376,7 +60651,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TOG",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "tog_cup",
@@ -58411,7 +60691,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TOG",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -58576,7 +60861,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TPE",
+          "startMonth": 2,
+          "endMonth": 12
         },
         {
           "id": "tpe_cup",
@@ -58611,7 +60901,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TPE",
+          "startMonth": 4,
+          "endMonth": 11
         }
       ]
     },
@@ -58776,7 +61071,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TRI",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "tri_cup",
@@ -58811,7 +61111,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TRI",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -59138,7 +61443,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:TUN",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "tun_div_2",
@@ -59175,7 +61485,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:TUN",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "tun_cup",
@@ -59226,7 +61541,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TUN",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -59595,7 +61915,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:TUR",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "tur_div_2",
@@ -59634,7 +61959,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:TUR",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "tur_kupa",
@@ -59689,7 +62019,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TUR",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -59821,7 +62156,12 @@
               "twoLegged": false,
               "teamsQualify": 9
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TUV",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "tuv_cup",
@@ -59853,7 +62193,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TUV",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -60180,7 +62525,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:UAE",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "uae_div_2",
@@ -60217,7 +62567,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:UAE",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "uae_cup",
@@ -60268,7 +62623,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:UAE",
+          "startMonth": 9,
+          "endMonth": 4
         }
       ]
     },
@@ -60433,7 +62793,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:UGA",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "uga_cup",
@@ -60468,7 +62833,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:UGA",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -60837,7 +63207,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:UKR",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "ukr_div_2",
@@ -60876,7 +63251,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:UKR",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "ukr_cup",
@@ -60931,7 +63311,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:UKR",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -61322,7 +63707,12 @@
               "twoLegged": false,
               "teamsQualify": 18
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 4,
+          "pyramidId": "country:URU",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "uru_div_2",
@@ -61361,7 +63751,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 4,
+          "relegationSlots": 0,
+          "pyramidId": "country:URU",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "uru_copa",
@@ -61418,7 +63813,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:URU",
+          "startMonth": 4,
+          "endMonth": 10
         }
       ]
     },
@@ -61787,7 +64187,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 3,
+          "pyramidId": "country:USA",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "usa_div_2",
@@ -61826,7 +64231,12 @@
               "twoLegged": false,
               "teamsQualify": 16
             }
-          ]
+          ],
+          "promotionSlots": 3,
+          "relegationSlots": 0,
+          "pyramidId": "country:USA",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "usa_cup",
@@ -61881,7 +64291,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:USA",
+          "startMonth": 4,
+          "endMonth": 10
         }
       ]
     },
@@ -62208,7 +64623,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:UZB",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "uzb_div_2",
@@ -62245,7 +64665,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:UZB",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "uzb_cup",
@@ -62296,7 +64721,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:UZB",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -62417,7 +64847,12 @@
               "twoLegged": false,
               "teamsQualify": 8
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:VAN",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "van_cup",
@@ -62448,7 +64883,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:VAN",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -63021,7 +65461,12 @@
               "twoLegged": false,
               "teamsQualify": 20
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 4,
+          "pyramidId": "country:VEN",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "ven_div_2",
@@ -63064,7 +65509,12 @@
               "twoLegged": false,
               "teamsQualify": 20
             }
-          ]
+          ],
+          "promotionSlots": 4,
+          "relegationSlots": 4,
+          "pyramidId": "country:VEN",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "ven_div_3",
@@ -63099,7 +65549,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 4,
+          "relegationSlots": 0,
+          "pyramidId": "country:VEN",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "ven_copa",
@@ -63174,7 +65629,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:VEN",
+          "startMonth": 4,
+          "endMonth": 10
         }
       ]
     },
@@ -63501,7 +65961,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:VIE",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "vie_div_2",
@@ -63538,7 +66003,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:VIE",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "vie_cup",
@@ -63589,7 +66059,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:VIE",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -63732,7 +66207,12 @@
               "twoLegged": false,
               "teamsQualify": 10
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:VIN",
+          "startMonth": 2,
+          "endMonth": 11
         },
         {
           "id": "vin_cup",
@@ -63765,7 +66245,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:VIN",
+          "startMonth": 3,
+          "endMonth": 10
         }
       ]
     },
@@ -64092,7 +66577,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 2,
+          "pyramidId": "country:WAL",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "wal_div_2",
@@ -64129,7 +66619,12 @@
               "twoLegged": false,
               "teamsQualify": 14
             }
-          ]
+          ],
+          "promotionSlots": 2,
+          "relegationSlots": 0,
+          "pyramidId": "country:WAL",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "wal_cup",
@@ -64180,7 +66675,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:WAL",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -64345,7 +66845,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:YEM",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "yem_cup",
@@ -64380,7 +66885,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:YEM",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -64545,7 +67055,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ZAM",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "zam_cup",
@@ -64580,7 +67095,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ZAM",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     },
@@ -64745,7 +67265,12 @@
               "twoLegged": false,
               "teamsQualify": 12
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ZIM",
+          "startMonth": 8,
+          "endMonth": 5
         },
         {
           "id": "zim_cup",
@@ -64780,7 +67305,12 @@
               "twoLegged": false,
               "teamsQualify": 1
             }
-          ]
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ZIM",
+          "startMonth": 9,
+          "endMonth": 5
         }
       ]
     }
