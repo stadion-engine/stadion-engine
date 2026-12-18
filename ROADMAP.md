@@ -114,7 +114,12 @@ Estimativas assumem desenvolvimento solo em tempo parcial e servem como referên
 - [ ] Trocar a SeasonView inteira por comandos de recorte: classificação de uma competição, elenco de um clube, jogos de um dia
 - [ ] Depois de cada avanço, a UI pede só a fatia da tela aberta
 
-## v0.13 — Tick da partida em Rust
+## v0.13 — Simulação na CLI
+
+- [ ] Simular um jogo e uma temporada inteira pela CLI, no mesmo motor Rust do desktop, com seed fixa, para validar resultados
+- [ ] Relato legível para devlog: o jogo, os placares da temporada e a tabela final
+
+## v0.14 — Tick da partida em Rust
 
 - [ ] Nível 3 ao lado do motor de partida Rust, para o campo refletir o jogo já simulado
 - [ ] `PitchView` consome os frames pelo IPC; o desenho do campo continua em React

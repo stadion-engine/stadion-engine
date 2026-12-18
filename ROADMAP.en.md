@@ -114,7 +114,12 @@ Estimates assume part-time solo development and are a reference, not a promise.
 - [ ] Replace the full SeasonView with slice commands: one competition’s table, one club’s squad, one day’s fixtures
 - [ ] After each advance, the UI asks only for the slice on screen
 
-## v0.13 — Match tick in Rust
+## v0.13 — CLI simulation
+
+- [ ] Simulate one match and a full season from the CLI, on the same Rust engine as the desktop, with a fixed seed, to validate results
+- [ ] Devlog-readable report: the match, the season’s scores, and the final table
+
+## v0.14 — Match tick in Rust
 
 - [ ] Level 3 beside the Rust match engine, so the pitch shows the match already simulated
 - [ ] `PitchView` consumes frames over IPC; the pitch drawing stays in React
