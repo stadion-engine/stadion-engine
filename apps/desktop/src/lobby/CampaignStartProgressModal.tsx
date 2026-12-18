@@ -32,7 +32,11 @@ export function CampaignStartProgressModal({ progress, open }: CampaignStartProg
   const current = progress?.current ?? 0;
   const total = progress?.total ?? PHASE_ORDER.length;
   const activePhase = progress?.phase ?? "building_universe";
-  const percent = Math.max(4, Math.min(100, Math.round((current / Math.max(total, 1)) * 100)));
+  const completed = Math.min(current, total);
+  const showingFinal = completed >= total;
+  const percent = showingFinal
+    ? 100
+    : Math.max(8, Math.round(((completed + 0.45) / Math.max(total, 1)) * 100));
 
   return (
     <div className="modal-overlay campaign-start-overlay" role="presentation">
@@ -61,24 +65,29 @@ export function CampaignStartProgressModal({ progress, open }: CampaignStartProg
           </div>
 
           <p className="campaign-start-step">
-            <span className="btn-spinner" aria-hidden="true" />
-            <span>
-              {t(phaseLabelKey(activePhase))}
-              {progress ? ` (${progress.current}/${progress.total})` : null}
-            </span>
+            {showingFinal ? (
+              <span className="campaign-start-phase-num" aria-hidden="true">
+                ✓
+              </span>
+            ) : (
+              <span className="btn-spinner" aria-hidden="true" />
+            )}
+            <span>{t(phaseLabelKey(activePhase))}</span>
           </p>
 
           <ol className="campaign-start-phases">
             {PHASE_ORDER.map((phase, index) => {
               const step = index + 1;
-              const done = current > step;
-              const active = phase === activePhase;
+              const done = current > index;
+              const active = !done && phase === activePhase;
               return (
                 <li
                   key={phase}
                   className={`campaign-start-phase${done ? " is-done" : ""}${active ? " is-active" : ""}`}
                 >
-                  <span className="campaign-start-phase-num">{step}</span>
+                  <span className="campaign-start-phase-num" aria-hidden="true">
+                    {done ? "✓" : step}
+                  </span>
                   <span>{t(phaseLabelKey(phase))}</span>
                 </li>
               );

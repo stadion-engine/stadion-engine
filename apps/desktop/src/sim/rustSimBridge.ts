@@ -5,7 +5,14 @@
  */
 
 import { generateClubColors, hashSeed, resolveClubGraphics } from "@stadion-engine/graphics";
-import type { ClubGraphicsView, ClubView, SeasonView } from "../worker/messages";
+import type {
+  ClubGraphicsView,
+  ClubView,
+  FixtureView,
+  SeasonView,
+  SquadPlayerView,
+  StandingView,
+} from "../worker/messages";
 
 export interface RustManagedOverview {
   day_index: number;
@@ -424,6 +431,34 @@ export function hydrateRustSeasonView(
 export async function rustGetSeasonView(): Promise<SeasonView> {
   const season = await invoke<RustSeasonWire>("sim_get_season_view");
   return hydrateRustSeasonView(season);
+}
+
+export async function rustQueryStandings(
+  competitionId: string,
+): Promise<Record<string, StandingView[]>> {
+  return invoke("sim_query_standings", { competitionSlug: competitionId });
+}
+
+export async function rustQueryClub(clubId: string): Promise<ClubView> {
+  const club = await invoke<ClubView>("sim_query_club", { clubSlug: clubId });
+  return hydrateRustSeasonView({
+    clubs: [club],
+    standingsByCompetitionId: {},
+  } as unknown as RustSeasonWire).clubs[0]!;
+}
+
+export async function rustQueryFixtures(date: string): Promise<FixtureView[]> {
+  return invoke("sim_query_fixtures", { date });
+}
+
+export interface RustMarketBoard {
+  clubId: string;
+  sell: SquadPlayerView[];
+  buy: Array<SquadPlayerView & { clubId: string; clubName: string }>;
+}
+
+export async function rustQueryMarket(clubId: string): Promise<RustMarketBoard> {
+  return invoke("sim_query_market", { clubSlug: clubId });
 }
 
 /** Upgrade one club to full crest/kits when the player focuses it. */

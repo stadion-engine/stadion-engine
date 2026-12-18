@@ -259,6 +259,19 @@ export interface SeasonView {
   managedClubId?: string;
   /** Nation slugs the human may manage / act in (Rust path). */
   playableNationIds?: string[];
+  /** Match days in the season, without the fixture rows. */
+  fixtureDays?: FixtureDayView[];
+  /** Managed club (or anyone, in observer mode) has an unplayed match today. */
+  matchDay?: boolean;
+  /** Latest date that already has a result. */
+  lastPlayedDate?: string;
+}
+
+export interface FixtureDayView {
+  date: string;
+  count: number;
+  competitionIds: string[];
+  competitionNames: string[];
 }
 
 export type WorkerRequest = ResolvePacksRequest;

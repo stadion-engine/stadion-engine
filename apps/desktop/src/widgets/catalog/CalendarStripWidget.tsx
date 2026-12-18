@@ -53,6 +53,11 @@ export function CalendarStripWidgetBody({ config, ctx }: CalendarStripWidgetBody
       ) : null}
       <CalendarStrip
         fixtures={fixtures}
+        matchDays={season.fixtureDays?.map((day) => ({
+          iso: day.date,
+          count: day.count,
+          competitions: day.competitionNames,
+        }))}
         currentDate={season.currentDate}
         maxDays={config.maxDays}
         showAllDays={config.maxDays === 0}

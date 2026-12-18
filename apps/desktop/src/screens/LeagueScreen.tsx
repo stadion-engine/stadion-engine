@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { isFixtureOfCompetition } from "@stadion-engine/football";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ClubColorChips } from "../components/ClubCrest";
 import { ClubNameCell } from "../components/ClubNameCell";
@@ -25,6 +26,7 @@ interface LeagueScreenProps {
   competitionFixtures: FixtureView[];
   campaignEnded: boolean;
   onOpenClub: (clubId: string) => void;
+  onBrowseDate?: (iso: string) => void;
 }
 
 const ALL_SUB_KEYS: { id: LeagueSubId; key: string }[] = [
@@ -41,6 +43,7 @@ export function LeagueScreen({
   competitionFixtures,
   campaignEnded,
   onOpenClub,
+  onBrowseDate,
 }: LeagueScreenProps) {
   const { t, locale } = useLocale();
   const matchesListRef = useRef<HTMLDivElement | null>(null);
@@ -760,9 +763,25 @@ export function LeagueScreen({
             </p>
             <CalendarStrip
               fixtures={sortedFixtures}
+              matchDays={season.fixtureDays
+                ?.filter(
+                  (day) =>
+                    !activeCompetition ||
+                    day.competitionIds.some((id) =>
+                      isFixtureOfCompetition(id, activeCompetition.id),
+                    ),
+                )
+                .map((day) => ({
+                  iso: day.date,
+                  count: day.count,
+                  competitions: day.competitionNames,
+                }))}
               currentDate={season.currentDate}
               selectedDate={selectedMatchDate}
-              onSelectDate={scrollMatchesToDate}
+              onSelectDate={(iso) => {
+                scrollMatchesToDate(iso);
+                onBrowseDate?.(iso);
+              }}
               maxDays={12}
             />
             <div className="league-matches-list" ref={matchesListRef}>

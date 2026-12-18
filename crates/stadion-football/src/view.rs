@@ -35,6 +35,48 @@ pub struct SeasonViewDto {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub playable_nation_ids: Vec<String>,
     pub engine_backend: String,
+    /// One entry per match day. The fixture list itself is loaded per day.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fixture_days: Vec<FixtureDayDto>,
+    /// Unplayed fixtures exist on `current_date`.
+    #[serde(default)]
+    pub match_day: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_played_date: Option<String>,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FixtureDayDto {
+    pub date: String,
+    pub count: u16,
+    pub competition_ids: Vec<String>,
+    pub competition_names: Vec<String>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MarketTargetDto {
+    pub club_id: String,
+    pub club_name: String,
+    pub athlete_id: String,
+    pub name: String,
+    pub position: String,
+    pub current_ability: u8,
+    pub potential_ability: u8,
+    pub age: u16,
+    pub form: f64,
+    pub fatigue: u8,
+    pub market_value: u32,
+    pub wage: u32,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MarketBoardDto {
+    pub club_id: String,
+    pub sell: Vec<SquadPlayerDto>,
+    pub buy: Vec<MarketTargetDto>,
 }
 
 #[derive(Serialize)]
@@ -253,6 +295,7 @@ fn build_club(
     world: &WorldState,
     club_id: ClubId,
     squad_athletes: &[&crate::world::Athlete],
+    detailed: bool,
 ) -> ClubViewDto {
     let club = &world.clubs[club_id.index()];
     let slug = club_slug(world, club_id);
@@ -260,7 +303,9 @@ fn build_club(
     let positions = [
         "gk", "df", "df", "df", "df", "mf", "mf", "mf", "fw", "fw", "fw",
     ];
-    let (lineup, preferred) = if club.has_custom_lineup && club.preferred_lineup.len() == 11 {
+    let (lineup, preferred) = if !detailed {
+        (Vec::new(), Vec::new())
+    } else if club.has_custom_lineup && club.preferred_lineup.len() == 11 {
         let preferred: Vec<_> = club
             .preferred_lineup
             .iter()
@@ -296,7 +341,7 @@ fn build_club(
         (lineup, preferred)
     };
 
-    let preferred_bench: Vec<String> = if club.has_custom_bench {
+    let preferred_bench: Vec<String> = if detailed && club.has_custom_bench {
         club.preferred_bench
             .iter()
             .map(|id| {
@@ -313,31 +358,35 @@ fn build_club(
 
     let mut wage_bill = 0_u32;
     let mut squad_value = 0_u32;
-    let squad: Vec<_> = squad_athletes
-        .iter()
-        .map(|a| {
-            let aid = world
-                .athlete_slugs
-                .get(a.id.index())
-                .cloned()
-                .unwrap_or_else(|| a.id.to_string());
-            let mv = estimate_market_value(a);
-            wage_bill = wage_bill.saturating_add(a.wage);
-            squad_value = squad_value.saturating_add(mv);
-            SquadPlayerDto {
-                athlete_id: aid,
-                name: a.name.clone(),
-                position: "mf".into(),
-                current_ability: a.ability,
-                potential_ability: a.potential,
-                age: athlete_age_years(a),
-                form: 1.0,
-                fatigue: a.fatigue,
-                market_value: mv,
-                wage: a.wage,
-            }
-        })
-        .collect();
+    let squad: Vec<_> = if !detailed {
+        Vec::new()
+    } else {
+        squad_athletes
+            .iter()
+            .map(|a| {
+                let aid = world
+                    .athlete_slugs
+                    .get(a.id.index())
+                    .cloned()
+                    .unwrap_or_else(|| a.id.to_string());
+                let mv = estimate_market_value(a);
+                wage_bill = wage_bill.saturating_add(a.wage);
+                squad_value = squad_value.saturating_add(mv);
+                SquadPlayerDto {
+                    athlete_id: aid,
+                    name: a.name.clone(),
+                    position: "mf".into(),
+                    current_ability: a.ability,
+                    potential_ability: a.potential,
+                    age: athlete_age_years(a),
+                    form: 1.0,
+                    fatigue: a.fatigue,
+                    market_value: mv,
+                    wage: a.wage,
+                }
+            })
+            .collect()
+    };
 
     ClubViewDto {
         id: slug,
@@ -413,6 +462,88 @@ fn calendar_date(season_year: u16, day_index: u32) -> String {
     crate::calendar::calendar_date(season_year, day_index)
 }
 
+fn fixture_dto(world: &WorldState, fixture: &crate::world::Fixture) -> FixtureViewDto {
+    let comp_name = world
+        .competitions
+        .iter()
+        .find(|c| c.id == fixture.competition_id)
+        .map(|c| c.name.clone())
+        .unwrap_or_default();
+    let comp_id = world
+        .competition_slugs
+        .get(fixture.competition_id.index())
+        .cloned()
+        .unwrap_or_else(|| fixture.competition_id.to_string());
+    FixtureViewDto {
+        id: format!("fx-{}", fixture.id.raw()),
+        competition_id: comp_id,
+        competition_name: comp_name,
+        round: fixture.round,
+        home_id: club_slug(world, fixture.home),
+        away_id: club_slug(world, fixture.away),
+        home_name: club_name(world, fixture.home),
+        away_name: club_name(world, fixture.away),
+        home_score: if fixture.played {
+            Some(fixture.home_goals)
+        } else {
+            None
+        },
+        away_score: if fixture.played {
+            Some(fixture.away_goals)
+        } else {
+            None
+        },
+        scheduled_on: calendar_date(world.season_year, fixture.day_index),
+    }
+}
+
+fn standing_rows(world: &WorldState, rows: &[crate::world::StandingRow]) -> Vec<StandingViewDto> {
+    let mut view_rows: Vec<_> = rows
+        .iter()
+        .map(|r| StandingViewDto {
+            participant_id: club_slug(world, r.club_id),
+            name: club_name(world, r.club_id),
+            played: r.played,
+            won: r.won,
+            drawn: r.drawn,
+            lost: r.lost,
+            score_for: r.goals_for,
+            score_against: r.goals_against,
+            points: r.points,
+        })
+        .collect();
+    view_rows.sort_by(|a, b| {
+        b.points
+            .cmp(&a.points)
+            .then(
+                (b.score_for as i32 - b.score_against as i32)
+                    .cmp(&(a.score_for as i32 - a.score_against as i32)),
+            )
+            .then(b.score_for.cmp(&a.score_for))
+    });
+    view_rows
+}
+
+fn squad_player(world: &WorldState, athlete: &crate::world::Athlete) -> SquadPlayerDto {
+    let aid = world
+        .athlete_slugs
+        .get(athlete.id.index())
+        .cloned()
+        .unwrap_or_else(|| athlete.id.to_string());
+    SquadPlayerDto {
+        athlete_id: aid,
+        name: athlete.name.clone(),
+        position: "mf".into(),
+        current_ability: athlete.ability,
+        potential_ability: athlete.potential,
+        age: athlete_age_years(athlete),
+        form: 1.0,
+        fatigue: athlete.fatigue,
+        market_value: estimate_market_value(athlete),
+        wage: athlete.wage,
+    }
+}
+
 fn club_is_playable(world: &WorldState, club_id: ClubId) -> bool {
     world
         .clubs
@@ -431,20 +562,28 @@ fn competition_in_view(world: &WorldState, comp: &crate::world::Competition) -> 
     comp.club_ids.iter().any(|id| club_is_playable(world, *id))
 }
 
-/// Build a UI SeasonView from the in-memory world.
-///
-/// Scoped to playable nations when set, so the IPC payload stays small enough
-/// for the desktop shell (full-world squad dumps freeze the WebView).
+/// Full season document. Prefer [`build_season_shell`] plus the query functions on the desktop.
 pub fn build_season_view(world: &WorldState) -> SeasonViewDto {
+    build_season_document(world, true)
+}
+
+/// Clock, competitions, and club cards. Squads, tables, and fixtures stay behind queries.
+pub fn build_season_shell(world: &WorldState) -> SeasonViewDto {
+    build_season_document(world, false)
+}
+
+fn build_season_document(world: &WorldState, detailed: bool) -> SeasonViewDto {
     let mut athletes_by_club: Vec<Vec<&crate::world::Athlete>> =
         (0..world.clubs.len()).map(|_| Vec::new()).collect();
-    for athlete in &world.athletes {
-        if let Some(bucket) = athletes_by_club.get_mut(athlete.club_id.index()) {
-            bucket.push(athlete);
+    if detailed {
+        for athlete in &world.athletes {
+            if let Some(bucket) = athletes_by_club.get_mut(athlete.club_id.index()) {
+                bucket.push(athlete);
+            }
         }
-    }
-    for squad in &mut athletes_by_club {
-        squad.sort_by_key(|a| std::cmp::Reverse(a.ability));
+        for squad in &mut athletes_by_club {
+            squad.sort_by_key(|a| std::cmp::Reverse(a.ability));
+        }
     }
 
     let scoped_comp_ids: std::collections::BTreeSet<_> = world
@@ -466,45 +605,47 @@ pub fn build_season_view(world: &WorldState) -> SeasonViewDto {
     let mut primary_standings = Vec::new();
     let mut primary_tier = u8::MAX;
 
-    for (comp_id, rows) in &world.standings {
-        if !scoped_comp_ids.contains(comp_id) {
-            continue;
-        }
-        let slug = world
-            .competition_slugs
-            .get(comp_id.index())
-            .cloned()
-            .unwrap_or_else(|| comp_id.to_string());
-        let mut view_rows: Vec<_> = rows
-            .iter()
-            .map(|r| StandingViewDto {
-                participant_id: club_slug(world, r.club_id),
-                name: club_name(world, r.club_id),
-                played: r.played,
-                won: r.won,
-                drawn: r.drawn,
-                lost: r.lost,
-                score_for: r.goals_for,
-                score_against: r.goals_against,
-                points: r.points,
-            })
-            .collect();
-        view_rows.sort_by(|a, b| {
-            b.points
-                .cmp(&a.points)
-                .then(
-                    (b.score_for as i32 - b.score_against as i32)
-                        .cmp(&(a.score_for as i32 - a.score_against as i32)),
-                )
-                .then(b.score_for.cmp(&a.score_for))
-        });
-        if let Some(comp) = world.competitions.iter().find(|c| c.id == *comp_id) {
-            if comp.tier < primary_tier {
-                primary_tier = comp.tier;
-                primary_standings = view_rows.clone();
+    if detailed {
+        for (comp_id, rows) in &world.standings {
+            if !scoped_comp_ids.contains(comp_id) {
+                continue;
             }
+            let slug = world
+                .competition_slugs
+                .get(comp_id.index())
+                .cloned()
+                .unwrap_or_else(|| comp_id.to_string());
+            let mut view_rows: Vec<_> = rows
+                .iter()
+                .map(|r| StandingViewDto {
+                    participant_id: club_slug(world, r.club_id),
+                    name: club_name(world, r.club_id),
+                    played: r.played,
+                    won: r.won,
+                    drawn: r.drawn,
+                    lost: r.lost,
+                    score_for: r.goals_for,
+                    score_against: r.goals_against,
+                    points: r.points,
+                })
+                .collect();
+            view_rows.sort_by(|a, b| {
+                b.points
+                    .cmp(&a.points)
+                    .then(
+                        (b.score_for as i32 - b.score_against as i32)
+                            .cmp(&(a.score_for as i32 - a.score_against as i32)),
+                    )
+                    .then(b.score_for.cmp(&a.score_for))
+            });
+            if let Some(comp) = world.competitions.iter().find(|c| c.id == *comp_id) {
+                if comp.tier < primary_tier {
+                    primary_tier = comp.tier;
+                    primary_standings = view_rows.clone();
+                }
+            }
+            standings_by.insert(slug, view_rows);
         }
-        standings_by.insert(slug, view_rows);
     }
 
     let competitions: Vec<_> = world
@@ -543,64 +684,73 @@ pub fn build_season_view(world: &WorldState) -> SeasonViewDto {
         })
         .collect();
 
-    let fixtures: Vec<_> = world
-        .fixtures
-        .iter()
-        .filter(|f| {
-            scoped_comp_ids.contains(&f.competition_id)
-                || club_is_playable(world, f.home)
-                || club_is_playable(world, f.away)
-        })
-        .map(|f| {
-            let comp_name = world
-                .competitions
-                .iter()
-                .find(|c| c.id == f.competition_id)
-                .map(|c| c.name.clone())
-                .unwrap_or_default();
-            let comp_id = world
-                .competition_slugs
-                .get(f.competition_id.index())
-                .cloned()
-                .unwrap_or_else(|| f.competition_id.to_string());
-            let scheduled = calendar_date(world.season_year, f.day_index);
-            FixtureViewDto {
-                id: format!("fx-{}", f.id.raw()),
-                competition_id: comp_id,
-                competition_name: comp_name,
-                round: f.round,
-                home_id: club_slug(world, f.home),
-                away_id: club_slug(world, f.away),
-                home_name: club_name(world, f.home),
-                away_name: club_name(world, f.away),
-                home_score: if f.played { Some(f.home_goals) } else { None },
-                away_score: if f.played { Some(f.away_goals) } else { None },
-                scheduled_on: scheduled,
+    let current = calendar_date(world.season_year, world.day_index);
+    let mut fixtures = Vec::new();
+    let mut day_counts: BTreeMap<String, (u16, BTreeMap<String, String>)> = BTreeMap::new();
+    let mut last_played = 0_u16;
+    let mut total_rounds = 0_u16;
+    let mut next_unplayed = u16::MAX;
+    let mut any_visible = false;
+    let mut any_unplayed = false;
+    let mut last_played_date: Option<String> = None;
+    let mut match_day = false;
+
+    for fixture in world.fixtures.iter().filter(|fixture| {
+        scoped_comp_ids.contains(&fixture.competition_id)
+            || club_is_playable(world, fixture.home)
+            || club_is_playable(world, fixture.away)
+    }) {
+        any_visible = true;
+        let scheduled = calendar_date(world.season_year, fixture.day_index);
+        let dto = fixture_dto(world, fixture);
+        let entry = day_counts.entry(scheduled.clone()).or_default();
+        entry.0 = entry.0.saturating_add(1);
+        entry
+            .1
+            .entry(dto.competition_id.clone())
+            .or_insert_with(|| dto.competition_name.clone());
+        total_rounds = total_rounds.max(fixture.round);
+        if fixture.played {
+            last_played = last_played.max(fixture.round);
+            last_played_date = Some(match &last_played_date {
+                Some(prev) if prev.as_str() > scheduled.as_str() => prev.clone(),
+                _ => scheduled.clone(),
+            });
+        } else {
+            any_unplayed = true;
+            next_unplayed = next_unplayed.min(fixture.round);
+            if scheduled == current {
+                let involves_managed = match world.managed_club_id {
+                    Some(id) => fixture.home == id || fixture.away == id,
+                    None => true,
+                };
+                if involves_managed {
+                    match_day = true;
+                }
             }
+        }
+        if detailed {
+            fixtures.push(dto);
+        }
+    }
+
+    let fixture_days = day_counts
+        .into_iter()
+        .map(|(date, (count, comps))| FixtureDayDto {
+            date,
+            count,
+            competition_ids: comps.keys().cloned().collect(),
+            competition_names: comps.values().cloned().collect(),
         })
         .collect();
-
-    let view_fixtures = &fixtures;
-    let last_played = view_fixtures
-        .iter()
-        .filter(|f| f.home_score.is_some())
-        .map(|f| f.round)
-        .max()
-        .unwrap_or(0);
-    let total_rounds = view_fixtures.iter().map(|f| f.round).max().unwrap_or(0);
-    let next_round =
-        if view_fixtures.iter().all(|f| f.home_score.is_some()) && !view_fixtures.is_empty() {
-            total_rounds
-        } else {
-            view_fixtures
-                .iter()
-                .filter(|f| f.home_score.is_none())
-                .map(|f| f.round)
-                .min()
-                .unwrap_or(1)
-        };
-    let phase = if view_fixtures.is_empty() || view_fixtures.iter().all(|f| f.home_score.is_some())
-    {
+    let next_round = if any_visible && !any_unplayed {
+        total_rounds
+    } else if next_unplayed == u16::MAX {
+        1
+    } else {
+        next_unplayed
+    };
+    let phase = if !any_visible || !any_unplayed {
         "ended"
     } else {
         "playing"
@@ -639,7 +789,7 @@ pub fn build_season_view(world: &WorldState) -> SeasonViewDto {
                 .get(c.id.index())
                 .map(|s| s.as_slice())
                 .unwrap_or(&[]);
-            build_club(world, c.id, squad)
+            build_club(world, c.id, squad, detailed)
         })
         .collect();
 
@@ -682,7 +832,130 @@ pub fn build_season_view(world: &WorldState) -> SeasonViewDto {
         countries,
         playable_nation_ids,
         engine_backend: "rust".into(),
+        fixture_days,
+        match_day,
+        last_played_date,
     }
+}
+
+fn competition_slug(world: &WorldState, id: stadion_core::CompetitionId) -> String {
+    world
+        .competition_slugs
+        .get(id.index())
+        .cloned()
+        .unwrap_or_else(|| id.to_string())
+}
+
+fn club_by_slug(world: &WorldState, slug: &str) -> Option<ClubId> {
+    world
+        .club_slugs
+        .iter()
+        .position(|item| item == slug)
+        .map(|index| {
+            world
+                .clubs
+                .get(index)
+                .map(|club| club.id)
+                .unwrap_or(ClubId::from_raw(index as u32))
+        })
+}
+
+/// Standings for one competition, including group and phase children.
+pub fn query_competition_standings(
+    world: &WorldState,
+    competition_slug_query: &str,
+) -> Option<BTreeMap<String, Vec<StandingViewDto>>> {
+    let mut tables = BTreeMap::new();
+    let mut found = false;
+    for comp in &world.competitions {
+        let slug = competition_slug(world, comp.id);
+        let child = slug == competition_slug_query
+            || slug.starts_with(&format!("{competition_slug_query}__"))
+            || comp.parent_slug == competition_slug_query;
+        if !child {
+            continue;
+        }
+        found = true;
+        let rows = world
+            .standings
+            .iter()
+            .find(|(id, _)| *id == comp.id)
+            .map(|(_, rows)| standing_rows(world, rows))
+            .unwrap_or_default();
+        tables.insert(slug, rows);
+    }
+    found.then_some(tables)
+}
+
+/// One club, with its squad and lineup.
+pub fn query_club(world: &WorldState, club_slug_query: &str) -> Option<ClubViewDto> {
+    let club_id = club_by_slug(world, club_slug_query)?;
+    let mut squad: Vec<_> = world
+        .athletes
+        .iter()
+        .filter(|athlete| athlete.club_id == club_id)
+        .collect();
+    squad.sort_by_key(|athlete| std::cmp::Reverse(athlete.ability));
+    Some(build_club(world, club_id, &squad, true))
+}
+
+/// Fixtures scheduled on one calendar day.
+pub fn query_fixtures_on(world: &WorldState, date: &str) -> Vec<FixtureViewDto> {
+    world
+        .fixtures
+        .iter()
+        .filter(|fixture| calendar_date(world.season_year, fixture.day_index) == date)
+        .filter(|fixture| {
+            club_is_playable(world, fixture.home)
+                || club_is_playable(world, fixture.away)
+                || world.playable_nation_ids.is_empty()
+        })
+        .map(|fixture| fixture_dto(world, fixture))
+        .collect()
+}
+
+/// Cheapest 24 players elsewhere, plus the acting club's squad.
+pub fn query_market_board(world: &WorldState, club_slug_query: &str) -> Option<MarketBoardDto> {
+    let club_id = club_by_slug(world, club_slug_query)?;
+    let sell: Vec<_> = world
+        .athletes
+        .iter()
+        .filter(|athlete| athlete.club_id == club_id)
+        .map(|athlete| squad_player(world, athlete))
+        .collect();
+    let mut buy: Vec<_> = world
+        .athletes
+        .iter()
+        .filter(|athlete| athlete.club_id != club_id)
+        .map(|athlete| {
+            let player = squad_player(world, athlete);
+            MarketTargetDto {
+                club_id: club_slug(world, athlete.club_id),
+                club_name: club_name(world, athlete.club_id),
+                athlete_id: player.athlete_id,
+                name: player.name,
+                position: player.position,
+                current_ability: player.current_ability,
+                potential_ability: player.potential_ability,
+                age: player.age,
+                form: player.form,
+                fatigue: player.fatigue,
+                market_value: player.market_value,
+                wage: player.wage,
+            }
+        })
+        .collect();
+    buy.sort_by(|a, b| {
+        a.market_value
+            .cmp(&b.market_value)
+            .then(b.current_ability.cmp(&a.current_ability))
+    });
+    buy.truncate(24);
+    Some(MarketBoardDto {
+        club_id: club_slug_query.to_string(),
+        sell,
+        buy,
+    })
 }
 
 #[cfg(test)]
@@ -770,5 +1043,31 @@ mod tests {
         assert_eq!(view.fixtures.len(), 2);
         assert!(view.standings.is_empty());
         assert!(!view.standings_by_competition_id.contains_key("bra_copa"));
+    }
+
+    #[test]
+    fn shell_omits_squads_and_fixtures_until_queried() {
+        let world = start_campaign(StartCampaignRequest {
+            seed: 1,
+            season_year: 2026,
+            merged_pack: None,
+            managed_club_slug: Some("bra-porto-alegre-fc".into()),
+            playable_nation_slugs: vec![],
+            generate_nation_codes: vec![],
+            user_packs: vec![],
+        })
+        .unwrap();
+        let shell = build_season_shell(&world);
+        assert!(shell.fixtures.is_empty());
+        assert!(shell.standings.is_empty());
+        assert!(shell.clubs.iter().all(|club| club.squad.is_empty()));
+        assert!(!shell.fixture_days.is_empty());
+        let date = shell.fixture_days[0].date.clone();
+        let day = query_fixtures_on(&world, &date);
+        assert!(!day.is_empty());
+        assert!(day.iter().all(|fixture| fixture.scheduled_on == date));
+        let competition = &shell.competitions[0].id;
+        let tables = query_competition_standings(&world, competition).unwrap();
+        assert!(tables.contains_key(competition));
     }
 }

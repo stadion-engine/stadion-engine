@@ -5,12 +5,13 @@ use crate::AppSim;
 use serde::Serialize;
 use stadion_core::{AthleteId, ClubId};
 use stadion_football::{
-    advance_days, build_season_view, buy_athlete, decode_save, encode_save, list_nation_clubs,
-    managed_overview, sell_athlete, set_club_matchday_squad_by_slug, set_club_tactics_by_slug,
+    advance_days, build_season_shell, buy_athlete, decode_save, encode_save, list_nation_clubs,
+    managed_overview, query_club, query_competition_standings, query_fixtures_on, query_market_board,
+    sell_athlete, set_club_matchday_squad_by_slug, set_club_tactics_by_slug,
     set_playable_nations_by_slug, standings_view, start_campaign, start_next_season,
-    AdvanceSummary, ManagedOverview, MarketEvent, NationLobbyCatalog, NextSeasonSummary,
-    SeasonViewDto, SetClubMatchdaySquadRequest, SetClubTacticsRequest, StandingsView,
-    StartCampaignRequest,
+    AdvanceSummary, ClubViewDto, ManagedOverview, MarketBoardDto, MarketEvent, NationLobbyCatalog,
+    NextSeasonSummary, SeasonViewDto, SetClubMatchdaySquadRequest, SetClubTacticsRequest,
+    StandingsView, StartCampaignRequest,
 };
 use std::fs;
 use std::path::PathBuf;
@@ -161,7 +162,53 @@ pub fn sim_get_season_view(state: State<'_, AppSim>) -> Result<SeasonViewDto, St
     let world = guard
         .as_ref()
         .ok_or_else(|| "no active campaign".to_string())?;
-    Ok(build_season_view(world))
+    Ok(build_season_shell(world))
+}
+
+#[tauri::command]
+pub fn sim_query_standings(
+    state: State<'_, AppSim>,
+    competition_slug: String,
+) -> Result<std::collections::BTreeMap<String, Vec<stadion_football::StandingViewDto>>, String> {
+    let guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_ref()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    query_competition_standings(world, &competition_slug)
+        .ok_or_else(|| format!("unknown competition: {competition_slug}"))
+}
+
+#[tauri::command]
+pub fn sim_query_club(state: State<'_, AppSim>, club_slug: String) -> Result<ClubViewDto, String> {
+    let guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_ref()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    query_club(world, &club_slug).ok_or_else(|| format!("unknown club: {club_slug}"))
+}
+
+#[tauri::command]
+pub fn sim_query_fixtures(
+    state: State<'_, AppSim>,
+    date: String,
+) -> Result<Vec<stadion_football::FixtureViewDto>, String> {
+    let guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_ref()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    Ok(query_fixtures_on(world, &date))
+}
+
+#[tauri::command]
+pub fn sim_query_market(
+    state: State<'_, AppSim>,
+    club_slug: String,
+) -> Result<MarketBoardDto, String> {
+    let guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_ref()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    query_market_board(world, &club_slug).ok_or_else(|| format!("unknown club: {club_slug}"))
 }
 
 #[tauri::command]
