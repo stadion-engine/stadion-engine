@@ -111,8 +111,8 @@ Estimativas assumem desenvolvimento solo em tempo parcial e servem como referên
 
 ## v0.12 — Vistas por consulta
 
-- [ ] Trocar a SeasonView inteira por comandos de recorte: classificação de uma competição, elenco de um clube, jogos de um dia
-- [ ] Depois de cada avanço, a UI pede só a fatia da tela aberta
+- [x] Trocar a SeasonView inteira por comandos de recorte: classificação de uma competição, elenco de um clube, jogos de um dia
+- [x] Depois de cada avanço, a UI pede só a fatia da tela aberta
 
 ## v0.13 — Simulação na CLI
 

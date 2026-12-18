@@ -111,8 +111,8 @@ Estimates assume part-time solo development and are a reference, not a promise.
 
 ## v0.12 — Query views
 
-- [ ] Replace the full SeasonView with slice commands: one competition’s table, one club’s squad, one day’s fixtures
-- [ ] After each advance, the UI asks only for the slice on screen
+- [x] Replace the full SeasonView with slice commands: one competition’s table, one club’s squad, one day’s fixtures
+- [x] After each advance, the UI asks only for the slice on screen
 
 ## v0.13 — CLI simulation
 

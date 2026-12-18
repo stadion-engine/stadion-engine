@@ -63,6 +63,7 @@ interface MatchCenterScreenProps {
   onSetMatchdaySquad: (clubId: string, slots: LineupSlotView[], benchAthleteIds: string[]) => void;
   strategyId: string;
   onOpenClub: (clubId: string) => void;
+  onBrowseDate?: (iso: string) => void;
 }
 
 export function MatchCenterScreen({
@@ -78,6 +79,7 @@ export function MatchCenterScreen({
   onSetMatchdaySquad,
   strategyId,
   onOpenClub,
+  onBrowseDate,
 }: MatchCenterScreenProps) {
   const { t, locale } = useLocale();
   const [tab, setTab] = useState<MatchTabId>("fixtures");
@@ -418,10 +420,22 @@ export function MatchCenterScreen({
                   <h3 className="match-calendar-title">{competition.name}</h3>
                   <CalendarStrip
                     fixtures={fixtures}
+                    matchDays={season.fixtureDays
+                      ?.filter((day) =>
+                        day.competitionIds.some((id) => isFixtureOfCompetition(id, competition.id)),
+                      )
+                      .map((day) => ({
+                        iso: day.date,
+                        count: day.count,
+                        competitions: day.competitionNames,
+                      }))}
                     provisionalDates={provisionalDates}
                     currentDate={season.currentDate}
                     selectedDate={day}
-                    onSelectDate={setSelectedDate}
+                    onSelectDate={(iso) => {
+                      setSelectedDate(iso);
+                      onBrowseDate?.(iso);
+                    }}
                     showAllDays
                     ariaLabel={competition.name}
                   />

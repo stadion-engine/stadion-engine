@@ -8,6 +8,8 @@ import type { FixtureView } from "../worker/messages";
 
 interface CalendarStripProps {
   fixtures: FixtureView[];
+  /** Season match days when the fixture list is only the open day. */
+  matchDays?: readonly { iso: string; count: number; competitions?: readonly string[] }[];
   currentDate: string;
   selectedDate?: string | null;
   onSelectDate?: (iso: string) => void;
@@ -37,6 +39,7 @@ function dayLabel(iso: string, locale: string): string {
 /** Match days with fixtures (past + upcoming), windowed around the current date. */
 export function CalendarStrip({
   fixtures,
+  matchDays,
   currentDate,
   selectedDate,
   onSelectDate,
@@ -53,15 +56,25 @@ export function CalendarStrip({
     const comps = new Map<string, Map<string, string>>();
     const provisional = new Set(provisionalDates);
 
-    for (const fixture of fixtures) {
-      const day = fixture.scheduledOn;
-      if (!day) continue;
-      counts.set(day, (counts.get(day) ?? 0) + 1);
-      provisional.delete(day);
-      if (!showCompetitions) continue;
-      const byId = comps.get(day) ?? new Map<string, string>();
-      byId.set(baseCompetitionIdOf(fixture.competitionId), fixture.competitionName);
-      comps.set(day, byId);
+    if (matchDays && matchDays.length > 0) {
+      for (const day of matchDays) {
+        counts.set(day.iso, day.count);
+        if (!showCompetitions || !day.competitions) continue;
+        const byId = new Map<string, string>();
+        for (const name of day.competitions) byId.set(name, name);
+        comps.set(day.iso, byId);
+      }
+    } else {
+      for (const fixture of fixtures) {
+        const day = fixture.scheduledOn;
+        if (!day) continue;
+        counts.set(day, (counts.get(day) ?? 0) + 1);
+        provisional.delete(day);
+        if (!showCompetitions) continue;
+        const byId = comps.get(day) ?? new Map<string, string>();
+        byId.set(baseCompetitionIdOf(fixture.competitionId), fixture.competitionName);
+        comps.set(day, byId);
+      }
     }
 
     for (const day of provisional) {
@@ -100,6 +113,7 @@ export function CalendarStrip({
     }));
   }, [
     fixtures,
+    matchDays,
     currentDate,
     selectedDate,
     maxDays,

@@ -42,6 +42,10 @@ pub fn run() {
             commands::sim_encode_save,
             commands::sim_load_campaign_bytes,
             commands::sim_get_season_view,
+            commands::sim_query_standings,
+            commands::sim_query_club,
+            commands::sim_query_fixtures,
+            commands::sim_query_market,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Stadion Engine");

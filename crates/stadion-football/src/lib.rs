@@ -68,7 +68,11 @@ pub use universe::{
     build_nations, list_nation_clubs, overlay_user_packs, NationClubPreview,
     NationCompetitionPreview, NationLobbyCatalog,
 };
-pub use view::{build_season_view, SeasonViewDto};
+pub use view::{
+    build_season_shell, build_season_view, query_club, query_competition_standings,
+    query_fixtures_on, query_market_board, ClubViewDto, FixtureViewDto, MarketBoardDto,
+    SeasonViewDto, StandingViewDto,
+};
 pub use world::{
     Athlete, Club, Competition, Fixture, MarketEventRecord, PreferredLineupSlot, StandingRow,
     WorldState, SAVE_MAGIC, SAVE_SCHEMA_VERSION,

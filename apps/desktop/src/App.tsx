@@ -68,11 +68,24 @@ import {
   rustSetClubTactics,
   rustSetPlayableNations,
   rustListNationClubs,
+  rustQueryClub,
+  rustQueryFixtures,
+  rustQueryMarket,
+  rustQueryStandings,
   rustStartCampaign,
   rustStartNextSeason,
   withFullClubGraphics,
 } from "./sim/rustSimBridge";
+import { presentCampaignStart } from "./lobby/campaignStartSequence";
 import { lobbyPackFromClubs } from "./sim/lobbyPack";
+import {
+  applyClub,
+  applyFixtures,
+  applyMarketBoard,
+  applyStandings,
+  sliceNeeds,
+  type SeasonSliceQuery,
+} from "./sim/seasonSlices";
 import type { CampaignInitProgressEvent, LineupSlotView, SeasonView } from "./worker/messages";
 
 export function App() {
@@ -81,6 +94,8 @@ export function App() {
   const [campaignUserPacks, setCampaignUserPacks] = useState<DataPack[]>([]);
   const [saveNameOpen, setSaveNameOpen] = useState(false);
   const [saveNameDraft, setSaveNameDraft] = useState("");
+  const [sliceQuery, setSliceQuery] = useState<SeasonSliceQuery | null>(null);
+  const [sliceEpoch, setSliceEpoch] = useState(0);
   const pendingEnterGame = useRef(false);
   const pendingMarketStatus = useRef<string | null>(null);
   const [screen, setScreen] = useState<AppScreenId>("splash");
@@ -220,7 +235,83 @@ export function App() {
   async function applyRustSeason(options?: { resetSelection?: boolean }) {
     const nextSeason = await rustGetSeasonView();
     applySeasonState(nextSeason, options);
+    setSliceEpoch((value) => value + 1);
   }
+
+  const reportSliceQuery = useCallback((query: SeasonSliceQuery) => {
+    setSliceQuery((current) => {
+      if (
+        current &&
+        current.screen === query.screen &&
+        current.competitionId === query.competitionId &&
+        current.clubId === query.clubId &&
+        current.date === query.date &&
+        current.managedClubId === query.managedClubId
+      ) {
+        return current;
+      }
+      return query;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!sliceQuery || screen !== "game") return;
+    const query = sliceQuery;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const needs = sliceNeeds(query);
+        if (needs.standings && query.competitionId) {
+          const tables = await rustQueryStandings(query.competitionId);
+          if (cancelled) return;
+          setSeason((current) =>
+            current ? applyStandings(current, query.competitionId!, tables) : current,
+          );
+        }
+        if (needs.fixtures && query.date) {
+          const fixtures = await rustQueryFixtures(query.date);
+          if (cancelled) return;
+          setSeason((current) => (current ? applyFixtures(current, fixtures) : current));
+          if (needs.opponent && query.managedClubId) {
+            const mine = fixtures.find(
+              (fixture) =>
+                fixture.homeId === query.managedClubId || fixture.awayId === query.managedClubId,
+            );
+            const opponentId =
+              mine && (mine.homeId === query.managedClubId ? mine.awayId : mine.homeId);
+            if (opponentId) {
+              const opponent = await rustQueryClub(opponentId);
+              if (!cancelled) {
+                setSeason((current) => (current ? applyClub(current, opponent) : current));
+              }
+            }
+          }
+        }
+        if (needs.club) {
+          const clubId =
+            query.screen === "match" ? (query.managedClubId ?? query.clubId) : query.clubId;
+          if (clubId) {
+            const club = await rustQueryClub(clubId);
+            if (!cancelled) setSeason((current) => (current ? applyClub(current, club) : current));
+          }
+        }
+        if (needs.market) {
+          const clubId = query.managedClubId ?? query.clubId;
+          if (clubId) {
+            const board = await rustQueryMarket(clubId);
+            if (!cancelled) {
+              setSeason((current) => (current ? applyMarketBoard(current, board) : current));
+            }
+          }
+        }
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : String(err));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [screen, sliceEpoch, sliceQuery]);
 
   const availableWorldPacks = useMemo<UserDataPackEntry[]>(() => {
     const byPath = new Map<string, UserDataPackEntry>();
@@ -550,29 +641,31 @@ export function App() {
     setStatus(null);
     void (async () => {
       try {
-        await new Promise<void>((resolve) => {
-          requestAnimationFrame(() => resolve());
-        });
-        const nations =
-          playableNationSlugs.length > 0
-            ? [...playableNationSlugs]
-            : lockedPlayableNationSlug
-              ? [lockedPlayableNationSlug]
-              : playableNationOptions[0]
-                ? [playableNationOptions[0].slug]
-                : [];
-        if (nations.length === 0) {
-          throw new Error(t("desktop.wizard.playableNationsRequired"));
-        }
-        activeSaveIdRef.current = null;
-        await rustStartCampaign({
-          seed: nextSeed,
-          season_year: 2026,
-          generate_nation_codes: nations,
-          ...(campaignUserPacks.length > 0 ? { user_packs: campaignUserPacks } : {}),
-          playable_nation_slugs: nations,
-        });
-        await applyRustSeason({ resetSelection: true });
+        await presentCampaignStart(
+          (event) => setStartProgress(event),
+          async () => {
+            const nations =
+              playableNationSlugs.length > 0
+                ? [...playableNationSlugs]
+                : lockedPlayableNationSlug
+                  ? [lockedPlayableNationSlug]
+                  : playableNationOptions[0]
+                    ? [playableNationOptions[0].slug]
+                    : [];
+            if (nations.length === 0) {
+              throw new Error(t("desktop.wizard.playableNationsRequired"));
+            }
+            activeSaveIdRef.current = null;
+            await rustStartCampaign({
+              seed: nextSeed,
+              season_year: 2026,
+              generate_nation_codes: nations,
+              ...(campaignUserPacks.length > 0 ? { user_packs: campaignUserPacks } : {}),
+              playable_nation_slugs: nations,
+            });
+            await applyRustSeason({ resetSelection: true });
+          },
+        );
         setStartingCampaign(false);
         setStartProgress(null);
         setLobbyStep("menu");
@@ -602,35 +695,34 @@ export function App() {
     setStatus(null);
     void (async () => {
       try {
-        await new Promise<void>((resolve) => {
-          requestAnimationFrame(() => resolve());
-        });
-        setStartProgress({ phase: "building_universe", current: 1, total: 3 });
-        const nations =
-          playableNationSlugs.length > 0
-            ? [...playableNationSlugs]
-            : lockedPlayableNationSlug
-              ? [lockedPlayableNationSlug]
-              : playableNationOptions[0]
-                ? [playableNationOptions[0].slug]
-                : [];
-        if (nations.length === 0) {
-          throw new Error(t("desktop.wizard.playableNationsRequired"));
-        }
-        activeSaveIdRef.current = null;
-        await rustStartCampaign({
-          seed,
-          season_year: 2026,
-          generate_nation_codes: nations,
-          ...(campaignUserPacks.length > 0 ? { user_packs: campaignUserPacks } : {}),
-          ...(campaignMode === "manager" && managedClubId
-            ? { managed_club_slug: managedClubId }
-            : {}),
-          playable_nation_slugs: nations,
-        });
-        setStartProgress({ phase: "building_universe", current: 2, total: 3 });
-        await applyRustSeason({ resetSelection: true });
-        setStartProgress({ phase: "building_universe", current: 3, total: 3 });
+        await presentCampaignStart(
+          (event) => setStartProgress(event),
+          async () => {
+            const nations =
+              playableNationSlugs.length > 0
+                ? [...playableNationSlugs]
+                : lockedPlayableNationSlug
+                  ? [lockedPlayableNationSlug]
+                  : playableNationOptions[0]
+                    ? [playableNationOptions[0].slug]
+                    : [];
+            if (nations.length === 0) {
+              throw new Error(t("desktop.wizard.playableNationsRequired"));
+            }
+            activeSaveIdRef.current = null;
+            await rustStartCampaign({
+              seed,
+              season_year: 2026,
+              generate_nation_codes: nations,
+              ...(campaignUserPacks.length > 0 ? { user_packs: campaignUserPacks } : {}),
+              ...(campaignMode === "manager" && managedClubId
+                ? { managed_club_slug: managedClubId }
+                : {}),
+              playable_nation_slugs: nations,
+            });
+            await applyRustSeason({ resetSelection: true });
+          },
+        );
         setStartingCampaign(false);
         setStartProgress(null);
         setLobbyStep("menu");
@@ -1152,6 +1244,7 @@ export function App() {
         onBuyAthlete={buyAthlete}
         onSellAthlete={sellAthlete}
         onPlayableNationsChange={(slugs) => void handleSetPlayableNationsInSave(slugs)}
+        onSliceQuery={reportSliceQuery}
       />
       {saveNameOpen ? (
         <SaveFileDialog

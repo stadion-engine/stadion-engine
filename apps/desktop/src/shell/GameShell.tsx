@@ -14,6 +14,7 @@ import type { ScreenTemplateId } from "../customScreens/types";
 import { useCustomScreens } from "../customScreens/useCustomScreens";
 import { useLocale } from "../i18n/LocaleProvider";
 import { deriveInbox } from "../news/deriveInbox";
+import type { SeasonSliceQuery } from "../sim/seasonSlices";
 import { ClubScreen } from "../screens/ClubScreen";
 import { CustomScreenScreen } from "../screens/CustomScreenScreen";
 import { InboxScreen } from "../screens/InboxScreen";
@@ -69,6 +70,8 @@ export interface GameShellProps {
   onBuyAthlete: (athleteId: string) => void;
   onSellAthlete: (athleteId: string) => void;
   onPlayableNationsChange?: (slugs: string[]) => void;
+  /** The open screen tells the sim which slice to load. */
+  onSliceQuery?: (query: SeasonSliceQuery) => void;
 }
 
 const NAV_BY_COMMAND: Partial<Record<CommandId, BuiltinGameScreenId>> = {
@@ -87,6 +90,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
 
 /** Today has unplayed fixtures (managed club only, when managing). */
 export function isMatchDay(season: SeasonView): boolean {
+  if (season.matchDay !== undefined) return season.matchDay;
   const day = season.currentDate;
   const managed = season.managedClubId;
   return season.fixtures.some((fixture) => {
@@ -116,6 +120,7 @@ export function GameShell({
   onBuyAthlete,
   onSellAthlete,
   onPlayableNationsChange,
+  onSliceQuery,
 }: GameShellProps) {
   const { t, locale, ready } = useLocale();
   const defaultScreenNames = useMemo<DefaultScreenNames | null>(
@@ -131,6 +136,7 @@ export function GameShell({
   );
   const customScreens = useCustomScreens(defaultScreenNames);
   const [gameScreen, setGameScreen] = useState<GameScreenId>("inbox");
+  const [browseDate, setBrowseDate] = useState<string | null>(null);
   const [activeCustomScreenId, setActiveCustomScreenId] = useState<string | null>(null);
   const [newlyCreatedScreenId, setNewlyCreatedScreenId] = useState<string | null>(null);
   const [createScreenOpen, setCreateScreenOpen] = useState(false);
@@ -173,6 +179,33 @@ export function GameShell({
     () => season.clubs.find((club) => club.id === focusedClubId) ?? null,
     [season, focusedClubId],
   );
+
+  useEffect(() => {
+    if (!onSliceQuery) return;
+    const screen = gameScreen === "custom" ? "custom" : gameScreen;
+    const date =
+      (screen === "league" || screen === "match" || screen === "custom") && browseDate
+        ? browseDate
+        : screen === "inbox"
+          ? (season.lastPlayedDate ?? season.currentDate)
+          : season.currentDate;
+    onSliceQuery({
+      screen,
+      competitionId: activeCompetitionId,
+      clubId: focusedClubId,
+      date,
+      managedClubId: season.managedClubId ?? null,
+    });
+  }, [
+    activeCompetitionId,
+    browseDate,
+    focusedClubId,
+    gameScreen,
+    onSliceQuery,
+    season.currentDate,
+    season.lastPlayedDate,
+    season.managedClubId,
+  ]);
 
   const strategyId = focusedClubId
     ? (strategyByClubId[focusedClubId] ?? focusedClub?.strategyId ?? "balanced")
@@ -512,6 +545,7 @@ export function GameShell({
               competitionFixtures={competitionFixtures}
               campaignEnded={campaignEnded}
               onOpenClub={openClub}
+              onBrowseDate={setBrowseDate}
             />
           ) : null}
 
@@ -545,6 +579,7 @@ export function GameShell({
               onSetMatchdaySquad={onSetClubMatchdaySquad}
               strategyId={strategyId}
               onOpenClub={openClub}
+              onBrowseDate={setBrowseDate}
             />
           ) : null}
 
