@@ -23,7 +23,7 @@ pub enum CampaignError {
 pub struct StartCampaignRequest {
     pub seed: u32,
     pub season_year: u16,
-    /// Resolved datapack JSON (merged pack from TS). Optional for stub smoke tests.
+    /// Resolved datapack JSON. Ignored when [`Self::generate_nation_codes`] is set.
     #[serde(default)]
     pub merged_pack: Option<serde_json::Value>,
     /// Datapack club slug; becomes managed club and seeds playable nation.
@@ -31,6 +31,12 @@ pub struct StartCampaignRequest {
     /// Optional multi-nation playable set (slugs). Empty → derive from managed club.
     #[serde(default)]
     pub playable_nation_slugs: Vec<String>,
+    /// Builtin nation codes. Rust materializes clubs, athletes, and domestic cups.
+    #[serde(default)]
+    pub generate_nation_codes: Vec<String>,
+    /// Authored datapacks (teams the user brought). Folded after nation generation.
+    #[serde(default)]
+    pub user_packs: Vec<serde_json::Value>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -83,8 +89,27 @@ fn stub_pack() -> serde_json::Value {
 }
 
 pub fn start_campaign(req: StartCampaignRequest) -> Result<WorldState, CampaignError> {
-    let pack = req.merged_pack.unwrap_or_else(stub_pack);
-    let mut world = world_from_pack_value(pack, req.seed, req.season_year)?;
+    let mut world = if !req.generate_nation_codes.is_empty() {
+        match crate::universe::build_nations(req.seed, req.season_year, &req.generate_nation_codes)
+        {
+            Ok(world) => world,
+            Err(crate::pack::PackError::NoTeams | crate::pack::PackError::NoCompetitions)
+                if !req.user_packs.is_empty() =>
+            {
+                WorldState::empty(req.seed, req.season_year)
+            }
+            Err(error) => return Err(error.into()),
+        }
+    } else if let Some(pack) = req.merged_pack.clone() {
+        world_from_pack_value(pack, req.seed, req.season_year)?
+    } else if req.user_packs.is_empty() {
+        world_from_pack_value(stub_pack(), req.seed, req.season_year)?
+    } else {
+        WorldState::empty(req.seed, req.season_year)
+    };
+    if !req.user_packs.is_empty() {
+        crate::universe::overlay_user_packs(&mut world, req.user_packs)?;
+    }
 
     if !req.playable_nation_slugs.is_empty() {
         let mut nations = IdInterner::new();
@@ -220,6 +245,8 @@ mod tests {
             merged_pack: None,
             managed_club_slug: Some("bra-porto-alegre-fc".into()),
             playable_nation_slugs: vec![],
+            generate_nation_codes: vec![],
+            user_packs: vec![],
         })
         .unwrap();
         assert!(!world.playable_nation_ids.is_empty());
@@ -239,6 +266,8 @@ mod tests {
             merged_pack: None,
             managed_club_slug: Some("bra-porto-alegre-fc".into()),
             playable_nation_slugs: vec!["BRA".into(), "ARG".into()],
+            generate_nation_codes: vec![],
+            user_packs: vec![],
         })
         .unwrap();
         let overview = managed_overview(&world);
@@ -254,6 +283,8 @@ mod tests {
             merged_pack: None,
             managed_club_slug: Some("bra-porto-alegre-fc".into()),
             playable_nation_slugs: vec!["BRA".into(), "ARG".into()],
+            generate_nation_codes: vec![],
+            user_packs: vec![],
         })
         .unwrap();
         let next = set_playable_nations_by_slug(&mut world, &["ARG".into()]).unwrap();
@@ -269,6 +300,8 @@ mod tests {
             merged_pack: None,
             managed_club_slug: Some("bra-porto-alegre-fc".into()),
             playable_nation_slugs: vec![],
+            generate_nation_codes: vec![],
+            user_packs: vec![],
         })
         .unwrap();
         let first_day = world
@@ -281,5 +314,114 @@ mod tests {
         assert!(summary.matches_played > 0);
         let table = standings_view(&world, "bra_serie_a").unwrap();
         assert!(table.rows.iter().any(|r| r.played > 0));
+    }
+
+    #[test]
+    fn generated_nation_has_squads_and_crest() {
+        let world = start_campaign(StartCampaignRequest {
+            seed: 11,
+            season_year: 2026,
+            merged_pack: None,
+            managed_club_slug: None,
+            playable_nation_slugs: vec!["BRA".into()],
+            generate_nation_codes: vec!["BRA".into()],
+            user_packs: vec![],
+        })
+        .unwrap();
+        assert!(world.clubs.len() > 20);
+        assert!(world.athletes.len() > world.clubs.len());
+        assert!(world.clubs.iter().any(|club| {
+            club.branding
+                .as_ref()
+                .is_some_and(|brand| !brand.crest_markup.is_empty() || !brand.primary.is_empty())
+        }));
+        assert!(!world.fixtures.is_empty());
+    }
+
+    #[test]
+    fn group_stage_opens_knockout_after_it_is_played() {
+        let teams: Vec<_> = (0..8)
+            .map(|i| {
+                serde_json::json!({
+                    "id": format!("t{i}"),
+                    "name": format!("Team {i}"),
+                    "reputation": 5000,
+                    "balance": 1000,
+                    "countryId": "BRA"
+                })
+            })
+            .collect();
+        let athletes: Vec<_> = (0..8)
+            .map(|i| {
+                serde_json::json!({
+                    "id": format!("p{i}"),
+                    "teamId": format!("t{i}"),
+                    "name": format!("Player {i}"),
+                    "currentAbility": 12,
+                    "potentialAbility": 14
+                })
+            })
+            .collect();
+        let mut world = start_campaign(StartCampaignRequest {
+            seed: 3,
+            season_year: 2026,
+            merged_pack: Some(serde_json::json!({
+                "manifest": { "sport": "football", "scope": { "countryCode": "BRA" } },
+                "teams": teams,
+                "athletes": athletes,
+                "competitions": [{
+                    "id": "groups-cup",
+                    "name": "Groups Cup",
+                    "format": "league_cup_hybrid",
+                    "legs": 1,
+                    "tier": 1,
+                    "teamIds": ["t0","t1","t2","t3","t4","t5","t6","t7"],
+                    "calendar": {
+                        "phases": [
+                            {
+                                "name": "Group Stage",
+                                "order": 1,
+                                "format": "groups",
+                                "teamsQualify": 4,
+                                "groupStage": {
+                                    "groupCount": 2,
+                                    "teamsPerGroup": 4,
+                                    "advancePerGroup": 2
+                                }
+                            },
+                            {
+                                "name": "Knockout",
+                                "order": 2,
+                                "format": "knockout",
+                                "teamsQualify": 1,
+                                "knockoutRounds": [
+                                    { "round": "semi", "teams": 4, "twoLegged": false },
+                                    { "round": "final", "teams": 2, "twoLegged": false }
+                                ]
+                            }
+                        ]
+                    }
+                }]
+            })),
+            managed_club_slug: None,
+            playable_nation_slugs: vec![],
+            generate_nation_codes: vec![],
+            user_packs: vec![],
+        })
+        .unwrap();
+        let opening = world.fixtures.len();
+        assert!(opening > 0);
+        assert!(world
+            .competition_slugs
+            .iter()
+            .any(|slug| slug.contains("__GROUP__")));
+        advance_days(&mut world, 400);
+        assert!(
+            world
+                .competition_slugs
+                .iter()
+                .any(|slug| slug.contains("__PHASE__Knockout")),
+            "knockout phase should be generated after the groups"
+        );
     }
 }

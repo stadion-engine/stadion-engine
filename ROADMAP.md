@@ -100,7 +100,29 @@ Estimativas assumem desenvolvimento solo em tempo parcial e servem como referên
 - [x] Lobby multi-país jogável + hydrate leve da SeasonView
 - [x] Calendário com regras reais (liga sábado / copa quarta, descanso, teto semanal)
 - [x] Avanço automático de fases de mata-mata (Copa do Brasil e afins)
-- [ ] Depois: crest overrides no hydrate Rust; fases de liga multi-etapa no Rust
+
+## v0.11 — Geração do mundo em Rust
+
+- [x] Materializar o default-world, resolver packs e gerar escopos direto em `stadion-football`, nos mesmos IDs densos da simulação
+- [x] Overrides de crest do pack no hydrate Rust da SeasonView
+- [x] Fases de liga multi-etapa no Rust
+- [x] Criar campanha sem Worker TypeScript, sem `slimPackForRust` e sem JSON de atletas na ponte
+- [x] O desktop manda seed, nações jogáveis e packs do usuário; o Rust monta o universo uma vez
+
+## v0.12 — Vistas por consulta
+
+- [ ] Trocar a SeasonView inteira por comandos de recorte: classificação de uma competição, elenco de um clube, jogos de um dia
+- [ ] Depois de cada avanço, a UI pede só a fatia da tela aberta
+
+## v0.13 — Simulação na CLI
+
+- [ ] Simular um jogo e uma temporada inteira pela CLI, no mesmo motor Rust do desktop, com seed fixa, para validar resultados
+- [ ] Relato legível para devlog: o jogo, os placares da temporada e a tabela final
+
+## v0.14 — Tick da partida em Rust
+
+- [ ] Nível 3 ao lado do motor de partida Rust, para o campo refletir o jogo já simulado
+- [ ] `PitchView` consome os frames pelo IPC; o desenho do campo continua em React
 
 ## Sustentabilidade
 

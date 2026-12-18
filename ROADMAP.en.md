@@ -100,7 +100,29 @@ Estimates assume part-time solo development and are a reference, not a promise.
 - [x] Multi-nation playable lobby + light SeasonView hydrate
 - [x] Real-world calendar rules (league Saturdays / cup Wednesdays, rest gaps, weekly cap)
 - [x] Automatic knockout round advance (Copa do Brasil and similar)
-- [ ] Later: crest overrides in Rust hydrate; multi-phase league advance in Rust
+
+## v0.11 — World generation in Rust
+
+- [x] Materialize the default world, resolve packs, and generate scopes inside `stadion-football`, on the same dense IDs as the sim
+- [x] Pack crest overrides in the Rust SeasonView hydrate
+- [x] Multi-phase league advance in Rust
+- [x] Start a campaign with no TypeScript Worker, no `slimPackForRust`, and no athlete JSON across the bridge
+- [x] Desktop sends the seed, playable nations, and user packs; Rust builds the universe once
+
+## v0.12 — Query views
+
+- [ ] Replace the full SeasonView with slice commands: one competition’s table, one club’s squad, one day’s fixtures
+- [ ] After each advance, the UI asks only for the slice on screen
+
+## v0.13 — CLI simulation
+
+- [ ] Simulate one match and a full season from the CLI, on the same Rust engine as the desktop, with a fixed seed, to validate results
+- [ ] Devlog-readable report: the match, the season’s scores, and the final table
+
+## v0.14 — Match tick in Rust
+
+- [ ] Level 3 beside the Rust match engine, so the pitch shows the match already simulated
+- [ ] `PitchView` consumes frames over IPC; the pitch drawing stays in React
 
 ## Sustainability
 

@@ -971,3 +971,11 @@ export function generateCulturalAthleteName(culture: CultureId, rng: Rng): strin
   const pool = NAME_POOLS[culture] ?? NAME_POOLS.english;
   return `${pick(pool.first, rng)} ${pick(pool.last, rng)}`;
 }
+
+/** Name pools shipped with the Rust universe catalog (same strings as the TS generator). */
+export function listCultureNamePools(): Record<
+  string,
+  { first: readonly string[]; last: readonly string[] }
+> {
+  return NAME_POOLS;
+}

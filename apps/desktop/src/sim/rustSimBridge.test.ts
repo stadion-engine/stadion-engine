@@ -3,6 +3,74 @@ import { describe, expect, it } from "vitest";
 import { hydrateRustSeasonView, slimPackForRust, slimPackForRustAsync } from "./rustSimBridge";
 import type { SeasonView } from "../worker/messages";
 
+describe("hydrateRustSeasonView", () => {
+  it("keeps a pack crest supplied by the Rust season view", () => {
+    const crest = {
+      kind: "svg" as const,
+      markup: '<svg xmlns="http://www.w3.org/2000/svg" data-pack="1"></svg>',
+    };
+    const season = {
+      seed: 1,
+      teams: 1,
+      seasonYear: 2026,
+      competitions: [],
+      standings: [],
+      standingsByCompetitionId: {},
+      clubs: [
+        {
+          id: "bra-a",
+          name: "Porto Alegre",
+          reputation: 5000,
+          strategyId: "balanced",
+          tacticsAxes: {
+            mentality: 0.5,
+            pressing: 0.5,
+            defensiveLine: 0.5,
+            width: 0.5,
+            verticalSpread: 0.5,
+          },
+          lineup: [],
+          preferredLineup: [],
+          hasCustomLineup: false,
+          preferredBench: [],
+          hasCustomBench: false,
+          squad: [],
+          balance: 1,
+          transferBudget: 1,
+          wageBudget: 1,
+          wageBill: 0,
+          squadValue: 0,
+          graphics: {
+            primary: "#112233",
+            secondary: "#ffffff",
+            accent: "#c9a227",
+            crest,
+            homeKitMarkup: "",
+            awayKitMarkup: "",
+          },
+        },
+      ],
+      fixtures: [],
+      marketEvents: [],
+      financeLedger: [],
+      phase: "playing",
+      nextRound: 1,
+      totalRounds: 1,
+      lastPlayedRound: 0,
+      currentDate: "2026-01-01",
+      seasonStartDate: "2026-01-01",
+      winterDate: "2026-07-01",
+      transferWindowOpen: true,
+      managedClubId: "bra-a",
+    } as unknown as SeasonView;
+
+    const hydrated = hydrateRustSeasonView(season);
+    expect(hydrated.clubs[0]?.graphics.crest).toEqual(crest);
+    expect(hydrated.clubs[0]?.graphics.primary).toBe("#112233");
+    expect(hydrated.clubs[0]?.graphics.homeKitMarkup.length).toBeGreaterThan(0);
+  });
+});
+
 describe("slimPackForRust", () => {
   it("keeps only domestic playable-nation teams and drops continental cups", () => {
     const slim = slimPackForRust(

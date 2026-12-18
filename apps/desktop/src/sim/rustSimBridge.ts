@@ -30,6 +30,10 @@ export interface RustStartCampaignRequest {
   merged_pack?: unknown;
   managed_club_slug?: string | null;
   playable_nation_slugs?: string[];
+  /** Builtin nations Rust materializes. Skips the merged-pack athlete JSON. */
+  generate_nation_codes?: string[];
+  /** Authored datapacks folded onto the generated nations. */
+  user_packs?: unknown[];
 }
 
 async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
@@ -259,6 +263,26 @@ export async function slimPackForRustAsync(
   };
 }
 
+export async function rustListNationClubs(nationCodes: string[]): Promise<{
+  clubs: Array<{
+    id: string;
+    name: string;
+    nationCode: string;
+    nationName: string;
+    reputation: number;
+  }>;
+  competitions: Array<{
+    id: string;
+    name: string;
+    format: string;
+    tier: number;
+    teamIds: string[];
+    nationCode: string;
+  }>;
+}> {
+  return invoke("sim_list_nation_clubs", { nationCodes });
+}
+
 export async function rustStartCampaign(
   request: RustStartCampaignRequest,
   options?: {
@@ -267,13 +291,20 @@ export async function rustStartCampaign(
 ): Promise<RustManagedOverview> {
   const playable = request.playable_nation_slugs ?? [];
   const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
-  const slimmedPack =
-    options?.preSlimmedPack !== undefined
+  const buildsInRust =
+    (request.generate_nation_codes?.length ?? 0) > 0 || (request.user_packs?.length ?? 0) > 0;
+  const slimmedPack = buildsInRust
+    ? undefined
+    : options?.preSlimmedPack !== undefined
       ? options.preSlimmedPack
       : request.merged_pack !== undefined
         ? await slimPackForRustAsync(request.merged_pack, playable)
         : undefined;
-  const slimmed = slimmedPack !== undefined ? { ...request, merged_pack: slimmedPack } : request;
+  const slimmed = buildsInRust
+    ? { ...request, merged_pack: undefined }
+    : slimmedPack !== undefined
+      ? { ...request, merged_pack: slimmedPack }
+      : request;
 
   if (typeof console !== "undefined") {
     const pack = slimmedPack as
@@ -372,8 +403,15 @@ export function hydrateRustSeasonView(
   if (season.managedClubId) fullIds.add(season.managedClubId);
 
   const clubs: ClubView[] = season.clubs.map((club) => {
-    if (club.graphics?.crest && club.graphics.homeKitMarkup) {
-      return { ...club, graphics: club.graphics };
+    if (club.graphics?.crest) {
+      return {
+        ...club,
+        graphics: {
+          ...club.graphics,
+          homeKitMarkup: club.graphics.homeKitMarkup || EMPTY_KIT,
+          awayKitMarkup: club.graphics.awayKitMarkup || EMPTY_KIT,
+        },
+      };
     }
     const graphics = fullIds.has(club.id)
       ? fullClubGraphics(club.id, club.name)

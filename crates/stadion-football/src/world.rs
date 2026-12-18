@@ -7,7 +7,47 @@ use stadion_core::{AthleteId, ClubId, CompetitionId, FixtureId, NationId};
 /// File magic for postcard+zstd saves (`STAD` little-endian intent).
 pub const SAVE_MAGIC: [u8; 4] = *b"STAD";
 /// Bump when `WorldState` layout changes incompatibly.
-pub const SAVE_SCHEMA_VERSION: u16 = 4;
+pub const SAVE_SCHEMA_VERSION: u16 = 5;
+
+/// Pack crest / palette kept on the club so the season view does not invent one.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct ClubBranding {
+    pub primary: String,
+    pub secondary: String,
+    pub accent: String,
+    /// Inline SVG. Empty when [`Self::crest_src`] is set.
+    #[serde(default)]
+    pub crest_markup: String,
+    /// Image URL or data URL. Empty when the crest is SVG.
+    #[serde(default)]
+    pub crest_src: String,
+    #[serde(default)]
+    pub home_kit_markup: String,
+    #[serde(default)]
+    pub away_kit_markup: String,
+}
+
+/// One calendar phase of a multi-stage competition (groups, league, knockout).
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct CompetitionPhase {
+    pub name: String,
+    pub order: u16,
+    pub format: String,
+    #[serde(default)]
+    pub group_count: u8,
+    #[serde(default)]
+    pub teams_per_group: u8,
+    #[serde(default)]
+    pub advance_per_group: u8,
+    #[serde(default)]
+    pub best_runners_up: u8,
+    #[serde(default)]
+    pub knockout_rounds: u8,
+    #[serde(default)]
+    pub two_legged: bool,
+    #[serde(default)]
+    pub teams_qualify: u16,
+}
 
 /// Compact athlete record (attrs as u8 → ~32B + ids).
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -50,6 +90,9 @@ pub struct Club {
     pub preferred_bench: Vec<AthleteId>,
     pub has_custom_lineup: bool,
     pub has_custom_bench: bool,
+    /// Crest and colours from the datapack, when the pack supplied them.
+    #[serde(default)]
+    pub branding: Option<ClubBranding>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -62,6 +105,12 @@ pub struct Competition {
     pub name: String,
     #[serde(default = "default_comp_format")]
     pub format: String,
+    /// Empty for a single-stage league or cup. Two or more stages advance at runtime.
+    #[serde(default)]
+    pub phases: Vec<CompetitionPhase>,
+    /// Set on a group or later-phase row spawned from a parent competition.
+    #[serde(default)]
+    pub parent_slug: String,
 }
 
 fn default_comp_format() -> String {
@@ -221,6 +270,7 @@ mod tests {
             preferred_bench: Vec::new(),
             has_custom_lineup: false,
             has_custom_bench: false,
+            branding: None,
         });
         world.set_managed_club(ClubId::from_raw(0));
         assert_eq!(world.playable_nation_ids, vec![NationId::from_raw(0)]);
