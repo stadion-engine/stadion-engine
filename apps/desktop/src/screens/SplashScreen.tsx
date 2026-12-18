@@ -48,8 +48,14 @@ export function SplashScreen({ bootReady, onFinished }: SplashScreenProps) {
   return (
     <div className="app app-splash" aria-busy="true" aria-live="polite">
       <div className="splash-stage">
-        <img className="splash-mark" src="/brand-mark.png" alt="" width={128} height={128} />
-        <h1 className="splash-title">{t("desktop.brand")}</h1>
+        <img
+          className="splash-mark"
+          src="/brand/logo-vertical.png"
+          alt=""
+          width={280}
+          height={280}
+        />
+        <h1 className="visually-hidden">{t("desktop.brand")}</h1>
         <p key={lineKey} className="splash-status splash-status-swap">
           {status}
         </p>

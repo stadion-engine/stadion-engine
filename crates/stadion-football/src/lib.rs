@@ -2,7 +2,8 @@
 //!
 //! Owns the full [`WorldState`] in process memory. TypeScript talks to Tauri
 //! via coarse commands (`advance_days`, `get_standings`, …) and never ships
-//! the universe JSON on every tick.
+//! the universe JSON on every tick. `stadion sim` runs the same campaign loop
+//! with a fixed seed.
 
 #![forbid(unsafe_code)]
 
@@ -17,6 +18,7 @@ mod match_engine;
 mod next_season;
 mod pack;
 mod progression;
+mod report;
 mod save;
 mod strength;
 mod tactics;
@@ -55,6 +57,7 @@ pub use pack::{
 pub use progression::{
     apply_match_fatigue, athlete_age_years, develop_athlete, recover_between_matchdays,
 };
+pub use report::{run_report, ReportError, ReportMode, ReportRequest, SimulationReport};
 pub use save::{decode_save, encode_save, SaveError};
 pub use strength::{
     apply_tactics_to_strength, compute_team_strength, FootballAttributes, FootballPosition,

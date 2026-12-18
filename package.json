@@ -11,6 +11,7 @@
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
     "sim": "tsx packages/cli/src/index.ts",
+    "sim:rust": "cargo run --release -p stadion-football --bin stadion -- sim",
     "calibrate:football": "pnpm --filter @stadion-engine/football exec tsx src/calibrate-cli.ts",
     "calibrate:football:l2": "pnpm --filter @stadion-engine/football exec tsx src/calibrate-cli.ts l2",
     "calibrate:basketball": "pnpm --filter @stadion-engine/basketball exec tsx src/calibrate-cli.ts",

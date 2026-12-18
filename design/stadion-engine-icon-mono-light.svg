@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <mask id="icml-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="240">
+      <rect x="0" y="0" width="400" height="240" fill="white" />
+      <polygon points="145,118 255,118 273,238 127,238" fill="black" />
+    </mask>
+    <clipPath id="icml-sil" clipPathUnits="userSpaceOnUse">
+      <path d="M 20 0 L 380 0 L 380 82 C 370 185, 298 229, 200 229 C 102 229, 30 185, 20 82 Z" />
+    </clipPath>
+    <mask id="icml-rim" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="240">
+      <ellipse cx="200" cy="83" rx="180" ry="59" fill="white" />
+      <ellipse cx="200" cy="68" rx="154" ry="39" fill="black" />
+    </mask>
+    <clipPath id="icml-bowl" clipPathUnits="userSpaceOnUse">
+      <ellipse cx="200" cy="68" rx="154" ry="39" />
+    </clipPath>
+    <mask id="icml-mid" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="240">
+      <ellipse cx="200" cy="120" rx="176" ry="61" fill="white" />
+      <ellipse cx="200" cy="95" rx="180" ry="59" fill="black" />
+    </mask>
+    <mask id="icml-bot" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="240">
+      <ellipse cx="200" cy="164" rx="166" ry="60" fill="white" />
+      <ellipse cx="200" cy="136" rx="172" ry="59" fill="black" />
+    </mask>
+    <clipPath id="icml-portal" clipPathUnits="userSpaceOnUse">
+      <path d="M 161 132 L 239 132 L 257 224 Q 200 229 143 224 Z" />
+    </clipPath></defs>
+    <g transform="translate(31, 121) scale(1.125)">
+    <g mask="url(#icml-cutout)">
+      <rect x="0" y="0" width="400" height="240" fill="#f4f8ed" mask="url(#icml-rim)" />
+      <g clip-path="url(#icml-bowl)">
+        <ellipse cx="200" cy="91" rx="155" ry="43" stroke="#f4f8ed" stroke-width="6" fill="none" />
+      </g>
+      <g clip-path="url(#icml-sil)">
+        <rect x="0" y="0" width="400" height="240" fill="#f4f8ed" mask="url(#icml-mid)" />
+      </g>
+      <g clip-path="url(#icml-sil)">
+        <rect x="0" y="0" width="400" height="240" fill="#f4f8ed" mask="url(#icml-bot)" />
+      </g>
+    </g>
+    <g clip-path="url(#icml-portal)">
+      <rect x="135" y="128" width="130" height="108" fill="#f4f8ed" />
+    </g>
+  </g>
+</svg>

@@ -20,19 +20,16 @@ Fonte da verdade: [`apps/desktop/src/styles.css`](../apps/desktop/src/styles.css
 
 Fontes carregadas em [`apps/desktop/index.html`](../apps/desktop/index.html).
 
-## Marca / canal
+## Marca
 
-Canal YouTube: **Stadion TV** — frase de apoio: **Stadion Engine**.
+O kit visual está em [`design/`](../design/README.md).
 
-Marca aprovada (avatar / logo): [`design/logo-youtube-channel.jpg`](../design/logo-youtube-channel.jpg)
-
-Banner do canal: [`design/banner-youtubechannel.jpg`](../design/banner-youtubechannel.jpg) — **2560×1440**; lockup inteiro dentro da safe area central (~1546×423, “visível em todos os dispositivos”).
-
-Marca d’água (PNG transparente):
-
-- Lockup: [`watermark-stadion-tv.png`](../design/watermark-stadion-tv.png) (512) / [`-256`](../design/watermark-stadion-tv-256.png) / [`-128`](../design/watermark-stadion-tv-128.png)
-- Só ícone: [`watermark-icon.png`](../design/watermark-icon.png) (melhor canto do vídeo / brand do YouTube)
-- Soft 70%: [`watermark-stadion-tv-soft.png`](../design/watermark-stadion-tv-soft.png)
+- Splash e capas quadradas: [`stadion-engine-logo-vertical-dark-bg.png`](../design/stadion-engine-logo-vertical-dark-bg.png)
+- Lobby e cabeçalhos em fundo escuro: [`stadion-engine-logo-horizontal-dark-bg.png`](../design/stadion-engine-logo-horizontal-dark-bg.png)
+- Ícone da interface: [`stadion-engine-icon-dark-bg.svg`](../design/stadion-engine-icon-dark-bg.svg)
+- Ícone do aplicativo: [`stadion-engine-app-icon-1024.png`](../design/stadion-engine-app-icon-1024.png)
+- Marca d’água: [`stadion-engine-icon-mono-light-512.png`](../design/stadion-engine-icon-mono-light-512.png)
+- Favicon: [`favicon-32x32.png`](../design/favicon-32x32.png)
 
 ## Paleta (Azul Prancheta)
 

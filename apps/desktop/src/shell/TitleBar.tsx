@@ -50,7 +50,7 @@ export function TitleBar({
   return (
     <header className="title-bar" aria-label="Season context">
       <div className="title-bar-brand">
-        <img className="title-bar-mark" src="/brand-mark.png" alt="" width={28} height={28} />
+        <img className="title-bar-mark" src="/brand/icon.svg" alt="" width={28} height={28} />
         <span className="title-bar-brand-text">Stadion</span>
       </div>
 

@@ -390,8 +390,14 @@ export function LobbyScreen({
       ) : (
         <div className="lobby-split" aria-label="Lobby">
           <aside className="lobby-brand">
-            <img className="lobby-mark" src="/brand-mark.png" alt="" width={160} height={160} />
-            <h1 className="lobby-title">{t("desktop.brand")}</h1>
+            <img
+              className="lobby-mark"
+              src="/brand/logo-horizontal.png"
+              alt=""
+              width={520}
+              height={135}
+            />
+            <h1 className="visually-hidden">{t("desktop.brand")}</h1>
           </aside>
 
           <section className="lobby-panel">

@@ -116,8 +116,8 @@ Estimates assume part-time solo development and are a reference, not a promise.
 
 ## v0.13 — CLI simulation
 
-- [ ] Simulate one match and a full season from the CLI, on the same Rust engine as the desktop, with a fixed seed, to validate results
-- [ ] Devlog-readable report: the match, the season’s scores, and the final table
+- [x] Simulate one match and a full season from the CLI, on the same Rust engine as the desktop, with a fixed seed, to validate results
+- [x] Devlog-readable report: the match, the season’s scores, and the final table
 
 ## v0.14 — Match tick in Rust
 

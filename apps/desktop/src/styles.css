@@ -1940,8 +1940,8 @@ button.match-side.club-name-cell--link:focus-visible {
 }
 
 .splash-mark {
-  width: 7rem;
-  height: 7rem;
+  width: min(18rem, 70vw);
+  height: auto;
   object-fit: contain;
   animation: lobby-mark-in 0.7s ease-out both;
 }
@@ -2201,8 +2201,8 @@ button.match-side.club-name-cell--link:focus-visible {
 }
 
 .lobby-mark {
-  width: clamp(7rem, 18vw, 11rem);
-  height: clamp(7rem, 18vw, 11rem);
+  width: min(100%, 28rem);
+  height: auto;
   object-fit: contain;
   animation: lobby-mark-in 0.7s ease-out both;
 }

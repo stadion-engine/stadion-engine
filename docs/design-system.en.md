@@ -30,6 +30,10 @@ Source of truth: [`apps/desktop/src/styles.css`](../apps/desktop/src/styles.css)
 
 Legacy aliases (`--pitch`, `--chalk`, `--panel`, `--color-*`) map onto the semantic roles. L3 pitch viz keeps `--pitch-grass` / `--pitch-home` / `--pitch-away`.
 
+## Brand
+
+The visual kit lives in [`design/`](../design/README.md). The splash uses the vertical dark lockup, the lobby uses the horizontal dark lockup, and the window icon is the dark-background symbol.
+
 ## Shell primitives
 
 - `.title-bar` — context only (league, club, search); no Continue

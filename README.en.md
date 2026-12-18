@@ -35,12 +35,19 @@ git clone <repo-url>
 cd "Stadion Engine"   # or your clone folder name
 pnpm install
 
-# Football
+# Football (TypeScript engine)
 pnpm sim --sport football --seed 42 --teams 20
 pnpm sim --sport football --seed 42 --teams 10 --seasons 20
 pnpm sim --sport football --seed 42 --teams 8 --save demo
 pnpm sim --list-saves
 pnpm sim --load demo
+
+# Desktop Rust engine (`stadion` on PATH via scripts/stadion)
+stadion sim match --seed 42 --nation BRA
+stadion sim season --seed 42 --nation BRA
+stadion sim season --seed 42 --nation BRA --competition bra_serie_a
+stadion sim season --seed 42 --nation BRA --seasons 100
+stadion sim season --seed 42 --nation BRA --markdown --out season.md
 
 # Data Packs
 pnpm sim --validate-pack packages/data/fixtures/sample-fictional
