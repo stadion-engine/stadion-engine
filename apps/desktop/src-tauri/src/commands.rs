@@ -5,11 +5,12 @@ use crate::AppSim;
 use serde::Serialize;
 use stadion_core::{AthleteId, ClubId};
 use stadion_football::{
-    advance_days, build_season_view, buy_athlete, decode_save, encode_save, managed_overview,
-    sell_athlete, set_club_matchday_squad_by_slug, set_club_tactics_by_slug,
+    advance_days, build_season_view, buy_athlete, decode_save, encode_save, list_nation_clubs,
+    managed_overview, sell_athlete, set_club_matchday_squad_by_slug, set_club_tactics_by_slug,
     set_playable_nations_by_slug, standings_view, start_campaign, start_next_season,
-    AdvanceSummary, ManagedOverview, MarketEvent, NextSeasonSummary, SeasonViewDto,
-    SetClubMatchdaySquadRequest, SetClubTacticsRequest, StandingsView, StartCampaignRequest,
+    AdvanceSummary, ManagedOverview, MarketEvent, NationLobbyCatalog, NextSeasonSummary,
+    SeasonViewDto, SetClubMatchdaySquadRequest, SetClubTacticsRequest, StandingsView,
+    StartCampaignRequest,
 };
 use std::fs;
 use std::path::PathBuf;
@@ -27,6 +28,11 @@ pub fn sim_engine_info() -> EngineInfo {
         backend: "rust",
         schema_version: stadion_football::SAVE_SCHEMA_VERSION,
     }
+}
+
+#[tauri::command]
+pub fn sim_list_nation_clubs(nation_codes: Vec<String>) -> NationLobbyCatalog {
+    list_nation_clubs(&nation_codes)
 }
 
 #[tauri::command]

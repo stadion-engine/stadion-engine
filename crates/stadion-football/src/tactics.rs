@@ -32,6 +32,34 @@ pub fn clamp_tactic_axis(value: f64) -> f64 {
     value.clamp(0.0, 100.0)
 }
 
+/// Level-2 axes for a club strategy label (port of `tacticsFromStrategyId`).
+pub fn tactics_from_strategy(strategy_id: &str) -> FootballTactics {
+    match strategy_id {
+        "attacking" => FootballTactics {
+            mentality: 72.0,
+            pressing: 62.0,
+            defensive_line: 60.0,
+            width: 58.0,
+            vertical_spread: 72.0,
+        },
+        "defensive" => FootballTactics {
+            mentality: 28.0,
+            pressing: 38.0,
+            defensive_line: 32.0,
+            width: 42.0,
+            vertical_spread: 34.0,
+        },
+        "counter" => FootballTactics {
+            mentality: 40.0,
+            pressing: 30.0,
+            defensive_line: 28.0,
+            width: 55.0,
+            vertical_spread: 40.0,
+        },
+        _ => FootballTactics::default(),
+    }
+}
+
 pub fn normalize_tactics(tactics: FootballTactics) -> FootballTactics {
     FootballTactics {
         mentality: clamp_tactic_axis(tactics.mentality),

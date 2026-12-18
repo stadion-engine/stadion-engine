@@ -1,4 +1,4 @@
-//! Football simulation engine (v0.10).
+//! Football simulation engine (v0.11).
 //!
 //! Owns the full [`WorldState`] in process memory. TypeScript talks to Tauri
 //! via coarse commands (`advance_days`, `get_standings`, …) and never ships
@@ -11,6 +11,7 @@ mod campaign;
 mod club_orders;
 mod day;
 mod knockout;
+mod league_phase;
 mod market;
 mod match_engine;
 mod next_season;
@@ -19,6 +20,7 @@ mod progression;
 mod save;
 mod strength;
 mod tactics;
+mod universe;
 mod view;
 mod world;
 
@@ -36,6 +38,7 @@ pub use club_orders::{
 };
 pub use day::advance_days_with_parallelism;
 pub use knockout::maybe_advance_knockouts;
+pub use league_phase::maybe_advance_league_phases;
 pub use market::{
     buy_athlete, estimate_market_value, execute_transfer, run_transfer_window, sell_athlete,
     MarketError, MarketEvent, MIN_SQUAD_FOR_SALE,
@@ -46,7 +49,8 @@ pub use match_engine::{
 };
 pub use next_season::{start_next_season, NextSeasonError, NextSeasonSummary};
 pub use pack::{
-    schedule_world_competitions, world_from_pack_json, world_from_pack_value, PackError, PackJson,
+    overlay_pack_json, schedule_world_competitions, world_from_pack_json, world_from_pack_value,
+    PackError, PackJson,
 };
 pub use progression::{
     apply_match_fatigue, athlete_age_years, develop_athlete, recover_between_matchdays,
@@ -59,6 +63,10 @@ pub use strength::{
 pub use tactics::{
     clamp_tactic_axis, compute_tactical_modifiers, normalize_tactics, FootballTactics,
     TacticalStrengthModifiers,
+};
+pub use universe::{
+    build_nations, list_nation_clubs, overlay_user_packs, NationClubPreview,
+    NationCompetitionPreview, NationLobbyCatalog,
 };
 pub use view::{build_season_view, SeasonViewDto};
 pub use world::{

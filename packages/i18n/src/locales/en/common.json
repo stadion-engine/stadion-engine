@@ -360,6 +360,13 @@
     },
     "focusClub": "Focus club",
     "seasonMeta": "Season {{year}} · {{date}}{{pack}}",
+    "saveAs": {
+      "title": "Save campaign",
+      "hint": "One file in Documents/Stadion Engine/Saves. A file with the same name is replaced.",
+      "name": "File name",
+      "confirm": "Save",
+      "empty": "Choose a file name."
+    },
     "todayFixtures": "Fixtures today · {{date}}",
     "fixturesOnDate": "Fixtures · {{date}}",
     "upcomingFixtures": "Upcoming · from {{date}}",

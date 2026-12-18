@@ -134,6 +134,27 @@ pub struct ClubViewDto {
     pub wage_budget: i64,
     pub wage_bill: u32,
     pub squad_value: u32,
+    /// Present when the pack (or the nation catalog) supplied a crest.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub graphics: Option<ClubGraphicsDto>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ClubGraphicsDto {
+    pub primary: String,
+    pub secondary: String,
+    pub accent: String,
+    pub crest: ClubCrestDto,
+    pub home_kit_markup: String,
+    pub away_kit_markup: String,
+}
+
+#[derive(Serialize)]
+#[serde(tag = "kind", rename_all = "lowercase")]
+pub enum ClubCrestDto {
+    Svg { markup: String },
+    Image { src: String },
 }
 
 #[derive(Serialize)]
@@ -342,7 +363,40 @@ fn build_club(
         wage_budget: i64::from(wage_bill.saturating_mul(2)),
         wage_bill,
         squad_value,
+        graphics: club.branding.as_ref().and_then(graphics_dto),
     }
+}
+
+fn graphics_dto(branding: &crate::world::ClubBranding) -> Option<ClubGraphicsDto> {
+    let crest = if !branding.crest_markup.is_empty() {
+        ClubCrestDto::Svg {
+            markup: branding.crest_markup.clone(),
+        }
+    } else if !branding.crest_src.is_empty() {
+        ClubCrestDto::Image {
+            src: branding.crest_src.clone(),
+        }
+    } else {
+        return None;
+    };
+    let empty_kit =
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" aria-hidden=\"true\"></svg>";
+    Some(ClubGraphicsDto {
+        primary: branding.primary.clone(),
+        secondary: branding.secondary.clone(),
+        accent: branding.accent.clone(),
+        crest,
+        home_kit_markup: if branding.home_kit_markup.is_empty() {
+            empty_kit.into()
+        } else {
+            branding.home_kit_markup.clone()
+        },
+        away_kit_markup: if branding.away_kit_markup.is_empty() {
+            empty_kit.into()
+        } else {
+            branding.away_kit_markup.clone()
+        },
+    })
 }
 
 fn competition_kind(format: &str) -> &'static str {
@@ -396,7 +450,15 @@ pub fn build_season_view(world: &WorldState) -> SeasonViewDto {
     let scoped_comp_ids: std::collections::BTreeSet<_> = world
         .competitions
         .iter()
-        .filter(|c| competition_in_view(world, c))
+        .filter(|c| {
+            if c.phases.len() > 1
+                && c.parent_slug.is_empty()
+                && !world.fixtures.iter().any(|f| f.competition_id == c.id)
+            {
+                return false;
+            }
+            competition_in_view(world, c)
+        })
         .map(|c| c.id)
         .collect();
 
@@ -636,6 +698,8 @@ mod tests {
             merged_pack: None,
             managed_club_slug: Some("bra-porto-alegre-fc".into()),
             playable_nation_slugs: vec![],
+            generate_nation_codes: vec![],
+            user_packs: vec![],
         })
         .unwrap();
         let view = build_season_view(&world);
@@ -653,6 +717,8 @@ mod tests {
             merged_pack: None,
             managed_club_slug: Some("bra-porto-alegre-fc".into()),
             playable_nation_slugs: vec![],
+            generate_nation_codes: vec![],
+            user_packs: vec![],
         })
         .unwrap();
         let before = build_season_view(&world);
@@ -695,6 +761,8 @@ mod tests {
             merged_pack: Some(pack),
             managed_club_slug: Some("a".into()),
             playable_nation_slugs: vec!["BRA".into()],
+            generate_nation_codes: vec![],
+            user_packs: vec![],
         })
         .unwrap();
         let view = build_season_view(&world);

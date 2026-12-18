@@ -450,6 +450,8 @@ mod tests {
             club_ids: vec![club(0), club(1), club(2), club(3)],
             name: "League".into(),
             format: "league_round_robin".into(),
+            phases: Vec::new(),
+            parent_slug: String::new(),
         }
     }
 
@@ -462,6 +464,8 @@ mod tests {
             club_ids: vec![club(0), club(1), club(2), club(3)],
             name: "Cup".into(),
             format: "pure_knockout".into(),
+            phases: Vec::new(),
+            parent_slug: String::new(),
         }
     }
 

@@ -1,6 +1,8 @@
 //! Ingest a resolved DataPack JSON into dense [`WorldState`].
 
-use crate::world::{Athlete, Club, Competition, Fixture, StandingRow, WorldState};
+use crate::world::{
+    Athlete, Club, ClubBranding, Competition, CompetitionPhase, Fixture, StandingRow, WorldState,
+};
 use serde::Deserialize;
 use stadion_core::{generate_knockout_round, generate_round_robin, IdInterner, InternError};
 use thiserror::Error;
@@ -36,6 +38,8 @@ pub struct PackJson {
     pub athletes: Vec<PackAthleteJson>,
     #[serde(default)]
     pub competitions: Vec<PackCompetitionJson>,
+    #[serde(default)]
+    pub graphics: Vec<PackGraphicsJson>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -111,6 +115,94 @@ pub struct PackCompetitionJson {
     pub team_ids: Vec<String>,
     #[serde(default)]
     pub format: Option<String>,
+    #[serde(default)]
+    pub calendar: Option<PackCalendarJson>,
+}
+
+#[derive(Debug, Default, Deserialize)]
+pub struct PackCalendarJson {
+    #[serde(default)]
+    pub phases: Vec<PackPhaseJson>,
+}
+
+#[derive(Debug, Default, Deserialize)]
+pub struct PackPhaseJson {
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub order: u16,
+    #[serde(default)]
+    pub format: String,
+    #[serde(default, rename = "teamsQualify")]
+    pub teams_qualify: u16,
+    #[serde(default, rename = "groupStage")]
+    pub group_stage: Option<PackGroupJson>,
+    #[serde(default, rename = "knockoutRounds")]
+    pub knockout_rounds: Vec<PackKnockoutRoundJson>,
+}
+
+#[derive(Debug, Default, Deserialize)]
+pub struct PackGroupJson {
+    #[serde(default, rename = "groupCount")]
+    pub group_count: u8,
+    #[serde(default, rename = "teamsPerGroup")]
+    pub teams_per_group: u8,
+    #[serde(default, rename = "advancePerGroup")]
+    pub advance_per_group: u8,
+    #[serde(default, rename = "bestRunnersUp")]
+    pub best_runners_up: u8,
+}
+
+#[derive(Debug, Default, Deserialize)]
+pub struct PackKnockoutRoundJson {
+    #[serde(default, rename = "twoLegged")]
+    pub two_legged: bool,
+}
+
+#[derive(Debug, Default, Deserialize)]
+pub struct PackGraphicsJson {
+    #[serde(default, rename = "teamId")]
+    pub team_id: String,
+    #[serde(default)]
+    pub colors: Option<PackColorsJson>,
+    #[serde(default)]
+    pub crest: Option<PackCrestJson>,
+    #[serde(default)]
+    pub kits: Option<PackKitsJson>,
+}
+
+#[derive(Debug, Default, Deserialize)]
+pub struct PackColorsJson {
+    #[serde(default)]
+    pub primary: String,
+    #[serde(default)]
+    pub secondary: String,
+    #[serde(default)]
+    pub accent: String,
+}
+
+#[derive(Debug, Default, Deserialize)]
+pub struct PackCrestJson {
+    #[serde(default)]
+    pub kind: String,
+    #[serde(default)]
+    pub markup: String,
+    #[serde(default)]
+    pub src: String,
+}
+
+#[derive(Debug, Default, Deserialize)]
+pub struct PackKitsJson {
+    #[serde(default)]
+    pub home: Option<PackKitJson>,
+    #[serde(default)]
+    pub away: Option<PackKitJson>,
+}
+
+#[derive(Debug, Default, Deserialize)]
+pub struct PackKitJson {
+    #[serde(default)]
+    pub markup: String,
 }
 
 fn attr_u8(v: f64) -> u8 {
@@ -168,6 +260,7 @@ pub fn world_from_pack_json(
             preferred_bench: Vec::new(),
             has_custom_lineup: false,
             has_custom_bench: false,
+            branding: None,
         });
     }
     world.club_slugs = clubs.slugs().to_vec();
@@ -231,6 +324,8 @@ pub fn world_from_pack_json(
             legs: if comp.legs == 0 { 2 } else { comp.legs },
             name: comp.name.clone().unwrap_or_else(|| comp.id.clone()),
             format: format.to_string(),
+            phases: phases_of(comp),
+            parent_slug: String::new(),
         });
         // Points tables only for league formats — pure knockout cups use fixtures only.
         if format_is_round_robin(format) {
@@ -251,7 +346,277 @@ pub fn world_from_pack_json(
         }
     }
     world.competition_slugs = comps.slugs().to_vec();
+    apply_graphics(&mut world, &pack.graphics);
     Ok(world)
+}
+
+/// Fold an authored pack onto an existing world. Unknown clubs and competitions
+/// are appended; graphics replace the crest on a matching club.
+pub fn overlay_pack_json(world: &mut WorldState, pack: PackJson) -> Result<(), PackError> {
+    if pack.manifest.sport != "football" && !pack.teams.is_empty() {
+        return Err(PackError::WrongSport(pack.manifest.sport));
+    }
+    if world.clubs.is_empty() && !pack.teams.is_empty() {
+        let built = world_from_pack_json(pack, world.seed, world.season_year)?;
+        let playable = world.playable_nation_ids.clone();
+        let managed = world.managed_club_id;
+        let day = world.day_index;
+        *world = built;
+        world.playable_nation_ids = playable;
+        world.managed_club_id = managed;
+        world.day_index = day;
+        return Ok(());
+    }
+
+    let mut nations = IdInterner::new();
+    for slug in &world.nation_slugs {
+        let _ = nations.intern(slug.clone())?;
+    }
+    let mut clubs = IdInterner::new();
+    for slug in &world.club_slugs {
+        let _ = clubs.intern(slug.clone())?;
+    }
+    let mut athletes = IdInterner::new();
+    for slug in &world.athlete_slugs {
+        let _ = athletes.intern(slug.clone())?;
+    }
+    let mut comps = IdInterner::new();
+    for slug in &world.competition_slugs {
+        let _ = comps.intern(slug.clone())?;
+    }
+
+    let default_nation_slug = pack
+        .manifest
+        .scope
+        .as_ref()
+        .and_then(|s| s.country_code.clone().or(s.code.clone()))
+        .unwrap_or_else(|| "UNK".into());
+    let default_nation = nations.intern_nation(&default_nation_slug)?;
+
+    for team in &pack.teams {
+        if clubs.get(&team.id).is_some() {
+            continue;
+        }
+        let nation = match &team.country_id {
+            Some(code) => nations.intern_nation(code)?,
+            None => default_nation,
+        };
+        let id = clubs.intern_club(&team.id)?;
+        world.clubs.push(Club {
+            id,
+            nation_id: nation,
+            reputation: team.reputation,
+            balance: team.balance,
+            name: team.name.clone(),
+            strategy_id: "balanced".into(),
+            tactics: crate::tactics::FootballTactics::default(),
+            preferred_lineup: Vec::new(),
+            preferred_bench: Vec::new(),
+            has_custom_lineup: false,
+            has_custom_bench: false,
+            branding: None,
+        });
+    }
+    world.club_slugs = clubs.slugs().to_vec();
+    world.nation_slugs = nations.slugs().to_vec();
+
+    for row in &pack.athletes {
+        if athletes.get(&row.id).is_some() {
+            continue;
+        }
+        let Ok(club_id) = clubs.club(&row.team_id) else {
+            continue;
+        };
+        let id = athletes.intern_athlete(&row.id)?;
+        let attrs = &row.attributes;
+        let finishing = attr_u8(attrs.finishing);
+        let ability = if row.current_ability == 0 {
+            finishing
+        } else {
+            row.current_ability.clamp(1, 20)
+        };
+        world.athletes.push(Athlete {
+            id,
+            club_id,
+            name: row.name.clone().unwrap_or_else(|| row.id.clone()),
+            age_days: 25 * 365,
+            fatigue: 0,
+            ability,
+            potential: row.potential_ability.max(ability),
+            finishing,
+            shooting: attr_u8(attrs.shooting),
+            passing: attr_u8(attrs.passing),
+            tackling: attr_u8(attrs.tackling),
+            positioning: attr_u8(attrs.positioning),
+            pace: attr_u8(attrs.pace),
+            stamina: attr_u8(attrs.stamina),
+            wage: u32::from(ability) * 100,
+        });
+    }
+    world.athlete_slugs = athletes.slugs().to_vec();
+
+    for comp in &pack.competitions {
+        if comps.get(&comp.id).is_some() {
+            continue;
+        }
+        let format = comp.format.as_deref().unwrap_or("league_round_robin");
+        let club_ids: Result<Vec<_>, _> = comp.team_ids.iter().map(|t| clubs.club(t)).collect();
+        let Ok(club_ids) = club_ids else {
+            continue;
+        };
+        let id = comps.intern_competition(&comp.id)?;
+        let nation_id = club_ids.first().and_then(|first_id| {
+            let first_nation = world.clubs.get(first_id.index())?.nation_id;
+            let all_same = club_ids.iter().all(|cid| {
+                world
+                    .clubs
+                    .get(cid.index())
+                    .is_some_and(|c| c.nation_id == first_nation)
+            });
+            if all_same {
+                Some(first_nation)
+            } else {
+                None
+            }
+        });
+        world.competitions.push(Competition {
+            id,
+            nation_id,
+            tier: comp.tier,
+            club_ids: club_ids.clone(),
+            legs: if comp.legs == 0 { 2 } else { comp.legs },
+            name: comp.name.clone().unwrap_or_else(|| comp.id.clone()),
+            format: format.to_string(),
+            phases: phases_of(comp),
+            parent_slug: String::new(),
+        });
+        if format_is_round_robin(format) {
+            world.standings.push((
+                id,
+                club_ids
+                    .iter()
+                    .map(|&club| StandingRow {
+                        club_id: club,
+                        played: 0,
+                        won: 0,
+                        drawn: 0,
+                        lost: 0,
+                        goals_for: 0,
+                        goals_against: 0,
+                        points: 0,
+                    })
+                    .collect(),
+            ));
+        }
+    }
+    world.competition_slugs = comps.slugs().to_vec();
+    apply_graphics(world, &pack.graphics);
+    Ok(())
+}
+
+fn phases_of(comp: &PackCompetitionJson) -> Vec<CompetitionPhase> {
+    let Some(calendar) = &comp.calendar else {
+        return Vec::new();
+    };
+    calendar
+        .phases
+        .iter()
+        .map(|phase| CompetitionPhase {
+            name: if phase.name.is_empty() {
+                "Phase".into()
+            } else {
+                phase.name.clone()
+            },
+            order: phase.order,
+            format: if phase.format.is_empty() {
+                "round_robin".into()
+            } else {
+                phase.format.clone()
+            },
+            group_count: phase
+                .group_stage
+                .as_ref()
+                .map(|g| g.group_count)
+                .unwrap_or(0),
+            teams_per_group: phase
+                .group_stage
+                .as_ref()
+                .map(|g| g.teams_per_group)
+                .unwrap_or(0),
+            advance_per_group: phase
+                .group_stage
+                .as_ref()
+                .map(|g| g.advance_per_group)
+                .unwrap_or(0),
+            best_runners_up: phase
+                .group_stage
+                .as_ref()
+                .map(|g| g.best_runners_up)
+                .unwrap_or(0),
+            knockout_rounds: u8::try_from(phase.knockout_rounds.len()).unwrap_or(u8::MAX),
+            two_legged: phase.knockout_rounds.iter().any(|round| round.two_legged),
+            teams_qualify: phase.teams_qualify,
+        })
+        .collect()
+}
+
+fn apply_graphics(world: &mut WorldState, graphics: &[PackGraphicsJson]) {
+    for entry in graphics {
+        let Some(idx) = world
+            .club_slugs
+            .iter()
+            .position(|slug| slug == &entry.team_id)
+        else {
+            continue;
+        };
+        let Some(club) = world.clubs.get_mut(idx) else {
+            continue;
+        };
+        let crest_markup = entry
+            .crest
+            .as_ref()
+            .filter(|crest| crest.kind != "image")
+            .map(|crest| crest.markup.clone())
+            .unwrap_or_default();
+        let crest_src = entry
+            .crest
+            .as_ref()
+            .filter(|crest| crest.kind == "image" || !crest.src.is_empty())
+            .map(|crest| crest.src.clone())
+            .unwrap_or_default();
+        if entry.colors.is_none() && crest_markup.is_empty() && crest_src.is_empty() {
+            continue;
+        }
+        let colors = entry.colors.as_ref();
+        club.branding = Some(ClubBranding {
+            primary: colors
+                .map(|c| c.primary.clone())
+                .filter(|c| !c.is_empty())
+                .unwrap_or_else(|| "#1f2933".into()),
+            secondary: colors
+                .map(|c| c.secondary.clone())
+                .filter(|c| !c.is_empty())
+                .unwrap_or_else(|| "#e5e7eb".into()),
+            accent: colors
+                .map(|c| c.accent.clone())
+                .filter(|c| !c.is_empty())
+                .unwrap_or_else(|| "#c9a227".into()),
+            crest_markup,
+            crest_src,
+            home_kit_markup: entry
+                .kits
+                .as_ref()
+                .and_then(|kits| kits.home.as_ref())
+                .map(|kit| kit.markup.clone())
+                .unwrap_or_default(),
+            away_kit_markup: entry
+                .kits
+                .as_ref()
+                .and_then(|kits| kits.away.as_ref())
+                .map(|kit| kit.markup.clone())
+                .unwrap_or_default(),
+        });
+    }
 }
 
 fn competition_should_schedule(world: &WorldState, comp: &Competition) -> bool {
@@ -278,12 +643,34 @@ fn competition_should_schedule(world: &WorldState, comp: &Competition) -> bool {
 pub fn schedule_world_competitions(world: &mut WorldState) {
     let mut fixtures = Vec::new();
     let mut serial = 0_u32;
-    for comp in &world.competitions {
+    let mut next_comp_id = world.competitions.len() as u32;
+    let mut children: Vec<(String, Competition, Option<Vec<StandingRow>>)> = Vec::new();
+    let parent_count = world.competitions.len();
+    for index in 0..parent_count {
+        let comp = &world.competitions[index];
         if !competition_should_schedule(world, comp) {
             continue;
         }
+        let parent_slug = world
+            .competition_slugs
+            .get(comp.id.index())
+            .cloned()
+            .unwrap_or_default();
         let legs = if comp.legs == 0 { 2 } else { comp.legs };
-        let scheduled = if format_is_round_robin(&comp.format) {
+        let scheduled = if comp.phases.len() > 1 {
+            let plan = crate::league_phase::schedule_opening_phase(
+                comp,
+                &parent_slug,
+                &mut next_comp_id,
+                world.seed,
+            );
+            children.extend(
+                plan.children
+                    .into_iter()
+                    .map(|child| (child.slug, child.competition, child.standings)),
+            );
+            plan.fixtures
+        } else if format_is_round_robin(&comp.format) {
             generate_round_robin(comp.id, &comp.club_ids, legs)
         } else if format_is_knockout(&comp.format) {
             generate_knockout_round(comp.id, &comp.club_ids, legs, 1)
@@ -304,6 +691,13 @@ pub fn schedule_world_competitions(world: &mut WorldState) {
             });
         }
         serial = serial.wrapping_add(50_000);
+    }
+    for (slug, comp, rows) in children {
+        if let Some(rows) = rows {
+            world.standings.push((comp.id, rows));
+        }
+        world.competition_slugs.push(slug);
+        world.competitions.push(comp);
     }
     crate::calendar::assign_fixture_days(
         &mut fixtures,

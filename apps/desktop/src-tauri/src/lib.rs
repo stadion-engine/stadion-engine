@@ -1,10 +1,9 @@
 mod commands;
 
-use std::sync::Mutex;
 use stadion_football::WorldState;
+use std::sync::Mutex;
 
-/// In-process campaign world (v0.10). Coarse Tauri commands mutate this;
-/// pack resolve stays on a TS Worker; the sim itself is Rust-only.
+/// In-process campaign world (v0.11). Nation generation and the sim both live here.
 pub struct AppSim {
     pub world: Mutex<Option<WorldState>>,
 }
@@ -26,6 +25,7 @@ pub fn run() {
         .manage(AppSim::default())
         .invoke_handler(tauri::generate_handler![
             commands::sim_engine_info,
+            commands::sim_list_nation_clubs,
             commands::sim_start_campaign,
             commands::sim_advance_days,
             commands::sim_get_managed_overview,

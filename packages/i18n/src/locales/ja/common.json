@@ -353,6 +353,13 @@
     },
     "focusClub": "注目クラブ",
     "seasonMeta": "{{year}} シーズン · {{date}}{{pack}}",
+    "saveAs": {
+      "title": "キャンペーンを保存",
+      "hint": "Documents/Stadion Engine/Saves にファイルが1つ作られます。同じ名前があれば置き換わります。",
+      "name": "ファイル名",
+      "confirm": "保存",
+      "empty": "ファイル名を入力してください。"
+    },
     "todayFixtures": "今日の試合 · {{date}}",
     "fixturesOnDate": "試合 · {{date}}",
     "upcomingFixtures": "今後の試合 · {{date}} から",
