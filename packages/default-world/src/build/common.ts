@@ -8,6 +8,7 @@ import type {
 } from "@stadion-engine/data";
 import { generateClubGraphics } from "@stadion-engine/graphics";
 import { createRng, type Rng } from "@stadion-engine/kernel";
+import { flagAssetForCode } from "../flag-assets.js";
 import { colorsFromFlag, renderFlagSvg } from "../flags.js";
 import { curatedBraUfFlag } from "../geo/bra-uf-flags.js";
 import { generateCulturalAthleteName } from "../names.js";
@@ -153,7 +154,7 @@ export function graphicsForTeams(teams: readonly DataPackTeamRow[]): DataPackGra
 
 /**
  * Like `graphicsForTeams`, but when `team.code` is a Brazilian UF sigla the crest
- * becomes that state's geometric flag (kit primary colors follow the flag palette).
+ * becomes that state's flag image (kit primary colors follow the geometric palette).
  */
 export function graphicsForTeamsWithUfFlags(
   teams: readonly DataPackTeamRow[],
@@ -175,7 +176,7 @@ export function graphicsForTeamsWithUfFlags(
         secondary,
         accent,
       },
-      crest: renderFlagSvg(ufSpec),
+      crest: (team.code ? flagAssetForCode(team.code) : null) ?? renderFlagSvg(ufSpec),
       kits: {
         home: {
           style: g.kits.home.style,
@@ -205,7 +206,7 @@ function knockoutRoundsFor(teamCount: number, twoLegged: boolean) {
   let size = 2;
   while (size < teams) size *= 2;
   if (size > teams) {
-    rounds.push({ round: "preliminary", teams, twoLegged: false });
+    rounds.push({ round: "preliminary", teams, twoLegged });
     teams = size / 2;
   }
   const names = ["round_of_64", "round_of_32", "round_of_16", "quarter", "semi", "final"] as const;
@@ -227,7 +228,7 @@ function knockoutRoundsFor(teamCount: number, twoLegged: boolean) {
     rounds.push({
       round: names.includes(name as (typeof names)[number]) ? name : `r${teams}`,
       teams,
-      twoLegged: teams === 2 ? twoLegged : twoLegged,
+      twoLegged: teams === 2 ? false : twoLegged,
     });
     teams = Math.floor(teams / 2);
   }
@@ -268,6 +269,9 @@ export function leagueCompetition(opts: {
       type: opts.calendarType,
       startMonth: opts.startMonth,
       endMonth: opts.endMonth,
+      preferredWeekday: opts.calendarType === "european" ? "saturday" : "sunday",
+      weekdaySpread: 2,
+      maxMatchesPerWeek: 12,
       phases: [
         {
           type: "regular_season",
@@ -302,15 +306,16 @@ export function cupCompetition(opts: {
   regionId?: string;
   territoryId?: string;
   legs?: 1 | 2;
+  cupDraw?: DataPackCompetition["cupDraw"];
 }): DataPackCompetition {
-  const twoLegged = (opts.legs ?? 1) === 2;
+  const twoLegged = (opts.legs ?? 2) === 2;
   return {
     id: opts.id,
     name: opts.name,
     ...(opts.shortName ? { shortName: opts.shortName } : {}),
     ...(opts.code ? { code: opts.code } : {}),
     format: "pure_knockout",
-    legs: opts.legs ?? 1,
+    legs: opts.legs ?? 2,
     teamIds: opts.teamIds,
     tieBreakers: [...TIE_BREAKERS],
     isCup: true,
@@ -318,6 +323,9 @@ export function cupCompetition(opts: {
       type: opts.calendarType,
       startMonth: opts.startMonth,
       endMonth: opts.endMonth,
+      preferredWeekday: "wednesday",
+      weekdaySpread: 2,
+      maxMatchesPerWeek: 24,
       phases: [
         {
           type: "knockout",
@@ -335,6 +343,72 @@ export function cupCompetition(opts: {
     ...(opts.countryId ? { countryId: opts.countryId } : {}),
     ...(opts.regionId ? { regionId: opts.regionId } : {}),
     ...(opts.territoryId ? { territoryId: opts.territoryId } : {}),
+    cupDraw: {
+      shuffle: true,
+      avoidSameRegionUntilTeams: 32,
+      avoidSameDivisionUntilTeams: 32,
+      oppositeDivisions: true,
+      penaltiesOnDraw: true,
+      drawDelayDays: 3,
+      ...opts.cupDraw,
+    },
+  };
+}
+
+export function superCupCompetition(opts: {
+  id: string;
+  name: string;
+  shortName?: string;
+  code?: string;
+  teamIds: string[];
+  calendarType: CalendarType;
+  pyramidId: string;
+  countryId?: string;
+  territoryId?: string;
+}): DataPackCompetition {
+  return {
+    id: opts.id,
+    name: opts.name,
+    ...(opts.shortName ? { shortName: opts.shortName } : {}),
+    ...(opts.code ? { code: opts.code } : {}),
+    format: "super_cup",
+    legs: 1,
+    teamIds: opts.teamIds,
+    tieBreakers: [...TIE_BREAKERS],
+    isCup: true,
+    calendar: {
+      type: opts.calendarType,
+      startMonth: 1,
+      endMonth: 1,
+      startDate: "01-15",
+      startWeekday: "sunday",
+      preferredWeekday: "sunday",
+      weekdaySpread: 0,
+      maxMatchesPerWeek: 1,
+      phases: [
+        {
+          type: "knockout",
+          name: "Final",
+          order: 1,
+          format: "knockout",
+          knockoutRounds: [{ round: "final", teams: 2, twoLegged: false }],
+          teamsQualify: 1,
+          pointsCarryOver: false,
+          tieBreakers: [...TIE_BREAKERS],
+        },
+      ],
+    },
+    pyramidId: opts.pyramidId,
+    ...(opts.countryId ? { countryId: opts.countryId } : {}),
+    ...(opts.territoryId ? { territoryId: opts.territoryId } : {}),
+    cupDraw: {
+      shuffle: false,
+      avoidSameRegionUntilTeams: 0,
+      avoidSameDivisionUntilTeams: 0,
+      oppositeDivisions: false,
+      penaltiesOnDraw: true,
+      drawDelayDays: 0,
+    },
   };
 }
 

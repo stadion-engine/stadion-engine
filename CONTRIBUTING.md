@@ -68,17 +68,16 @@ Husky runs `lint-staged` then full `pnpm lint` on pre-commit (commit is blocked 
 - Versioning uses [Changesets](https://github.com/changesets/changesets) with a **fixed** SemVer across the monorepo.
 - Merging to `main` with pending changesets opens a **Version Packages** PR. Merging that PR tags `vX.Y.Z` and creates a **GitHub Release** (changelog). There is **no npm publish** yet; packages stay `private`.
 - After the GitHub Release is published, the **Desktop Release** workflow builds unsigned **Windows** (MSI, NSIS) and **Linux** (deb, AppImage) installers plus portable **zips**, then uploads them as release assets. Retry with `workflow_dispatch` and the `vX.Y.Z` tag if needed.
-- Local native installer build: `pnpm desktop:tauri:build` (syncs SemVer into Tauri/`Cargo.toml`, then `tauri build`).
+- Local native installer build: `pnpm build` (syncs SemVer into Tauri/`Cargo.toml`, then `tauri build`).
 
 ## Desktop app (Tauri)
 
 Shell decision: `docs/adr/0004-desktop-shell.md` (Tauri 2 + React). UI lives in `apps/desktop`; the simulation runs in a **Worker Thread** so the window stays responsive.
 
-| Goal                             | Command                                           |
-| :------------------------------- | :------------------------------------------------ |
-| Browser-only UI (no native deps) | `pnpm desktop:dev` (Vite on port 1420)            |
-| Native window                    | `pnpm desktop:tauri dev`                          |
-| Typecheck desktop                | `pnpm --filter @stadion-engine/desktop typecheck` |
+| Goal              | Command                                           |
+| :---------------- | :------------------------------------------------ |
+| Native window     | `pnpm dev`                                        |
+| Typecheck desktop | `pnpm --filter @stadion-engine/desktop typecheck` |
 
 Native builds need **Rust** plus the OS WebView stack. Upstream reference: [Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/).
 

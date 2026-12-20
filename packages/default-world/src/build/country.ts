@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import type { DataPack, DataPackCompetition, DataPackSlotLink } from "@stadion-engine/data";
+import type {
+  CalendarType,
+  DataPack,
+  DataPackCompetition,
+  DataPackSlotLink,
+} from "@stadion-engine/data";
 import {
   countryPackId,
   DEFAULT_WORLD_AUTHOR,
@@ -35,6 +40,7 @@ import {
   graphicsForTeamsWithUfFlags,
   hashSeed,
   leagueCompetition,
+  superCupCompetition,
   teamRowsFromClubs,
 } from "./common.js";
 
@@ -273,9 +279,13 @@ export function buildCountryPack(countryCode: string, seed = 1): DataPack {
       pyramidId,
       countryId: countryCode,
       territoryId: countryCode,
-      legs: 1,
+      legs: 2,
     }),
   );
+
+  if (countryCode === "BRA") {
+    applyBrazilSeasonCalendar(competitions, country.calendarType, pyramidId);
+  }
 
   const ranking = byTier[1].map((c) => c.slug);
   const athletes = generateAthletesForTeams(
@@ -330,6 +340,87 @@ export function buildCountryPack(countryCode: string, seed = 1): DataPack {
     competitions,
     graphics: countryCode === "BRA" ? graphicsForTeamsWithUfFlags(teams) : graphicsForTeams(teams),
   };
+}
+
+function applyBrazilSeasonCalendar(
+  competitions: DataPackCompetition[],
+  calendarType: CalendarType,
+  pyramidId: string,
+): void {
+  const serieA = competitions.find((competition) => competition.id === "bra_serie_a");
+  const cup = competitions.find((competition) => competition.id === "bra_copa");
+  if (serieA?.calendar) {
+    serieA.calendar = {
+      ...serieA.calendar,
+      startMonth: 1,
+      endMonth: 11,
+      startAfter: "bra_supercopa",
+      startOffsetDays: 7,
+      startWeekday: "sunday",
+      endWeek: "last",
+      endWeekday: "sunday",
+      endOffsetDays: -7,
+      mondayMatches: 1,
+      sundayLeadMin: 1,
+      sundayLeadMax: 2,
+      fridayOverflowMax: 3,
+      lastRoundSameDay: true,
+    };
+  }
+  for (const competition of competitions) {
+    if (!competition.calendar || competition.format !== "league_round_robin") continue;
+    if (competition.id === "bra_serie_a") continue;
+    const lateStart = competition.id === "bra_serie_e" || competition.id === "bra_serie_f";
+    competition.calendar = {
+      ...competition.calendar,
+      startMonth: lateStart ? 3 : 1,
+      endMonth: 11,
+      startAfter: "bra_supercopa",
+      startOffsetDays: 7,
+      startWeekday: "sunday",
+      endWeek: "last",
+      endWeekday: "sunday",
+      endOffsetDays: -14,
+      mondayMatches: 1,
+      sundayLeadMin: 1,
+      sundayLeadMax: 2,
+      fridayOverflowMax: 3,
+      lastRoundSameDay: true,
+      ...(lateStart ? { startDate: "03-01" } : {}),
+    };
+  }
+  if (cup?.calendar) {
+    cup.calendar = {
+      ...cup.calendar,
+      startMonth: 1,
+      endMonth: 11,
+      startAfter: "bra_supercopa",
+      startOffsetDays: 7,
+      endWeek: "last",
+      endWeekday: "sunday",
+      endOffsetDays: 0,
+      // 128 clubes: ida em fevereiro, abril e junho; voltas podem cair no mês
+      // seguinte. Oitavas em agosto, quartas em setembro, semis em outubro e
+      // final no último domingo de novembro.
+      roundMonths: [2, 4, 6, 8, 9, 10, 11],
+    };
+  }
+  const openers = (serieA?.teamIds ?? []).slice(0, 2);
+  if (openers.length === 2) {
+    competitions.unshift(
+      superCupCompetition({
+        id: "bra_supercopa",
+        name: "Supercopa do Brasil",
+        shortName: "Supercopa",
+        code: "SCB",
+        teamIds: openers,
+        calendarType,
+        pyramidId,
+        countryId: "BRA",
+        territoryId: "BRA",
+      }),
+    );
+  }
 }
 
 export function listRegionScopesForCountry(countryCode: string): string[] {

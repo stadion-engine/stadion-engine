@@ -1,16 +1,27 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { isFixtureOfCompetition } from "@stadion-engine/football";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ClubColorChips } from "../components/ClubCrest";
+import { CompetitionMark } from "../components/CompetitionMark";
 import { ClubNameCell } from "../components/ClubNameCell";
 import { ReputationStars } from "../components/ReputationStars";
 import { Select } from "../components/Select";
 import { useLocale } from "../i18n/LocaleProvider";
 import { clubDivisionById } from "../league/clubDivision";
+import { competitionFieldSizes } from "../fixtures/cupPhaseLabel";
 import { competitionIdentity } from "../league/competitionIdentity";
 import type { LeagueSubId } from "../state/types";
 import { formatFixtureDate } from "../state/types";
-import { CalendarStrip } from "../widgets/CalendarStrip";
+import {
+  buildCalendarDays,
+  resolveLastPlayedCalendarDate,
+  resolveSelectedCalendarDate,
+} from "../fixtures/calendarDays";
+import { fixturesReadyForDate } from "../fixtures/fixturesReady";
+import { provisionalKnockoutDates } from "../fixtures/estimateKnockoutPhaseDates";
+import { matchDaysForCompetition } from "../fixtures/matchDaysForCompetition";
+import { CupDrawPanel } from "../components/CupDrawPanel";
+import { LeagueRulesPanel } from "./LeagueRulesPanel";
+import { MatchDateRail } from "../widgets/MatchDateRail";
 import { getCompetitionGroupEntries } from "../widgets/catalog/GroupSelector";
 import { FixtureGrid } from "../widgets/FixtureGrid";
 import { Widget } from "../widgets/Widget";
@@ -27,11 +38,13 @@ interface LeagueScreenProps {
   campaignEnded: boolean;
   onOpenClub: (clubId: string) => void;
   onBrowseDate?: (iso: string) => void;
+  onWatchCupDraw?: () => void;
 }
 
 const ALL_SUB_KEYS: { id: LeagueSubId; key: string }[] = [
   { id: "table", key: "desktop.league.table" },
   { id: "matches", key: "desktop.league.matches" },
+  { id: "rules", key: "desktop.league.rules" },
 ];
 
 export function LeagueScreen({
@@ -44,11 +57,18 @@ export function LeagueScreen({
   campaignEnded,
   onOpenClub,
   onBrowseDate,
+  onWatchCupDraw,
 }: LeagueScreenProps) {
   const { t, locale } = useLocale();
   const matchesListRef = useRef<HTMLDivElement | null>(null);
   const groupTablesRef = useRef<HTMLDivElement | null>(null);
   const [selectedMatchDate, setSelectedMatchDate] = useState<string | null>(null);
+  const [dateAnchor, setDateAnchor] = useState(season.currentDate);
+
+  if (season.currentDate !== dateAnchor) {
+    setDateAnchor(season.currentDate);
+    setSelectedMatchDate(null);
+  }
   /** `"all"` shows every group; otherwise a group number string (`"1"`, `"2"`, …). */
   const [selectedGroupFilter, setSelectedGroupFilter] = useState<string>("all");
   /** Last group jumped to while in `"all"` view (subtle highlight on the pill bar). */
@@ -180,13 +200,51 @@ export function LeagueScreen({
     [filteredCompetitionFixtures],
   );
 
-  const nextMatchDate =
-    sortedFixtures.find(
-      (fixture) =>
-        fixture.homeScore === null &&
-        fixture.scheduledOn !== undefined &&
-        fixture.scheduledOn >= season.currentDate,
-    )?.scheduledOn ?? season.currentDate;
+  const calendarDays = useMemo(
+    () =>
+      buildCalendarDays({
+        fixtures: sortedFixtures,
+        matchDays: matchDaysForCompetition(season.fixtureDays, activeCompetition?.id ?? null),
+        currentDate: season.currentDate,
+        provisionalDates: activeCompetition
+          ? provisionalKnockoutDates(activeCompetition, season.currentDate)
+          : [],
+        drawDates: (season.drawDays ?? [])
+          .filter((draw) => !activeCompetition || draw.competitionId === activeCompetition.id)
+          .map((draw) => draw.date),
+      }),
+    [activeCompetition, season.currentDate, season.drawDays, season.fixtureDays, sortedFixtures],
+  );
+
+  const selectedDate = resolveSelectedCalendarDate(
+    calendarDays,
+    selectedMatchDate,
+    season.currentDate,
+  );
+
+  const dayFixtures = useMemo(
+    () =>
+      selectedDate ? sortedFixtures.filter((fixture) => fixture.scheduledOn === selectedDate) : [],
+    [selectedDate, sortedFixtures],
+  );
+  const dayDraws = useMemo(
+    () =>
+      (season.drawDays ?? []).filter(
+        (draw) =>
+          draw.date === selectedDate &&
+          (!activeCompetition || draw.competitionId === activeCompetition.id),
+      ),
+    [activeCompetition, season.drawDays, selectedDate],
+  );
+
+  const selectedDay = calendarDays.find((day) => day.iso === selectedDate) ?? null;
+  const fixturesPending = Boolean(
+    selectedDate &&
+    selectedDay &&
+    !selectedDay.provisional &&
+    selectedDay.count > 0 &&
+    !fixturesReadyForDate(season, selectedDate),
+  );
 
   function selectSub(id: LeagueSubId) {
     preferredSubRef.current = id;
@@ -227,13 +285,7 @@ export function LeagueScreen({
     }
     const listEl = matchesListRef.current;
     if (!listEl) return;
-    // Prefer the active/visible matchday's subgroup first; fallback to the first occurrence.
-    const activeDayEl = selectedMatchDate
-      ? listEl.querySelector<HTMLElement>(`[data-fixture-date="${selectedMatchDate}"]`)
-      : null;
-    const target =
-      activeDayEl?.querySelector<HTMLElement>(`[data-fixture-group="${groupNumber}"]`) ??
-      listEl.querySelector<HTMLElement>(`[data-fixture-group="${groupNumber}"]`);
+    const target = listEl.querySelector<HTMLElement>(`[data-fixture-group="${groupNumber}"]`);
     if (!target) return;
     const top =
       target.getBoundingClientRect().top - listEl.getBoundingClientRect().top + listEl.scrollTop;
@@ -245,125 +297,24 @@ export function LeagueScreen({
     setJumpedGroup(value === "all" ? null : value);
   }
 
-  function scrollMatchesToDate(iso: string, behavior: ScrollBehavior = "smooth") {
+  function selectMatchDate(iso: string) {
     setSelectedMatchDate(iso);
-    const root = matchesListRef.current;
-    if (!root) return;
-    const target = root.querySelector<HTMLElement>(`[data-fixture-date="${iso}"]`);
-    if (!target) return;
-    const top =
-      target.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop;
-    root.scrollTo({ top, behavior });
+    onBrowseDate?.(iso);
   }
 
-  /** Last played round's matchday; if none yet, today or the next scheduled date. */
+  /** Last completed matchday for this competition; otherwise today or the next date. */
   function focusDateForMatches(): string | null {
-    let lastPlayedRound = 0;
-    for (const fixture of sortedFixtures) {
-      if (fixture.homeScore !== null && fixture.round > lastPlayedRound) {
-        lastPlayedRound = fixture.round;
-      }
-    }
-
-    if (lastPlayedRound > 0) {
-      const roundDates = [
-        ...new Set(
-          sortedFixtures
-            .filter(
-              (fixture) =>
-                fixture.round === lastPlayedRound &&
-                fixture.homeScore !== null &&
-                typeof fixture.scheduledOn === "string",
-            )
-            .map((fixture) => fixture.scheduledOn!),
-        ),
-      ].sort();
-      if (roundDates.length > 0) return roundDates[roundDates.length - 1]!;
-    }
-
-    const today = season.currentDate;
-    if (sortedFixtures.some((fixture) => fixture.scheduledOn === today)) return today;
-
-    const nextDates = [
-      ...new Set(
-        sortedFixtures
-          .map((fixture) => fixture.scheduledOn)
-          .filter((iso): iso is string => typeof iso === "string" && iso >= today),
-      ),
-    ].sort();
-    return nextDates[0] ?? null;
+    return resolveLastPlayedCalendarDate(calendarDays, season.lastPlayedDate, season.currentDate);
   }
 
   // On matches open / competition switch, jump to the last completed round.
   useEffect(() => {
-    if (sub !== "matches") return;
+    if (sub !== "matches" || selectedMatchDate) return;
     const focus = focusDateForMatches();
     if (!focus) return;
-    const frame = requestAnimationFrame(() => {
-      scrollMatchesToDate(focus, "auto");
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [sub, activeCompetition?.id, sortedFixtures]);
-
-  // Keep the calendar active day in sync with whichever date group is at the top of the list.
-  useEffect(() => {
-    if (sub !== "matches") return;
-    const listEl = matchesListRef.current;
-    if (!listEl) return;
-
-    function syncActiveFromScroll() {
-      const el = matchesListRef.current;
-      if (!el) return;
-      const groups = [...el.querySelectorAll<HTMLElement>("[data-fixture-date]")];
-      if (groups.length === 0) return;
-      const rootTop = el.getBoundingClientRect().top;
-      let active = groups[0]!.dataset.fixtureDate ?? null;
-      for (const group of groups) {
-        const top = group.getBoundingClientRect().top - rootTop;
-        if (top <= 12) {
-          active = group.dataset.fixtureDate ?? active;
-        } else {
-          break;
-        }
-      }
-      if (!active) return;
-      setSelectedMatchDate((prev) => (prev === active ? prev : active));
-    }
-
-    listEl.addEventListener("scroll", syncActiveFromScroll, { passive: true });
-    syncActiveFromScroll();
-    return () => listEl.removeEventListener("scroll", syncActiveFromScroll);
-  }, [sub, activeCompetition?.id, sortedFixtures]);
-
-  // Pad the list so the last date can reach the top without overshooting into empty space.
-  useEffect(() => {
-    if (sub !== "matches") return;
-    const listEl = matchesListRef.current;
-    if (!listEl) return;
-
-    function updateEndPad() {
-      const el = matchesListRef.current;
-      if (!el) return;
-      const groups = el.querySelectorAll<HTMLElement>("[data-fixture-date]");
-      const last = groups[groups.length - 1];
-      if (!last) {
-        el.style.setProperty("--league-matches-end-pad", "0px");
-        return;
-      }
-      const pad = Math.max(0, el.clientHeight - last.offsetHeight);
-      el.style.setProperty("--league-matches-end-pad", `${pad}px`);
-    }
-
-    updateEndPad();
-    const observer = new ResizeObserver(updateEndPad);
-    observer.observe(listEl);
-    const grid = listEl.querySelector(".fixture-grid");
-    if (grid) observer.observe(grid);
-    return () => {
-      observer.disconnect();
-      listEl.style.removeProperty("--league-matches-end-pad");
-    };
-  }, [sub, activeCompetition?.id, sortedFixtures]);
+    setSelectedMatchDate(focus);
+    onBrowseDate?.(focus);
+  }, [sub, activeCompetition?.id, calendarDays, selectedMatchDate]);
 
   return (
     <div
@@ -374,11 +325,10 @@ export function LeagueScreen({
         <header className="league-hero">
           <div className="league-hero-top">
             <div className="league-hero-main">
-              <span
-                className="club-crest club-crest--lg league-hero-mark"
-                role="img"
-                aria-label={activeCompetition.name}
-                dangerouslySetInnerHTML={{ __html: identity.crestMarkup }}
+              <CompetitionMark
+                competition={activeCompetition}
+                size="lg"
+                className="league-hero-mark"
               />
               <div className="league-hero-meta">
                 <p className="league-hero-eyebrow muted">
@@ -490,7 +440,7 @@ export function LeagueScreen({
       )}
 
       <div className="view-body" key={`${sub}-${activeCompetition?.id ?? "all"}`}>
-        {hasGroupStage && groupEntries.length > 1 ? (
+        {sub !== "rules" && hasGroupStage && groupEntries.length > 1 ? (
           <div className="group-stage-toolbar">
             <div className="group-stage-filter">
               <span className="group-stage-toolbar-label muted">
@@ -742,63 +692,79 @@ export function LeagueScreen({
           </>
         ) : null}
 
+        {sub === "rules" && activeCompetition ? (
+          <LeagueRulesPanel competition={activeCompetition} />
+        ) : null}
+
         {sub === "matches" ? (
           <Widget
             id="league.matches"
             className="league-matches-widget"
             title={t("desktop.league.matches")}
-            state={sortedFixtures.length === 0 ? "empty" : "normal"}
+            hideHeader
+            state={calendarDays.length === 0 ? "empty" : "normal"}
             emptyMessage={
               campaignEnded
                 ? t("desktop.league.seasonFinishedFixtures")
                 : t("desktop.fixtureGrid.empty")
             }
           >
-            <p className="meta">
-              {t("desktop.todayFixtures", { date: season.currentDate })}
-              {" · "}
-              {t("desktop.upcomingFixtures", {
-                date: formatFixtureDate(nextMatchDate, locale),
-              })}
-            </p>
-            <CalendarStrip
-              fixtures={sortedFixtures}
-              matchDays={season.fixtureDays
-                ?.filter(
-                  (day) =>
-                    !activeCompetition ||
-                    day.competitionIds.some((id) =>
-                      isFixtureOfCompetition(id, activeCompetition.id),
-                    ),
-                )
-                .map((day) => ({
-                  iso: day.date,
-                  count: day.count,
-                  competitions: day.competitionNames,
-                }))}
-              currentDate={season.currentDate}
-              selectedDate={selectedMatchDate}
-              onSelectDate={(iso) => {
-                scrollMatchesToDate(iso);
-                onBrowseDate?.(iso);
-              }}
-              maxDays={12}
-            />
-            <div className="league-matches-list" ref={matchesListRef}>
-              <FixtureGrid
-                fixtures={sortedFixtures}
-                clubs={season.clubs}
-                groupBy="date"
-                showScores
-                showRoundWithDate
-                competitionKindById={
-                  activeCompetition
-                    ? { [activeCompetition.id]: activeCompetition.kind }
-                    : Object.fromEntries(season.competitions.map((c) => [c.id, c.kind]))
-                }
-                onOpenClub={onOpenClub}
-                {...(showDivisionBadges ? { divisionByClubId } : {})}
+            <div className="match-calendar-layout">
+              <MatchDateRail
+                days={calendarDays}
+                selectedDate={selectedDate}
+                onSelectDate={selectMatchDate}
               />
+              <div className="match-calendar-main">
+                <header className="match-calendar-heading">
+                  <h3 className="widget-title">{t("desktop.league.matches")}</h3>
+                  <p className="meta">
+                    {selectedDate === season.currentDate
+                      ? t("desktop.todayFixtures", {
+                          date: formatFixtureDate(selectedDate, locale),
+                        })
+                      : t("desktop.fixturesOnDate", {
+                          date: formatFixtureDate(selectedDate ?? undefined, locale),
+                        })}
+                  </p>
+                </header>
+                <div
+                  className="league-matches-list"
+                  ref={matchesListRef}
+                  aria-busy={fixturesPending}
+                >
+                  {fixturesPending ? (
+                    <p className="empty">{t("desktop.fixtureGrid.loading")}</p>
+                  ) : dayDraws.length > 0 && dayFixtures.length === 0 ? (
+                    <CupDrawPanel draws={dayDraws} onWatch={onWatchCupDraw} />
+                  ) : dayFixtures.length === 0 ? (
+                    <p className="empty">
+                      {selectedDay?.provisional
+                        ? t("desktop.calendar.provisionalEmpty")
+                        : t("desktop.fixtureGrid.empty")}
+                    </p>
+                  ) : (
+                    <FixtureGrid
+                      fixtures={dayFixtures}
+                      clubs={season.clubs}
+                      groupBy="round"
+                      showScores
+                      competitionKindById={Object.fromEntries(
+                        season.competitions.map((competition) => [
+                          competition.id,
+                          competition.kind,
+                        ]),
+                      )}
+                      fieldSizeByCompetitionId={competitionFieldSizes(season.competitions)}
+                      competitionById={Object.fromEntries(
+                        season.competitions.map((competition) => [competition.id, competition]),
+                      )}
+                      onOpenClub={onOpenClub}
+                      {...(showDivisionBadges ? { divisionByClubId } : {})}
+                    />
+                  )}
+                </div>
+              </div>
             </div>
           </Widget>
         ) : null}

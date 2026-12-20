@@ -5,9 +5,10 @@ use crate::AppSim;
 use serde::Serialize;
 use stadion_core::{AthleteId, ClubId};
 use stadion_football::{
-    advance_days, build_season_shell, buy_athlete, decode_save, encode_save, list_nation_clubs,
-    managed_overview, query_club, query_competition_standings, query_fixtures_on, query_market_board,
-    sell_athlete, set_club_matchday_squad_by_slug, set_club_tactics_by_slug,
+    advance_days, build_season_shell, buy_athlete, complete_due_cup_draws, decode_save,
+    encode_save, list_nation_clubs, managed_overview, query_all_visible_fixtures, query_club,
+    query_competition_standings, query_fixtures_for_rounds_on, query_fixtures_on,
+    query_market_board, sell_athlete, set_club_matchday_squad_by_slug, set_club_tactics_by_slug,
     set_playable_nations_by_slug, standings_view, start_campaign, start_next_season,
     AdvanceSummary, ClubViewDto, ManagedOverview, MarketBoardDto, MarketEvent, NationLobbyCatalog,
     NextSeasonSummary, SeasonViewDto, SetClubMatchdaySquadRequest, SetClubTacticsRequest,
@@ -57,6 +58,16 @@ pub fn sim_advance_days(state: State<'_, AppSim>, days: u32) -> Result<AdvanceSu
         .as_mut()
         .ok_or_else(|| "no active campaign".to_string())?;
     Ok(advance_days(world, days))
+}
+
+#[tauri::command]
+pub fn sim_complete_cup_draws(state: State<'_, AppSim>) -> Result<(), String> {
+    let mut guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_mut()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    complete_due_cup_draws(world);
+    Ok(())
 }
 
 #[tauri::command]
@@ -197,6 +208,29 @@ pub fn sim_query_fixtures(
         .as_ref()
         .ok_or_else(|| "no active campaign".to_string())?;
     Ok(query_fixtures_on(world, &date))
+}
+
+#[tauri::command]
+pub fn sim_query_all_fixtures(
+    state: State<'_, AppSim>,
+) -> Result<Vec<stadion_football::FixtureViewDto>, String> {
+    let guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_ref()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    Ok(query_all_visible_fixtures(world))
+}
+
+#[tauri::command]
+pub fn sim_query_fixtures_round(
+    state: State<'_, AppSim>,
+    date: String,
+) -> Result<Vec<stadion_football::FixtureViewDto>, String> {
+    let guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_ref()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    Ok(query_fixtures_for_rounds_on(world, &date))
 }
 
 #[tauri::command]

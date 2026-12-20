@@ -1,9 +1,10 @@
 //! Advance calendar days and simulate due fixtures (rayon by nation when domestic).
 
+use crate::cup_draw::simulate_penalties;
 use crate::match_engine::{simulate_level1, Level1Params, MatchResult, TeamStrength};
 use crate::strength::{
-    apply_tactics_to_strength, compute_team_strength, FootballAttributes, FootballPosition,
-    LineupPlayer,
+    apply_club_context_weighted, apply_tactics_to_strength, compute_team_strength_weighted,
+    dampen_toward_neutral, other_match_weight, FootballAttributes, FootballPosition, LineupPlayer,
 };
 use crate::world::{StandingRow, WorldState};
 use rayon::prelude::*;
@@ -45,6 +46,7 @@ fn athlete_as_lineup_player(
             pace: f64::from(athlete.pace),
             stamina: f64::from(athlete.stamina),
         },
+        ability: f64::from(athlete.ability),
         form: 1.0,
         fatigue: f64::from(athlete.fatigue),
         consistency: 50.0,
@@ -105,6 +107,7 @@ fn club_lineup(world: &WorldState, club: ClubId) -> Vec<LineupPlayer> {
                 athlete_id: AthleteId::from_raw(i as u32),
                 position,
                 attributes: FootballAttributes::flat(f64::from(level)),
+                ability: f64::from(level),
                 form: 1.0,
                 fatigue: 0.0,
                 consistency: 50.0,
@@ -148,14 +151,24 @@ fn apply_result(rows: &mut [StandingRow], home: ClubId, away: ClubId, hg: u32, a
     }
 }
 
-fn strength_for(world: &WorldState, club: ClubId) -> TeamStrength {
-    let base = compute_team_strength(&club_lineup(world, club), 0.0);
-    let tactics = world
-        .clubs
-        .get(club.index())
-        .map(|c| c.tactics)
-        .unwrap_or_default();
-    apply_tactics_to_strength(base, tactics, 0.0)
+fn match_other_weight(world: &WorldState, home: ClubId, away: ClubId) -> f64 {
+    other_match_weight(world.club_division(home), world.club_division(away))
+}
+
+fn strength_for(world: &WorldState, club: ClubId, other_weight: f64) -> TeamStrength {
+    let base = compute_team_strength_weighted(&club_lineup(world, club), 0.0, other_weight);
+    let club_row = world.clubs.get(club.index());
+    let tactics = club_row.map(|c| c.tactics).unwrap_or_default();
+    let with_tactics = apply_tactics_to_strength(base, tactics, 0.0);
+    let reputation = club_row.map(|c| c.reputation).unwrap_or(5000);
+    let division = world.club_division(club).unwrap_or(3);
+    apply_club_context_weighted(with_tactics, reputation, division, other_weight)
+}
+
+fn params_for(other_weight: f64) -> Level1Params {
+    let mut params = Level1Params::default();
+    params.home_advantage = dampen_toward_neutral(params.home_advantage, other_weight);
+    params
 }
 
 fn club_nation(world: &WorldState, club: ClubId) -> Option<NationId> {
@@ -198,8 +211,9 @@ struct PendingResult {
 
 fn simulate_due_fixture(world: &WorldState, idx: usize, day: u32) -> PendingResult {
     let f = &world.fixtures[idx];
-    let home_s = strength_for(world, f.home);
-    let away_s = strength_for(world, f.away);
+    let other_weight = match_other_weight(world, f.home, f.away);
+    let home_s = strength_for(world, f.home, other_weight);
+    let away_s = strength_for(world, f.away, other_weight);
     let mut rng = Rng::new(
         world
             .seed
@@ -213,7 +227,7 @@ fn simulate_due_fixture(world: &WorldState, idx: usize, day: u32) -> PendingResu
         home_s,
         away_s,
         &mut rng,
-        Level1Params::default(),
+        params_for(other_weight),
     );
     PendingResult {
         fixture_index: idx,
@@ -262,12 +276,106 @@ fn apply_pending(world: &mut WorldState, mut pending: Vec<PendingResult>) -> u32
         }
         matches_played = matches_played.saturating_add(1);
     }
+    decide_knockout_penalties(world);
     for athlete in &mut world.athletes {
         if !played_clubs.contains(&athlete.club_id) {
             recover_between_matchdays(athlete);
         }
     }
     matches_played
+}
+
+fn decide_knockout_penalties(world: &mut WorldState) {
+    let indices: Vec<usize> = world
+        .fixtures
+        .iter()
+        .enumerate()
+        .filter(|(_, fixture)| fixture.played && fixture.home_pens.is_none())
+        .map(|(index, _)| index)
+        .collect();
+    for index in indices {
+        maybe_shootout(world, index);
+    }
+}
+
+fn maybe_shootout(world: &mut WorldState, index: usize) {
+    let fixture = world.fixtures[index].clone();
+    let Some(comp) = world
+        .competitions
+        .iter()
+        .find(|comp| comp.id == fixture.competition_id)
+        .cloned()
+    else {
+        return;
+    };
+    if !crate::world::format_is_cup(&comp.format) || !comp.cup_draw.penalties_on_draw {
+        return;
+    }
+    let pair: Vec<usize> = world
+        .fixtures
+        .iter()
+        .enumerate()
+        .filter(|(_, other)| {
+            other.competition_id == fixture.competition_id
+                && other.round == fixture.round
+                && ((other.home == fixture.home && other.away == fixture.away)
+                    || (other.home == fixture.away && other.away == fixture.home))
+        })
+        .map(|(i, _)| i)
+        .collect();
+    let field = pair.len().max(1);
+    let legs = comp.knockout_legs_for(fixture.round, if field >= 2 { 32 } else { 2 });
+    if legs <= 1 {
+        if fixture.home_goals != fixture.away_goals {
+            return;
+        }
+    } else {
+        if pair.len() < 2 || pair.iter().any(|&i| !world.fixtures[i].played) {
+            return;
+        }
+        let deciding = pair
+            .iter()
+            .copied()
+            .max_by_key(|&i| (world.fixtures[i].day_index, world.fixtures[i].id.raw()))
+            .unwrap_or(index);
+        if deciding != index {
+            return;
+        }
+        let mut goals_home = 0_u32;
+        let mut goals_away = 0_u32;
+        let seed_home = fixture.home;
+        let seed_away = fixture.away;
+        for &i in &pair {
+            let other = &world.fixtures[i];
+            if other.home == seed_home {
+                goals_home = goals_home.saturating_add(other.home_goals);
+                goals_away = goals_away.saturating_add(other.away_goals);
+            } else {
+                goals_home = goals_home.saturating_add(other.away_goals);
+                goals_away = goals_away.saturating_add(other.home_goals);
+            }
+        }
+        if goals_home != goals_away {
+            return;
+        }
+        let _ = (seed_home, seed_away);
+    }
+
+    let other_weight = match_other_weight(world, fixture.home, fixture.away);
+    let home_s = strength_for(world, fixture.home, other_weight);
+    let away_s = strength_for(world, fixture.away, other_weight);
+    let mut rng = Rng::new(
+        world
+            .seed
+            .wrapping_add(fixture.id.raw())
+            .wrapping_mul(0xA24B_9E37)
+            .wrapping_add(0x00C0_FFEE),
+    );
+    let (home_pens, away_pens) = simulate_penalties(home_s, away_s, &mut rng);
+    if let Some(row) = world.fixtures.get_mut(index) {
+        row.home_pens = Some(home_pens);
+        row.away_pens = Some(away_pens);
+    }
 }
 
 fn simulate_day(world: &mut WorldState, parallel: bool) -> (u32, bool) {
@@ -312,6 +420,7 @@ fn simulate_day(world: &mut WorldState, parallel: bool) -> (u32, bool) {
     // previous one just completed (Copa do Brasil and other pure cups).
     crate::league_phase::maybe_advance_league_phases(world);
     crate::knockout::maybe_advance_knockouts(world);
+    crate::cup_schedule::maybe_run_due_cup_draws(world);
     (played, use_parallel)
 }
 
@@ -400,13 +509,14 @@ mod tests {
         });
         let mut world = world_from_pack_value(pack, 42, 2026).unwrap();
         schedule_world_competitions(&mut world);
-        let first_day = world
+        let last_round_one = world
             .fixtures
             .iter()
-            .map(|f| f.day_index)
-            .min()
+            .filter(|fixture| fixture.round == 1)
+            .map(|fixture| fixture.day_index)
+            .max()
             .unwrap_or(0);
-        let summary = advance_days(&mut world, first_day + 1);
+        let summary = advance_days(&mut world, last_round_one + 1);
         assert_eq!(summary.matches_played, 2);
         assert!(world.fixtures.iter().filter(|f| f.played).count() >= 2);
     }
@@ -416,8 +526,19 @@ mod tests {
         let mut a = world_from_pack_value(two_nation_pack(), 99, 2026).unwrap();
         schedule_world_competitions(&mut a);
         let mut b = a.clone();
-        let first_day = a.fixtures.iter().map(|f| f.day_index).min().unwrap_or(0);
-        let days = first_day + 1;
+        let busy_day = a
+            .fixtures
+            .iter()
+            .map(|fixture| fixture.day_index)
+            .find(|day| {
+                a.fixtures
+                    .iter()
+                    .filter(|fixture| fixture.day_index == *day)
+                    .count()
+                    > 1
+            })
+            .expect("a day with more than one fixture");
+        let days = busy_day + 1;
         let seq = advance_days_with_parallelism(&mut a, days, false);
         let par = advance_days_with_parallelism(&mut b, days, true);
         assert_eq!(seq.matches_played, par.matches_played);
@@ -427,5 +548,87 @@ mod tests {
             assert_eq!(fa.home_goals, fb.home_goals);
             assert_eq!(fa.away_goals, fb.away_goals);
         }
+    }
+
+    #[test]
+    fn stronger_side_wins_more_often_than_weaker_side() {
+        let athletes: Vec<_> = ["a", "b"]
+            .into_iter()
+            .flat_map(|club| {
+                let ability = if club == "a" { 16 } else { 8 };
+                (1..=14).map(move |n| {
+                    json!({
+                        "id": format!("{club}{n}"),
+                        "teamId": club,
+                        "currentAbility": ability,
+                        "potentialAbility": ability,
+                        "attributes": {
+                            "finishing": ability,
+                            "shooting": ability,
+                            "passing": ability,
+                            "tackling": ability,
+                            "positioning": ability,
+                            "pace": ability,
+                            "stamina": ability
+                        }
+                    })
+                })
+            })
+            .collect();
+        let pack = json!({
+            "manifest": { "sport": "football", "scope": { "countryCode": "FIC" } },
+            "teams": [
+                { "id": "a", "name": "A", "reputation": 8200, "balance": 1 },
+                { "id": "b", "name": "B", "reputation": 2800, "balance": 1 },
+                { "id": "c", "name": "C", "reputation": 5000, "balance": 1 },
+                { "id": "d", "name": "D", "reputation": 5000, "balance": 1 }
+            ],
+            "athletes": athletes,
+            "competitions": [
+                {
+                    "id": "top",
+                    "format": "league_round_robin",
+                    "legs": 1,
+                    "tier": 1,
+                    "teamIds": ["a", "c"]
+                },
+                {
+                    "id": "low",
+                    "format": "league_round_robin",
+                    "legs": 1,
+                    "tier": 4,
+                    "teamIds": ["b", "d"]
+                }
+            ]
+        });
+        let world = world_from_pack_value(pack, 7, 2026).unwrap();
+        let strong = world.clubs.iter().find(|club| club.name == "A").unwrap().id;
+        let weak = world.clubs.iter().find(|club| club.name == "B").unwrap().id;
+        let other_weight = match_other_weight(&world, strong, weak);
+        assert_eq!(other_weight, 1.0);
+        let strong_s = strength_for(&world, strong, other_weight);
+        let weak_s = strength_for(&world, weak, other_weight);
+        assert!(strong_s.atk > weak_s.atk);
+        let mut strong_wins = 0_u32;
+        let mut weak_wins = 0_u32;
+        for seed in 1..301 {
+            let result = simulate_level1(
+                strong,
+                weak,
+                strong_s,
+                weak_s,
+                &mut Rng::new(seed),
+                Level1Params::default(),
+            );
+            if result.home_goals > result.away_goals {
+                strong_wins += 1;
+            } else if result.away_goals > result.home_goals {
+                weak_wins += 1;
+            }
+        }
+        assert!(
+            strong_wins > weak_wins * 2,
+            "stronger club should win clearly more often: {strong_wins} vs {weak_wins}"
+        );
     }
 }

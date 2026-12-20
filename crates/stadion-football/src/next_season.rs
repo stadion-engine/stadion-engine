@@ -21,7 +21,9 @@ pub struct NextSeasonSummary {
 }
 
 fn season_ended(world: &WorldState) -> bool {
-    !world.fixtures.is_empty() && world.fixtures.iter().all(|f| f.played)
+    !world.fixtures.is_empty()
+        && world.fixtures.iter().all(|f| f.played)
+        && world.cup_draws.iter().all(|slot| slot.done)
 }
 
 /// Start the next season after all fixtures are played.
@@ -43,6 +45,7 @@ pub fn start_next_season(world: &mut WorldState) -> Result<NextSeasonSummary, Ne
     let market_deals = run_transfer_window(world, &mut rng, 24).len();
 
     apply_promotion_relegation(world);
+    refresh_super_cups(world);
 
     // Reset standings shells, then schedule only in-scope (playable) competitions.
     let mut standings = Vec::new();
@@ -137,6 +140,84 @@ fn apply_promotion_relegation(world: &mut WorldState) {
             &movement.promoted,
             &movement.relegated,
         );
+    }
+}
+
+fn cup_champion(
+    world: &WorldState,
+    competition_id: stadion_core::CompetitionId,
+) -> Option<stadion_core::ClubId> {
+    let last_round = world
+        .fixtures
+        .iter()
+        .filter(|fixture| fixture.competition_id == competition_id)
+        .map(|fixture| fixture.round)
+        .max()?;
+    let round_fixtures: Vec<&crate::world::Fixture> = world
+        .fixtures
+        .iter()
+        .filter(|fixture| fixture.competition_id == competition_id && fixture.round == last_round)
+        .collect();
+    if round_fixtures.is_empty() || round_fixtures.iter().any(|fixture| !fixture.played) {
+        return None;
+    }
+    let first = round_fixtures[0];
+    let indices: Vec<usize> = (0..round_fixtures.len()).collect();
+    Some(crate::knockout::tie_winner(
+        &round_fixtures,
+        first.home,
+        first.away,
+        &indices,
+    ))
+}
+
+fn refresh_super_cups(world: &mut WorldState) {
+    let indexes: Vec<usize> = world
+        .competitions
+        .iter()
+        .enumerate()
+        .filter(|(_, competition)| competition.format == "super_cup")
+        .map(|(index, _)| index)
+        .collect();
+    for index in indexes {
+        let nation_id = world.competitions[index].nation_id;
+        let league = world.competitions.iter().find(|competition| {
+            competition.nation_id == nation_id
+                && competition.parent_slug.is_empty()
+                && competition.tier == 1
+                && competition.format.contains("round_robin")
+        });
+        let cup = world
+            .competitions
+            .iter()
+            .filter(|competition| {
+                competition.nation_id == nation_id
+                    && competition.parent_slug.is_empty()
+                    && competition.format.contains("knockout")
+            })
+            .max_by_key(|competition| competition.club_ids.len());
+        let Some(league) = league else {
+            continue;
+        };
+        let Some(table) = sorted_table(world, league.id) else {
+            continue;
+        };
+        if table.len() < 2 {
+            continue;
+        }
+        let champion = table[0].club_id;
+        let runner_up = table[1].club_id;
+        let cup_winner = cup
+            .and_then(|competition| cup_champion(world, competition.id))
+            .unwrap_or(runner_up);
+        let opponent = if cup_winner == champion {
+            runner_up
+        } else {
+            cup_winner
+        };
+        if opponent != champion {
+            world.competitions[index].club_ids = vec![champion, opponent];
+        }
     }
 }
 

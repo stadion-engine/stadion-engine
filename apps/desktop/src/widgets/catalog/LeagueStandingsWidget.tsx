@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useMemo } from "react";
 import { ClubNameCell } from "../../components/ClubNameCell";
+import { CompetitionMark } from "../../components/CompetitionMark";
 import {
   ALL_COMPETITIONS_ID,
   AUTO_TARGET_ID,
@@ -171,6 +172,7 @@ export function LeagueStandingsWidgetBody({ config, ctx }: LeagueStandingsWidget
     <div className="cw-standings">
       <div className="cw-meta-row">
         <span className="cw-meta-label">
+          <CompetitionMark competition={competition} size="sm" />
           {competition.name}
           {pinnedGroup
             ? ` · ${pinnedGroup.label ?? t("desktop.league.groupLabel", { group: pinnedGroup.number })}`

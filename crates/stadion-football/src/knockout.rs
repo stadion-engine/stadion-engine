@@ -1,12 +1,13 @@
 //! Advance knockout cups after a round completes (Copa-style).
 
-use crate::calendar::{schedule_new_cup_fixtures, ScheduleConstraints};
+use crate::calendar::ScheduleConstraints;
+use crate::cup_draw::draw_cup_round_by_id;
 use crate::world::{Competition, Fixture, WorldState};
-use stadion_core::{generate_knockout_round, ClubId, CompetitionId, FixtureId};
+use stadion_core::{ClubId, CompetitionId, FixtureId};
 use std::collections::{HashMap, HashSet};
 
 fn format_is_knockout(format: &str) -> bool {
-    format.contains("knockout")
+    crate::world::format_is_cup(format)
 }
 
 fn competition_fixtures(fixtures: &[Fixture], competition_id: CompetitionId) -> Vec<&Fixture> {
@@ -16,7 +17,7 @@ fn competition_fixtures(fixtures: &[Fixture], competition_id: CompetitionId) -> 
         .collect()
 }
 
-fn opening_bye_clubs(comp: &Competition, round1: &[&Fixture]) -> Vec<ClubId> {
+pub(crate) fn opening_bye_clubs(comp: &Competition, round1: &[&Fixture]) -> Vec<ClubId> {
     let mut playing = HashSet::new();
     for f in round1 {
         playing.insert(f.home);
@@ -56,7 +57,7 @@ fn tie_complete(round_fixtures: &[&Fixture], indices: &[usize], legs: u8) -> boo
     indices.iter().all(|&i| round_fixtures[i].played)
 }
 
-fn tie_winner(
+pub(crate) fn tie_winner(
     round_fixtures: &[&Fixture],
     home: ClubId,
     away: ClubId,
@@ -64,25 +65,50 @@ fn tie_winner(
 ) -> ClubId {
     let mut goals_home = 0_u32;
     let mut goals_away = 0_u32;
+    let mut pens_home = None;
+    let mut pens_away = None;
     for &i in indices {
         let f = round_fixtures[i];
         if f.home == home {
             goals_home = goals_home.saturating_add(f.home_goals);
             goals_away = goals_away.saturating_add(f.away_goals);
+            if f.home_pens.is_some() {
+                pens_home = f.home_pens;
+                pens_away = f.away_pens;
+            }
         } else {
             goals_home = goals_home.saturating_add(f.away_goals);
             goals_away = goals_away.saturating_add(f.home_goals);
+            if f.home_pens.is_some() {
+                pens_home = f.away_pens;
+                pens_away = f.home_pens;
+            }
         }
     }
     if goals_home > goals_away {
         home
     } else if goals_away > goals_home {
         away
+    } else if let (Some(hp), Some(ap)) = (pens_home, pens_away) {
+        if hp >= ap {
+            home
+        } else {
+            away
+        }
     } else if home.raw() < away.raw() {
         home
     } else {
         away
     }
+}
+
+fn field_size(round_fixtures: &[&Fixture], byes: usize) -> usize {
+    let mut clubs = HashSet::new();
+    for fixture in round_fixtures {
+        clubs.insert(fixture.home);
+        clubs.insert(fixture.away);
+    }
+    clubs.len().saturating_add(byes)
 }
 
 fn next_fixture_serial(world: &WorldState) -> u32 {
@@ -130,11 +156,22 @@ fn advance_one_cup(
         return;
     }
 
+    let byes = if max_round == 1 {
+        world
+            .competitions
+            .iter()
+            .find(|c| c.id == competition_id)
+            .map(|comp| opening_bye_clubs(comp, &round_fixtures).len())
+            .unwrap_or(0)
+    } else {
+        0
+    };
+    let remaining = field_size(&round_fixtures, byes);
     let legs = world
         .competitions
         .iter()
         .find(|c| c.id == competition_id)
-        .map(|c| if c.legs == 0 { 1 } else { c.legs })
+        .map(|c| c.knockout_legs_for(max_round, remaining))
         .unwrap_or(1);
 
     let ties = group_ties(&round_fixtures, legs);
@@ -169,7 +206,23 @@ fn advance_one_cup(
     }
 
     let next_round = max_round.saturating_add(1);
-    let scheduled = generate_knockout_round(competition_id, &winners, legs, next_round);
+    let closed_on = round_fixtures
+        .iter()
+        .map(|fixture| fixture.day_index)
+        .max()
+        .unwrap_or(world.day_index);
+    let delay = world
+        .competitions
+        .iter()
+        .find(|comp| comp.id == competition_id)
+        .map(crate::cup_schedule::draw_delay_days)
+        .unwrap_or(0);
+    if delay > 0 {
+        crate::cup_schedule::queue_cup_draw(world, competition_id, next_round, closed_on);
+        return;
+    }
+
+    let scheduled = draw_cup_round_by_id(world, competition_id, &winners, next_round);
     if scheduled.is_empty() {
         return;
     }
@@ -190,15 +243,21 @@ fn advance_one_cup(
                 played: false,
                 home_goals: 0,
                 away_goals: 0,
+                home_pens: None,
+                away_pens: None,
             }
         })
         .collect();
 
     let not_before = world.day_index;
-    schedule_new_cup_fixtures(
+    let competitions = world.competitions.clone();
+    crate::calendar::schedule_new_cup_fixtures_with_slugs(
         &mut new_fixtures,
-        &world.fixtures,
+        &mut world.fixtures,
+        &competitions,
+        &world.competition_slugs,
         world.season_year,
+        world.seed,
         not_before,
         constraints,
     );
@@ -271,5 +330,41 @@ mod tests {
         let round3: Vec<_> = world.fixtures.iter().filter(|f| f.round == 3).collect();
         assert_eq!(round3.len(), 1, "semi of 2 → final");
         assert!(round3.iter().all(|f| f.day_index > last_r2));
+    }
+
+    #[test]
+    fn drawn_single_leg_tie_records_penalties() {
+        let pack = json!({
+            "manifest": { "sport": "football", "scope": { "countryCode": "BRA" } },
+            "teams": [
+                { "id": "a", "name": "A", "countryId": "BRA", "reputation": 5000 },
+                { "id": "b", "name": "B", "countryId": "BRA", "reputation": 5000 }
+            ],
+            "athletes": [],
+            "competitions": [{
+                "id": "bra_copa",
+                "name": "Copa",
+                "format": "pure_knockout",
+                "legs": 1,
+                "tier": 1,
+                "teamIds": ["a", "b"]
+            }]
+        });
+        let mut world = world_from_pack_value(pack, 4, 2026).unwrap();
+        schedule_world_competitions(&mut world);
+        let last = world
+            .fixtures
+            .iter()
+            .map(|f| f.day_index)
+            .max()
+            .unwrap_or(0);
+        advance_days(&mut world, last + 1);
+        let fixture = world.fixtures.iter().find(|f| f.round == 1).unwrap();
+        assert!(fixture.played);
+        if fixture.home_goals == fixture.away_goals {
+            assert!(fixture.home_pens.is_some());
+            assert!(fixture.away_pens.is_some());
+            assert_ne!(fixture.home_pens, fixture.away_pens);
+        }
     }
 }

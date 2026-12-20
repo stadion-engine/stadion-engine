@@ -277,6 +277,7 @@ export async function rustListNationClubs(nationCodes: string[]): Promise<{
     nationCode: string;
     nationName: string;
     reputation: number;
+    crestSrc?: string;
   }>;
   competitions: Array<{
     id: string;
@@ -345,6 +346,10 @@ export async function rustStartCampaign(
 
 export async function rustAdvanceDays(days: number): Promise<RustAdvanceSummary> {
   return invoke("sim_advance_days", { days });
+}
+
+export async function rustCompleteCupDraws(): Promise<void> {
+  return invoke("sim_complete_cup_draws");
 }
 
 function escapeXml(value: string): string {
@@ -449,6 +454,14 @@ export async function rustQueryClub(clubId: string): Promise<ClubView> {
 
 export async function rustQueryFixtures(date: string): Promise<FixtureView[]> {
   return invoke("sim_query_fixtures", { date });
+}
+
+export async function rustQueryAllFixtures(): Promise<FixtureView[]> {
+  return invoke("sim_query_all_fixtures");
+}
+
+export async function rustQueryFixturesRound(date: string): Promise<FixtureView[]> {
+  return invoke("sim_query_fixtures_round", { date });
 }
 
 export interface RustMarketBoard {

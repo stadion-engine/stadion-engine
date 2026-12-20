@@ -81,4 +81,30 @@ describe("lobbyPackFromClubs", () => {
     expect(brazil?.divisions[0]?.name).toBe("Série A");
     expect(brazil?.divisions[0]?.clubs.map((club) => club.name)).toEqual(["São Paulo"]);
   });
+
+  it("keeps catalog state-flag crests on lobby clubs", () => {
+    const pack = lobbyPackFromClubs(
+      {
+        clubs: [
+          {
+            id: "bra_sao_paulo",
+            name: "São Paulo",
+            nationCode: "BRA",
+            nationName: "Brasil",
+            reputation: 80,
+            crestSrc: "/flags/states/br-sp.svg",
+          },
+        ],
+        competitions: [],
+      },
+      [],
+    );
+    expect(pack.graphics).toEqual([
+      { teamId: "bra_sao_paulo", crest: { kind: "image", src: "/flags/states/br-sp.svg" } },
+    ]);
+    expect(pack.countries?.find((country) => country.code === "BRA")?.flag).toEqual({
+      kind: "image",
+      src: "/flags/countries/br.svg",
+    });
+  });
 });

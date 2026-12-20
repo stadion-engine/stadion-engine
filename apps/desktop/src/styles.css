@@ -402,11 +402,6 @@ select {
   color: var(--fg);
 }
 
-.control-bar-phase {
-  margin: 0;
-  font-size: 0.85rem;
-}
-
 .control-bar-status {
   margin: 0;
   font-size: 0.8rem;
@@ -419,15 +414,86 @@ select {
 
 .control-bar-actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: var(--space-3);
   align-items: center;
   justify-content: flex-end;
   margin-left: auto;
 }
 
+.control-bar-actions .btn {
+  flex: 0 0 auto;
+}
+
 .control-bar-actions .btn:last-child {
   min-width: 8.5rem;
+}
+
+.control-bar-auto {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--mute);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.control-bar-actions .control-bar-auto-delay {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 5.75rem;
+  max-width: 7rem;
+}
+
+.control-bar-actions .control-bar-auto-delay .select-trigger {
+  width: auto;
+  min-width: 5.75rem;
+  min-height: 2.15rem;
+  padding: 0.4rem 0.55rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.control-bar-auto input[type="checkbox"] {
+  appearance: none;
+  width: 2.1rem;
+  height: 1.2rem;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-surface-raised);
+  position: relative;
+  cursor: pointer;
+}
+
+.control-bar-auto input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 0.12rem;
+  left: 0.12rem;
+  width: 0.84rem;
+  height: 0.84rem;
+  border-radius: 50%;
+  background: var(--mute);
+  transition:
+    transform 120ms ease,
+    background 120ms ease;
+}
+
+.control-bar-auto input[type="checkbox"]:checked {
+  border-color: color-mix(in oklab, var(--accent) 55%, var(--line));
+  background: color-mix(in oklab, var(--accent) 28%, var(--bg-surface-raised));
+}
+
+.control-bar-auto input[type="checkbox"]:checked::after {
+  transform: translateX(0.88rem);
+  background: var(--accent);
+}
+
+.control-bar-auto input[type="checkbox"]:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .shell-content {
@@ -540,6 +606,201 @@ select {
   color: var(--fg);
 }
 
+.cup-draw-panel {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.cup-draw-title {
+  margin: 0 0 var(--space-2);
+  font-size: 0.95rem;
+}
+
+.cup-draw-ties {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.cup-draw-ceremony-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  display: grid;
+  background: var(--bg-app);
+}
+
+.cup-draw-ceremony {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) minmax(12rem, 42vh) auto auto;
+  gap: var(--space-3);
+  width: 100vw;
+  height: 100vh;
+  max-height: 100vh;
+  padding: var(--space-4);
+  border: 0;
+  border-radius: 0;
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.cup-draw-ceremony-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.cup-draw-ceremony-kicker {
+  margin: 0;
+  color: var(--mute);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cup-draw-ceremony-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2vw, 1.6rem);
+}
+
+.cup-draw-ceremony-body {
+  display: grid;
+  grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr);
+  gap: var(--space-3);
+  min-height: 0;
+}
+
+.cup-draw-ceremony-card {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-2);
+  min-height: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-raised);
+  overflow: auto;
+}
+
+.cup-draw-ceremony-card h3,
+.cup-draw-pot h4 {
+  margin: 0;
+}
+
+.cup-draw-pot ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.cup-draw-rule-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+}
+
+.cup-draw-ceremony-card:has(.cup-draw-rule-list) {
+  align-content: start;
+  grid-template-rows: auto auto;
+}
+
+.cup-draw-pot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  align-content: start;
+}
+
+.cup-draw-pot {
+  display: grid;
+  gap: 0.4rem;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+}
+
+.cup-draw-pot ul {
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+}
+
+.cup-draw-pot li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.cup-draw-pot li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cup-draw-pot li.is-drawn {
+  opacity: 0.45;
+}
+
+.cup-draw-ceremony-pairings {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-raised);
+}
+
+.cup-draw-ceremony-pairings-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+}
+
+.cup-draw-ceremony-pairings-head h3 {
+  margin: 0;
+}
+
+.cup-draw-ceremony-pairings-list {
+  min-height: 0;
+  overflow: auto;
+}
+
+.cup-draw-ceremony-pairings .fixture-grid {
+  width: 100%;
+}
+
+.cup-draw-current {
+  margin: 0;
+  font-weight: 650;
+}
+
+.cup-draw-ceremony-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+@media (max-width: 960px) {
+  .cup-draw-ceremony-body {
+    grid-template-columns: 1fr;
+  }
+
+  .cup-draw-pot-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .calendar-strip-label {
   font-size: 0.7rem;
   text-transform: uppercase;
@@ -577,6 +838,182 @@ select {
   max-width: 7rem;
 }
 
+.match-calendar-layout {
+  display: grid;
+  grid-template-columns: 10.25rem minmax(0, 1fr);
+  gap: var(--space-4);
+  min-height: 0;
+  height: 100%;
+  flex: 1 1 auto;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.match-fixtures-panel .match-calendar-layout {
+  grid-template-columns: 10.25rem minmax(0, 1fr) minmax(19rem, 24rem);
+}
+
+.match-fixture-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--bg-surface) 88%, transparent);
+}
+
+.match-fixture-detail .widget-title,
+.match-fixture-detail .meta,
+.match-fixture-detail-comp-name {
+  margin: 0;
+}
+
+.match-fixture-detail-comp {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.match-fixture-detail-comp-name {
+  font-weight: 650;
+}
+
+.match-fixture-detail-scoreboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.match-fixture-detail-club {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.match-fixture-detail-club .linkish,
+.match-fixture-detail-club strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.match-fixture-detail-score {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  padding-inline: 0.2rem;
+}
+
+.match-fixture-detail-score .fixture-score-agg,
+.match-fixture-detail-score .fixture-score-pens {
+  font-size: 0.85rem;
+}
+
+.match-date-rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.match-date-rail-arrow {
+  appearance: none;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-app);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.65rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.match-date-rail-arrow:hover:not(:disabled) {
+  border-color: color-mix(in oklab, var(--line) 60%, var(--accent));
+}
+
+.match-date-rail-arrow:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.match-date-rail-arrow:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.match-date-rail-scroller {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.match-date-rail-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.match-date-rail-day {
+  width: 100%;
+  min-width: 0;
+}
+
+.match-calendar-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.match-calendar-heading {
+  flex: 0 0 auto;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.match-calendar-heading .meta {
+  margin: 0;
+}
+
+.match-calendar-fixtures {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  flex: 1 1 auto;
+  scroll-behavior: auto;
+  padding-bottom: var(--space-3);
+  scroll-padding-bottom: var(--space-3);
+}
+
+.match-calendar-fixtures-more {
+  margin: var(--space-3) 0 0;
+}
+
 .match-calendars {
   display: grid;
   gap: var(--space-3);
@@ -607,10 +1044,31 @@ select {
 
 .fixture-grid-group-title {
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--mute);
+}
+
+.fixture-grid-competition {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--bg-surface-raised) 70%, transparent);
+}
+
+.fixture-grid-competition-title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 650;
 }
 
 .fixture-grid-subgroup {
@@ -687,14 +1145,20 @@ select {
   padding-inline: 0.4rem;
 }
 
+.fixture-grid-row.has-score-extras {
+  padding-block: 0.85rem;
+}
+
 .fixture-grid-row.has-date.has-competition.has-divisions {
   grid-template-columns: 2.85rem auto auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
   column-gap: var(--space-3);
 }
 
 .fixture-competition {
-  display: inline-block;
-  max-width: 7.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 9.5rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -923,10 +1387,55 @@ button.match-side.club-name-cell--link:focus-visible {
   background: color-mix(in oklab, var(--accent) 12%, transparent);
 }
 
+.fixture-grid-score,
+.fixture-grid-vs {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+}
+
 .fixture-grid-score {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   color: var(--accent);
+}
+
+.fixture-score-stack {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+}
+
+.fixture-score-main {
+  display: inline-block;
+}
+
+.fixture-score-agg,
+.fixture-score-pens {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.fixture-score-agg {
+  bottom: calc(100% + 0.08rem);
+  font-size: 0.72em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--mute);
+  opacity: 0.55;
+}
+
+.fixture-score-pens {
+  top: calc(100% + 0.08rem);
+  font-size: 0.72em;
+  font-weight: 550;
+  letter-spacing: 0.02em;
+  color: var(--mute);
 }
 
 .fixture-grid-vs {
@@ -1059,6 +1568,221 @@ button.match-side.club-name-cell--link:focus-visible {
   background: color-mix(in oklab, black 45%, transparent);
 }
 
+.day-advance-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: color-mix(in oklab, black 42%, transparent);
+}
+
+.day-advance-modal {
+  --day-advance-row: 3.85rem;
+  --day-advance-gap: 0.35rem;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: 50vh;
+  overflow: hidden;
+  padding: var(--space-3) var(--space-4) var(--space-3);
+  border-bottom: 1px solid color-mix(in oklab, var(--accent) 35%, var(--line));
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: 0 18px 40px color-mix(in oklab, black 40%, transparent);
+  animation: day-advance-drawer-in 0.28s ease-out;
+}
+
+.day-advance-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  width: min(100%, 46rem);
+  flex: 0 0 auto;
+}
+
+.day-advance-head-text {
+  display: grid;
+  justify-items: start;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.day-advance-spinner {
+  flex: 0 0 auto;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 3px solid color-mix(in oklab, var(--accent) 25%, var(--line));
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: day-advance-spin 0.8s linear infinite;
+}
+
+.day-advance-title {
+  flex: 0 0 auto;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.day-advance-date,
+.day-advance-status,
+.day-advance-matches,
+.day-advance-progress,
+.day-advance-skip {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.day-advance-status {
+  min-height: 1.4em;
+  text-align: left;
+}
+
+.day-advance-date {
+  font-size: 1.05rem;
+}
+
+.day-advance-window {
+  width: min(100%, 46rem);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.day-advance-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  align-content: start;
+  gap: var(--day-advance-gap);
+  transform: translateY(
+    calc(-1 * var(--day-advance-shift, 0) * (var(--day-advance-row) + var(--day-advance-gap)))
+  );
+  transition: transform 0.22s ease-out;
+}
+
+.day-advance-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.45rem;
+  height: var(--day-advance-row);
+  box-sizing: border-box;
+  padding: 0.35rem 0.45rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--bg-app) 55%, transparent);
+  opacity: 0.55;
+}
+
+.day-advance-row.is-spacer {
+  background: transparent;
+  opacity: 0;
+}
+
+.day-advance-row.is-revealed {
+  opacity: 1;
+  animation: day-advance-reveal 0.28s ease-out;
+}
+
+.day-advance-row.is-current {
+  opacity: 1;
+  background: color-mix(in oklab, var(--accent) 16%, var(--bg-app));
+}
+
+.day-advance-mark-slot {
+  width: 3.5rem;
+}
+
+.day-advance-side {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.day-advance-side span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.day-advance-side--home {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.day-advance-side--home .competition-mark,
+.day-advance-side--home .day-advance-mark-slot {
+  margin-right: auto;
+}
+
+.day-advance-side--away {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.day-advance-score {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.4rem;
+  text-align: center;
+  justify-self: center;
+  align-self: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+@keyframes day-advance-drawer-in {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes day-advance-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes day-advance-reveal {
+  from {
+    opacity: 0.35;
+    transform: translateY(0.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day-advance-modal,
+  .day-advance-spinner,
+  .day-advance-row.is-revealed {
+    animation: none;
+  }
+
+  .day-advance-list {
+    transition: none;
+  }
+}
+
 .match-day-backdrop {
   --club-primary: var(--accent);
   --club-secondary: var(--bg-surface);
@@ -1152,9 +1876,10 @@ button.match-side.club-name-cell--link:focus-visible {
 }
 
 .match-day-vs {
+  position: relative;
   display: grid;
   justify-items: center;
-  gap: 0.25rem;
+  align-items: center;
 }
 
 .match-day-score {
@@ -1173,6 +1898,51 @@ button.match-side.club-name-cell--link:focus-visible {
 .match-day-score-sep {
   opacity: 0.55;
   font-weight: 500;
+}
+
+.match-day-score-block {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+}
+
+.match-day-vs-meta,
+.match-day-agg,
+.match-day-pens {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.match-day-vs-meta {
+  bottom: calc(100% + 0.2rem);
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+}
+
+.match-day-score-block .match-day-agg {
+  bottom: calc(100% + 0.2rem);
+}
+
+.match-day-agg {
+  font-variant-numeric: tabular-nums;
+  font-size: 1.05rem;
+  font-weight: 550;
+  letter-spacing: 0.04em;
+  color: var(--mute);
+  opacity: 0.55;
+}
+
+.match-day-pens {
+  top: calc(100% + 0.2rem);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--mute);
 }
 
 .match-day-body {
@@ -1397,6 +2167,68 @@ button.match-side.club-name-cell--link:focus-visible {
   align-items: flex-start;
   gap: var(--space-3);
   min-width: 0;
+}
+
+.competition-mark {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.18rem;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.competition-mark--row {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.competition-mark-logo,
+.competition-mark-flag {
+  display: block;
+  object-fit: contain;
+}
+
+.competition-mark--sm .competition-mark-logo {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.competition-mark--sm .competition-mark-flag {
+  width: 1.35rem;
+  height: 0.95rem;
+}
+
+.competition-mark--md .competition-mark-logo {
+  width: 3.4rem;
+  height: 3.4rem;
+}
+
+.competition-mark--md .competition-mark-flag {
+  width: 1.9rem;
+  height: 1.35rem;
+}
+
+.competition-mark--lg .competition-mark-logo {
+  width: 6.5rem;
+  height: 6.5rem;
+}
+
+.competition-mark--lg .competition-mark-flag {
+  width: 2.6rem;
+  height: 1.85rem;
+}
+
+.league-hero-mark.competition-mark {
+  margin-top: calc(0.75rem * 1.25 + 0.35rem);
+}
+
+.cw-meta-label,
+.match-day-subtitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 .league-hero-mark,
@@ -1663,6 +2495,10 @@ button.match-side.club-name-cell--link:focus-visible {
   background: color-mix(in oklab, var(--league-accent) 14%, transparent);
 }
 
+.league-screen--themed .match-date-rail-arrow:hover:not(:disabled) {
+  border-color: color-mix(in oklab, var(--league-accent) 45%, transparent);
+}
+
 .league-screen--themed .table .pts {
   color: var(--league-accent);
 }
@@ -1672,6 +2508,60 @@ button.match-side.club-name-cell--link:focus-visible {
   min-height: 0;
   display: flex;
   flex-direction: column;
+}
+
+.league-rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-3);
+  overflow: auto;
+  min-height: 0;
+  padding-bottom: var(--space-3);
+}
+
+.league-rules-card {
+  background: color-mix(in oklab, var(--bg-surface) 88%, transparent);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+
+.league-rules-card h3,
+.league-rules-card h4 {
+  margin: 0 0 var(--space-2);
+}
+
+.league-rules-card h4 {
+  margin-top: var(--space-3);
+  font-size: 0.92rem;
+}
+
+.league-rules-list {
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.league-rules-row {
+  display: grid;
+  gap: 2px;
+}
+
+.league-rules-row dt {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.league-rules-row dd {
+  margin: 0;
+}
+
+.league-rules-tiebreak,
+.league-rules-months {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: var(--space-1);
 }
 
 .league-matches-widget {
@@ -1687,16 +2577,12 @@ button.match-side.club-name-cell--link:focus-visible {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
 }
 
-.league-matches-widget .calendar-strip {
-  margin-bottom: var(--space-2);
-}
-
-.league-matches-widget .meta,
-.league-matches-widget .calendar-strip {
-  flex: 0 0 auto;
+.league-matches-widget .match-calendar-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
 }
 
 .league-matches-list {
@@ -1704,8 +2590,6 @@ button.match-side.club-name-cell--link:focus-visible {
   min-height: 0;
   overflow-y: auto;
   padding-right: var(--space-1);
-  /* Filled by JS: list viewport − last date group, so the last day can sit flush at the top. */
-  padding-bottom: var(--league-matches-end-pad, 0px);
 }
 
 .league-matches-list .fixture-grid {
@@ -1720,6 +2604,21 @@ button.match-side.club-name-cell--link:focus-visible {
 @media (max-width: 720px) {
   .league-matches-list .fixture-grid-list {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .match-calendar-layout {
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .match-fixtures-panel .match-calendar-layout {
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .match-fixture-detail {
+    grid-column: 1 / -1;
+    max-height: 16rem;
   }
 }
 
@@ -3424,18 +4323,22 @@ button.club-name-cell--link:focus-visible {
   overflow: auto;
 }
 
+.match-view-body:has(.match-fixtures-panel) {
+  overflow: hidden;
+}
+
 .match-fixtures-panel {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  min-height: 0;
+  height: 100%;
 }
 
-.match-fixtures-panel .calendar-strip {
-  margin-bottom: 0;
-}
-
-.match-fixtures-panel .match-calendars {
-  margin-bottom: 0;
+.match-fixtures-panel .match-calendar-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .match-fixtures-panel .results-layout {
@@ -6727,9 +7630,11 @@ button.wb-step {
   background: color-mix(in srgb, var(--chalk) 8%, transparent);
 }
 
-.wb-nation-flag svg {
+.wb-nation-flag svg,
+.wb-nation-flag-img {
   width: 100%;
   height: 100%;
+  object-fit: cover;
   display: block;
 }
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it } from "vitest";
 import type { SeasonView } from "../worker/messages";
-import { applyFixtures, applyStandings, sliceNeeds } from "./seasonSlices";
+import { applyFixtures, applyStandings, sliceNeeds, sliceRefetchNeeds } from "./seasonSlices";
 
 function shell(): SeasonView {
   return {
@@ -109,23 +109,68 @@ describe("season slices", () => {
         },
       ],
     });
-    const withDay = applyFixtures(withTable, [
-      {
-        id: "fx-1",
-        competitionId: "bra",
-        competitionName: "Série A",
-        round: 1,
-        homeId: "a",
-        awayId: "b",
-        homeName: "A",
-        awayName: "B",
-        homeScore: null,
-        awayScore: null,
-        scheduledOn: "2026-08-01",
-      },
-    ]);
+    const withDay = applyFixtures(
+      withTable,
+      [
+        {
+          id: "fx-1",
+          competitionId: "bra",
+          competitionName: "Série A",
+          round: 1,
+          homeId: "a",
+          awayId: "b",
+          homeName: "A",
+          awayName: "B",
+          homeScore: null,
+          awayScore: null,
+          scheduledOn: "2026-08-01",
+        },
+      ],
+      "2026-08-01",
+    );
     expect(withDay.standings[0]?.name).toBe("A");
     expect(withDay.fixtures).toHaveLength(1);
+    expect(withDay.fixturesDate).toBe("2026-08-01");
     expect(withDay.clubs[0]?.squad).toEqual([]);
+  });
+
+  it("asks custom dashboards for tables, fixtures, and the managed squad", () => {
+    expect(
+      sliceNeeds({
+        screen: "custom",
+        competitionId: "bra",
+        clubId: "a",
+        date: "2026-08-01",
+        managedClubId: "a",
+      }),
+    ).toEqual({ standings: true, fixtures: true, club: true, market: false, opponent: false });
+  });
+
+  it("refetches only fixtures when the league calendar changes date", () => {
+    expect(
+      sliceRefetchNeeds(
+        {
+          screen: "league",
+          competitionId: "bra",
+          clubId: null,
+          date: "2026-08-08",
+          managedClubId: null,
+        },
+        {
+          epoch: 1,
+          competitionId: "bra",
+          fixturesDate: "2026-08-01",
+          clubKey: null,
+          marketClubId: null,
+        },
+        1,
+      ),
+    ).toEqual({
+      standings: false,
+      fixtures: true,
+      club: false,
+      market: false,
+      opponent: false,
+    });
   });
 });

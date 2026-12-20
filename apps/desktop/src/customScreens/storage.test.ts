@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildDefaultCustomScreens,
+  customScreensForCampaign,
   buildTemplateWidgets,
   createCustomScreen,
   createWidgetInstance,
@@ -41,6 +42,12 @@ describe("customScreens storage", () => {
     });
 
     expect(defaults.map((s) => s.name)).toEqual(["Meu Clube", "Minha Liga", "Copas"]);
+    expect(customScreensForCampaign(defaults, "bra_sao_paulo").map((s) => s.name)).toEqual([
+      "Meu Clube",
+      "Minha Liga",
+      "Copas",
+    ]);
+    expect(customScreensForCampaign(defaults, null).map((s) => s.name)).toEqual(["Copas"]);
     expect(defaults[0]?.widgets).toHaveLength(6);
     expect(defaults[0]?.widgets[2]?.config).toMatchObject({
       competitionId: ALL_COMPETITIONS_ID,

@@ -11,10 +11,9 @@ import type { ResolveProgressEvent } from "@stadion-engine/pack-resolver";
 import { useLocale } from "../i18n/LocaleProvider";
 import type { UserDataPackEntry } from "../userData/listDataPacks";
 import { LobbyWizardShell } from "./LobbyWizardShell";
-import { PackChip, PackNationCard } from "./PackEntryCards";
+import { PackChip, PackFlag, PackNationCard } from "./PackEntryCards";
 import { PackOriginBadge } from "./PackOriginBadge";
 import {
-  flagMarkupForEntry,
   isUserPackEntry,
   packEntryDisplayName,
   partitionPackEntriesByOrigin,
@@ -657,19 +656,12 @@ export function WorldBuilderStep({
                       selectedPaths.has(r.path),
                     ).length;
                     const allSelected = selectedInSection === regions.length;
-                    const flagMarkup = flagMarkupForEntry(country);
                     const customCountry = isUserPackEntry(country);
                     return (
                       <div key={country.path} className="wb-continent-block">
                         <div className="wb-continent-header">
                           <div className="wb-continent-title">
-                            {flagMarkup ? (
-                              <span
-                                className="wb-nation-flag"
-                                aria-hidden="true"
-                                dangerouslySetInnerHTML={{ __html: flagMarkup }}
-                              />
-                            ) : null}
+                            <PackFlag entry={country} />
                             <h4>{packEntryDisplayName(country)}</h4>
                             {customCountry ? <PackOriginBadge custom /> : null}
                             <span className="muted">

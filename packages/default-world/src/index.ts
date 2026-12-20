@@ -88,6 +88,7 @@ export {
   regionCompetitionTitles,
 } from "./geo/bra-uf-gentilics.js";
 export { colorsFromFlag, regionFlagSpec, renderFlagSvg } from "./flags.js";
+export { flagAssetForCode, flagSrcForCode } from "./flag-assets.js";
 export { generateCulturalAthleteName } from "./names.js";
 
 export type {

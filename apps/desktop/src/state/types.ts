@@ -25,7 +25,7 @@ export type BuiltinGameScreenId = "inbox" | "league" | "club" | "match" | "marke
 /** In-game screen id, including user-built custom widget screens. */
 export type GameScreenId = BuiltinGameScreenId | "custom";
 
-export type LeagueSubId = "table" | "matches";
+export type LeagueSubId = "table" | "matches" | "rules";
 export type ClubSubId = "squad" | "tactics" | "finances";
 
 /** Nav ids only — labels come from i18n (`desktop.nav.*`). */

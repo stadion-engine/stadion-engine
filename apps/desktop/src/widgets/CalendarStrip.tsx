@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { baseCompetitionIdOf } from "@stadion-engine/football";
 import { useMemo } from "react";
+import { buildCalendarDays } from "../fixtures/calendarDays";
 import { dateLocaleTag } from "../i18n/dateLocaleTag";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatFixtureDate } from "../state/types";
@@ -23,6 +23,8 @@ interface CalendarStripProps {
    * Shown with a provisional label when there are no real fixtures that day.
    */
   provisionalDates?: readonly string[];
+  /** Cup draw dates shown even when that day has no fixtures. */
+  drawDates?: readonly string[];
   /** When true, show every match day (ignore maxDays window). */
   showAllDays?: boolean;
 }
@@ -47,70 +49,40 @@ export function CalendarStrip({
   ariaLabel,
   showCompetitions = false,
   provisionalDates = [],
+  drawDates = [],
   showAllDays = false,
 }: CalendarStripProps) {
   const { locale, t } = useLocale();
 
   const days = useMemo(() => {
-    const counts = new Map<string, number>();
-    const comps = new Map<string, Map<string, string>>();
-    const provisional = new Set(provisionalDates);
-
-    if (matchDays && matchDays.length > 0) {
-      for (const day of matchDays) {
-        counts.set(day.iso, day.count);
-        if (!showCompetitions || !day.competitions) continue;
-        const byId = new Map<string, string>();
-        for (const name of day.competitions) byId.set(name, name);
-        comps.set(day.iso, byId);
-      }
-    } else {
-      for (const fixture of fixtures) {
-        const day = fixture.scheduledOn;
-        if (!day) continue;
-        counts.set(day, (counts.get(day) ?? 0) + 1);
-        provisional.delete(day);
-        if (!showCompetitions) continue;
-        const byId = comps.get(day) ?? new Map<string, string>();
-        byId.set(baseCompetitionIdOf(fixture.competitionId), fixture.competitionName);
-        comps.set(day, byId);
-      }
-    }
-
-    for (const day of provisional) {
-      if (!counts.has(day)) counts.set(day, 0);
-    }
-
-    const sorted = [...counts.entries()].sort(([a], [b]) => a.localeCompare(b));
+    const sorted = buildCalendarDays({
+      fixtures,
+      matchDays,
+      currentDate,
+      provisionalDates,
+      showCompetitions,
+      drawDates,
+    });
     const focusIso =
-      selectedDate && counts.has(selectedDate)
+      selectedDate && sorted.some((day) => day.iso === selectedDate)
         ? selectedDate
-        : counts.has(currentDate)
+        : sorted.some((day) => day.iso === currentDate)
           ? currentDate
-          : (sorted.find(([iso]) => iso >= currentDate)?.[0] ??
-            sorted[sorted.length - 1]?.[0] ??
+          : (sorted.find((day) => day.iso >= currentDate)?.iso ??
+            sorted[sorted.length - 1]?.iso ??
             currentDate);
-    let center = sorted.findIndex(([iso]) => iso >= focusIso);
+    let center = sorted.findIndex((day) => day.iso >= focusIso);
     if (center === -1) center = Math.max(0, sorted.length - 1);
 
-    const windowed = (() => {
-      if (showAllDays || maxDays <= 0 || sorted.length <= maxDays) return sorted;
-      const half = Math.floor(maxDays / 2);
-      let start = Math.max(0, center - half);
-      let end = start + maxDays;
-      if (end > sorted.length) {
-        end = sorted.length;
-        start = Math.max(0, end - maxDays);
-      }
-      return sorted.slice(start, end);
-    })();
-
-    return windowed.map(([iso, count]) => ({
-      iso,
-      count,
-      provisional: count === 0 && provisionalDates.includes(iso),
-      competitions: [...(comps.get(iso)?.values() ?? [])],
-    }));
+    if (showAllDays || maxDays <= 0 || sorted.length <= maxDays) return sorted;
+    const half = Math.floor(maxDays / 2);
+    let start = Math.max(0, center - half);
+    let end = start + maxDays;
+    if (end > sorted.length) {
+      end = sorted.length;
+      start = Math.max(0, end - maxDays);
+    }
+    return sorted.slice(start, end);
   }, [
     fixtures,
     matchDays,
@@ -119,6 +91,7 @@ export function CalendarStrip({
     maxDays,
     showCompetitions,
     provisionalDates,
+    drawDates,
     showAllDays,
   ]);
 
@@ -134,19 +107,22 @@ export function CalendarStrip({
         const competitionTitle =
           day.competitions.length > 0 ? ` · ${day.competitions.join(" · ")}` : "";
         const provisionalTitle = day.provisional ? ` · ${t("desktop.calendar.provisional")}` : "";
+        const drawTitle = day.draw ? ` · ${t("desktop.calendar.draw")}` : "";
         return (
           <li key={day.iso}>
             <button
               type="button"
               className={`calendar-strip-day${isSelected ? " is-selected" : ""}${showCompetitions ? " has-competitions" : ""}${day.provisional ? " is-provisional" : ""}`}
               onClick={() => onSelectDate?.(day.iso)}
-              title={`${formatFixtureDate(day.iso, locale)}${competitionTitle}${provisionalTitle}`}
+              title={`${formatFixtureDate(day.iso, locale)}${competitionTitle}${provisionalTitle}${drawTitle}`}
             >
               <span className="calendar-strip-label">{label}</span>
               <span className="calendar-strip-count">
-                {day.provisional
-                  ? t("desktop.calendar.provisional")
-                  : t("desktop.calendar.matches", { count: day.count })}
+                {day.draw
+                  ? t("desktop.calendar.draw")
+                  : day.provisional
+                    ? t("desktop.calendar.provisional")
+                    : t("desktop.calendar.matches", { count: day.count })}
               </span>
               {showCompetitions && day.competitions.length > 0 ? (
                 <span className="calendar-strip-comps">

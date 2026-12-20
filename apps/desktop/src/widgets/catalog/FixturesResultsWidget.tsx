@@ -7,7 +7,9 @@ import {
   type FixturesResultsWidgetConfig,
 } from "../../customScreens/types";
 import { useLocale } from "../../i18n/LocaleProvider";
+import { competitionFieldSizes } from "../../fixtures/cupPhaseLabel";
 import { clubDivisionById } from "../../league/clubDivision";
+import { CompetitionMark } from "../../components/CompetitionMark";
 import { FixtureGrid } from "../FixtureGrid";
 import { resolveCompetitionTarget, type WidgetRenderContext } from "../registry";
 import type { FixtureView } from "../../worker/messages";
@@ -167,6 +169,9 @@ export function FixturesResultsWidgetBody({ config, ctx }: FixturesResultsWidget
     <div className="cw-fixtures">
       <div className="cw-meta-row">
         <span className="cw-meta-label">
+          {resolved.competition ? (
+            <CompetitionMark competition={resolved.competition} size="sm" />
+          ) : null}
           {scopeLabel} · {t(`desktop.widgets.options.fixtureMode.${config.mode}`)}
         </span>
         {resolved.fallback ? (
@@ -185,6 +190,10 @@ export function FixturesResultsWidgetBody({ config, ctx }: FixturesResultsWidget
           showCompetition={resolved.all || resolved.cupsOnly || hasMultipleCompetitions}
           divisionByClubId={divisionByClubId}
           competitionKindById={competitionKindById}
+          competitionById={Object.fromEntries(
+            season.competitions.map((competition) => [competition.id, competition]),
+          )}
+          fieldSizeByCompetitionId={competitionFieldSizes(season.competitions)}
           onOpenClub={onOpenClub}
         />
       )}

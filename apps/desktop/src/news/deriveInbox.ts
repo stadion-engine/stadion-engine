@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { formatMarketEventDetail } from "@stadion-engine/football";
 import type { TFunction } from "@stadion-engine/i18n";
+import {
+  formatFixtureFirstLeg,
+  formatFixturePens,
+  formatFixtureScore,
+} from "../fixtures/formatScore";
 import type { SeasonView } from "../worker/messages";
 
 export type InboxKind = "round" | "transfer" | "renewal" | "listed" | "season" | "window";
@@ -62,14 +67,17 @@ export function deriveInbox(season: SeasonView, t: TFunction): InboxItem[] {
     const fixtures = season.fixtures.filter((fixture) => fixture.round === round);
     const sep = t("desktop.inbox.roundScoreSep");
     const scores = fixtures
-      .map((fixture) =>
-        t("desktop.inbox.roundScore", {
+      .map((fixture) => {
+        const played = formatFixtureScore(fixture) ?? "–";
+        const pens = formatFixturePens(fixture);
+        const firstLeg = formatFixtureFirstLeg(fixture);
+        const score = [firstLeg ? `(${firstLeg})` : null, played, pens].filter(Boolean).join(" ");
+        return t("desktop.inbox.roundScore", {
           home: fixture.homeName,
-          homeScore: fixture.homeScore ?? "-",
-          awayScore: fixture.awayScore ?? "-",
+          score,
           away: fixture.awayName,
-        }),
-      )
+        });
+      })
       .join(sep);
     items.push({
       id: `round-${round}`,

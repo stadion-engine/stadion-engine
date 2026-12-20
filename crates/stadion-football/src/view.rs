@@ -5,7 +5,7 @@ use crate::progression::athlete_age_years;
 use crate::world::WorldState;
 use serde::Serialize;
 use stadion_core::ClubId;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -43,6 +43,58 @@ pub struct SeasonViewDto {
     pub match_day: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_played_date: Option<String>,
+    /// Cup draws placed on the calendar.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub draw_days: Vec<CupDrawDayDto>,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CupDrawTieDto {
+    pub home_id: String,
+    pub away_id: String,
+    pub home_name: String,
+    pub away_name: String,
+    pub scheduled_on: String,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CupDrawClubDto {
+    pub id: String,
+    pub name: String,
+    pub region_id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub division: Option<u8>,
+    pub reputation: u16,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CupDrawPotDto {
+    pub index: u8,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub division: Option<u8>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub division_name: Option<String>,
+    pub clubs: Vec<CupDrawClubDto>,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CupDrawDayDto {
+    pub date: String,
+    pub competition_id: String,
+    pub competition_name: String,
+    pub round: u16,
+    pub done: bool,
+    pub ties: Vec<CupDrawTieDto>,
+    pub legs: u8,
+    pub entrant_count: u16,
+    pub pots: Vec<CupDrawPotDto>,
+    pub rules: CupDrawRulesDto,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bye: Option<CupDrawClubDto>,
 }
 
 #[derive(Clone, Serialize)]
@@ -52,6 +104,9 @@ pub struct FixtureDayDto {
     pub count: u16,
     pub competition_ids: Vec<String>,
     pub competition_names: Vec<String>,
+    /// Match count of each competition on this day. `count` is the day total.
+    #[serde(default)]
+    pub counts_by_competition_id: BTreeMap<String, u16>,
 }
 
 #[derive(Serialize)]
@@ -96,6 +151,87 @@ pub struct CompetitionViewDto {
     pub tier: u8,
     pub reputation: u16,
     pub participant_ids: Vec<String>,
+    /// Highest knockout round that already has fixtures. Zero before the draw.
+    #[serde(default)]
+    pub scheduled_rounds: u16,
+    /// Last calendar day already assigned in this competition.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_fixture_date: Option<String>,
+    /// Preferred kickoff weekday, `0` = Sunday … `6` = Saturday.
+    #[serde(default)]
+    pub preferred_weekday: u8,
+    /// Pack format, used to pick the generic competition logo.
+    #[serde(default)]
+    pub format: String,
+    /// Pyramid scope such as `country:BRA` or `region:BRA-RS`.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub pyramid_id: String,
+    /// Nation code when the competition belongs to one country.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nation_code: Option<String>,
+    /// Pack and engine rules shown on the competition rules tab.
+    pub rules: CompetitionRulesDto,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CompetitionRulesDto {
+    pub format: String,
+    pub legs: u8,
+    pub club_count: u16,
+    pub points_win: u8,
+    pub points_draw: u8,
+    pub points_loss: u8,
+    /// Ordered table tie-breakers used by the engine.
+    pub tiebreakers: Vec<String>,
+    pub start_month: u8,
+    pub end_month: u8,
+    pub start_date: String,
+    pub end_date: String,
+    pub preferred_weekday: u8,
+    pub weekday_spread: u8,
+    pub max_matches_per_week: u16,
+    pub monday_matches: u8,
+    pub sunday_lead_min: u8,
+    pub sunday_lead_max: u8,
+    pub friday_overflow_max: u8,
+    pub last_round_same_day: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub start_day: Option<u8>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub start_weekday: Option<u8>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub start_after: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub start_after_name: Option<String>,
+    pub start_offset_days: u8,
+    pub end_week_last: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub end_weekday: Option<u8>,
+    pub end_offset_days: i16,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub round_months: Vec<u8>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub round_legs: Vec<u8>,
+    pub promotion_slots: u8,
+    pub relegation_slots: u8,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub promotion_to: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub relegation_to: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cup_draw: Option<CupDrawRulesDto>,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CupDrawRulesDto {
+    pub shuffle: bool,
+    pub avoid_same_region_until_teams: u16,
+    pub avoid_same_division_until_teams: u16,
+    pub opposite_divisions: bool,
+    pub penalties_on_draw: bool,
+    pub draw_delay_days: u8,
 }
 
 #[derive(Clone, Serialize)]
@@ -233,6 +369,18 @@ pub struct FixtureViewDto {
     pub away_name: String,
     pub home_score: Option<u32>,
     pub away_score: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub home_pens: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub away_pens: Option<u32>,
+    /// `1` first leg, `2` return. Absent on single-match ties and league fixtures.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub leg: Option<u8>,
+    /// First-leg score oriented to this return fixture's home/away.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub first_leg_home: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub first_leg_away: Option<u32>,
     pub scheduled_on: String,
 }
 
@@ -449,10 +597,103 @@ fn graphics_dto(branding: &crate::world::ClubBranding) -> Option<ClubGraphicsDto
 }
 
 fn competition_kind(format: &str) -> &'static str {
-    if format.contains("knockout") {
+    if crate::world::format_is_cup(format) {
         "knockout"
     } else {
         "roundRobin"
+    }
+}
+
+fn weekday_if_set(value: u8) -> Option<u8> {
+    (value <= 6).then_some(value)
+}
+
+fn competition_name_for_slug(world: &WorldState, slug: &str) -> Option<String> {
+    world
+        .competition_slugs
+        .iter()
+        .position(|item| item == slug)
+        .and_then(|index| world.competitions.get(index))
+        .map(|competition| competition.name.clone())
+}
+
+fn neighbor_league_name(
+    world: &WorldState,
+    competition: &crate::world::Competition,
+    tier: u8,
+) -> Option<String> {
+    if competition.pyramid_id.is_empty() {
+        return None;
+    }
+    world
+        .competitions
+        .iter()
+        .find(|other| {
+            other.pyramid_id == competition.pyramid_id
+                && other.tier == tier
+                && other.parent_slug.is_empty()
+                && !crate::world::format_is_cup(&other.format)
+        })
+        .map(|other| other.name.clone())
+}
+
+fn competition_rules(
+    world: &WorldState,
+    competition: &crate::world::Competition,
+) -> CompetitionRulesDto {
+    let (start, end) = crate::calendar::resolved_season_window(
+        competition,
+        &world.competitions,
+        &world.competition_slugs,
+        world.season_year,
+    );
+    let cup = crate::world::format_is_cup(&competition.format);
+    CompetitionRulesDto {
+        format: competition.format.clone(),
+        legs: competition.legs.max(1),
+        club_count: competition.club_ids.len() as u16,
+        points_win: 3,
+        points_draw: 1,
+        points_loss: 0,
+        tiebreakers: vec!["points".into(), "goalDifference".into(), "goalsFor".into()],
+        start_month: competition.start_month,
+        end_month: competition.end_month,
+        start_date: calendar_date(world.season_year, start),
+        end_date: calendar_date(world.season_year, end),
+        preferred_weekday: competition.preferred_weekday,
+        weekday_spread: competition.weekday_spread,
+        max_matches_per_week: competition.max_matches_per_week,
+        monday_matches: competition.monday_matches,
+        sunday_lead_min: competition.sunday_lead_min,
+        sunday_lead_max: competition.sunday_lead_max,
+        friday_overflow_max: competition.friday_overflow_max,
+        last_round_same_day: competition.last_round_same_day,
+        start_day: (competition.start_day > 0).then_some(competition.start_day),
+        start_weekday: weekday_if_set(competition.start_weekday),
+        start_after: (!competition.start_after.is_empty()).then(|| competition.start_after.clone()),
+        start_after_name: competition_name_for_slug(world, &competition.start_after),
+        start_offset_days: competition.start_offset_days,
+        end_week_last: competition.end_week_last,
+        end_weekday: weekday_if_set(competition.end_weekday),
+        end_offset_days: competition.end_offset_days,
+        round_months: competition.round_months.clone(),
+        round_legs: competition.round_legs.clone(),
+        promotion_slots: competition.promotion_slots,
+        relegation_slots: competition.relegation_slots,
+        promotion_to: (competition.promotion_slots > 0 && competition.tier > 1)
+            .then(|| neighbor_league_name(world, competition, competition.tier - 1))
+            .flatten(),
+        relegation_to: (competition.relegation_slots > 0)
+            .then(|| neighbor_league_name(world, competition, competition.tier.saturating_add(1)))
+            .flatten(),
+        cup_draw: cup.then_some(CupDrawRulesDto {
+            shuffle: competition.cup_draw.shuffle,
+            avoid_same_region_until_teams: competition.cup_draw.avoid_same_region_until_teams,
+            avoid_same_division_until_teams: competition.cup_draw.avoid_same_division_until_teams,
+            opposite_divisions: competition.cup_draw.opposite_divisions,
+            penalties_on_draw: competition.cup_draw.penalties_on_draw,
+            draw_delay_days: competition.cup_draw.draw_delay_days,
+        }),
     }
 }
 
@@ -462,7 +703,69 @@ fn calendar_date(season_year: u16, day_index: u32) -> String {
     crate::calendar::calendar_date(season_year, day_index)
 }
 
-fn fixture_dto(world: &WorldState, fixture: &crate::world::Fixture) -> FixtureViewDto {
+struct CupTieIndex {
+    legs: HashMap<u32, u8>,
+    first_leg_of: HashMap<u32, u32>,
+}
+
+/// Two-legged knockout ties: earlier fixture id is the first leg.
+fn cup_tie_index(world: &WorldState) -> CupTieIndex {
+    let mut by_pair: HashMap<(u32, u16, u32, u32), u32> = HashMap::new();
+    for fixture in &world.fixtures {
+        by_pair.insert(
+            (
+                fixture.competition_id.raw(),
+                fixture.round,
+                fixture.home.raw(),
+                fixture.away.raw(),
+            ),
+            fixture.id.raw(),
+        );
+    }
+    let mut legs = HashMap::new();
+    let mut first_leg_of = HashMap::new();
+    for fixture in &world.fixtures {
+        let reverse = (
+            fixture.competition_id.raw(),
+            fixture.round,
+            fixture.away.raw(),
+            fixture.home.raw(),
+        );
+        if let Some(&other_id) = by_pair.get(&reverse) {
+            if other_id < fixture.id.raw() {
+                legs.insert(fixture.id.raw(), 2);
+                first_leg_of.insert(fixture.id.raw(), other_id);
+            } else {
+                legs.insert(fixture.id.raw(), 1);
+            }
+        }
+    }
+    CupTieIndex { legs, first_leg_of }
+}
+
+fn fixture_by_raw_id(world: &WorldState, id: u32) -> Option<&crate::world::Fixture> {
+    world.fixtures.iter().find(|fixture| fixture.id.raw() == id)
+}
+
+/// First-leg score on the return fixture, oriented to its home and away clubs.
+fn return_first_leg_score(
+    world: &WorldState,
+    fixture: &crate::world::Fixture,
+    ties: &CupTieIndex,
+) -> Option<(u32, u32)> {
+    let first_id = *ties.first_leg_of.get(&fixture.id.raw())?;
+    let first = fixture_by_raw_id(world, first_id)?;
+    if !first.played {
+        return None;
+    }
+    Some((first.away_goals, first.home_goals))
+}
+
+fn fixture_dto(
+    world: &WorldState,
+    fixture: &crate::world::Fixture,
+    ties: &CupTieIndex,
+) -> FixtureViewDto {
     let comp_name = world
         .competitions
         .iter()
@@ -474,6 +777,7 @@ fn fixture_dto(world: &WorldState, fixture: &crate::world::Fixture) -> FixtureVi
         .get(fixture.competition_id.index())
         .cloned()
         .unwrap_or_else(|| fixture.competition_id.to_string());
+    let first_leg = return_first_leg_score(world, fixture, ties);
     FixtureViewDto {
         id: format!("fx-{}", fixture.id.raw()),
         competition_id: comp_id,
@@ -493,6 +797,19 @@ fn fixture_dto(world: &WorldState, fixture: &crate::world::Fixture) -> FixtureVi
         } else {
             None
         },
+        home_pens: if fixture.played {
+            fixture.home_pens
+        } else {
+            None
+        },
+        away_pens: if fixture.played {
+            fixture.away_pens
+        } else {
+            None
+        },
+        leg: ties.legs.get(&fixture.id.raw()).copied(),
+        first_leg_home: first_leg.map(|(home, _)| home),
+        first_leg_away: first_leg.map(|(_, away)| away),
         scheduled_on: calendar_date(world.season_year, fixture.day_index),
     }
 }
@@ -648,6 +965,18 @@ fn build_season_document(world: &WorldState, detailed: bool) -> SeasonViewDto {
         }
     }
 
+    let mut fixture_progress: BTreeMap<stadion_core::CompetitionId, (u16, u32)> = BTreeMap::new();
+    for fixture in &world.fixtures {
+        if !scoped_comp_ids.contains(&fixture.competition_id) {
+            continue;
+        }
+        let entry = fixture_progress
+            .entry(fixture.competition_id)
+            .or_insert((0, 0));
+        entry.0 = entry.0.max(fixture.round);
+        entry.1 = entry.1.max(fixture.day_index);
+    }
+
     let competitions: Vec<_> = world
         .competitions
         .iter()
@@ -673,6 +1002,7 @@ fn build_season_document(world: &WorldState, detailed: bool) -> SeasonViewDto {
                     .sum();
                 (sum / c.club_ids.len() as u32) as u16
             };
+            let progress = fixture_progress.get(&c.id).copied();
             CompetitionViewDto {
                 id,
                 name: c.name.clone(),
@@ -680,13 +1010,24 @@ fn build_season_document(world: &WorldState, detailed: bool) -> SeasonViewDto {
                 tier: c.tier,
                 reputation: avg_rep,
                 participant_ids: c.club_ids.iter().map(|id| club_slug(world, *id)).collect(),
+                scheduled_rounds: progress.map(|(round, _)| round).unwrap_or(0),
+                last_fixture_date: progress.map(|(_, day)| calendar_date(world.season_year, day)),
+                preferred_weekday: c.preferred_weekday,
+                format: c.format.clone(),
+                pyramid_id: c.pyramid_id.clone(),
+                nation_code: c
+                    .nation_id
+                    .and_then(|id| world.nation_slugs.get(id.index()).cloned()),
+                rules: competition_rules(world, c),
             }
         })
         .collect();
 
     let current = calendar_date(world.season_year, world.day_index);
     let mut fixtures = Vec::new();
-    let mut day_counts: BTreeMap<String, (u16, BTreeMap<String, String>)> = BTreeMap::new();
+    let cup_legs = cup_tie_index(world);
+    type DayCount = (u16, BTreeMap<String, String>, BTreeMap<String, u16>);
+    let mut day_counts: BTreeMap<String, DayCount> = BTreeMap::new();
     let mut last_played = 0_u16;
     let mut total_rounds = 0_u16;
     let mut next_unplayed = u16::MAX;
@@ -702,13 +1043,15 @@ fn build_season_document(world: &WorldState, detailed: bool) -> SeasonViewDto {
     }) {
         any_visible = true;
         let scheduled = calendar_date(world.season_year, fixture.day_index);
-        let dto = fixture_dto(world, fixture);
+        let dto = fixture_dto(world, fixture, &cup_legs);
         let entry = day_counts.entry(scheduled.clone()).or_default();
         entry.0 = entry.0.saturating_add(1);
         entry
             .1
             .entry(dto.competition_id.clone())
             .or_insert_with(|| dto.competition_name.clone());
+        let competition_count = entry.2.entry(dto.competition_id.clone()).or_default();
+        *competition_count = competition_count.saturating_add(1);
         total_rounds = total_rounds.max(fixture.round);
         if fixture.played {
             last_played = last_played.max(fixture.round);
@@ -720,12 +1063,10 @@ fn build_season_document(world: &WorldState, detailed: bool) -> SeasonViewDto {
             any_unplayed = true;
             next_unplayed = next_unplayed.min(fixture.round);
             if scheduled == current {
-                let involves_managed = match world.managed_club_id {
-                    Some(id) => fixture.home == id || fixture.away == id,
-                    None => true,
-                };
-                if involves_managed {
-                    match_day = true;
+                if let Some(id) = world.managed_club_id {
+                    if fixture.home == id || fixture.away == id {
+                        match_day = true;
+                    }
                 }
             }
         }
@@ -736,12 +1077,15 @@ fn build_season_document(world: &WorldState, detailed: bool) -> SeasonViewDto {
 
     let fixture_days = day_counts
         .into_iter()
-        .map(|(date, (count, comps))| FixtureDayDto {
-            date,
-            count,
-            competition_ids: comps.keys().cloned().collect(),
-            competition_names: comps.values().cloned().collect(),
-        })
+        .map(
+            |(date, (count, comps, counts_by_competition_id))| FixtureDayDto {
+                date,
+                count,
+                competition_ids: comps.keys().cloned().collect(),
+                competition_names: comps.values().cloned().collect(),
+                counts_by_competition_id,
+            },
+        )
         .collect();
     let next_round = if any_visible && !any_unplayed {
         total_rounds
@@ -750,7 +1094,8 @@ fn build_season_document(world: &WorldState, detailed: bool) -> SeasonViewDto {
     } else {
         next_unplayed
     };
-    let phase = if !any_visible || !any_unplayed {
+    let pending_draws = world.cup_draws.iter().any(|slot| !slot.done);
+    let phase = if !any_visible || (!any_unplayed && !pending_draws) {
         "ended"
     } else {
         "playing"
@@ -835,7 +1180,167 @@ fn build_season_document(world: &WorldState, detailed: bool) -> SeasonViewDto {
         fixture_days,
         match_day,
         last_played_date,
+        draw_days: cup_draw_days(world),
     }
+}
+
+fn cup_draw_days(world: &WorldState) -> Vec<CupDrawDayDto> {
+    let ties = cup_tie_index(world);
+    let divisions = crate::cup_draw::club_divisions(world);
+    world
+        .cup_draws
+        .iter()
+        .map(|slot| {
+            let competition = world
+                .competitions
+                .iter()
+                .find(|comp| comp.id == slot.competition_id);
+            let competition_id = competition_slug(world, slot.competition_id);
+            let competition_name = competition
+                .map(|comp| comp.name.clone())
+                .unwrap_or_else(|| competition_id.clone());
+            let mut drawn = Vec::new();
+            if slot.done {
+                for fixture in world.fixtures.iter().filter(|fixture| {
+                    fixture.competition_id == slot.competition_id && fixture.round == slot.round
+                }) {
+                    if ties.legs.get(&fixture.id.raw()) == Some(&2) {
+                        continue;
+                    }
+                    drawn.push(CupDrawTieDto {
+                        home_id: club_slug(world, fixture.home),
+                        away_id: club_slug(world, fixture.away),
+                        home_name: world
+                            .clubs
+                            .get(fixture.home.index())
+                            .map(|club| club.name.clone())
+                            .unwrap_or_default(),
+                        away_name: world
+                            .clubs
+                            .get(fixture.away.index())
+                            .map(|club| club.name.clone())
+                            .unwrap_or_default(),
+                        scheduled_on: calendar_date(world.season_year, fixture.day_index),
+                    });
+                }
+            }
+            let entrants =
+                crate::cup_schedule::entrants_for_round(world, slot.competition_id, slot.round);
+            let field = if entrants.is_empty() {
+                drawn.len().saturating_mul(2)
+            } else {
+                entrants.len()
+            };
+            let legs = competition
+                .map(|comp| comp.knockout_legs_for(slot.round, field))
+                .unwrap_or(1);
+            let pots = cup_draw_pots(world, competition, &entrants, &divisions);
+            let paired: BTreeSet<String> = drawn
+                .iter()
+                .flat_map(|tie| [tie.home_id.clone(), tie.away_id.clone()])
+                .collect();
+            let bye = if slot.done && entrants.len() % 2 == 1 {
+                entrants.iter().find_map(|club| {
+                    let id = club_slug(world, *club);
+                    (!paired.contains(&id)).then(|| cup_draw_club(world, *club, &divisions))
+                })
+            } else {
+                None
+            };
+            let rules = competition
+                .map(|comp| CupDrawRulesDto {
+                    shuffle: comp.cup_draw.shuffle,
+                    avoid_same_region_until_teams: comp.cup_draw.avoid_same_region_until_teams,
+                    avoid_same_division_until_teams: comp.cup_draw.avoid_same_division_until_teams,
+                    opposite_divisions: comp.cup_draw.opposite_divisions,
+                    penalties_on_draw: comp.cup_draw.penalties_on_draw,
+                    draw_delay_days: comp.cup_draw.draw_delay_days,
+                })
+                .unwrap_or(CupDrawRulesDto {
+                    shuffle: true,
+                    avoid_same_region_until_teams: 0,
+                    avoid_same_division_until_teams: 0,
+                    opposite_divisions: false,
+                    penalties_on_draw: true,
+                    draw_delay_days: 0,
+                });
+            CupDrawDayDto {
+                date: calendar_date(world.season_year, slot.day_index),
+                competition_id,
+                competition_name,
+                round: slot.round,
+                done: slot.done,
+                ties: drawn,
+                legs,
+                entrant_count: field as u16,
+                pots,
+                rules,
+                bye,
+            }
+        })
+        .collect()
+}
+
+fn cup_draw_club(
+    world: &WorldState,
+    club_id: ClubId,
+    divisions: &HashMap<ClubId, u8>,
+) -> CupDrawClubDto {
+    let club = world.clubs.get(club_id.index());
+    CupDrawClubDto {
+        id: club_slug(world, club_id),
+        name: club.map(|row| row.name.clone()).unwrap_or_default(),
+        region_id: club.map(|row| row.region_id.clone()).unwrap_or_default(),
+        division: divisions.get(&club_id).copied(),
+        reputation: club.map(|row| row.reputation).unwrap_or(0),
+    }
+}
+
+fn cup_draw_pots(
+    world: &WorldState,
+    competition: Option<&crate::world::Competition>,
+    entrants: &[ClubId],
+    divisions: &HashMap<ClubId, u8>,
+) -> Vec<CupDrawPotDto> {
+    let mut grouped: BTreeMap<u8, Vec<CupDrawClubDto>> = BTreeMap::new();
+    for &club_id in entrants {
+        let club = cup_draw_club(world, club_id, divisions);
+        grouped
+            .entry(club.division.unwrap_or(u8::MAX))
+            .or_default()
+            .push(club);
+    }
+    grouped
+        .into_iter()
+        .enumerate()
+        .map(|(index, (division_key, mut clubs))| {
+            clubs.sort_by(|a, b| {
+                b.reputation
+                    .cmp(&a.reputation)
+                    .then_with(|| a.name.cmp(&b.name))
+            });
+            let division = (division_key != u8::MAX).then_some(division_key);
+            let division_name = division.and_then(|tier| {
+                competition.and_then(|cup| {
+                    neighbor_league_name(world, cup, tier).or_else(|| {
+                        world.competitions.iter().find_map(|other| {
+                            (other.tier == tier
+                                && other.parent_slug.is_empty()
+                                && !crate::world::format_is_cup(&other.format)
+                                && other.nation_id == cup.nation_id)
+                                .then(|| other.name.clone())
+                        })
+                    })
+                })
+            });
+            CupDrawPotDto {
+                index: (index as u8).saturating_add(1),
+                division,
+                division_name,
+                clubs,
+            }
+        })
+        .collect()
 }
 
 fn competition_slug(world: &WorldState, id: stadion_core::CompetitionId) -> String {
@@ -899,18 +1404,53 @@ pub fn query_club(world: &WorldState, club_slug_query: &str) -> Option<ClubViewD
     Some(build_club(world, club_id, &squad, true))
 }
 
+fn fixture_is_visible(world: &WorldState, fixture: &crate::world::Fixture) -> bool {
+    club_is_playable(world, fixture.home)
+        || club_is_playable(world, fixture.away)
+        || world.playable_nation_ids.is_empty()
+}
+
 /// Fixtures scheduled on one calendar day.
 pub fn query_fixtures_on(world: &WorldState, date: &str) -> Vec<FixtureViewDto> {
+    let cup_legs = cup_tie_index(world);
     world
         .fixtures
         .iter()
         .filter(|fixture| calendar_date(world.season_year, fixture.day_index) == date)
-        .filter(|fixture| {
-            club_is_playable(world, fixture.home)
-                || club_is_playable(world, fixture.away)
-                || world.playable_nation_ids.is_empty()
-        })
-        .map(|fixture| fixture_dto(world, fixture))
+        .filter(|fixture| fixture_is_visible(world, fixture))
+        .map(|fixture| fixture_dto(world, fixture, &cup_legs))
+        .collect()
+}
+
+/// Every visible fixture, used by custom dashboards that list a season slice.
+pub fn query_all_visible_fixtures(world: &WorldState) -> Vec<FixtureViewDto> {
+    let cup_legs = cup_tie_index(world);
+    world
+        .fixtures
+        .iter()
+        .filter(|fixture| fixture_is_visible(world, fixture))
+        .map(|fixture| fixture_dto(world, fixture, &cup_legs))
+        .collect()
+}
+
+/// Every fixture of each competition round that has a match on `date`.
+pub fn query_fixtures_for_rounds_on(world: &WorldState, date: &str) -> Vec<FixtureViewDto> {
+    let cup_legs = cup_tie_index(world);
+    let mut rounds = BTreeSet::new();
+    for fixture in &world.fixtures {
+        if !fixture_is_visible(world, fixture) {
+            continue;
+        }
+        if calendar_date(world.season_year, fixture.day_index) == date {
+            rounds.insert((fixture.competition_id, fixture.round));
+        }
+    }
+    world
+        .fixtures
+        .iter()
+        .filter(|fixture| fixture_is_visible(world, fixture))
+        .filter(|fixture| rounds.contains(&(fixture.competition_id, fixture.round)))
+        .map(|fixture| fixture_dto(world, fixture, &cup_legs))
         .collect()
 }
 
@@ -973,6 +1513,7 @@ mod tests {
             playable_nation_slugs: vec![],
             generate_nation_codes: vec![],
             user_packs: vec![],
+            live_cup_draws: false,
         })
         .unwrap();
         let view = build_season_view(&world);
@@ -992,6 +1533,7 @@ mod tests {
             playable_nation_slugs: vec![],
             generate_nation_codes: vec![],
             user_packs: vec![],
+            live_cup_draws: false,
         })
         .unwrap();
         let before = build_season_view(&world);
@@ -1036,13 +1578,144 @@ mod tests {
             playable_nation_slugs: vec!["BRA".into()],
             generate_nation_codes: vec![],
             user_packs: vec![],
+            live_cup_draws: false,
         })
         .unwrap();
         let view = build_season_view(&world);
         assert_eq!(view.competitions[0].kind, "knockout");
+        assert_eq!(view.competitions[0].format, "pure_knockout");
+        assert_eq!(view.competitions[0].nation_code.as_deref(), Some("BRA"));
+        assert_eq!(view.competitions[0].scheduled_rounds, 1);
+        assert!(view.competitions[0].last_fixture_date.is_some());
         assert_eq!(view.fixtures.len(), 2);
+        assert!(view.fixtures.iter().all(|fixture| fixture.leg.is_none()));
         assert!(view.standings.is_empty());
         assert!(!view.standings_by_competition_id.contains_key("bra_copa"));
+    }
+
+    #[test]
+    fn two_legged_cup_fixtures_expose_first_and_return_legs() {
+        let pack = serde_json::json!({
+            "manifest": { "sport": "football", "scope": { "countryCode": "BRA" } },
+            "teams": [
+                { "id": "a", "name": "A", "countryId": "BRA" },
+                { "id": "b", "name": "B", "countryId": "BRA" },
+                { "id": "c", "name": "C", "countryId": "BRA" },
+                { "id": "d", "name": "D", "countryId": "BRA" }
+            ],
+            "athletes": [],
+            "competitions": [{
+                "id": "bra_copa",
+                "name": "Copa do Brasil",
+                "format": "pure_knockout",
+                "legs": 2,
+                "teamIds": ["a", "b", "c", "d"]
+            }]
+        });
+        let world = start_campaign(StartCampaignRequest {
+            seed: 1,
+            season_year: 2026,
+            merged_pack: Some(pack),
+            managed_club_slug: Some("a".into()),
+            playable_nation_slugs: vec!["BRA".into()],
+            generate_nation_codes: vec![],
+            user_packs: vec![],
+            live_cup_draws: false,
+        })
+        .unwrap();
+        let view = build_season_view(&world);
+        let first: Vec<_> = view
+            .fixtures
+            .iter()
+            .filter(|fixture| fixture.leg == Some(1))
+            .collect();
+        let second: Vec<_> = view
+            .fixtures
+            .iter()
+            .filter(|fixture| fixture.leg == Some(2))
+            .collect();
+        assert_eq!(first.len(), 2);
+        assert_eq!(second.len(), 2);
+        for opening in &first {
+            let reply = second.iter().find(|fixture| {
+                fixture.home_id == opening.away_id && fixture.away_id == opening.home_id
+            });
+            assert!(reply.is_some(), "each first leg has a return");
+        }
+        assert!(view
+            .fixtures
+            .iter()
+            .all(|fixture| fixture.first_leg_home.is_none() && fixture.first_leg_away.is_none()));
+    }
+
+    #[test]
+    fn return_leg_exposes_the_first_leg_score() {
+        let pack = serde_json::json!({
+            "manifest": { "sport": "football", "scope": { "countryCode": "BRA" } },
+            "teams": [
+                { "id": "a", "name": "A", "countryId": "BRA" },
+                { "id": "b", "name": "B", "countryId": "BRA" },
+                { "id": "c", "name": "C", "countryId": "BRA" },
+                { "id": "d", "name": "D", "countryId": "BRA" }
+            ],
+            "athletes": [],
+            "competitions": [{
+                "id": "bra_copa",
+                "name": "Copa do Brasil",
+                "format": "pure_knockout",
+                "legs": 2,
+                "teamIds": ["a", "b", "c", "d"]
+            }]
+        });
+        let mut world = start_campaign(StartCampaignRequest {
+            seed: 1,
+            season_year: 2026,
+            merged_pack: Some(pack),
+            managed_club_slug: Some("a".into()),
+            playable_nation_slugs: vec!["BRA".into()],
+            generate_nation_codes: vec![],
+            user_packs: vec![],
+            live_cup_draws: false,
+        })
+        .unwrap();
+        let first_ids: Vec<u32> = world
+            .fixtures
+            .iter()
+            .filter(|fixture| {
+                world.fixtures.iter().any(|other| {
+                    other.competition_id == fixture.competition_id
+                        && other.round == fixture.round
+                        && other.home == fixture.away
+                        && other.away == fixture.home
+                        && other.id.raw() > fixture.id.raw()
+                })
+            })
+            .map(|fixture| fixture.id.raw())
+            .collect();
+        assert_eq!(first_ids.len(), 2);
+        for fixture in &mut world.fixtures {
+            if first_ids.contains(&fixture.id.raw()) {
+                fixture.played = true;
+                fixture.home_goals = 2;
+                fixture.away_goals = 1;
+            }
+        }
+        let view = build_season_view(&world);
+        let returns: Vec<_> = view
+            .fixtures
+            .iter()
+            .filter(|fixture| fixture.leg == Some(2))
+            .collect();
+        assert_eq!(returns.len(), 2);
+        for fixture in returns {
+            assert_eq!(fixture.first_leg_home, Some(1));
+            assert_eq!(fixture.first_leg_away, Some(2));
+        }
+        assert!(view
+            .fixtures
+            .iter()
+            .filter(|fixture| fixture.leg == Some(1))
+            .all(|fixture| fixture.first_leg_home.is_none()));
     }
 
     #[test]
@@ -1055,6 +1728,7 @@ mod tests {
             playable_nation_slugs: vec![],
             generate_nation_codes: vec![],
             user_packs: vec![],
+            live_cup_draws: false,
         })
         .unwrap();
         let shell = build_season_shell(&world);
@@ -1066,8 +1740,310 @@ mod tests {
         let day = query_fixtures_on(&world, &date);
         assert!(!day.is_empty());
         assert!(day.iter().all(|fixture| fixture.scheduled_on == date));
+        let all = query_all_visible_fixtures(&world);
+        assert!(all.len() >= day.len());
+        let round = query_fixtures_for_rounds_on(&world, &date);
+        assert!(round.len() >= day.len());
+        assert!(day
+            .iter()
+            .all(|fixture| round.iter().any(|row| row.id == fixture.id)));
+        let keys: std::collections::BTreeSet<_> = day
+            .iter()
+            .map(|fixture| (fixture.competition_id.clone(), fixture.round))
+            .collect();
+        assert!(round
+            .iter()
+            .all(|fixture| { keys.contains(&(fixture.competition_id.clone(), fixture.round)) }));
+        let first = &shell.fixture_days[0];
+        let per_competition: u16 = first.counts_by_competition_id.values().copied().sum();
+        assert_eq!(per_competition, first.count);
         let competition = &shell.competitions[0].id;
         let tables = query_competition_standings(&world, competition).unwrap();
         assert!(tables.contains_key(competition));
+    }
+
+    #[test]
+    fn observer_shell_is_never_a_match_day() {
+        let mut observer = start_campaign(StartCampaignRequest {
+            seed: 1,
+            season_year: 2026,
+            merged_pack: None,
+            managed_club_slug: None,
+            playable_nation_slugs: vec!["BRA".into()],
+            generate_nation_codes: vec![],
+            user_packs: vec![],
+            live_cup_draws: false,
+        })
+        .unwrap();
+        let mut manager = start_campaign(StartCampaignRequest {
+            seed: 1,
+            season_year: 2026,
+            merged_pack: None,
+            managed_club_slug: Some("bra-porto-alegre-fc".into()),
+            playable_nation_slugs: vec![],
+            generate_nation_codes: vec![],
+            user_packs: vec![],
+            live_cup_draws: false,
+        })
+        .unwrap();
+
+        let mut saw_fixture_day = false;
+        let mut saw_managed_match = false;
+        for _ in 0..90 {
+            let observer_today = observer
+                .fixtures
+                .iter()
+                .any(|fixture| !fixture.played && fixture.day_index == observer.day_index);
+            if observer_today {
+                saw_fixture_day = true;
+                assert!(!build_season_shell(&observer).match_day);
+            }
+
+            let managed = manager.managed_club_id.expect("managed club");
+            let manager_today = manager.fixtures.iter().any(|fixture| {
+                !fixture.played
+                    && fixture.day_index == manager.day_index
+                    && (fixture.home == managed || fixture.away == managed)
+            });
+            assert_eq!(build_season_shell(&manager).match_day, manager_today);
+            saw_managed_match |= manager_today;
+
+            if saw_fixture_day && saw_managed_match {
+                break;
+            }
+            crate::day::advance_days(&mut observer, 1);
+            crate::day::advance_days(&mut manager, 1);
+        }
+        assert!(saw_fixture_day);
+        assert!(saw_managed_match);
+    }
+
+    #[test]
+    fn fixture_day_keeps_each_league_count() {
+        let pack = serde_json::json!({
+            "manifest": { "sport": "football", "scope": { "countryCode": "BRA" } },
+            "teams": [
+                { "id": "a1", "name": "A1", "countryId": "BRA" },
+                { "id": "a2", "name": "A2", "countryId": "BRA" },
+                { "id": "a3", "name": "A3", "countryId": "BRA" },
+                { "id": "a4", "name": "A4", "countryId": "BRA" },
+                { "id": "b1", "name": "B1", "countryId": "BRA" },
+                { "id": "b2", "name": "B2", "countryId": "BRA" },
+                { "id": "b3", "name": "B3", "countryId": "BRA" },
+                { "id": "b4", "name": "B4", "countryId": "BRA" }
+            ],
+            "athletes": [],
+            "competitions": [
+                {
+                    "id": "serie_a",
+                    "name": "Série A",
+                    "format": "league_round_robin",
+                    "legs": 1,
+                    "tier": 1,
+                    "teamIds": ["a1", "a2", "a3", "a4"]
+                },
+                {
+                    "id": "serie_b",
+                    "name": "Série B",
+                    "format": "league_round_robin",
+                    "legs": 1,
+                    "tier": 2,
+                    "teamIds": ["b1", "b2", "b3", "b4"]
+                }
+            ]
+        });
+        let world = start_campaign(StartCampaignRequest {
+            seed: 1,
+            season_year: 2026,
+            merged_pack: Some(pack),
+            managed_club_slug: Some("a1".into()),
+            playable_nation_slugs: vec!["BRA".into()],
+            generate_nation_codes: vec![],
+            user_packs: vec![],
+            live_cup_draws: false,
+        })
+        .unwrap();
+        let shell = build_season_shell(&world);
+        let first = shell
+            .fixture_days
+            .iter()
+            .find(|day| day.competition_ids.iter().any(|id| id == "serie_a"))
+            .expect("serie a match day");
+        let serie_a = first
+            .counts_by_competition_id
+            .get("serie_a")
+            .copied()
+            .unwrap_or(0);
+        let serie_b = first
+            .counts_by_competition_id
+            .get("serie_b")
+            .copied()
+            .unwrap_or(0);
+        assert_eq!(first.count, serie_a + serie_b);
+        assert!(serie_a >= 1);
+        let serie_a_total: u16 = shell
+            .fixture_days
+            .iter()
+            .map(|day| {
+                day.counts_by_competition_id
+                    .get("serie_a")
+                    .copied()
+                    .unwrap_or(0)
+            })
+            .sum();
+        let serie_b_total: u16 = shell
+            .fixture_days
+            .iter()
+            .map(|day| {
+                day.counts_by_competition_id
+                    .get("serie_b")
+                    .copied()
+                    .unwrap_or(0)
+            })
+            .sum();
+        assert_eq!(serie_a_total, 6);
+        assert_eq!(serie_b_total, 6);
+    }
+
+    #[test]
+    fn shell_leagues_keep_participants_for_cup_division_badges() {
+        let mut world = start_campaign(StartCampaignRequest {
+            seed: 42,
+            season_year: 2026,
+            merged_pack: None,
+            managed_club_slug: Some("bra_sao_paulo".into()),
+            playable_nation_slugs: vec!["BRA".into()],
+            generate_nation_codes: vec!["BRA".into()],
+            user_packs: vec![],
+            live_cup_draws: false,
+        })
+        .unwrap();
+        let copa_id = world
+            .competition_slugs
+            .iter()
+            .position(|slug| slug == "bra_copa")
+            .expect("bra_copa") as u32;
+        for _ in 0..40 {
+            if world
+                .fixtures
+                .iter()
+                .any(|fixture| fixture.competition_id.raw() == copa_id)
+            {
+                break;
+            }
+            crate::day::advance_days(&mut world, 1);
+        }
+        let shell = build_season_shell(&world);
+        let serie_a = shell
+            .competitions
+            .iter()
+            .find(|competition| competition.id == "bra_serie_a")
+            .expect("serie a");
+        assert_eq!(serie_a.kind, "roundRobin");
+        assert_eq!(serie_a.tier, 1);
+        assert_eq!(serie_a.participant_ids.len(), 20);
+        assert_eq!(serie_a.rules.promotion_slots, 0);
+        assert_eq!(serie_a.rules.relegation_slots, 4);
+        assert_eq!(serie_a.rules.start_date, "2026-01-25");
+        assert_eq!(serie_a.rules.end_date, "2026-11-22");
+        assert_eq!(serie_a.rules.monday_matches, 1);
+        assert!(serie_a.rules.last_round_same_day);
+        assert_eq!(
+            serie_a.rules.tiebreakers,
+            vec!["points", "goalDifference", "goalsFor"]
+        );
+        let serie_b = shell
+            .competitions
+            .iter()
+            .find(|competition| competition.id == "bra_serie_b")
+            .expect("serie b");
+        assert_eq!(serie_b.rules.promotion_slots, 4);
+        assert_eq!(
+            serie_b.rules.promotion_to.as_deref(),
+            Some("Campeonato Brasileiro Série A")
+        );
+        let pending = start_campaign(StartCampaignRequest {
+            seed: 42,
+            season_year: 2026,
+            merged_pack: None,
+            managed_club_slug: Some("bra_sao_paulo".into()),
+            playable_nation_slugs: vec!["BRA".into()],
+            generate_nation_codes: vec!["BRA".into()],
+            user_packs: vec![],
+            live_cup_draws: true,
+        })
+        .unwrap();
+        let mut pending = pending;
+        let draw_day = pending
+            .cup_draws
+            .iter()
+            .find(|slot| slot.round == 1)
+            .expect("opening draw")
+            .day_index;
+        assert!(!matches!(
+            crate::calendar::weekday_of(2026, draw_day),
+            0 | 6
+        ));
+        let skip = draw_day.saturating_sub(pending.day_index);
+        if skip > 0 {
+            crate::day::advance_days(&mut pending, skip);
+        }
+        let pending_shell = build_season_shell(&pending);
+        let pending_draw = pending_shell
+            .draw_days
+            .iter()
+            .find(|draw| draw.competition_id == "bra_copa")
+            .expect("pending cup draw");
+        assert!(!pending_draw.done);
+        assert!(pending_draw.ties.is_empty());
+        assert!(pending_draw.entrant_count >= 64);
+        assert!(!pending_draw.pots.is_empty());
+        assert!(pending_draw.pots.iter().any(|pot| pot.division == Some(1)));
+        crate::cup_schedule::complete_due_cup_draws(&mut pending);
+        let drawn_shell = build_season_shell(&pending);
+        let drawn = drawn_shell
+            .draw_days
+            .iter()
+            .find(|draw| draw.competition_id == "bra_copa")
+            .expect("completed cup draw");
+        assert!(drawn.done);
+        assert!(!drawn.ties.is_empty());
+        assert!(drawn
+            .ties
+            .iter()
+            .all(|tie| tie.scheduled_on.as_str() >= "2026-02-01"));
+
+        let cup = shell
+            .competitions
+            .iter()
+            .find(|competition| competition.id == "bra_copa")
+            .expect("cup");
+        assert_eq!(cup.rules.round_months, vec![2, 4, 6, 8, 9, 10, 11]);
+        assert_eq!(cup.rules.end_date, "2026-11-29");
+        assert_eq!(
+            cup.rules
+                .cup_draw
+                .as_ref()
+                .map(|rules| rules.draw_delay_days),
+            Some(3)
+        );
+        let cup_day = shell
+            .fixture_days
+            .iter()
+            .find(|day| day.competition_ids.iter().any(|id| id == "bra_copa"))
+            .expect("cup day");
+        let fixtures = query_fixtures_on(&world, &cup_day.date);
+        let cup = fixtures
+            .iter()
+            .find(|fixture| fixture.competition_id == "bra_copa")
+            .expect("cup fixture");
+        let league_clubs: std::collections::BTreeSet<_> = shell
+            .competitions
+            .iter()
+            .filter(|competition| competition.kind == "roundRobin")
+            .flat_map(|competition| competition.participant_ids.iter().cloned())
+            .collect();
+        assert!(league_clubs.contains(&cup.home_id));
+        assert!(league_clubs.contains(&cup.away_id));
     }
 }

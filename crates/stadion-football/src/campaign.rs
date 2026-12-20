@@ -37,6 +37,13 @@ pub struct StartCampaignRequest {
     /// Authored datapacks (teams the user brought). Folded after nation generation.
     #[serde(default)]
     pub user_packs: Vec<serde_json::Value>,
+    /// When true, cup draws shuffle with OS entropy. Reports turn this off.
+    #[serde(default = "default_live_cup_draws")]
+    pub live_cup_draws: bool,
+}
+
+fn default_live_cup_draws() -> bool {
+    true
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -134,6 +141,8 @@ pub fn start_campaign(req: StartCampaignRequest) -> Result<WorldState, CampaignE
             .ok_or(CampaignError::UnknownClub(slug))?;
         world.set_managed_club(stadion_core::ClubId::from_raw(idx as u32));
     }
+
+    world.live_cup_draws = req.live_cup_draws;
 
     // Schedule after playable nations are known so we don't build the full-world calendar.
     schedule_world_competitions(&mut world);
@@ -247,6 +256,7 @@ mod tests {
             playable_nation_slugs: vec![],
             generate_nation_codes: vec![],
             user_packs: vec![],
+            live_cup_draws: false,
         })
         .unwrap();
         assert!(!world.playable_nation_ids.is_empty());
@@ -268,6 +278,7 @@ mod tests {
             playable_nation_slugs: vec!["BRA".into(), "ARG".into()],
             generate_nation_codes: vec![],
             user_packs: vec![],
+            live_cup_draws: false,
         })
         .unwrap();
         let overview = managed_overview(&world);
@@ -285,6 +296,7 @@ mod tests {
             playable_nation_slugs: vec!["BRA".into(), "ARG".into()],
             generate_nation_codes: vec![],
             user_packs: vec![],
+            live_cup_draws: false,
         })
         .unwrap();
         let next = set_playable_nations_by_slug(&mut world, &["ARG".into()]).unwrap();
@@ -302,6 +314,7 @@ mod tests {
             playable_nation_slugs: vec![],
             generate_nation_codes: vec![],
             user_packs: vec![],
+            live_cup_draws: false,
         })
         .unwrap();
         let first_day = world
@@ -326,16 +339,48 @@ mod tests {
             playable_nation_slugs: vec!["BRA".into()],
             generate_nation_codes: vec!["BRA".into()],
             user_packs: vec![],
+            live_cup_draws: false,
         })
         .unwrap();
         assert!(world.clubs.len() > 20);
         assert!(world.athletes.len() > world.clubs.len());
         assert!(world.clubs.iter().any(|club| {
-            club.branding
-                .as_ref()
-                .is_some_and(|brand| !brand.crest_markup.is_empty() || !brand.primary.is_empty())
+            club.branding.as_ref().is_some_and(|brand| {
+                !brand.crest_markup.is_empty()
+                    || !brand.crest_src.is_empty()
+                    || !brand.primary.is_empty()
+            })
         }));
         assert!(!world.fixtures.is_empty());
+        let mut by_rep: Vec<_> = world
+            .clubs
+            .iter()
+            .map(|club| {
+                let squad: Vec<_> = world
+                    .athletes
+                    .iter()
+                    .filter(|athlete| athlete.club_id == club.id)
+                    .collect();
+                let mean = squad
+                    .iter()
+                    .map(|athlete| f64::from(athlete.ability))
+                    .sum::<f64>()
+                    / squad.len().max(1) as f64;
+                (club.reputation, mean)
+            })
+            .collect();
+        by_rep.sort_by_key(|row| row.0);
+        let weak = by_rep.first().map(|row| row.1).unwrap_or(0.0);
+        let strong = by_rep.last().map(|row| row.1).unwrap_or(0.0);
+        assert!(
+            strong > weak + 1.0,
+            "stronger clubs should field better players: {weak} vs {strong}"
+        );
+        assert!(world.athletes.iter().all(|athlete| athlete.ability <= 20));
+        assert!(world
+            .athletes
+            .iter()
+            .any(|athlete| athlete.ability < 18 && athlete.finishing < 18));
     }
 
     #[test]
@@ -407,6 +452,7 @@ mod tests {
             playable_nation_slugs: vec![],
             generate_nation_codes: vec![],
             user_packs: vec![],
+            live_cup_draws: false,
         })
         .unwrap();
         let opening = world.fixtures.len();

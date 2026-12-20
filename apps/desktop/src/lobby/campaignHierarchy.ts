@@ -124,7 +124,10 @@ function sortDivisions(divisions: readonly WizardDivisionNode[]): WizardDivision
 function toFlagView(flag: DataPackCountry["flag"]): ClubCrestView | undefined {
   if (!flag) return undefined;
   if (flag.kind === "svg") return { kind: "svg", markup: flag.markup };
-  if (flag.kind === "image" && flag.src) return { kind: "image", src: flag.src };
+  if (flag.kind === "image") {
+    const src = flag.src ?? flag.path;
+    if (src) return { kind: "image", src };
+  }
   return undefined;
 }
 

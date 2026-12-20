@@ -7,7 +7,7 @@ use stadion_core::{AthleteId, ClubId, CompetitionId, FixtureId, NationId};
 /// File magic for postcard+zstd saves (`STAD` little-endian intent).
 pub const SAVE_MAGIC: [u8; 4] = *b"STAD";
 /// Bump when `WorldState` layout changes incompatibly.
-pub const SAVE_SCHEMA_VERSION: u16 = 6;
+pub const SAVE_SCHEMA_VERSION: u16 = 12;
 
 /// Pack crest / palette kept on the club so the season view does not invent one.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -45,6 +45,9 @@ pub struct CompetitionPhase {
     pub knockout_rounds: u8,
     #[serde(default)]
     pub two_legged: bool,
+    /// Legs for each knockout round of this phase. Empty falls back to [`Self::two_legged`].
+    #[serde(default)]
+    pub round_legs: Vec<u8>,
     #[serde(default)]
     pub teams_qualify: u16,
 }
@@ -93,6 +96,62 @@ pub struct Club {
     /// Crest and colours from the datapack, when the pack supplied them.
     #[serde(default)]
     pub branding: Option<ClubBranding>,
+    /// State or region code from the datapack (`BRA-RS`). Empty when unknown.
+    #[serde(default)]
+    pub region_id: String,
+}
+
+/// Knockout draw and tie rules. Datapacks override the defaults per cup.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct CupDrawRules {
+    /// Shuffle entrants with OS entropy before pairing.
+    #[serde(default = "default_true")]
+    pub shuffle: bool,
+    /// Keep same-region ties apart while at least this many clubs remain. `0` disables.
+    #[serde(default = "default_avoid_until")]
+    pub avoid_same_region_until_teams: u16,
+    /// Keep same-division ties apart while at least this many clubs remain. `0` disables.
+    #[serde(default = "default_avoid_until")]
+    pub avoid_same_division_until_teams: u16,
+    /// Prefer D1×Dn, D2×D(n-1), while those divisions are still in the draw.
+    #[serde(default = "default_true")]
+    pub opposite_divisions: bool,
+    /// Level knockout ties go to a penalty shoot-out.
+    #[serde(default = "default_true")]
+    pub penalties_on_draw: bool,
+    /// Days after a phase closes before the next draw. `0` draws immediately.
+    #[serde(default)]
+    pub draw_delay_days: u8,
+}
+
+impl Default for CupDrawRules {
+    fn default() -> Self {
+        Self {
+            shuffle: true,
+            avoid_same_region_until_teams: 32,
+            avoid_same_division_until_teams: 32,
+            opposite_divisions: true,
+            penalties_on_draw: true,
+            draw_delay_days: 0,
+        }
+    }
+}
+
+/// A cup draw placed on the calendar. Pairings are created on `day_index`.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct CupDrawSlot {
+    pub competition_id: CompetitionId,
+    pub round: u16,
+    pub day_index: u32,
+    pub done: bool,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+fn default_avoid_until() -> u16 {
+    32
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -126,6 +185,88 @@ pub struct Competition {
     /// Last month matches should fall in (1–12). A month before [`Self::start_month`] crosses into the next year.
     #[serde(default = "default_end_month")]
     pub end_month: u8,
+    /// Preferred match weekday, `0` = Sunday … `6` = Saturday.
+    #[serde(default = "default_preferred_weekday")]
+    pub preferred_weekday: u8,
+    /// How many days matches may drift from [`Self::preferred_weekday`].
+    #[serde(default = "default_weekday_spread")]
+    pub weekday_spread: u8,
+    /// Max fixtures of this competition in the preferred-day week window.
+    #[serde(default = "default_max_matches_per_week")]
+    pub max_matches_per_week: u16,
+    /// Cup draw constraints. Defaults apply to knockout competitions.
+    #[serde(default)]
+    pub cup_draw: CupDrawRules,
+    /// Legs for knockout rounds `1..n` from the datapack. Empty uses [`Self::legs`].
+    #[serde(default)]
+    pub round_legs: Vec<u8>,
+    /// Day of [`Self::start_month`] when the competition opens. `0` uses the month start.
+    #[serde(default)]
+    pub start_day: u8,
+    /// Weekday the opening date snaps to. `255` keeps the raw date.
+    #[serde(default = "default_weekday_unset")]
+    pub start_weekday: u8,
+    /// Competition slug that must finish its opening match before this one starts.
+    #[serde(default)]
+    pub start_after: String,
+    /// Days after the `start_after` opening match.
+    #[serde(default)]
+    pub start_offset_days: u8,
+    /// Last month uses its final `end_weekday` instead of a fixed day.
+    #[serde(default)]
+    pub end_week_last: bool,
+    /// Weekday of the decisive last match. `255` leaves the month end unchanged.
+    #[serde(default = "default_weekday_unset")]
+    pub end_weekday: u8,
+    /// Days added to the resolved end date. Negative finishes earlier.
+    #[serde(default)]
+    pub end_offset_days: i16,
+    /// Month of each knockout round, opening round first. Empty keeps the interpolated span.
+    #[serde(default)]
+    pub round_months: Vec<u8>,
+    /// League games pinned to Monday in a regular round. `0` keeps weekday drift.
+    #[serde(default)]
+    pub monday_matches: u8,
+    /// Sunday may have this many more games than Saturday.
+    #[serde(default)]
+    pub sunday_lead_min: u8,
+    /// Upper bound for the Sunday lead over Saturday.
+    #[serde(default)]
+    pub sunday_lead_max: u8,
+    /// Friday games allowed when the weekend cannot hold the round.
+    #[serde(default)]
+    pub friday_overflow_max: u8,
+    /// Last league round is played entirely on one day.
+    #[serde(default)]
+    pub last_round_same_day: bool,
+}
+
+impl Competition {
+    /// Datapack asked for a fixed weekday shape instead of free drift.
+    pub fn uses_round_shape(&self) -> bool {
+        self.monday_matches > 0 || self.friday_overflow_max > 0 || self.last_round_same_day
+    }
+}
+
+fn default_weekday_unset() -> u8 {
+    255
+}
+
+impl Competition {
+    /// Legs for one knockout round. The final is a single match unless the pack says otherwise.
+    pub fn knockout_legs_for(&self, round: u16, field_size: usize) -> u8 {
+        if let Some(&legs) = self.round_legs.get(round.saturating_sub(1) as usize) {
+            return legs.max(1);
+        }
+        if field_size <= 2 {
+            return 1;
+        }
+        if self.legs == 0 {
+            2
+        } else {
+            self.legs
+        }
+    }
 }
 
 fn default_comp_format() -> String {
@@ -140,6 +281,31 @@ fn default_end_month() -> u8 {
     12
 }
 
+fn default_preferred_weekday() -> u8 {
+    6
+}
+
+fn default_weekday_spread() -> u8 {
+    2
+}
+
+fn default_max_matches_per_week() -> u16 {
+    12
+}
+
+/// Resolved kickoff rules for one competition.
+pub fn default_calendar_rules(format: &str) -> (u8, u8, u16) {
+    if format.contains("knockout") || format == "super_cup" {
+        (3, 2, 24)
+    } else {
+        (6, 2, 12)
+    }
+}
+
+pub fn format_is_cup(format: &str) -> bool {
+    format.contains("knockout") || format == "super_cup"
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Fixture {
     pub id: FixtureId,
@@ -152,6 +318,11 @@ pub struct Fixture {
     pub played: bool,
     pub home_goals: u32,
     pub away_goals: u32,
+    /// Penalty shoot-out goals when a knockout tie is decided on penalties.
+    #[serde(default)]
+    pub home_pens: Option<u32>,
+    #[serde(default)]
+    pub away_pens: Option<u32>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -203,6 +374,12 @@ pub struct WorldState {
     pub athlete_slugs: Vec<String>,
     pub competition_slugs: Vec<String>,
     pub nation_slugs: Vec<String>,
+    /// Campaign draws use OS entropy. Reports and tests keep this off so a seed repeats.
+    #[serde(default = "default_true")]
+    pub live_cup_draws: bool,
+    /// Cup draws scheduled on the calendar.
+    #[serde(default)]
+    pub cup_draws: Vec<CupDrawSlot>,
 }
 
 impl WorldState {
@@ -223,6 +400,8 @@ impl WorldState {
             athlete_slugs: Vec::new(),
             competition_slugs: Vec::new(),
             nation_slugs: Vec::new(),
+            live_cup_draws: true,
+            cup_draws: Vec::new(),
         }
     }
 
@@ -270,6 +449,21 @@ impl WorldState {
             .find(|(id, _)| *id == comp)
             .map(|(_, rows)| rows.as_slice())
     }
+
+    /// Best (lowest) league tier that contains the club. `None` when the club has no league.
+    pub fn club_division(&self, club: ClubId) -> Option<u8> {
+        let mut best: Option<u8> = None;
+        for comp in &self.competitions {
+            if !(comp.format == "league_round_robin" || comp.format.contains("round_robin")) {
+                continue;
+            }
+            if comp.tier == 0 || !comp.club_ids.contains(&club) {
+                continue;
+            }
+            best = Some(best.map_or(comp.tier, |tier| tier.min(comp.tier)));
+        }
+        best
+    }
 }
 
 #[cfg(test)]
@@ -294,6 +488,7 @@ mod tests {
             has_custom_lineup: false,
             has_custom_bench: false,
             branding: None,
+            region_id: String::new(),
         });
         world.set_managed_club(ClubId::from_raw(0));
         assert_eq!(world.playable_nation_ids, vec![NationId::from_raw(0)]);

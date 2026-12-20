@@ -6,7 +6,7 @@ export function clubDivisionById(season: SeasonView): Record<string, number> {
   const map: Record<string, number> = {};
   for (const competition of season.competitions) {
     if (competition.kind !== "roundRobin" || competition.tier === undefined) continue;
-    for (const participantId of competition.participantIds) {
+    for (const participantId of competition.participantIds ?? []) {
       map[participantId] = competition.tier;
     }
     for (const row of season.standingsByCompetitionId[competition.id] ?? []) {

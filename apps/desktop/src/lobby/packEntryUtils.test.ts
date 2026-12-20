@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { UserDataPackEntry } from "../userData/listDataPacks";
 import {
   filterPackEntries,
+  flagViewForEntry,
   isUserPackEntry,
   packEntryDisplayName,
   partitionPackEntriesByOrigin,
@@ -60,5 +61,29 @@ describe("packEntryUtils", () => {
     expect(parts.builtin).toHaveLength(1);
     expect(parts.custom).toHaveLength(1);
     expect(filterPackEntries(list, "mineiro")).toEqual([list[1]]);
+  });
+
+  it("uses shipped flag images for nations and Brazilian states", () => {
+    expect(
+      flagViewForEntry(
+        entry({
+          id: "bra",
+          path: "builtin:default-world/default-country-bra",
+          name: "Brasil",
+          scope: { code: "BRA", countryCode: "BRA" },
+        }),
+      ),
+    ).toEqual({ kind: "image", src: "/flags/countries/br.svg" });
+    expect(
+      flagViewForEntry(
+        entry({
+          id: "bra-sp",
+          path: "builtin:default-world/default-region-bra-sp",
+          name: "São Paulo",
+          type: "region",
+          scope: { code: "BRA-SP", countryCode: "BRA", regionCode: "SP" },
+        }),
+      ),
+    ).toEqual({ kind: "image", src: "/flags/states/br-sp.svg" });
   });
 });

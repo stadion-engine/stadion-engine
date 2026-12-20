@@ -6,7 +6,9 @@
 
 use crate::pack::{overlay_pack_json, PackError};
 use crate::tactics::tactics_from_strategy;
-use crate::world::{Athlete, Club, ClubBranding, Competition, StandingRow, WorldState};
+use crate::world::{
+    Athlete, Club, ClubBranding, Competition, CupDrawRules, StandingRow, WorldState,
+};
 use serde::Deserialize;
 use stadion_core::{IdInterner, Rng};
 use std::collections::HashMap;
@@ -41,6 +43,10 @@ struct CatalogClub {
     accent: String,
     #[serde(default)]
     crest: String,
+    #[serde(default, rename = "crestSrc")]
+    crest_src: String,
+    #[serde(default, rename = "regionId")]
+    region_id: String,
 }
 
 fn default_start_month() -> u8 {
@@ -72,6 +78,58 @@ struct CatalogCompetition {
     start_month: u8,
     #[serde(default = "default_end_month", rename = "endMonth")]
     end_month: u8,
+    #[serde(default, rename = "preferredWeekday")]
+    preferred_weekday: Option<crate::pack::WeekdayJson>,
+    #[serde(default, rename = "weekdaySpread")]
+    weekday_spread: Option<u8>,
+    #[serde(default, rename = "maxMatchesPerWeek")]
+    max_matches_per_week: Option<u16>,
+    #[serde(default, rename = "cupDraw")]
+    cup_draw: Option<CatalogCupDraw>,
+    #[serde(default, rename = "roundLegs")]
+    round_legs: Vec<u8>,
+    #[serde(default, rename = "startDay")]
+    start_day: u8,
+    #[serde(default, rename = "startWeekday")]
+    start_weekday: Option<u8>,
+    #[serde(default, rename = "startAfter")]
+    start_after: Option<String>,
+    #[serde(default, rename = "startOffsetDays")]
+    start_offset_days: u8,
+    #[serde(default, rename = "endWeekLast")]
+    end_week_last: bool,
+    #[serde(default, rename = "endWeekday")]
+    end_weekday: Option<u8>,
+    #[serde(default, rename = "endOffsetDays")]
+    end_offset_days: i16,
+    #[serde(default, rename = "roundMonths")]
+    round_months: Vec<u8>,
+    #[serde(default, rename = "mondayMatches")]
+    monday_matches: u8,
+    #[serde(default, rename = "sundayLeadMin")]
+    sunday_lead_min: u8,
+    #[serde(default, rename = "sundayLeadMax")]
+    sunday_lead_max: u8,
+    #[serde(default, rename = "fridayOverflowMax")]
+    friday_overflow_max: u8,
+    #[serde(default, rename = "lastRoundSameDay")]
+    last_round_same_day: bool,
+}
+
+#[derive(Debug, Default, Deserialize)]
+struct CatalogCupDraw {
+    #[serde(default)]
+    shuffle: Option<bool>,
+    #[serde(default, rename = "avoidSameRegionUntilTeams")]
+    avoid_same_region_until_teams: Option<u16>,
+    #[serde(default, rename = "avoidSameDivisionUntilTeams")]
+    avoid_same_division_until_teams: Option<u16>,
+    #[serde(default, rename = "oppositeDivisions")]
+    opposite_divisions: Option<bool>,
+    #[serde(default, rename = "penaltiesOnDraw")]
+    penalties_on_draw: Option<bool>,
+    #[serde(default, rename = "drawDelayDays")]
+    draw_delay_days: Option<u8>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -91,6 +149,8 @@ struct CatalogPhase {
     knockout_rounds: u8,
     #[serde(rename = "twoLegged")]
     two_legged: bool,
+    #[serde(default, rename = "roundLegs")]
+    round_legs: Vec<u8>,
     #[serde(rename = "teamsQualify")]
     teams_qualify: u16,
 }
@@ -109,6 +169,8 @@ pub struct NationClubPreview {
     pub nation_code: String,
     pub nation_name: String,
     pub reputation: u16,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub crest_src: String,
 }
 
 #[derive(Clone, Debug, serde::Serialize)]
@@ -189,6 +251,7 @@ pub fn list_nation_clubs(codes: &[String]) -> NationLobbyCatalog {
                 nation_code: nation.code.clone(),
                 nation_name: nation.name.clone(),
                 reputation: club.reputation,
+                crest_src: club.crest_src.clone(),
             });
         }
         for comp in &nation.competitions {
@@ -296,11 +359,16 @@ fn add_nation(
                 primary: club.primary.clone(),
                 secondary: club.secondary.clone(),
                 accent: club.accent.clone(),
-                crest_markup: club.crest.clone(),
-                crest_src: String::new(),
+                crest_markup: if club.crest_src.is_empty() {
+                    club.crest.clone()
+                } else {
+                    String::new()
+                },
+                crest_src: club.crest_src.clone(),
                 home_kit_markup: String::new(),
                 away_kit_markup: String::new(),
             }),
+            region_id: club.region_id.clone(),
         });
         generate_squad(
             world,
@@ -345,6 +413,11 @@ fn add_nation(
                     best_runners_up: phase.best_runners_up,
                     knockout_rounds: phase.knockout_rounds,
                     two_legged: phase.two_legged,
+                    round_legs: if phase.round_legs.is_empty() {
+                        Vec::new()
+                    } else {
+                        phase.round_legs.clone()
+                    },
                     teams_qualify: phase.teams_qualify,
                 })
                 .collect(),
@@ -362,6 +435,41 @@ fn add_nation(
             } else {
                 comp.end_month
             },
+            preferred_weekday: comp
+                .preferred_weekday
+                .as_ref()
+                .and_then(crate::pack::parse_weekday)
+                .unwrap_or_else(|| crate::world::default_calendar_rules(&comp.format).0),
+            weekday_spread: comp
+                .weekday_spread
+                .unwrap_or_else(|| crate::world::default_calendar_rules(&comp.format).1)
+                .clamp(0, 3),
+            max_matches_per_week: comp
+                .max_matches_per_week
+                .unwrap_or_else(|| crate::world::default_calendar_rules(&comp.format).2)
+                .max(1),
+            cup_draw: catalog_cup_draw(comp.cup_draw.as_ref()),
+            round_legs: if !comp.round_legs.is_empty() {
+                comp.round_legs.clone()
+            } else {
+                comp.phases
+                    .iter()
+                    .flat_map(|phase| phase.round_legs.iter().copied())
+                    .collect()
+            },
+            start_day: comp.start_day,
+            start_weekday: comp.start_weekday.unwrap_or(255),
+            start_after: comp.start_after.clone().unwrap_or_default(),
+            start_offset_days: comp.start_offset_days,
+            end_week_last: comp.end_week_last,
+            end_weekday: comp.end_weekday.unwrap_or(255),
+            end_offset_days: comp.end_offset_days,
+            round_months: comp.round_months.clone(),
+            monday_matches: comp.monday_matches.min(3),
+            sunday_lead_min: comp.sunday_lead_min.min(3),
+            sunday_lead_max: comp.sunday_lead_max.max(comp.sunday_lead_min).min(3),
+            friday_overflow_max: comp.friday_overflow_max.min(3),
+            last_round_same_day: comp.last_round_same_day,
         });
         if round_robin {
             world.standings.push((
@@ -385,6 +493,32 @@ fn add_nation(
     Ok(())
 }
 
+fn catalog_cup_draw(draw: Option<&CatalogCupDraw>) -> CupDrawRules {
+    let mut rules = CupDrawRules::default();
+    let Some(draw) = draw else {
+        return rules;
+    };
+    if let Some(shuffle) = draw.shuffle {
+        rules.shuffle = shuffle;
+    }
+    if let Some(until) = draw.avoid_same_region_until_teams {
+        rules.avoid_same_region_until_teams = until;
+    }
+    if let Some(until) = draw.avoid_same_division_until_teams {
+        rules.avoid_same_division_until_teams = until;
+    }
+    if let Some(opposite) = draw.opposite_divisions {
+        rules.opposite_divisions = opposite;
+    }
+    if let Some(pens) = draw.penalties_on_draw {
+        rules.penalties_on_draw = pens;
+    }
+    if let Some(days) = draw.draw_delay_days {
+        rules.draw_delay_days = days;
+    }
+    rules
+}
+
 fn generate_squad(
     world: &mut WorldState,
     athletes: &mut IdInterner,
@@ -406,15 +540,17 @@ fn generate_squad(
             let jitter = js_round((rng.next_f64() - 0.5) * 24.0);
             (mean + jitter).clamp(38, 180)
         };
-        let _potential = (current + js_round(rng.next_f64() * 24.0)).min(200);
+        let potential_wide = (current + js_round(rng.next_f64() * 24.0)).min(200);
         let age = 17 + (rng.next_f64() * 18.0).floor() as u16;
         let _month = 1 + (rng.next_f64() * 12.0).floor() as u32;
         let _day = 1 + (rng.next_f64() * 28.0).floor() as u32;
-        let mean_attr = js_round(current as f64 / 2.0);
+        let ability = crate::pack::rating_from_wide_ca(current);
+        let potential = crate::pack::rating_from_wide_ca(potential_wide).max(ability);
+        let mean_attr = i32::from(ability);
         let name = format!("{} {}", pick(&pool.first, rng), pick(&pool.last, rng));
         let _contract = (rng.next_f64() * 4.0).floor() as u32;
         let attr = |rng: &mut Rng| {
-            let jitter = js_round((rng.next_f64() - 0.5) * 8.0);
+            let jitter = js_round((rng.next_f64() - 0.5) * 4.0);
             (mean_attr + jitter).clamp(1, 20) as u8
         };
         let finishing = attr(rng);
@@ -424,7 +560,6 @@ fn generate_squad(
         let positioning = attr(rng);
         let pace = attr(rng);
         let stamina = attr(rng);
-        let ability = (current as u8).clamp(1, 20);
         let slug = format!("{club_slug}_p{}", index + 1);
         let id = match athletes.intern_athlete(&slug) {
             Ok(id) => id,
@@ -437,7 +572,7 @@ fn generate_squad(
             age_days: age.saturating_mul(365),
             fatigue: 0,
             ability,
-            potential: ability,
+            potential,
             finishing,
             shooting,
             passing,
@@ -491,13 +626,368 @@ mod tests {
         assert_eq!(serie_a.relegation_slots, 4);
         assert_eq!(serie_a.promotion_slots, 0);
         assert_eq!(serie_b.promotion_slots, 4);
-        assert_eq!(serie_a.start_month, 4);
-        assert_eq!(serie_a.end_month, 12);
+        assert_eq!(serie_a.start_month, 1);
+        assert_eq!(serie_a.end_month, 11);
+        assert_eq!(serie_a.start_after, "bra_supercopa");
+        assert_eq!(serie_a.end_offset_days, -7);
+        assert_eq!(serie_a.monday_matches, 1);
+        assert_eq!(serie_a.sunday_lead_min, 1);
+        assert_eq!(serie_a.sunday_lead_max, 2);
+        assert_eq!(serie_a.friday_overflow_max, 3);
+        assert!(serie_a.last_round_same_day);
+        let serie_e = competition(&world, "bra_serie_e");
+        let serie_f = competition(&world, "bra_serie_f");
+        assert_eq!(serie_e.start_month, 3);
+        assert_eq!(serie_e.start_day, 1);
+        assert_eq!(serie_f.start_month, 3);
+        assert_eq!(serie_f.start_day, 1);
+        let copa = competition(&world, "bra_copa");
+        assert_eq!(copa.name, "Taça Brasil");
+        assert!(copa.end_week_last);
+        assert_eq!(copa.round_months, vec![2, 4, 6, 8, 9, 10, 11]);
+        let supercopa = competition(&world, "bra_supercopa");
+        assert_eq!(supercopa.format, "super_cup");
+        assert_eq!(supercopa.club_ids.len(), 2);
+        assert_eq!(supercopa.start_day, 15);
         let premier = competition(&world, "eng_div_1");
         let championship = competition(&world, "eng_div_2");
         assert_eq!(premier.relegation_slots, 3);
         assert_eq!(championship.promotion_slots, 3);
         assert_eq!(premier.start_month, 8);
         assert_eq!(premier.end_month, 5);
+    }
+
+    fn assert_league_round_shape(
+        world: &crate::world::WorldState,
+        competition_id: u32,
+        slug: &str,
+        thursday_extras: bool,
+    ) {
+        let mut rounds: Vec<u16> = world
+            .fixtures
+            .iter()
+            .filter(|fixture| fixture.competition_id.raw() == competition_id)
+            .map(|fixture| fixture.round)
+            .collect();
+        rounds.sort_unstable();
+        rounds.dedup();
+        let last_round = *rounds.last().unwrap();
+        let round_days = |round: u16| -> Vec<u32> {
+            world
+                .fixtures
+                .iter()
+                .filter(|fixture| {
+                    fixture.competition_id.raw() == competition_id && fixture.round == round
+                })
+                .map(|fixture| fixture.day_index)
+                .collect()
+        };
+        let all_thursday = |days: &[u32]| {
+            !days.is_empty()
+                && days
+                    .iter()
+                    .all(|day| crate::calendar::weekday_of(2026, *day) == 4)
+        };
+        for round in rounds.iter().copied() {
+            let days = round_days(round);
+            if round == last_round {
+                let first = days[0];
+                assert!(
+                    days.iter().all(|day| *day == first),
+                    "{slug} last round is split across days"
+                );
+                continue;
+            }
+            let mut monday = 0_u8;
+            let mut friday = 0_u8;
+            let mut saturday = 0_u8;
+            let mut sunday = 0_u8;
+            let mut thursday = 0_u8;
+            for day in &days {
+                match crate::calendar::weekday_of(2026, *day) {
+                    0 => sunday += 1,
+                    1 => monday += 1,
+                    4 => thursday += 1,
+                    5 => friday += 1,
+                    6 => saturday += 1,
+                    other => panic!(
+                        "{slug} round {round} landed on weekday {other} ({})",
+                        crate::calendar::calendar_date(2026, *day)
+                    ),
+                }
+            }
+            if thursday_extras && thursday as usize == days.len() {
+                continue;
+            }
+            let prev_thursday =
+                thursday_extras && round > 1 && all_thursday(&round_days(round.saturating_sub(1)));
+            let next_thursday = thursday_extras
+                && round < last_round
+                && all_thursday(&round_days(round.saturating_add(1)));
+            if prev_thursday {
+                assert_eq!(
+                    saturday, 0,
+                    "{slug} round {round} kept Saturday after a Thursday extra"
+                );
+                assert_eq!(friday, 0, "{slug} round {round} used Friday after Thursday");
+                if next_thursday {
+                    assert_eq!(
+                        monday, 0,
+                        "{slug} round {round} needs Sunday after Thursday"
+                    );
+                    assert_eq!(sunday as usize, days.len());
+                } else {
+                    assert_eq!(monday, 1, "{slug} round {round} needs one Monday game");
+                    assert_eq!(sunday as usize + 1, days.len());
+                }
+                continue;
+            }
+            if next_thursday {
+                assert_eq!(
+                    monday, 0,
+                    "{slug} round {round} should skip Monday before a Thursday extra"
+                );
+                assert!(
+                    friday <= 3,
+                    "{slug} round {round} placed {friday} Friday games"
+                );
+                let lead = sunday.saturating_sub(saturday);
+                assert!(
+                    (1..=2).contains(&lead) || friday > 0,
+                    "{slug} round {round} Sunday {sunday} Saturday {saturday} Friday {friday}"
+                );
+                continue;
+            }
+            assert_eq!(monday, 1, "{slug} round {round} needs one Monday game");
+            assert!(
+                friday <= 3,
+                "{slug} round {round} placed {friday} Friday games"
+            );
+            let lead = sunday.saturating_sub(saturday);
+            assert!(
+                (1..=2).contains(&lead) || friday > 0,
+                "{slug} round {round} Sunday {sunday} Saturday {saturday} Friday {friday}"
+            );
+        }
+    }
+
+    #[test]
+    fn brazil_season_opens_with_supercopa_and_closes_before_the_cup_final() {
+        let mut world = build_nations(1, 2026, &["BRA".into()]).unwrap();
+        world.live_cup_draws = false;
+        crate::pack::schedule_world_competitions(&mut world);
+
+        let supercopa_id = world
+            .competition_slugs
+            .iter()
+            .position(|slug| slug == "bra_supercopa")
+            .unwrap() as u32;
+        let serie_a_id = world
+            .competition_slugs
+            .iter()
+            .position(|slug| slug == "bra_serie_a")
+            .unwrap() as u32;
+        let copa_id = world
+            .competition_slugs
+            .iter()
+            .position(|slug| slug == "bra_copa")
+            .unwrap() as u32;
+
+        let supercopa_day = world
+            .fixtures
+            .iter()
+            .filter(|fixture| fixture.competition_id.raw() == supercopa_id)
+            .map(|fixture| fixture.day_index)
+            .min()
+            .unwrap();
+        assert_eq!(
+            crate::calendar::calendar_date(2026, supercopa_day),
+            "2026-01-18"
+        );
+
+        let serie_a_days: Vec<u32> = world
+            .fixtures
+            .iter()
+            .filter(|fixture| fixture.competition_id.raw() == serie_a_id)
+            .map(|fixture| fixture.day_index)
+            .collect();
+        let serie_a_first = *serie_a_days.iter().min().unwrap();
+        let serie_a_last = *serie_a_days.iter().max().unwrap();
+        assert!(
+            serie_a_first >= supercopa_day + 6,
+            "Série A opened on {}",
+            crate::calendar::calendar_date(2026, serie_a_first)
+        );
+        assert_eq!(
+            crate::calendar::calendar_date(2026, serie_a_last),
+            "2026-11-22"
+        );
+        assert_league_round_shape(&world, serie_a_id, "bra_serie_a", false);
+
+        for slug in [
+            "bra_serie_b",
+            "bra_serie_c",
+            "bra_serie_d",
+            "bra_serie_e",
+            "bra_serie_f",
+        ] {
+            let id = world
+                .competition_slugs
+                .iter()
+                .position(|item| item == slug)
+                .unwrap() as u32;
+            let last = world
+                .fixtures
+                .iter()
+                .filter(|fixture| fixture.competition_id.raw() == id)
+                .map(|fixture| fixture.day_index)
+                .max()
+                .unwrap();
+            assert!(
+                last < serie_a_last,
+                "{slug} ends {} after Série A {}",
+                crate::calendar::calendar_date(2026, last),
+                crate::calendar::calendar_date(2026, serie_a_last)
+            );
+            let thursday_extras = slug == "bra_serie_e" || slug == "bra_serie_f";
+            assert_league_round_shape(&world, id, slug, thursday_extras);
+        }
+
+        for slug in ["bra_serie_e", "bra_serie_f"] {
+            let id = world
+                .competition_slugs
+                .iter()
+                .position(|item| item == slug)
+                .unwrap() as u32;
+            let days: Vec<u32> = world
+                .fixtures
+                .iter()
+                .filter(|fixture| fixture.competition_id.raw() == id)
+                .map(|fixture| fixture.day_index)
+                .collect();
+            let first = *days.iter().min().unwrap();
+            let first_date = crate::calendar::calendar_date(2026, first);
+            assert!(
+                first_date.as_str() >= "2026-02-28" && first_date.as_str() <= "2026-03-07",
+                "{slug} starts {first_date}"
+            );
+        }
+
+        let copa = world
+            .competitions
+            .iter()
+            .find(|competition| competition.id.raw() == copa_id)
+            .unwrap();
+        let (_, copa_end) = crate::calendar::resolved_season_window(
+            copa,
+            &world.competitions,
+            &world.competition_slugs,
+            2026,
+        );
+        assert_eq!(crate::calendar::calendar_date(2026, copa_end), "2026-11-29");
+        assert_eq!(serie_a_last + 7, copa_end);
+
+        for _ in 0..40 {
+            if world
+                .fixtures
+                .iter()
+                .any(|fixture| fixture.competition_id.raw() == copa_id)
+            {
+                break;
+            }
+            crate::day::advance_days(&mut world, 1);
+        }
+        let opening: Vec<u32> = world
+            .fixtures
+            .iter()
+            .filter(|fixture| fixture.competition_id.raw() == copa_id)
+            .map(|fixture| fixture.day_index)
+            .collect();
+        assert!(!opening.is_empty());
+        for day in &opening {
+            let date = crate::calendar::calendar_date(2026, *day);
+            assert!(
+                date.as_str() >= "2026-02-01" && date.as_str() < "2026-04-01",
+                "{date}"
+            );
+        }
+
+        for _ in 0..340 {
+            let has_final = world
+                .fixtures
+                .iter()
+                .any(|fixture| fixture.competition_id.raw() == copa_id && fixture.round == 7);
+            if has_final {
+                break;
+            }
+            crate::day::advance_days(&mut world, 1);
+        }
+
+        let mut saw_final = false;
+        for fixture in world
+            .fixtures
+            .iter()
+            .filter(|fixture| fixture.competition_id.raw() == copa_id)
+        {
+            let date = crate::calendar::calendar_date(2026, fixture.day_index);
+            match fixture.round {
+                1..=3 => assert!(
+                    date.as_str() <= "2026-07-31",
+                    "early Taça round {} landed on {date}",
+                    fixture.round
+                ),
+                4 => assert_eq!(&date[5..7], "08", "{date}"),
+                5 => assert_eq!(&date[5..7], "09", "{date}"),
+                6 => assert_eq!(&date[5..7], "10", "{date}"),
+                7 => {
+                    saw_final = true;
+                    assert_eq!(date, "2026-11-29");
+                }
+                other => panic!("unexpected Taça round {other} on {date}"),
+            }
+        }
+        assert!(saw_final, "Taça Brasil final was not scheduled");
+
+        let cup_days: Vec<u32> = world
+            .fixtures
+            .iter()
+            .filter(|fixture| fixture.competition_id.raw() == copa_id)
+            .map(|fixture| fixture.day_index)
+            .collect();
+        for slug in ["bra_serie_e", "bra_serie_f"] {
+            let id = world
+                .competition_slugs
+                .iter()
+                .position(|item| item == slug)
+                .unwrap() as u32;
+            let mut round_days: Vec<(u16, u32)> = world
+                .fixtures
+                .iter()
+                .filter(|fixture| fixture.competition_id.raw() == id)
+                .map(|fixture| (fixture.round, fixture.day_index))
+                .collect();
+            round_days.sort_unstable();
+            round_days.dedup_by_key(|row| row.0);
+            let thursday_days: Vec<u32> = round_days
+                .iter()
+                .map(|row| row.1)
+                .filter(|day| crate::calendar::weekday_of(2026, *day) == 4)
+                .collect();
+            assert!(
+                thursday_days.len() >= 6,
+                "{slug} needs spread midweek rounds, got {}",
+                thursday_days.len()
+            );
+            for day in &thursday_days {
+                for cup_day in &cup_days {
+                    assert!(
+                        day.abs_diff(*cup_day) > 2,
+                        "{slug} midweek {} clashes with Taça {}",
+                        crate::calendar::calendar_date(2026, *day),
+                        crate::calendar::calendar_date(2026, *cup_day)
+                    );
+                }
+            }
+        }
     }
 }

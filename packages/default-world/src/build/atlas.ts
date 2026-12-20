@@ -7,6 +7,7 @@ import {
   DEFAULT_WORLD_LICENSE,
   DEFAULT_WORLD_VERSION,
 } from "../constants.js";
+import { flagAssetForCode } from "../flag-assets.js";
 import { renderFlagSvg } from "../flags.js";
 
 export function buildAtlasPack(): DataPack {
@@ -33,7 +34,7 @@ export function buildAtlasPack(): DataPack {
   }
 
   for (const country of ATLAS_COUNTRIES) {
-    const flag = renderFlagSvg(country.flag);
+    const flag = flagAssetForCode(country.code) ?? renderFlagSvg(country.flag);
     territories.push({
       id: country.code,
       parentId: `cont_${country.continent}`,
