@@ -1,5 +1,27 @@
 # @stadion-engine/desktop
 
+## 0.11.0
+
+### Minor Changes
+
+- [#73](https://github.com/stadion-engine/stadion-engine/pull/73) [`54e6ee2`](https://github.com/stadion-engine/stadion-engine/commit/54e6ee2c2c83de2ad38eac3bd3efeed0ebb57dfd28a39ac193f603126799239c) Thanks [@adrianoanschau](https://github.com/adrianoanschau)! - Generate the football universe in Rust: desktop sends seed, nations, and user packs; crests and multi-phase leagues stay in the sim; each campaign save is one named .stadion file
+
+- [#75](https://github.com/stadion-engine/stadion-engine/pull/75) [`44197f3`](https://github.com/stadion-engine/stadion-engine/commit/44197f3b113fb65a322e0308bf104441f2ab2841b000e36dec2f9957fa6a9180) Thanks [@adrianoanschau](https://github.com/adrianoanschau)! - Load each season screen from a query slice (one table, one squad, or one day's fixtures) instead of the full season document. The campaign start modal plays every phase through even when creation finishes immediately.
+
+- [#76](https://github.com/stadion-engine/stadion-engine/pull/76) [`6c8e766`](https://github.com/stadion-engine/stadion-engine/commit/6c8e766d4059d44bc72960a5c59e0e52ff1a8491eb6e3a73bfcdb979ffbac6d1) Thanks [@adrianoanschau](https://github.com/adrianoanschau)! - Simulate a match or many seasons from the CLI on the same Rust engine as the desktop. Promotion, relegation, and the match window come from datapacks, and the default world supplies them when no pack is loaded. Reports list champions, movement, and titles, and can be saved as Markdown. The desktop uses the new Stadion Engine mark.
+
+- [#77](https://github.com/stadion-engine/stadion-engine/pull/77) [`fab73dc`](https://github.com/stadion-engine/stadion-engine/commit/fab73dcbbf3ee92e7120120e6e9688740dbf58d3bc60927a464318b17f3cc8f2) Thanks [@adrianoanschau](https://github.com/adrianoanschau)! - Schedule leagues and cups from datapack date anchors, with cup draws on the calendar, a followable draw ceremony, named cup phases, and match-center screens that show competition logos and flags. Saves use schema 12, so earlier campaigns need to be started again.
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @stadion-engine/data@0.11.0
+  - @stadion-engine/default-world@0.11.0
+  - @stadion-engine/i18n@0.11.0
+  - @stadion-engine/kernel@0.11.0
+  - @stadion-engine/pack-resolver@0.11.0
+  - @stadion-engine/football@0.11.0
+
 ## 0.10.0
 
 ### Minor Changes
