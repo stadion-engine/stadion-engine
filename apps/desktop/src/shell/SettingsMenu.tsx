@@ -42,7 +42,13 @@ export function SettingsMenu({
           ? {
               flag:
                 country.flag.kind === "image"
-                  ? { kind: "image" as const, src: country.flag.src }
+                  ? {
+                      kind: "image" as const,
+                      src:
+                        country.flag.src ??
+                        ("path" in country.flag ? country.flag.path : undefined) ??
+                        "",
+                    }
                   : { kind: "svg" as const, markup: country.flag.markup },
             }
           : {}),

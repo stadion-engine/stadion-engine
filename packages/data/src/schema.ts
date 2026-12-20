@@ -264,6 +264,25 @@ export type CompetitionPhaseType =
 /** Format for matches within a phase. */
 export type PhaseMatchFormat = "round_robin" | "groups" | "knockout" | "single_match";
 
+/** Knockout draw and tie rules. Omitted fields use the engine defaults. */
+export interface CupDrawConfig {
+  /** Shuffle entrants before pairing. Default true. */
+  shuffle?: boolean;
+  /** Keep same-region ties apart while at least this many clubs remain. `0` disables. Default 32. */
+  avoidSameRegionUntilTeams?: number;
+  /** Keep same-division ties apart while at least this many clubs remain. `0` disables. Default 32. */
+  avoidSameDivisionUntilTeams?: number;
+  /** Prefer opposite divisions (D1×Dn, D2×D(n-1)). Default true. */
+  oppositeDivisions?: boolean;
+  /** Level knockout ties go to penalties. Default true. */
+  penaltiesOnDraw?: boolean;
+  /**
+   * Days after a phase closes before the next draw is marked on the calendar.
+   * `0` draws as soon as the phase ends. The opening draw uses the same delay from season start.
+   */
+  drawDelayDays?: number;
+}
+
 /** Knockout round configuration. */
 export interface KnockoutRoundConfig {
   /** Round identifier (e.g., "round_of_16", "quarter", "semi", "final"). */
@@ -364,6 +383,38 @@ export interface CalendarConfig {
   endMonth: number;
   /** Winter break configuration (for European calendars). */
   winterBreak?: { startMonth: number; endMonth: number };
+  /** Preferred kickoff weekday: `0` Sunday … `6` Saturday, or a weekday name. */
+  preferredWeekday?: number | string;
+  /** Days a match may drift from `preferredWeekday`. */
+  weekdaySpread?: number;
+  /** Max fixtures of this competition in one preferred-day week. */
+  maxMatchesPerWeek?: number;
+  /** Opening date as `MM-DD` inside `startMonth`. */
+  startDate?: string;
+  /** Weekday the opening date snaps forward to. */
+  startWeekday?: number | string;
+  /** Competition id whose opening match this one waits for. */
+  startAfter?: string;
+  /** Days after the `startAfter` opening match. */
+  startOffsetDays?: number;
+  /** `"last"` pins the close to the final `endWeekday` of `endMonth`. */
+  endWeek?: "last";
+  /** Weekday of the decisive last match. */
+  endWeekday?: number | string;
+  /** Days added to the resolved end date. Negative finishes earlier. */
+  endOffsetDays?: number;
+  /** Month of each knockout round, opening round first. */
+  roundMonths?: number[];
+  /** Games of a regular round pinned to Monday. */
+  mondayMatches?: number;
+  /** Sunday has at least this many more games than Saturday. */
+  sundayLeadMin?: number;
+  /** Sunday has at most this many more games than Saturday. */
+  sundayLeadMax?: number;
+  /** Friday games allowed when the calendar is tight. */
+  fridayOverflowMax?: number;
+  /** Last round of the league is played entirely on one day. */
+  lastRoundSameDay?: boolean;
   /** All phases in execution order. */
   phases: CompetitionPhaseConfig[];
 }
@@ -432,6 +483,8 @@ export interface DataPackCompetition {
   youthPlayerRequirements?: { minCount: number; ageLimit: number };
   /** Competition-specific rules. */
   rules?: Record<string, unknown>;
+  /** Knockout draw constraints. Defaults apply when omitted. */
+  cupDraw?: CupDrawConfig;
 }
 
 /** Full DataPack with extended competition support. */

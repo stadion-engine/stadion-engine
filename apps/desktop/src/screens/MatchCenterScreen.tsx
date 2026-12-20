@@ -1,12 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useMemo, useState, type CSSProperties } from "react";
 import {
-  baseCompetitionIdOf,
-  FOOTBALL_BENCH_SIZE,
-  isFixtureOfCompetition,
-} from "@stadion-engine/football";
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
+import { baseCompetitionIdOf, FOOTBALL_BENCH_SIZE } from "@stadion-engine/football";
 import { ClubColorChips } from "../components/ClubCrest";
+import { CupDrawPanel } from "../components/CupDrawPanel";
 import { FixtureDateStack } from "../components/FixtureDateStack";
+import { MatchFixtureDetail } from "../components/MatchFixtureDetail";
 import { HeroTacticsMark } from "../components/HeroTacticsMark";
 import { OpponentScoutPanel } from "../components/OpponentScoutPanel";
 import { ReputationStars } from "../components/ReputationStars";
@@ -17,9 +23,29 @@ import {
   type SquadRoleEditTarget,
 } from "../components/SquadRoleDialog";
 import { TacticsBoard } from "../components/TacticsBoard";
-import { estimateKnockoutPhaseDates } from "../fixtures/estimateKnockoutPhaseDates";
+import {
+  buildCalendarDays,
+  mergeCalendarMatchDays,
+  resolveLastPlayedCalendarDate,
+  resolveSelectedCalendarDate,
+} from "../fixtures/calendarDays";
+import { matchDaysForCompetition } from "../fixtures/matchDaysForCompetition";
+import {
+  canLoadPreviousRound,
+  fixtureDateAtScroll,
+  loadedFixtureDates,
+  matchCalendarIsos,
+  mergeFixturesById,
+  nextRoundQueryDate,
+  roundScrollLoadIntent,
+  userDidScrollUp,
+} from "../fixtures/roundWindow";
 import { useLocale } from "../i18n/LocaleProvider";
-import { CalendarStrip } from "../widgets/CalendarStrip";
+import { competitionFieldSizes } from "../fixtures/cupPhaseLabel";
+import { clubDivisionById } from "../league/clubDivision";
+import { rustQueryFixturesRound } from "../sim/rustSimBridge";
+import { formatFixtureDate } from "../state/types";
+import { MatchDateRail } from "../widgets/MatchDateRail";
 import { FixtureGrid } from "../widgets/FixtureGrid";
 import type {
   ClubView,
@@ -64,11 +90,11 @@ interface MatchCenterScreenProps {
   strategyId: string;
   onOpenClub: (clubId: string) => void;
   onBrowseDate?: (iso: string) => void;
+  onWatchCupDraw?: () => void;
 }
 
 export function MatchCenterScreen({
   season,
-  nextFixtures,
   selectedFixtureId,
   onSelectFixture,
   strategyByClubId,
@@ -80,13 +106,41 @@ export function MatchCenterScreen({
   strategyId,
   onOpenClub,
   onBrowseDate,
+  onWatchCupDraw,
 }: MatchCenterScreenProps) {
   const { t, locale } = useLocale();
   const [tab, setTab] = useState<MatchTabId>("fixtures");
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [pinnedFixtureId, setPinnedFixtureId] = useState<string | null>(null);
+  const [dateAnchor, setDateAnchor] = useState(season.currentDate);
+  const [roundFixtures, setRoundFixtures] = useState<FixtureView[]>([]);
+  const [roundDate, setRoundDate] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [roleEdit, setRoleEdit] = useState<SquadRoleEditTarget | null>(null);
-
-  const day = selectedDate ?? season.currentDate;
+  const fixturesListRef = useRef<HTMLDivElement | null>(null);
+  const roundFixturesRef = useRef<FixtureView[]>([]);
+  const roundSeasonRef = useRef<string | null>(null);
+  const queriedDatesRef = useRef(new Set<string>());
+  const loadGenRef = useRef(0);
+  const inflightRef = useRef(0);
+  const skipListScrollRef = useRef(false);
+  const dateFromListRef = useRef(false);
+  const programmaticScrollRef = useRef(false);
+  const pendingPrependRef = useRef<{ height: number; top: number } | null>(null);
+  const calendarIsosRef = useRef<string[]>([]);
+  const dayRef = useRef<string>("");
+  const pinPlayedRoundRef = useRef(false);
+  const navigatingRef = useRef(false);
+  const userMovedListRef = useRef(false);
+  const userScrolledUpRef = useRef(false);
+  const lastScrollTopRef = useRef(0);
+  const anchorDateRef = useRef<string | null>(null);
+  const pointerOnListRef = useRef(false);
+  const programmaticTimerRef = useRef<number | null>(null);
+  const scrollFinishRef = useRef<(() => void) | null>(null);
+  const scrollGenRef = useRef(0);
+  const maybeLoadNeighborsRef = useRef<(mode: "prefetch" | "scroll") => void>(() => {});
+  roundFixturesRef.current = roundFixtures;
 
   const competitionKindById = useMemo(() => {
     const map: Record<string, (typeof season.competitions)[number]["kind"]> = {};
@@ -95,6 +149,13 @@ export function MatchCenterScreen({
     }
     return map;
   }, [season.competitions]);
+  const competitionById = useMemo(
+    () =>
+      Object.fromEntries(season.competitions.map((competition) => [competition.id, competition])),
+    [season.competitions],
+  );
+
+  const divisionByClubId = useMemo(() => clubDivisionById(season), [season]);
 
   /** Competitions the managed club is entered in (includes cup byes with no fixture yet). */
   const clubCompetitions = useMemo((): CompetitionView[] => {
@@ -110,41 +171,388 @@ export function MatchCenterScreen({
     [clubCompetitions],
   );
 
-  const calendarBlocks = useMemo(() => {
-    return clubCompetitions.map((competition) => {
-      const fixtures = season.fixtures.filter((fixture) =>
-        isFixtureOfCompetition(fixture.competitionId, competition.id),
-      );
-      const configuredRounds = competition.calendar?.phases?.length;
-      const provisionalDates =
-        competition.kind === "knockout"
-          ? estimateKnockoutPhaseDates(
-              fixtures,
-              season.currentDate,
-              configuredRounds && configuredRounds > 0
-                ? Math.pow(2, configuredRounds)
-                : competition.participantIds.length,
-            )
-          : [];
-      return { competition, fixtures, provisionalDates };
+  const calendarDays = useMemo(() => {
+    const matchDays = mergeCalendarMatchDays(
+      clubCompetitions.map((competition) =>
+        matchDaysForCompetition(season.fixtureDays, competition.id),
+      ),
+    ).filter((day) => day.count > 0);
+    return buildCalendarDays({
+      fixtures: season.fixtures,
+      matchDays,
+      currentDate: season.currentDate,
+      drawDates: (season.drawDays ?? [])
+        .filter((draw) =>
+          clubCompetitions.some(
+            (competition) =>
+              draw.competitionId === competition.id ||
+              draw.competitionId.startsWith(`${competition.id}__`),
+          ),
+        )
+        .map((draw) => draw.date),
     });
-  }, [clubCompetitions, season.currentDate, season.fixtures]);
+  }, [clubCompetitions, season.currentDate, season.drawDays, season.fixtureDays, season.fixtures]);
+
+  const focusDate =
+    resolveLastPlayedCalendarDate(calendarDays, season.lastPlayedDate, season.currentDate) ??
+    season.currentDate;
+
+  if (season.currentDate !== dateAnchor) {
+    setDateAnchor(season.currentDate);
+    setSelectedDate(focusDate);
+    setPinnedFixtureId(null);
+    pinPlayedRoundRef.current = true;
+    navigatingRef.current = true;
+    userMovedListRef.current = false;
+    userScrolledUpRef.current = false;
+    lastScrollTopRef.current = 0;
+    anchorDateRef.current = focusDate;
+    skipListScrollRef.current = false;
+    dateFromListRef.current = false;
+  }
+
+  const day = resolveSelectedCalendarDate(calendarDays, selectedDate, focusDate) ?? focusDate;
+  dayRef.current = day;
+  calendarIsosRef.current = matchCalendarIsos(calendarDays);
+  const seasonKey = `${season.currentDate}|${season.lastPlayedDate ?? ""}`;
+
+  const loadRound = useCallback(
+    async (date: string, mode: "replace" | "merge", prepend: boolean) => {
+      const gen = loadGenRef.current;
+      if (mode === "merge" && queriedDatesRef.current.has(date)) return;
+      queriedDatesRef.current.add(date);
+      inflightRef.current += 1;
+      if (mode === "merge") setLoadingMore(true);
+      try {
+        const rows = await rustQueryFixturesRound(date);
+        if (gen !== loadGenRef.current) return;
+        if (prepend) {
+          const list = fixturesListRef.current;
+          if (list) {
+            pendingPrependRef.current = { height: list.scrollHeight, top: list.scrollTop };
+          }
+        }
+        setRoundFixtures((current) =>
+          mode === "replace" ? mergeFixturesById([], rows) : mergeFixturesById(current, rows),
+        );
+      } catch {
+        if (gen !== loadGenRef.current) return;
+        if (mode === "replace") setRoundFixtures([]);
+      } finally {
+        if (gen === loadGenRef.current) {
+          inflightRef.current = Math.max(0, inflightRef.current - 1);
+          if (inflightRef.current === 0) setLoadingMore(false);
+        }
+      }
+    },
+    [],
+  );
+
+  const maybeLoadNeighbors = useCallback(
+    (mode: "prefetch" | "scroll") => {
+      const fixtures = roundFixturesRef.current;
+      if (fixtures.length === 0) return;
+      const list = fixturesListRef.current;
+      const intent = list
+        ? roundScrollLoadIntent({
+            scrollTop: list.scrollTop,
+            clientHeight: list.clientHeight,
+            scrollHeight: list.scrollHeight,
+          })
+        : { next: true, previous: false };
+      const loaded = loadedFixtureDates(fixtures);
+      const wantNext = mode === "prefetch" || intent.next;
+      const wantPrev = canLoadPreviousRound({
+        navigating: navigatingRef.current,
+        userMovedList: userMovedListRef.current,
+        userScrolledUp: userScrolledUpRef.current,
+        previousIntent: intent.previous,
+      });
+      if (wantNext) {
+        const next = nextRoundQueryDate(
+          calendarIsosRef.current,
+          loaded,
+          queriedDatesRef.current,
+          1,
+        );
+        if (next) void loadRound(next, "merge", false);
+      }
+      if (wantPrev) {
+        const prev = nextRoundQueryDate(
+          calendarIsosRef.current,
+          loaded,
+          queriedDatesRef.current,
+          -1,
+        );
+        if (prev) void loadRound(prev, "merge", true);
+      }
+    },
+    [loadRound],
+  );
+  maybeLoadNeighborsRef.current = maybeLoadNeighbors;
+  const setListScrollTop = useCallback((top: number) => {
+    const list = fixturesListRef.current;
+    if (!list) return;
+    const previousBehavior = list.style.scrollBehavior;
+    list.style.scrollBehavior = "auto";
+    list.scrollTop = Math.max(0, top);
+    list.style.scrollBehavior = previousBehavior;
+  }, []);
+
+  const clearScrollWait = useCallback(() => {
+    const list = fixturesListRef.current;
+    if (scrollFinishRef.current && list) {
+      list.removeEventListener("scrollend", scrollFinishRef.current);
+    }
+    scrollFinishRef.current = null;
+    if (programmaticTimerRef.current != null) {
+      window.clearTimeout(programmaticTimerRef.current);
+      programmaticTimerRef.current = null;
+    }
+  }, []);
+
+  const finishNavigate = useCallback(() => {
+    clearScrollWait();
+    navigatingRef.current = false;
+    programmaticScrollRef.current = false;
+    const list = fixturesListRef.current;
+    if (list) lastScrollTopRef.current = list.scrollTop;
+    maybeLoadNeighborsRef.current("prefetch");
+  }, [clearScrollWait]);
+
+  const scrollListToDate = useCallback(
+    (iso: string, animate = false) => {
+      const list = fixturesListRef.current;
+      if (!list) return false;
+      const target =
+        list.querySelector<HTMLElement>(`[data-fixture-date="${iso}"]`) ??
+        list.querySelector<HTMLElement>(`[data-scheduled-on="${iso}"]`);
+      if (!target) return false;
+      const top = Math.max(
+        0,
+        target.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop,
+      );
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const smooth = animate && !reduceMotion && Math.abs(list.scrollTop - top) > 2;
+      const gen = scrollGenRef.current + 1;
+      scrollGenRef.current = gen;
+      clearScrollWait();
+      navigatingRef.current = true;
+      programmaticScrollRef.current = true;
+      userMovedListRef.current = false;
+      userScrolledUpRef.current = false;
+      anchorDateRef.current = iso;
+      let settled = false;
+      const finish = () => {
+        if (settled || gen !== scrollGenRef.current) return;
+        settled = true;
+        finishNavigate();
+      };
+      scrollFinishRef.current = finish;
+      if (smooth) {
+        list.scrollTo({ top, behavior: "smooth" });
+        list.addEventListener("scrollend", finish, { once: true });
+        const started = performance.now();
+        const tick = () => {
+          if (settled || gen !== scrollGenRef.current) return;
+          if (Math.abs(list.scrollTop - top) <= 2 || performance.now() - started > 1200) {
+            finish();
+            return;
+          }
+          programmaticTimerRef.current = window.setTimeout(tick, 40);
+        };
+        programmaticTimerRef.current = window.setTimeout(tick, 40);
+      } else {
+        setListScrollTop(top);
+        programmaticTimerRef.current = window.setTimeout(finish, 40);
+      }
+      return true;
+    },
+    [clearScrollWait, finishNavigate, setListScrollTop],
+  );
+
+  useEffect(() => {
+    return () => {
+      clearScrollWait();
+    };
+  }, [clearScrollWait]);
+
+  useEffect(() => {
+    if (tab !== "fixtures") return;
+    if (selectedDate !== day) setSelectedDate(day);
+    if (dateFromListRef.current) {
+      dateFromListRef.current = false;
+      return;
+    }
+    onBrowseDate?.(day);
+  }, [tab, day, selectedDate, onBrowseDate]);
+
+  useEffect(() => {
+    if (tab !== "fixtures") return;
+    if (
+      roundSeasonRef.current === seasonKey &&
+      roundFixturesRef.current.some((fixture) => fixture.scheduledOn === day)
+    ) {
+      setRoundDate(day);
+      return;
+    }
+    let cancelled = false;
+    loadGenRef.current += 1;
+    queriedDatesRef.current = new Set();
+    pendingPrependRef.current = null;
+    inflightRef.current = 0;
+    setLoadingMore(false);
+    setRoundDate(null);
+    setRoundFixtures([]);
+    lastScrollTopRef.current = 0;
+    setListScrollTop(0);
+    const gen = loadGenRef.current;
+    void loadRound(day, "replace", false).then(() => {
+      if (cancelled || gen !== loadGenRef.current) return;
+      setRoundDate(day);
+      roundSeasonRef.current = seasonKey;
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [tab, day, seasonKey, loadRound, setListScrollTop]);
 
   const filtered = useMemo(
     () =>
-      season.fixtures.filter(
-        (fixture) =>
-          fixture.scheduledOn === day &&
-          clubCompetitionIds.has(baseCompetitionIdOf(fixture.competitionId)),
+      roundFixtures.filter((fixture) =>
+        clubCompetitionIds.has(baseCompetitionIdOf(fixture.competitionId)),
       ),
-    [season.fixtures, day, clubCompetitionIds],
+    [roundFixtures, clubCompetitionIds],
   );
 
+  const hasSelectedDay = filtered.some((fixture) => fixture.scheduledOn === day);
+  const fixturesPending = !hasSelectedDay && roundDate !== day;
+
   const selected =
+    filtered.find((fixture) => fixture.id === pinnedFixtureId) ??
     filtered.find((fixture) => fixture.id === selectedFixtureId) ??
+    filtered.find((fixture) => fixture.scheduledOn === day) ??
     filtered[0] ??
-    nextFixtures[0] ??
     null;
+
+  if (tab === "fixtures" && !fixturesPending && selected && pinnedFixtureId !== selected.id) {
+    setPinnedFixtureId(selected.id);
+  }
+  const fieldSizeByCompetitionId = competitionFieldSizes(season.competitions);
+  const selectedCompetition = selected
+    ? (competitionById[baseCompetitionIdOf(selected.competitionId)] ??
+      season.competitions.find(
+        (competition) => competition.id === baseCompetitionIdOf(selected.competitionId),
+      ) ??
+      null)
+    : null;
+
+  useLayoutEffect(() => {
+    if (tab !== "fixtures" || roundDate !== day) return;
+    const pinning = pinPlayedRoundRef.current;
+    if (!pinning && skipListScrollRef.current) {
+      skipListScrollRef.current = false;
+      navigatingRef.current = false;
+      programmaticScrollRef.current = false;
+      return;
+    }
+    skipListScrollRef.current = false;
+    const pinned = scrollListToDate(day, true);
+    if (pinned) {
+      if (pinning) pinPlayedRoundRef.current = false;
+      return;
+    }
+    const frame = window.requestAnimationFrame(() => {
+      const retried = scrollListToDate(dayRef.current, false);
+      if (pinning) pinPlayedRoundRef.current = false;
+      if (!retried) {
+        navigatingRef.current = false;
+        programmaticScrollRef.current = false;
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [tab, day, roundDate, scrollListToDate]);
+
+  useEffect(() => {
+    if (tab !== "fixtures" || roundDate !== day) return;
+    if (navigatingRef.current) return;
+    maybeLoadNeighbors("prefetch");
+  }, [tab, day, roundDate, maybeLoadNeighbors, filtered.length]);
+
+  useLayoutEffect(() => {
+    const pending = pendingPrependRef.current;
+    const list = fixturesListRef.current;
+    if (!pending || !list) return;
+    pendingPrependRef.current = null;
+    const delta = list.scrollHeight - pending.height;
+    if (delta <= 0) return;
+    setListScrollTop(pending.top + delta);
+    lastScrollTopRef.current = pending.top + delta;
+    const anchor = anchorDateRef.current;
+    if (anchor && !userMovedListRef.current) scrollListToDate(anchor, false);
+  }, [filtered, scrollListToDate, setListScrollTop]);
+
+  useLayoutEffect(() => {
+    if (tab !== "fixtures" || roundDate == null) return;
+    if (navigatingRef.current) return;
+    maybeLoadNeighbors("scroll");
+  }, [tab, roundDate, filtered.length, maybeLoadNeighbors]);
+
+  useLayoutEffect(() => {
+    const anchor = anchorDateRef.current;
+    if (!anchor || userMovedListRef.current || navigatingRef.current) return;
+    if (tab !== "fixtures" || roundDate == null) return;
+    scrollListToDate(anchor, false);
+  }, [filtered, tab, roundDate, scrollListToDate]);
+
+  function markUserMovedList(scrolledUp: boolean) {
+    userMovedListRef.current = true;
+    anchorDateRef.current = null;
+    if (scrolledUp) userScrolledUpRef.current = true;
+  }
+
+  function syncDateFromList() {
+    if (
+      programmaticScrollRef.current ||
+      navigatingRef.current ||
+      pinPlayedRoundRef.current ||
+      !userMovedListRef.current
+    ) {
+      return;
+    }
+    const list = fixturesListRef.current;
+    if (!list) return;
+    const listTop = list.getBoundingClientRect().top;
+    const groups = [...list.querySelectorAll<HTMLElement>("[data-fixture-date]")]
+      .map((group) => ({
+        iso: group.dataset.fixtureDate ?? "",
+        top: group.getBoundingClientRect().top - listTop,
+      }))
+      .filter((group) => group.iso.length > 0);
+    const visible = fixtureDateAtScroll(groups);
+    if (!visible || visible === dayRef.current) return;
+    skipListScrollRef.current = true;
+    dateFromListRef.current = true;
+    setSelectedDate(visible);
+  }
+
+  function onFixturesScroll() {
+    const list = fixturesListRef.current;
+    const nextTop = list?.scrollTop ?? 0;
+    if (navigatingRef.current || programmaticScrollRef.current) {
+      lastScrollTopRef.current = nextTop;
+      return;
+    }
+    if (pointerOnListRef.current) {
+      markUserMovedList(userDidScrollUp(lastScrollTopRef.current, nextTop));
+    }
+    if (userMovedListRef.current && userDidScrollUp(lastScrollTopRef.current, nextTop)) {
+      userScrolledUpRef.current = true;
+    }
+    lastScrollTopRef.current = nextTop;
+    maybeLoadNeighbors("scroll");
+    syncDateFromList();
+  }
 
   const prepClub = managedClubId
     ? (season.clubs.find((club) => club.id === managedClubId) ?? null)
@@ -293,13 +701,10 @@ export function MatchCenterScreen({
     onSetMatchdaySquad(managedClubId, lineup, bench);
   }
 
-  const dayIsProvisional = calendarBlocks.some((block) => block.provisionalDates.includes(day));
   const emptyMessage =
-    season.fixtures.length === 0
+    roundFixtures.length === 0
       ? t("desktop.match.noFixtures")
-      : dayIsProvisional
-        ? t("desktop.calendar.provisionalEmpty")
-        : t("desktop.match.noFixturesOnDay", { date: day });
+      : t("desktop.match.noFixturesOnDay", { date: day });
   const dayMeta =
     day === season.currentDate
       ? t("desktop.todayFixtures", { date: day })
@@ -414,48 +819,102 @@ export function MatchCenterScreen({
       <div className="match-view-body">
         {tab === "fixtures" ? (
           <section className="match-fixtures-panel" aria-label={t("desktop.match.fixtures")}>
-            <div className="match-calendars" aria-label={t("desktop.calendar.clubTournaments")}>
-              {calendarBlocks.map(({ competition, fixtures, provisionalDates }) => (
-                <div key={competition.id} className="match-calendar-block">
-                  <h3 className="match-calendar-title">{competition.name}</h3>
-                  <CalendarStrip
-                    fixtures={fixtures}
-                    matchDays={season.fixtureDays
-                      ?.filter((day) =>
-                        day.competitionIds.some((id) => isFixtureOfCompetition(id, competition.id)),
-                      )
-                      .map((day) => ({
-                        iso: day.date,
-                        count: day.count,
-                        competitions: day.competitionNames,
-                      }))}
-                    provisionalDates={provisionalDates}
-                    currentDate={season.currentDate}
-                    selectedDate={day}
-                    onSelectDate={(iso) => {
-                      setSelectedDate(iso);
-                      onBrowseDate?.(iso);
-                    }}
-                    showAllDays
-                    ariaLabel={competition.name}
-                  />
+            <div className="match-calendar-layout">
+              <MatchDateRail
+                days={calendarDays}
+                selectedDate={day}
+                onSelectDate={(iso) => {
+                  skipListScrollRef.current = false;
+                  dateFromListRef.current = false;
+                  pinPlayedRoundRef.current = false;
+                  navigatingRef.current = true;
+                  userMovedListRef.current = false;
+                  userScrolledUpRef.current = false;
+                  anchorDateRef.current = iso;
+                  setSelectedDate(iso);
+                  onBrowseDate?.(iso);
+                  if (iso === day) scrollListToDate(iso, true);
+                }}
+              />
+              <div className="match-calendar-main">
+                <header className="match-calendar-heading">
+                  <h3 className="widget-title">{t("desktop.match.fixtures")}</h3>
+                  <p className="meta">
+                    {day === season.currentDate
+                      ? t("desktop.todayFixtures", { date: formatFixtureDate(day, locale) })
+                      : t("desktop.fixturesOnDate", { date: formatFixtureDate(day, locale) })}
+                  </p>
+                </header>
+                <div
+                  className="match-calendar-fixtures"
+                  ref={fixturesListRef}
+                  aria-busy={fixturesPending || loadingMore}
+                  onScroll={onFixturesScroll}
+                  onWheel={(event) => markUserMovedList(event.deltaY < 0)}
+                  onTouchMove={() => markUserMovedList(true)}
+                  onPointerDown={() => {
+                    pointerOnListRef.current = true;
+                  }}
+                  onPointerUp={() => {
+                    pointerOnListRef.current = false;
+                  }}
+                  onPointerLeave={() => {
+                    pointerOnListRef.current = false;
+                  }}
+                >
+                  {fixturesPending ? (
+                    <p className="empty">{t("desktop.fixtureGrid.loading")}</p>
+                  ) : filtered.length === 0 &&
+                    (season.drawDays ?? []).some((draw) => draw.date === day) ? (
+                    <CupDrawPanel
+                      draws={(season.drawDays ?? []).filter((draw) => draw.date === day)}
+                      onWatch={onWatchCupDraw}
+                    />
+                  ) : filtered.length === 0 ? (
+                    <p className="empty">{emptyMessage}</p>
+                  ) : (
+                    <>
+                      <FixtureGrid
+                        fixtures={filtered}
+                        clubs={season.clubs}
+                        selectedId={selected?.id ?? null}
+                        onSelect={(id) => {
+                          setPinnedFixtureId(id);
+                          onSelectFixture(id);
+                        }}
+                        groupBy="date"
+                        showScores
+                        splitDateByCompetition
+                        competitionKindById={competitionKindById}
+                        competitionById={competitionById}
+                        competitionMarkLayout="row"
+                        fieldSizeByCompetitionId={fieldSizeByCompetitionId}
+                        divisionByClubId={divisionByClubId}
+                        onOpenClub={onOpenClub}
+                      />
+                      {loadingMore ? (
+                        <p className="empty match-calendar-fixtures-more">
+                          {t("desktop.fixtureGrid.loading")}
+                        </p>
+                      ) : null}
+                    </>
+                  )}
                 </div>
-              ))}
-            </div>
-            {filtered.length === 0 ? (
-              <p className="empty">{emptyMessage}</p>
-            ) : (
-              <FixtureGrid
-                fixtures={filtered}
+              </div>
+              <MatchFixtureDetail
+                fixture={selected}
                 clubs={season.clubs}
-                selectedId={selected?.id ?? null}
-                onSelect={onSelectFixture}
-                groupBy="round"
-                showScores
-                competitionKindById={competitionKindById}
+                competition={selectedCompetition}
+                fieldSize={
+                  selected
+                    ? fieldSizeByCompetitionId[baseCompetitionIdOf(selected.competitionId)]
+                    : undefined
+                }
+                divisionByClubId={divisionByClubId}
+                managedClubId={managedClubId}
                 onOpenClub={onOpenClub}
               />
-            )}
+            </div>
           </section>
         ) : null}
 

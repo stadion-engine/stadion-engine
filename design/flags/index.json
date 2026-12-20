@@ -1,0 +1,2727 @@
+{
+  "format": "svg",
+  "pngWidth": null,
+  "totalFiles": 333,
+  "totalErrors": 0,
+  "items": [
+    {
+      "code": "ad",
+      "name": "Andorra",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ad.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ae",
+      "name": "United Arab Emirates",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ae.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "af",
+      "name": "Afghanistan",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/af.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ag",
+      "name": "Antigua and Barbuda",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ag.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ai",
+      "name": "Anguilla",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ai.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "al",
+      "name": "Albania",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/al.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "am",
+      "name": "Armenia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/am.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ao",
+      "name": "Angola",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ao.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "aq",
+      "name": "Antarctica",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/aq.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ar",
+      "name": "Argentina",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ar.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "as",
+      "name": "American Samoa",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/as.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "at",
+      "name": "Austria",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/at.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "au",
+      "name": "Australia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/au.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "aw",
+      "name": "Aruba",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/aw.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ax",
+      "name": "Åland Islands",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ax.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "az",
+      "name": "Azerbaijan",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/az.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ba",
+      "name": "Bosnia and Herzegovina",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ba.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "bb",
+      "name": "Barbados",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/bb.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "bd",
+      "name": "Bangladesh",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/bd.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "be",
+      "name": "Belgium",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/be.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "bf",
+      "name": "Burkina Faso",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/bf.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "bg",
+      "name": "Bulgaria",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/bg.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "bh",
+      "name": "Bahrain",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/bh.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "bi",
+      "name": "Burundi",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/bi.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "bj",
+      "name": "Benin",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/bj.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "bl",
+      "name": "Saint Barthélemy",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/bl.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "bm",
+      "name": "Bermuda",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/bm.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "bn",
+      "name": "Brunei",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/bn.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "bo",
+      "name": "Bolivia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/bo.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "bq",
+      "name": "Caribbean Netherlands",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/bq.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "br",
+      "name": "Brazil",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/br.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "bs",
+      "name": "Bahamas",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/bs.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "bt",
+      "name": "Bhutan",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/bt.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "bv",
+      "name": "Bouvet Island",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/bv.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "bw",
+      "name": "Botswana",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/bw.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "by",
+      "name": "Belarus",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/by.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "bz",
+      "name": "Belize",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/bz.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ca",
+      "name": "Canada",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ca.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "cc",
+      "name": "Cocos (Keeling) Islands",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/cc.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "cd",
+      "name": "DR Congo",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/cd.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "cf",
+      "name": "Central African Republic",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/cf.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "cg",
+      "name": "Republic of the Congo",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/cg.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ch",
+      "name": "Switzerland",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ch.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ci",
+      "name": "Côte d'Ivoire (Ivory Coast)",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ci.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ck",
+      "name": "Cook Islands",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ck.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "cl",
+      "name": "Chile",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/cl.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "cm",
+      "name": "Cameroon",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/cm.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "cn",
+      "name": "China",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/cn.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "co",
+      "name": "Colombia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/co.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "cr",
+      "name": "Costa Rica",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/cr.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "cu",
+      "name": "Cuba",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/cu.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "cv",
+      "name": "Cape Verde",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/cv.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "cw",
+      "name": "Curaçao",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/cw.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "cx",
+      "name": "Christmas Island",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/cx.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "cy",
+      "name": "Cyprus",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/cy.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "cz",
+      "name": "Czechia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/cz.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "de",
+      "name": "Germany",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/de.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "dj",
+      "name": "Djibouti",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/dj.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "dk",
+      "name": "Denmark",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/dk.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "dm",
+      "name": "Dominica",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/dm.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "do",
+      "name": "Dominican Republic",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/do.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "dz",
+      "name": "Algeria",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/dz.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ec",
+      "name": "Ecuador",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ec.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ee",
+      "name": "Estonia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ee.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "eg",
+      "name": "Egypt",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/eg.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "eh",
+      "name": "Western Sahara",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/eh.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "er",
+      "name": "Eritrea",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/er.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "es",
+      "name": "Spain",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/es.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "et",
+      "name": "Ethiopia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/et.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "eu",
+      "name": "European Union",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/eu.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "fi",
+      "name": "Finland",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/fi.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "fj",
+      "name": "Fiji",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/fj.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "fk",
+      "name": "Falkland Islands",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/fk.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "fm",
+      "name": "Micronesia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/fm.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "fo",
+      "name": "Faroe Islands",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/fo.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "fr",
+      "name": "France",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/fr.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ga",
+      "name": "Gabon",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ga.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "gb",
+      "name": "United Kingdom",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/gb.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "gd",
+      "name": "Grenada",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/gd.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ge",
+      "name": "Georgia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ge.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "gf",
+      "name": "French Guiana",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/gf.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "gg",
+      "name": "Guernsey",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/gg.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "gh",
+      "name": "Ghana",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/gh.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "gi",
+      "name": "Gibraltar",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/gi.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "gl",
+      "name": "Greenland",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/gl.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "gm",
+      "name": "Gambia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/gm.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "gn",
+      "name": "Guinea",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/gn.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "gp",
+      "name": "Guadeloupe",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/gp.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "gq",
+      "name": "Equatorial Guinea",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/gq.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "gr",
+      "name": "Greece",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/gr.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "gs",
+      "name": "South Georgia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/gs.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "gt",
+      "name": "Guatemala",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/gt.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "gu",
+      "name": "Guam",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/gu.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "gw",
+      "name": "Guinea-Bissau",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/gw.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "gy",
+      "name": "Guyana",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/gy.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "hk",
+      "name": "Hong Kong",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/hk.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "hm",
+      "name": "Heard Island and McDonald Islands",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/hm.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "hn",
+      "name": "Honduras",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/hn.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "hr",
+      "name": "Croatia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/hr.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ht",
+      "name": "Haiti",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ht.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "hu",
+      "name": "Hungary",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/hu.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "id",
+      "name": "Indonesia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/id.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ie",
+      "name": "Ireland",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ie.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "il",
+      "name": "Israel",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/il.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "im",
+      "name": "Isle of Man",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/im.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "in",
+      "name": "India",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/in.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "io",
+      "name": "British Indian Ocean Territory",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/io.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "iq",
+      "name": "Iraq",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/iq.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ir",
+      "name": "Iran",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ir.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "is",
+      "name": "Iceland",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/is.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "it",
+      "name": "Italy",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/it.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "je",
+      "name": "Jersey",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/je.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "jm",
+      "name": "Jamaica",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/jm.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "jo",
+      "name": "Jordan",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/jo.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "jp",
+      "name": "Japan",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/jp.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ke",
+      "name": "Kenya",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ke.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "kg",
+      "name": "Kyrgyzstan",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/kg.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "kh",
+      "name": "Cambodia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/kh.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ki",
+      "name": "Kiribati",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ki.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "km",
+      "name": "Comoros",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/km.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "kn",
+      "name": "Saint Kitts and Nevis",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/kn.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "kp",
+      "name": "North Korea",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/kp.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "kr",
+      "name": "South Korea",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/kr.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "kw",
+      "name": "Kuwait",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/kw.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ky",
+      "name": "Cayman Islands",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ky.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "kz",
+      "name": "Kazakhstan",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/kz.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "la",
+      "name": "Laos",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/la.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "lb",
+      "name": "Lebanon",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/lb.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "lc",
+      "name": "Saint Lucia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/lc.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "li",
+      "name": "Liechtenstein",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/li.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "lk",
+      "name": "Sri Lanka",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/lk.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "lr",
+      "name": "Liberia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/lr.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ls",
+      "name": "Lesotho",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ls.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "lt",
+      "name": "Lithuania",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/lt.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "lu",
+      "name": "Luxembourg",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/lu.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "lv",
+      "name": "Latvia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/lv.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ly",
+      "name": "Libya",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ly.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ma",
+      "name": "Morocco",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ma.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "mc",
+      "name": "Monaco",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/mc.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "md",
+      "name": "Moldova",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/md.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "me",
+      "name": "Montenegro",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/me.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "mf",
+      "name": "Saint Martin",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/mf.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "mg",
+      "name": "Madagascar",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/mg.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "mh",
+      "name": "Marshall Islands",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/mh.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "mk",
+      "name": "North Macedonia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/mk.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ml",
+      "name": "Mali",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ml.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "mm",
+      "name": "Myanmar",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/mm.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "mn",
+      "name": "Mongolia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/mn.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "mo",
+      "name": "Macau",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/mo.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "mp",
+      "name": "Northern Mariana Islands",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/mp.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "mq",
+      "name": "Martinique",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/mq.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "mr",
+      "name": "Mauritania",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/mr.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ms",
+      "name": "Montserrat",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ms.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "mt",
+      "name": "Malta",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/mt.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "mu",
+      "name": "Mauritius",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/mu.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "mv",
+      "name": "Maldives",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/mv.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "mw",
+      "name": "Malawi",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/mw.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "mx",
+      "name": "Mexico",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/mx.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "my",
+      "name": "Malaysia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/my.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "mz",
+      "name": "Mozambique",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/mz.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "na",
+      "name": "Namibia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/na.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "nc",
+      "name": "New Caledonia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/nc.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ne",
+      "name": "Niger",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ne.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "nf",
+      "name": "Norfolk Island",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/nf.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ng",
+      "name": "Nigeria",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ng.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ni",
+      "name": "Nicaragua",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ni.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "nl",
+      "name": "Netherlands",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/nl.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "no",
+      "name": "Norway",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/no.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "np",
+      "name": "Nepal",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/np.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "nr",
+      "name": "Nauru",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/nr.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "nu",
+      "name": "Niue",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/nu.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "nz",
+      "name": "New Zealand",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/nz.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "om",
+      "name": "Oman",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/om.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "pa",
+      "name": "Panama",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/pa.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "pe",
+      "name": "Peru",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/pe.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "pf",
+      "name": "French Polynesia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/pf.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "pg",
+      "name": "Papua New Guinea",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/pg.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ph",
+      "name": "Philippines",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ph.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "pk",
+      "name": "Pakistan",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/pk.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "pl",
+      "name": "Poland",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/pl.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "pm",
+      "name": "Saint Pierre and Miquelon",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/pm.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "pn",
+      "name": "Pitcairn Islands",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/pn.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "pr",
+      "name": "Puerto Rico",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/pr.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ps",
+      "name": "Palestine",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ps.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "pt",
+      "name": "Portugal",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/pt.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "pw",
+      "name": "Palau",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/pw.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "py",
+      "name": "Paraguay",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/py.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "qa",
+      "name": "Qatar",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/qa.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "re",
+      "name": "Réunion",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/re.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ro",
+      "name": "Romania",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ro.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "rs",
+      "name": "Serbia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/rs.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ru",
+      "name": "Russia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ru.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "rw",
+      "name": "Rwanda",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/rw.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "sa",
+      "name": "Saudi Arabia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/sa.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "sb",
+      "name": "Solomon Islands",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/sb.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "sc",
+      "name": "Seychelles",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/sc.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "sd",
+      "name": "Sudan",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/sd.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "se",
+      "name": "Sweden",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/se.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "sg",
+      "name": "Singapore",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/sg.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "sh",
+      "name": "Saint Helena, Ascension and Tristan da Cunha",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/sh.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "si",
+      "name": "Slovenia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/si.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "sj",
+      "name": "Svalbard and Jan Mayen",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/sj.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "sk",
+      "name": "Slovakia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/sk.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "sl",
+      "name": "Sierra Leone",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/sl.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "sm",
+      "name": "San Marino",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/sm.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "sn",
+      "name": "Senegal",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/sn.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "so",
+      "name": "Somalia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/so.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "sr",
+      "name": "Suriname",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/sr.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ss",
+      "name": "South Sudan",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ss.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "st",
+      "name": "São Tomé and Príncipe",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/st.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "sv",
+      "name": "El Salvador",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/sv.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "sx",
+      "name": "Sint Maarten",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/sx.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "sy",
+      "name": "Syria",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/sy.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "sz",
+      "name": "Eswatini (Swaziland)",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/sz.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "tc",
+      "name": "Turks and Caicos Islands",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/tc.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "td",
+      "name": "Chad",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/td.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "tf",
+      "name": "French Southern and Antarctic Lands",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/tf.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "tg",
+      "name": "Togo",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/tg.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "th",
+      "name": "Thailand",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/th.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "tj",
+      "name": "Tajikistan",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/tj.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "tk",
+      "name": "Tokelau",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/tk.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "tl",
+      "name": "Timor-Leste",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/tl.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "tm",
+      "name": "Turkmenistan",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/tm.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "tn",
+      "name": "Tunisia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/tn.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "to",
+      "name": "Tonga",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/to.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "tr",
+      "name": "Turkey",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/tr.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "tt",
+      "name": "Trinidad and Tobago",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/tt.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "tv",
+      "name": "Tuvalu",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/tv.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "tw",
+      "name": "Taiwan",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/tw.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "tz",
+      "name": "Tanzania",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/tz.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ua",
+      "name": "Ukraine",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ua.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ug",
+      "name": "Uganda",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ug.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "um",
+      "name": "United States Minor Outlying Islands",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/um.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "un",
+      "name": "United Nations",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/un.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us",
+      "name": "United States",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/us.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "uy",
+      "name": "Uruguay",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/uy.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "uz",
+      "name": "Uzbekistan",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/uz.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "va",
+      "name": "Vatican City (Holy See)",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/va.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "vc",
+      "name": "Saint Vincent and the Grenadines",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/vc.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ve",
+      "name": "Venezuela",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ve.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "vg",
+      "name": "British Virgin Islands",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/vg.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "vi",
+      "name": "United States Virgin Islands",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/vi.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "vn",
+      "name": "Vietnam",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/vn.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "vu",
+      "name": "Vanuatu",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/vu.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "wf",
+      "name": "Wallis and Futuna",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/wf.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ws",
+      "name": "Samoa",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ws.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "xk",
+      "name": "Kosovo",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/xk.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "ye",
+      "name": "Yemen",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/ye.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "yt",
+      "name": "Mayotte",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/yt.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "za",
+      "name": "South Africa",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/za.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "zm",
+      "name": "Zambia",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/zm.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "zw",
+      "name": "Zimbabwe",
+      "category": "country",
+      "format": "svg",
+      "path": "countries/zw.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "gb-eng",
+      "name": "England",
+      "category": "subdivision_gb",
+      "format": "svg",
+      "path": "subdivisions/gb/gb-eng.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "gb-nir",
+      "name": "Northern Ireland",
+      "category": "subdivision_gb",
+      "format": "svg",
+      "path": "subdivisions/gb/gb-nir.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "gb-sct",
+      "name": "Scotland",
+      "category": "subdivision_gb",
+      "format": "svg",
+      "path": "subdivisions/gb/gb-sct.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "gb-wls",
+      "name": "Wales",
+      "category": "subdivision_gb",
+      "format": "svg",
+      "path": "subdivisions/gb/gb-wls.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-ak",
+      "name": "Alaska",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-ak.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-al",
+      "name": "Alabama",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-al.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-ar",
+      "name": "Arkansas",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-ar.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-az",
+      "name": "Arizona",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-az.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-ca",
+      "name": "California",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-ca.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-co",
+      "name": "Colorado",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-co.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-ct",
+      "name": "Connecticut",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-ct.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-de",
+      "name": "Delaware",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-de.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-fl",
+      "name": "Florida",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-fl.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-ga",
+      "name": "Georgia",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-ga.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-hi",
+      "name": "Hawaii",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-hi.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-ia",
+      "name": "Iowa",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-ia.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-id",
+      "name": "Idaho",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-id.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-il",
+      "name": "Illinois",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-il.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-in",
+      "name": "Indiana",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-in.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-ks",
+      "name": "Kansas",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-ks.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-ky",
+      "name": "Kentucky",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-ky.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-la",
+      "name": "Louisiana",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-la.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-ma",
+      "name": "Massachusetts",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-ma.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-md",
+      "name": "Maryland",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-md.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-me",
+      "name": "Maine",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-me.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-mi",
+      "name": "Michigan",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-mi.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-mn",
+      "name": "Minnesota",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-mn.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-mo",
+      "name": "Missouri",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-mo.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-ms",
+      "name": "Mississippi",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-ms.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-mt",
+      "name": "Montana",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-mt.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-nc",
+      "name": "North Carolina",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-nc.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-nd",
+      "name": "North Dakota",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-nd.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-ne",
+      "name": "Nebraska",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-ne.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-nh",
+      "name": "New Hampshire",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-nh.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-nj",
+      "name": "New Jersey",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-nj.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-nm",
+      "name": "New Mexico",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-nm.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-nv",
+      "name": "Nevada",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-nv.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-ny",
+      "name": "New York",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-ny.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-oh",
+      "name": "Ohio",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-oh.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-ok",
+      "name": "Oklahoma",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-ok.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-or",
+      "name": "Oregon",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-or.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-pa",
+      "name": "Pennsylvania",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-pa.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-ri",
+      "name": "Rhode Island",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-ri.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-sc",
+      "name": "South Carolina",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-sc.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-sd",
+      "name": "South Dakota",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-sd.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-tn",
+      "name": "Tennessee",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-tn.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-tx",
+      "name": "Texas",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-tx.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-ut",
+      "name": "Utah",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-ut.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-va",
+      "name": "Virginia",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-va.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-vt",
+      "name": "Vermont",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-vt.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-wa",
+      "name": "Washington",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-wa.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-wi",
+      "name": "Wisconsin",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-wi.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-wv",
+      "name": "West Virginia",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-wv.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "us-wy",
+      "name": "Wyoming",
+      "category": "subdivision_us",
+      "format": "svg",
+      "path": "subdivisions/us/us-wy.svg",
+      "source": "flagcdn"
+    },
+    {
+      "code": "br-ac",
+      "uf": "AC",
+      "name": "Acre",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-ac.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira do Acre.svg"
+    },
+    {
+      "code": "br-al",
+      "uf": "AL",
+      "name": "Alagoas",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-al.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira de Alagoas.svg"
+    },
+    {
+      "code": "br-am",
+      "uf": "AM",
+      "name": "Amazonas",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-am.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira do Amazonas.svg"
+    },
+    {
+      "code": "br-ap",
+      "uf": "AP",
+      "name": "Amapá",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-ap.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira do Amapá.svg"
+    },
+    {
+      "code": "br-ba",
+      "uf": "BA",
+      "name": "Bahia",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-ba.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira da Bahia.svg"
+    },
+    {
+      "code": "br-ce",
+      "uf": "CE",
+      "name": "Ceará",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-ce.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira do Ceará.svg"
+    },
+    {
+      "code": "br-df",
+      "uf": "DF",
+      "name": "Distrito Federal",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-df.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira do Distrito Federal (Brasil).svg"
+    },
+    {
+      "code": "br-es",
+      "uf": "ES",
+      "name": "Espírito Santo",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-es.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira do Espírito Santo.svg"
+    },
+    {
+      "code": "br-go",
+      "uf": "GO",
+      "name": "Goiás",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-go.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Flag of Goiás.svg"
+    },
+    {
+      "code": "br-ma",
+      "uf": "MA",
+      "name": "Maranhão",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-ma.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira do Maranhão.svg"
+    },
+    {
+      "code": "br-mg",
+      "uf": "MG",
+      "name": "Minas Gerais",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-mg.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira de Minas Gerais.svg"
+    },
+    {
+      "code": "br-ms",
+      "uf": "MS",
+      "name": "Mato Grosso do Sul",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-ms.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira de Mato Grosso do Sul.svg"
+    },
+    {
+      "code": "br-mt",
+      "uf": "MT",
+      "name": "Mato Grosso",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-mt.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira de Mato Grosso.svg"
+    },
+    {
+      "code": "br-pa",
+      "uf": "PA",
+      "name": "Pará",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-pa.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira do Pará.svg"
+    },
+    {
+      "code": "br-pb",
+      "uf": "PB",
+      "name": "Paraíba",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-pb.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira da Paraíba.svg"
+    },
+    {
+      "code": "br-pe",
+      "uf": "PE",
+      "name": "Pernambuco",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-pe.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira de Pernambuco.svg"
+    },
+    {
+      "code": "br-pi",
+      "uf": "PI",
+      "name": "Piauí",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-pi.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira do Piauí.svg"
+    },
+    {
+      "code": "br-pr",
+      "uf": "PR",
+      "name": "Paraná",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-pr.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira do Paraná.svg"
+    },
+    {
+      "code": "br-rj",
+      "uf": "RJ",
+      "name": "Rio de Janeiro",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-rj.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira do estado do Rio de Janeiro.svg"
+    },
+    {
+      "code": "br-rn",
+      "uf": "RN",
+      "name": "Rio Grande do Norte",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-rn.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira do Rio Grande do Norte.svg"
+    },
+    {
+      "code": "br-ro",
+      "uf": "RO",
+      "name": "Rondônia",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-ro.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira de Rondônia.svg"
+    },
+    {
+      "code": "br-rr",
+      "uf": "RR",
+      "name": "Roraima",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-rr.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira de Roraima.svg"
+    },
+    {
+      "code": "br-rs",
+      "uf": "RS",
+      "name": "Rio Grande do Sul",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-rs.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira do Rio Grande do Sul.svg"
+    },
+    {
+      "code": "br-sc",
+      "uf": "SC",
+      "name": "Santa Catarina",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-sc.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira de Santa Catarina.svg"
+    },
+    {
+      "code": "br-se",
+      "uf": "SE",
+      "name": "Sergipe",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-se.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira de Sergipe.svg"
+    },
+    {
+      "code": "br-sp",
+      "uf": "SP",
+      "name": "São Paulo",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-sp.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira do estado de São Paulo.svg"
+    },
+    {
+      "code": "br-to",
+      "uf": "TO",
+      "name": "Tocantins",
+      "category": "brazil_state",
+      "format": "svg",
+      "path": "states/br-to.svg",
+      "source": "wikimedia_commons",
+      "commonsTitle": "File:Bandeira do Tocantins.svg"
+    }
+  ],
+  "errors": []
+}

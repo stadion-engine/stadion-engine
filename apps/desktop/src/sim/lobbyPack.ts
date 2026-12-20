@@ -13,6 +13,7 @@ export interface NationClubPreview {
   nationCode: string;
   nationName: string;
   reputation: number;
+  crestSrc?: string;
 }
 
 export interface NationCompetitionPreview {
@@ -138,6 +139,14 @@ export function lobbyPackFromClubs(
   );
   const regions = new Map<string, NonNullable<DataPack["regions"]>[number]>();
   const graphics = [...(atlas.graphics ?? [])];
+  for (const club of catalog.clubs) {
+    if (club.crestSrc) {
+      graphics.push({
+        teamId: club.id,
+        crest: { kind: "image", src: club.crestSrc },
+      });
+    }
+  }
 
   for (const pack of userPacks) {
     for (const team of pack.teams) teams.set(team.id, team);

@@ -271,11 +271,11 @@ export const SOUTH_AMERICA_COUNTRIES: readonly CountryPackDef[] = [
     shortName: "Brasil",
     fullName: "República Federativa do Brasil",
     culture: "lusophone",
-    startMonth: 4,
-    endMonth: 12,
-    cupStartMonth: 2,
+    startMonth: 1,
+    endMonth: 11,
+    cupStartMonth: 1,
     cupEndMonth: 11,
-    cup: { id: "bra_copa", name: "Copa do Brasil", shortName: "Copa do Brasil", code: "CBR" },
+    cup: { id: "bra_copa", name: "Taça Brasil", shortName: "Taça Brasil", code: "TBR" },
     divisions: {
       div1: {
         id: "bra_serie_a",

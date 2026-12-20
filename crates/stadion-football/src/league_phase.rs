@@ -3,12 +3,11 @@
 //! Only the opening phase is scheduled up front. Later phases are emitted once the
 //! previous one has been played, from the real qualifiers.
 
-use crate::calendar::{schedule_new_cup_fixtures, ScheduleConstraints};
+use crate::calendar::ScheduleConstraints;
+use crate::cup_draw::draw_cup_round;
+use crate::knockout::tie_winner;
 use crate::world::{Competition, CompetitionPhase, Fixture, StandingRow, WorldState};
-use stadion_core::{
-    generate_knockout_round, generate_round_robin, ClubId, CompetitionId, FixtureId, Rng,
-    ScheduledFixture,
-};
+use stadion_core::{generate_round_robin, ClubId, CompetitionId, FixtureId, Rng, ScheduledFixture};
 
 pub struct PhaseChild {
     pub slug: String,
@@ -23,6 +22,61 @@ pub struct OpeningPlan {
 
 fn phase_is_knockout(phase: &CompetitionPhase) -> bool {
     phase.format == "knockout" || phase.format == "single_match"
+}
+
+fn knockout_round_legs(
+    world: &WorldState,
+    parent_slug: &str,
+    phase: &CompetitionPhase,
+    round: u16,
+    fixture_count: usize,
+) -> u8 {
+    let slug = format!("{parent_slug}__PHASE__{}", phase.name);
+    if let Some(index) = world
+        .competition_slugs
+        .iter()
+        .position(|entry| entry == &slug)
+    {
+        if let Some(comp) = world
+            .competitions
+            .iter()
+            .find(|comp| comp.id.raw() == index as u32)
+        {
+            let field = if fixture_count <= 2 { 2 } else { 32 };
+            return comp.knockout_legs_for(round, field);
+        }
+    }
+    if let Some(&legs) = phase.round_legs.get(round.saturating_sub(1) as usize) {
+        return legs.max(1);
+    }
+    if phase.two_legged {
+        2
+    } else {
+        1
+    }
+}
+
+fn knockout_round_winners(round: &[&Fixture], legs: u8) -> Vec<ClubId> {
+    if legs <= 1 {
+        return round
+            .iter()
+            .enumerate()
+            .map(|(index, fixture)| tie_winner(round, fixture.home, fixture.away, &[index]))
+            .collect();
+    }
+    let mut ties: std::collections::HashMap<(u32, u32), (ClubId, ClubId, Vec<usize>)> =
+        std::collections::HashMap::new();
+    for (index, fixture) in round.iter().enumerate() {
+        let a = fixture.home.raw().min(fixture.away.raw());
+        let b = fixture.home.raw().max(fixture.away.raw());
+        let entry = ties
+            .entry((a, b))
+            .or_insert((fixture.home, fixture.away, Vec::new()));
+        entry.2.push(index);
+    }
+    ties.into_values()
+        .map(|(home, away, indices)| tie_winner(round, home, away, &indices))
+        .collect()
 }
 
 fn phase_is_groups(phase: &CompetitionPhase) -> bool {
@@ -98,11 +152,30 @@ fn child_shell(
         pyramid_id: parent.pyramid_id.clone(),
         start_month: parent.start_month,
         end_month: parent.end_month,
+        preferred_weekday: parent.preferred_weekday,
+        weekday_spread: parent.weekday_spread,
+        max_matches_per_week: parent.max_matches_per_week,
+        cup_draw: parent.cup_draw.clone(),
+        round_legs: parent.round_legs.clone(),
+        start_day: parent.start_day,
+        start_weekday: parent.start_weekday,
+        start_after: parent.start_after.clone(),
+        start_offset_days: parent.start_offset_days,
+        end_week_last: parent.end_week_last,
+        end_weekday: parent.end_weekday,
+        end_offset_days: parent.end_offset_days,
+        round_months: parent.round_months.clone(),
+        monday_matches: parent.monday_matches,
+        sunday_lead_min: parent.sunday_lead_min,
+        sunday_lead_max: parent.sunday_lead_max,
+        friday_overflow_max: parent.friday_overflow_max,
+        last_round_same_day: parent.last_round_same_day,
     }
 }
 
 /// Fixtures (and any group rows) that open a multi-phase competition.
 pub fn schedule_opening_phase(
+    world: &WorldState,
     parent: &Competition,
     parent_slug: &str,
     next_id: &mut u32,
@@ -156,20 +229,28 @@ pub fn schedule_opening_phase(
         *next_id = next_id.saturating_add(1);
         let legs = if first.two_legged { 2 } else { 1 };
         let slug = format!("{parent_slug}__PHASE__{}", first.name);
-        let fixtures = generate_knockout_round(id, &parent.club_ids, legs, 1);
+        let mut child = child_shell(
+            id,
+            parent,
+            parent_slug,
+            format!("{} · {}", parent.name, first.name),
+            "knockout",
+            parent.club_ids.clone(),
+            legs,
+        );
+        if !first.round_legs.is_empty() {
+            child.round_legs = first.round_legs.clone();
+        }
+        let fixtures = if crate::cup_schedule::competition_uses_calendar_draws(&child) {
+            Vec::new()
+        } else {
+            draw_cup_round(world, &child, &parent.club_ids, 1)
+        };
         return OpeningPlan {
             fixtures,
             children: vec![PhaseChild {
                 slug,
-                competition: child_shell(
-                    id,
-                    parent,
-                    parent_slug,
-                    format!("{} · {}", parent.name, first.name),
-                    "knockout",
-                    parent.club_ids.clone(),
-                    legs,
-                ),
+                competition: child,
                 standings: None,
             }],
         };
@@ -187,6 +268,28 @@ fn slug_of(world: &WorldState, id: CompetitionId) -> &str {
         .get(id.index())
         .map(String::as_str)
         .unwrap_or("")
+}
+
+fn phase_started(
+    world: &WorldState,
+    parent_id: CompetitionId,
+    parent_slug: &str,
+    phase: &CompetitionPhase,
+    first_round_robin: bool,
+) -> bool {
+    if !fixtures_of_phase(world, parent_id, parent_slug, phase, first_round_robin).is_empty() {
+        return true;
+    }
+    let prefix = format!("{parent_slug}__PHASE__{}", phase.name);
+    let group_prefix = format!("{prefix}__GROUP__");
+    world
+        .competition_slugs
+        .iter()
+        .any(|slug| slug == &prefix || slug.starts_with(&group_prefix))
+        || world.cup_draws.iter().any(|slot| {
+            let slug = slug_of(world, slot.competition_id);
+            slug == prefix || slug.starts_with(&group_prefix)
+        })
 }
 
 fn fixtures_of_phase<'a>(
@@ -284,16 +387,8 @@ fn qualifiers(
             .into_iter()
             .filter(|f| f.round == max_round)
             .collect();
-        return round
-            .iter()
-            .map(|fixture| {
-                if fixture.home_goals >= fixture.away_goals {
-                    fixture.home
-                } else {
-                    fixture.away
-                }
-            })
-            .collect();
+        let legs = knockout_round_legs(world, parent_slug, phase, max_round, round.len());
+        return knockout_round_winners(&round, legs);
     }
 
     let mut rows = world.standings(parent_id).unwrap_or(&[]).to_vec();
@@ -375,13 +470,19 @@ fn materialize_fixtures(
                 played: false,
                 home_goals: 0,
                 away_goals: 0,
+                home_pens: None,
+                away_pens: None,
             }
         })
         .collect();
-    schedule_new_cup_fixtures(
+    let competitions = world.competitions.clone();
+    crate::calendar::schedule_new_cup_fixtures_with_slugs(
         &mut new_fixtures,
-        &world.fixtures,
+        &mut world.fixtures,
+        &competitions,
+        &world.competition_slugs,
         world.season_year,
+        world.seed,
         world.day_index,
         &ScheduleConstraints::default(),
     );
@@ -401,21 +502,47 @@ fn spawn_next_phase(
     let legs = if parent.legs == 0 { 2 } else { parent.legs };
     if phase_is_knockout(next) {
         let ko_legs = if next.two_legged { 2 } else { 1 };
+        let mut child = child_shell(
+            CompetitionId::from_raw(0),
+            parent,
+            parent_slug,
+            format!("{} · {}", parent.name, next.name),
+            "knockout",
+            entrants.clone(),
+            ko_legs,
+        );
+        if !next.round_legs.is_empty() {
+            child.round_legs = next.round_legs.clone();
+        }
         let id = push_child(
             world,
             format!("{parent_slug}__PHASE__{}", next.name),
-            child_shell(
-                CompetitionId::from_raw(0),
-                parent,
-                parent_slug,
-                format!("{} · {}", parent.name, next.name),
-                "knockout",
-                entrants.clone(),
-                ko_legs,
-            ),
+            child,
             None,
         );
-        let fixtures = generate_knockout_round(id, &entrants, ko_legs, 1);
+        let child_comp = world
+            .competitions
+            .iter()
+            .find(|comp| comp.id == id)
+            .cloned();
+        let delayed = child_comp
+            .as_ref()
+            .is_some_and(crate::cup_schedule::competition_uses_calendar_draws);
+        if delayed {
+            let closed_on = world
+                .fixtures
+                .iter()
+                .filter(|fixture| fixture.played)
+                .map(|fixture| fixture.day_index)
+                .max()
+                .unwrap_or_else(|| world.day_index.saturating_sub(1));
+            crate::cup_schedule::queue_cup_draw(world, id, 1, closed_on);
+            return;
+        }
+        let fixtures = child_comp
+            .as_ref()
+            .map(|comp| draw_cup_round(world, comp, &entrants, 1))
+            .unwrap_or_default();
         materialize_fixtures(world, id, fixtures, None);
         return;
     }
@@ -490,7 +617,7 @@ pub fn maybe_advance_league_phases(world: &mut WorldState) {
         let mut current = None;
         for (index, phase) in phases.iter().enumerate().rev() {
             let first_rr = index == 0 && !phase_is_groups(phase) && !phase_is_knockout(phase);
-            if !fixtures_of_phase(world, parent_id, &parent_slug, phase, first_rr).is_empty() {
+            if phase_started(world, parent_id, &parent_slug, phase, first_rr) {
                 current = Some(index);
                 break;
             }
@@ -514,15 +641,15 @@ pub fn maybe_advance_league_phases(world: &mut WorldState) {
                 .iter()
                 .filter(|fixture| fixture.round == max_round)
                 .count();
-            let legs = if phase.two_legged { 2 } else { 1 };
-            if in_round > legs {
+            let legs = knockout_round_legs(world, &parent_slug, phase, max_round, in_round);
+            if in_round > legs as usize {
                 continue;
             }
         }
         let Some(next) = phases.get(current_index + 1) else {
             continue;
         };
-        if !fixtures_of_phase(world, parent_id, &parent_slug, next, false).is_empty() {
+        if phase_started(world, parent_id, &parent_slug, next, false) {
             continue;
         }
         let mut entrants = qualifiers(world, parent_id, &parent_slug, phase, first_rr);

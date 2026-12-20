@@ -119,7 +119,19 @@ Estimativas assumem desenvolvimento solo em tempo parcial e servem como referên
 - [x] Simular um jogo e uma temporada inteira pela CLI, no mesmo motor Rust do desktop, com seed fixa, para validar resultados
 - [x] Relato legível para devlog: o jogo, os placares da temporada e a tabela final
 
-## v0.14 — Tick da partida em Rust
+## v0.14 — Calendário, copas e telas de jogo
+
+- [x] Calendário brasileiro com âncoras de data: Supercopa, Taça Brasil, séries e forma da rodada
+- [x] Sorteios de copa no calendário, cerimônia acompanhável e potes em cascata
+- [x] Central de jogos, avanço de dia, regras da competição, logos e bandeiras
+- [x] Saves no schema 12; campanhas anteriores precisam ser recomeçadas
+
+## v0.15 — Ajustes visuais da UI
+
+- [ ] Aplicar a paleta e a marca novas (Dark-Pitch, branco-creme, verde-limão) nas telas do desktop
+- [ ] Alinhar splash, lobby e as telas de jogo à mesma linguagem visual
+
+## v0.16 — Tick da partida em Rust
 
 - [ ] Nível 3 ao lado do motor de partida Rust, para o campo refletir o jogo já simulado
 - [ ] `PitchView` consome os frames pelo IPC; o desenho do campo continua em React

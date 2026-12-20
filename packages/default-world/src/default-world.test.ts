@@ -78,8 +78,39 @@ describe("default-world builders", () => {
     expect(series.slice(4).every((c) => c?.teamIds.length === 24)).toBe(true);
 
     const cup = country.competitions.find((c) => c.id === "bra_copa");
-    expect(cup?.name).toBe("Copa do Brasil");
+    expect(cup?.name).toBe("Taça Brasil");
     expect(cup?.teamIds).toHaveLength(128);
+    expect(cup?.legs).toBe(2);
+    expect(cup?.calendar?.endWeek).toBe("last");
+    expect(cup?.calendar?.endWeekday).toBe("sunday");
+    expect(cup?.calendar?.roundMonths).toEqual([2, 4, 6, 8, 9, 10, 11]);
+    const supercopa = country.competitions.find((c) => c.id === "bra_supercopa");
+    expect(supercopa?.name).toBe("Supercopa do Brasil");
+    expect(supercopa?.format).toBe("super_cup");
+    expect(supercopa?.teamIds).toHaveLength(2);
+    expect(supercopa?.calendar?.startDate).toBe("01-15");
+    const serieACalendar = country.competitions.find((c) => c.id === "bra_serie_a")?.calendar;
+    expect(serieACalendar?.startAfter).toBe("bra_supercopa");
+    expect(serieACalendar?.endOffsetDays).toBe(-7);
+    expect(serieACalendar?.mondayMatches).toBe(1);
+    expect(serieACalendar?.sundayLeadMin).toBe(1);
+    expect(serieACalendar?.sundayLeadMax).toBe(2);
+    expect(serieACalendar?.fridayOverflowMax).toBe(3);
+    expect(serieACalendar?.lastRoundSameDay).toBe(true);
+    expect(country.competitions.find((c) => c.id === "bra_serie_e")?.calendar?.startDate).toBe(
+      "03-01",
+    );
+    expect(country.competitions.find((c) => c.id === "bra_serie_f")?.calendar?.startDate).toBe(
+      "03-01",
+    );
+    const cupRounds = cup?.calendar?.phases[0]?.knockoutRounds ?? [];
+    expect(cupRounds.at(-1)?.round).toBe("final");
+    expect(cupRounds.at(-1)?.twoLegged).toBe(false);
+    expect(
+      cupRounds.filter((round) => round.round !== "final").every((round) => round.twoLegged),
+    ).toBe(true);
+    expect(cup?.cupDraw?.avoidSameRegionUntilTeams).toBe(32);
+    expect(cup?.cupDraw?.drawDelayDays).toBe(3);
 
     // Population ranking: largest cities open Série A.
     const serieA = series[0]!;
@@ -96,8 +127,7 @@ describe("default-world builders", () => {
     expect(saoPaulo?.regionId).toBe("BRA-SP");
     expect(country.teams.every((t) => Boolean(t.code) && /^[A-Z]{2}$/.test(t.code!))).toBe(true);
     const spCrest = country.graphics?.find((g) => g.teamId === saoPaulo?.id)?.crest;
-    expect(spCrest?.kind).toBe("svg");
-    if (spCrest?.kind === "svg") expect(spCrest.markup).toContain("<svg");
+    expect(spCrest).toEqual({ kind: "image", src: "/flags/states/br-sp.svg" });
 
     // Reputation follows population rank (A clubs stronger than F).
     const byId = new Map(country.teams.map((t) => [t.id, t]));

@@ -9,11 +9,12 @@ import {
   type MatchDayFlowState,
 } from "../components/MatchDayModal";
 import { CreateScreenModal } from "../customScreens/CreateScreenModal";
-import type { DefaultScreenNames } from "../customScreens/storage";
+import { customScreensForCampaign, type DefaultScreenNames } from "../customScreens/storage";
 import type { ScreenTemplateId } from "../customScreens/types";
 import { useCustomScreens } from "../customScreens/useCustomScreens";
 import { useLocale } from "../i18n/LocaleProvider";
 import { deriveInbox } from "../news/deriveInbox";
+import { rustQueryFixtures } from "../sim/rustSimBridge";
 import type { SeasonSliceQuery } from "../sim/seasonSlices";
 import { ClubScreen } from "../screens/ClubScreen";
 import { CustomScreenScreen } from "../screens/CustomScreenScreen";
@@ -23,7 +24,14 @@ import { MarketScreen } from "../screens/MarketScreen";
 import { MatchCenterScreen } from "../screens/MatchCenterScreen";
 import type { BuiltinGameScreenId, ClubSubId, GameScreenId, LeagueSubId } from "../state/types";
 import type { WidgetRenderContext } from "../widgets/registry";
-import type { LineupSlotView, SeasonView } from "../worker/messages";
+import { pendingCupDraws } from "../sim/cupDraw";
+import type { FixtureView, LineupSlotView, SeasonView } from "../worker/messages";
+import {
+  autoContinueDelayMs,
+  canAutoContinue,
+  readStoredAutoContinueSeconds,
+  storeAutoContinueSeconds,
+} from "./autoContinue";
 import { ControlBar } from "./ControlBar";
 import {
   createNavHistory,
@@ -46,6 +54,13 @@ export interface GameShellProps {
   onSelectFixture: (id: string) => void;
   /** Temporal advance — one calendar day (also plays today's fixtures). */
   onContinue: () => void;
+  /** True while the day-advance loading modal is covering the shell. */
+  dayAdvanceOpen?: boolean;
+  /** True while the cup-draw ceremony is covering the shell. */
+  cupDrawOpen?: boolean;
+  onWatchCupDraw?: () => void;
+  /** Fixtures from the day that just finished, used by the match result modal. */
+  playedFixtures?: FixtureView[] | null;
   /** After phase ended — promotion/relegation + new calendar. */
   onStartNextSeason: () => void;
   onSave: () => void;
@@ -72,6 +87,8 @@ export interface GameShellProps {
   onPlayableNationsChange?: (slugs: string[]) => void;
   /** The open screen tells the sim which slice to load. */
   onSliceQuery?: (query: SeasonSliceQuery) => void;
+  /** Loads the managed club and opponent before the match-day prep modal. */
+  onEnsureMatchDayReady?: (fixture: FixtureView) => Promise<void>;
 }
 
 const NAV_BY_COMMAND: Partial<Record<CommandId, BuiltinGameScreenId>> = {
@@ -88,15 +105,15 @@ function isTypingTarget(target: EventTarget | null): boolean {
   return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
 }
 
-/** Today has unplayed fixtures (managed club only, when managing). */
+/** Today has an unplayed fixture for the managed club. Observer mode never plays a match. */
 export function isMatchDay(season: SeasonView): boolean {
+  const managed = season.managedClubId;
+  if (!managed) return false;
   if (season.matchDay !== undefined) return season.matchDay;
   const day = season.currentDate;
-  const managed = season.managedClubId;
   return season.fixtures.some((fixture) => {
     if (fixture.scheduledOn !== day || fixture.homeScore !== null) return false;
-    if (managed) return fixture.homeId === managed || fixture.awayId === managed;
-    return true;
+    return fixture.homeId === managed || fixture.awayId === managed;
   });
 }
 
@@ -111,6 +128,10 @@ export function GameShell({
   selectedFixtureId,
   onSelectFixture,
   onContinue,
+  dayAdvanceOpen = false,
+  cupDrawOpen = false,
+  onWatchCupDraw,
+  playedFixtures = null,
   onStartNextSeason,
   onSave,
   onExport,
@@ -121,6 +142,7 @@ export function GameShell({
   onSellAthlete,
   onPlayableNationsChange,
   onSliceQuery,
+  onEnsureMatchDayReady,
 }: GameShellProps) {
   const { t, locale, ready } = useLocale();
   const defaultScreenNames = useMemo<DefaultScreenNames | null>(
@@ -135,8 +157,20 @@ export function GameShell({
     [ready, t],
   );
   const customScreens = useCustomScreens(defaultScreenNames);
+  const visibleCustomScreens = useMemo(
+    () => customScreensForCampaign(customScreens.screens, season.managedClubId),
+    [customScreens.screens, season.managedClubId],
+  );
   const [gameScreen, setGameScreen] = useState<GameScreenId>("inbox");
   const [browseDate, setBrowseDate] = useState<string | null>(null);
+  const [browseDateAnchor, setBrowseDateAnchor] = useState(season.currentDate);
+  const [autoContinue, setAutoContinue] = useState(false);
+  const [autoContinueSeconds, setAutoContinueSeconds] = useState(readStoredAutoContinueSeconds);
+
+  if (season.currentDate !== browseDateAnchor) {
+    setBrowseDateAnchor(season.currentDate);
+    setBrowseDate(null);
+  }
   const [activeCustomScreenId, setActiveCustomScreenId] = useState<string | null>(null);
   const [newlyCreatedScreenId, setNewlyCreatedScreenId] = useState<string | null>(null);
   const [createScreenOpen, setCreateScreenOpen] = useState(false);
@@ -145,6 +179,7 @@ export function GameShell({
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [selectedCompetitionId, setSelectedCompetitionId] = useState<string | null>(null);
   const [matchDayFlow, setMatchDayFlow] = useState<MatchDayFlowState | null>(null);
+  const [matchDayFixtures, setMatchDayFixtures] = useState<FixtureView[] | null>(null);
   const matchDayWasBusy = useRef(false);
   const [nav, dispatchNav] = useReducer(navHistoryReducer, undefined, () =>
     createNavHistory({
@@ -164,6 +199,7 @@ export function GameShell({
   const campaignEnded = season.phase === "ended";
   const canStartNextSeason = campaignEnded && season.competitions.length > 0;
   const matchDay = useMemo(() => isMatchDay(season), [season]);
+  const drawDay = useMemo(() => pendingCupDraws(season).length > 0, [season]);
   const inbox = useMemo(() => deriveInbox(season, t), [season, t, locale]);
   const canGoBack = nav.index > 0;
   const canGoForward = nav.index < nav.stack.length - 1;
@@ -357,9 +393,9 @@ export function GameShell({
   const activeCustomScreen = useMemo(
     () =>
       activeCustomScreenId
-        ? (customScreens.screens.find((s) => s.id === activeCustomScreenId) ?? null)
+        ? (visibleCustomScreens.find((s) => s.id === activeCustomScreenId) ?? null)
         : null,
-    [activeCustomScreenId, customScreens.screens],
+    [activeCustomScreenId, visibleCustomScreens],
   );
 
   // If the active custom screen was deleted (e.g. via back history), return to inbox.
@@ -382,15 +418,31 @@ export function GameShell({
   );
 
   const openMatchDayPrep = useCallback(() => {
-    if (busy || matchDayFlow) return;
-    const fixture = resolveMatchDayFixture(season);
-    if (!fixture) return;
-    setMatchDayFlow({
-      phase: "prep",
-      fixtureId: fixture.id,
-      matchDate: fixture.scheduledOn ?? season.currentDate,
-    });
-  }, [busy, matchDayFlow, season]);
+    if (busy || matchDayFlow || drawDay) return;
+    void (async () => {
+      try {
+        const fixtures = await rustQueryFixtures(season.currentDate);
+        const fixture = resolveMatchDayFixture(season, fixtures);
+        if (!fixture) return;
+        if (onEnsureMatchDayReady) await onEnsureMatchDayReady(fixture);
+        setMatchDayFixtures(fixtures);
+        setMatchDayFlow({
+          phase: "prep",
+          fixtureId: fixture.id,
+          matchDate: fixture.scheduledOn ?? season.currentDate,
+        });
+      } catch {
+        const fixture = resolveMatchDayFixture(season);
+        if (!fixture) return;
+        setMatchDayFixtures(season.fixtures);
+        setMatchDayFlow({
+          phase: "prep",
+          fixtureId: fixture.id,
+          matchDate: fixture.scheduledOn ?? season.currentDate,
+        });
+      }
+    })();
+  }, [busy, drawDay, matchDayFlow, onEnsureMatchDayReady, season]);
 
   const confirmMatchDay = useCallback(() => {
     if (!matchDayFlow || matchDayFlow.phase !== "prep" || busy) return;
@@ -400,6 +452,7 @@ export function GameShell({
 
   const closeMatchDayFlow = useCallback(() => {
     setMatchDayFlow(null);
+    setMatchDayFixtures(null);
   }, []);
 
   useEffect(() => {
@@ -424,7 +477,11 @@ export function GameShell({
       switch (id) {
         case "continue":
           if (busy) return;
-          if (matchDayFlow) return;
+          if (matchDayFlow || cupDrawOpen) return;
+          if (drawDay && canContinue) {
+            onWatchCupDraw?.();
+            return;
+          }
           if (matchDay && canContinue) {
             openMatchDayPrep();
             return;
@@ -455,16 +512,55 @@ export function GameShell({
       canContinue,
       canStartNextSeason,
       matchDay,
+      cupDrawOpen,
+      drawDay,
       matchDayFlow,
       onContinue,
       onStartNextSeason,
       onExport,
       onLobby,
       onSave,
+      onWatchCupDraw,
       openMatchDayPrep,
       setScreen,
     ],
   );
+
+  useEffect(() => {
+    if (
+      !canAutoContinue({
+        enabled: autoContinue,
+        busy,
+        canContinue,
+        isMatchDay: matchDay,
+        isDrawDay: drawDay,
+        dayAdvanceOpen,
+        matchDayFlowOpen: Boolean(matchDayFlow),
+        cupDrawOpen,
+        blocked: paletteOpen || createScreenOpen,
+        error,
+      })
+    ) {
+      return;
+    }
+    const timer = window.setTimeout(() => onContinue(), autoContinueDelayMs(autoContinueSeconds));
+    return () => window.clearTimeout(timer);
+  }, [
+    autoContinue,
+    autoContinueSeconds,
+    busy,
+    canContinue,
+    createScreenOpen,
+    cupDrawOpen,
+    dayAdvanceOpen,
+    drawDay,
+    error,
+    matchDay,
+    matchDayFlow,
+    onContinue,
+    paletteOpen,
+    season.currentDate,
+  ]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -474,7 +570,12 @@ export function GameShell({
         setPaletteOpen(true);
         return;
       }
-      if (paletteOpen || matchDayFlow || createScreenOpen) return;
+      if (meta && !event.altKey && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        runCommand("save");
+        return;
+      }
+      if (paletteOpen || matchDayFlow || createScreenOpen || cupDrawOpen) return;
       if (isTypingTarget(event.target)) return;
 
       if (!meta && !event.altKey && event.key === "ArrowLeft") {
@@ -495,7 +596,7 @@ export function GameShell({
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [createScreenOpen, goBack, goForward, matchDayFlow, paletteOpen, runCommand]);
+  }, [createScreenOpen, cupDrawOpen, goBack, goForward, matchDayFlow, paletteOpen, runCommand]);
 
   return (
     <div className="app app-shell">
@@ -522,11 +623,19 @@ export function GameShell({
           activeScreen={gameScreen}
           activeCustomScreenId={activeCustomScreenId}
           inboxCount={inbox.length}
-          customScreens={customScreens.screens}
+          customScreens={visibleCustomScreens}
           onNavigateBuiltin={setScreen}
           onNavigateCustom={openCustomScreen}
           onCreateScreen={() => setCreateScreenOpen(true)}
-          onReorderCustomScreens={customScreens.reorderScreens}
+          onReorderCustomScreens={(fromIndex, toIndex) => {
+            const fromId = visibleCustomScreens[fromIndex]?.id;
+            const toId = visibleCustomScreens[toIndex]?.id;
+            if (!fromId || !toId) return;
+            const from = customScreens.screens.findIndex((screen) => screen.id === fromId);
+            const to = customScreens.screens.findIndex((screen) => screen.id === toId);
+            if (from === -1 || to === -1) return;
+            customScreens.reorderScreens(from, to);
+          }}
         />
 
         <div
@@ -546,6 +655,7 @@ export function GameShell({
               campaignEnded={campaignEnded}
               onOpenClub={openClub}
               onBrowseDate={setBrowseDate}
+              onWatchCupDraw={onWatchCupDraw}
             />
           ) : null}
 
@@ -580,6 +690,7 @@ export function GameShell({
               strategyId={strategyId}
               onOpenClub={openClub}
               onBrowseDate={setBrowseDate}
+              onWatchCupDraw={onWatchCupDraw}
             />
           ) : null}
 
@@ -642,16 +753,27 @@ export function GameShell({
           canContinue={canContinue}
           canStartNextSeason={canStartNextSeason}
           isMatchDay={matchDay}
+          isDrawDay={drawDay}
+          autoContinue={autoContinue}
+          autoContinueSeconds={autoContinueSeconds}
+          onAutoContinueChange={setAutoContinue}
+          onAutoContinueSecondsChange={(seconds) => {
+            setAutoContinueSeconds(seconds);
+            storeAutoContinueSeconds(seconds);
+          }}
           onAdvance={onContinue}
           onPlayMatch={openMatchDayPrep}
+          onWatchDraw={onWatchCupDraw}
           onStartNextSeason={onStartNextSeason}
         />
       </div>
 
-      {matchDayFlow ? (
+      {matchDayFlow && !dayAdvanceOpen && !cupDrawOpen ? (
         <MatchDayModal
           flow={matchDayFlow}
           season={season}
+          playedFixtures={playedFixtures}
+          todayFixtures={matchDayFixtures}
           busy={busy}
           strategyByClubId={strategyByClubId}
           onCancel={closeMatchDayFlow}
@@ -672,7 +794,7 @@ export function GameShell({
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
         onRun={runCommand}
-        customScreens={customScreens.screens}
+        customScreens={visibleCustomScreens}
         onOpenCustomScreen={openCustomScreen}
         onCreateScreen={() => setCreateScreenOpen(true)}
       />

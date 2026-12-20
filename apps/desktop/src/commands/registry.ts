@@ -23,7 +23,7 @@ export interface CommandDef {
 
 export const COMMAND_DEFS: readonly CommandDef[] = [
   { id: "continue", labelKey: "desktop.continue", shortcutHint: "Space" },
-  { id: "save", labelKey: "desktop.save" },
+  { id: "save", labelKey: "desktop.save", shortcutHint: "Ctrl+S" },
   { id: "export", labelKey: "desktop.export" },
   { id: "palette.open", labelKey: "desktop.palette.title", shortcutHint: "Ctrl+K" },
   { id: "nav.inbox", labelKey: "desktop.nav.inbox" },

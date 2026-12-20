@@ -2,16 +2,23 @@
 import { useLocale } from "../i18n/LocaleProvider";
 import type { UserDataPackEntry } from "../userData/listDataPacks";
 import { PackOriginBadge } from "./PackOriginBadge";
-import { flagMarkupForEntry, isUserPackEntry, packEntryDisplayName } from "./packEntryUtils";
+import { flagViewForEntry, isUserPackEntry, packEntryDisplayName } from "./packEntryUtils";
 
-function PackFlag({ entry }: { entry: UserDataPackEntry }) {
-  const markup = flagMarkupForEntry(entry);
-  if (markup) {
+export function PackFlag({ entry }: { entry: UserDataPackEntry }) {
+  const flag = flagViewForEntry(entry);
+  if (flag?.kind === "image") {
+    return (
+      <span className="wb-nation-flag" aria-hidden="true">
+        <img className="wb-nation-flag-img" src={flag.src} alt="" draggable={false} />
+      </span>
+    );
+  }
+  if (flag?.kind === "svg") {
     return (
       <span
         className="wb-nation-flag"
         aria-hidden="true"
-        dangerouslySetInnerHTML={{ __html: markup }}
+        dangerouslySetInnerHTML={{ __html: flag.markup }}
       />
     );
   }

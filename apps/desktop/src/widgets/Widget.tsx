@@ -14,6 +14,8 @@ interface WidgetProps {
   children?: ReactNode;
   className?: string;
   style?: CSSProperties;
+  /** Keep the title for assistive tech while the screen draws its own heading. */
+  hideHeader?: boolean;
 }
 
 /** Autocontained panel shell — screens compose widgets; widgets do not import screens. */
@@ -28,14 +30,17 @@ export function Widget({
   children,
   className,
   style,
+  hideHeader = false,
 }: WidgetProps) {
   const classes = ["widget", className].filter(Boolean).join(" ");
   return (
     <section className={classes} style={style} data-widget-id={id} aria-label={title}>
-      <div className="widget-head">
-        <h3 className="widget-title">{title}</h3>
-        {actions}
-      </div>
+      {hideHeader ? null : (
+        <div className="widget-head">
+          <h3 className="widget-title">{title}</h3>
+          {actions}
+        </div>
+      )}
       <div className="widget-body">
         {state === "loading" ? <p className="muted">{loadingMessage ?? "…"}</p> : null}
         {state === "empty" ? <p className="empty">{emptyMessage ?? ""}</p> : null}

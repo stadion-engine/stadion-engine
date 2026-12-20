@@ -1,10 +1,12 @@
 //! Ingest a resolved DataPack JSON into dense [`WorldState`].
 
+use crate::cup_draw::draw_cup_round;
 use crate::world::{
-    Athlete, Club, ClubBranding, Competition, CompetitionPhase, Fixture, StandingRow, WorldState,
+    Club, ClubBranding, Competition, CompetitionPhase, CupDrawRules, Fixture, StandingRow,
+    WorldState,
 };
 use serde::Deserialize;
-use stadion_core::{generate_knockout_round, generate_round_robin, IdInterner, InternError};
+use stadion_core::{generate_round_robin, IdInterner, InternError};
 use thiserror::Error;
 
 fn format_is_round_robin(format: &str) -> bool {
@@ -12,7 +14,7 @@ fn format_is_round_robin(format: &str) -> bool {
 }
 
 fn format_is_knockout(format: &str) -> bool {
-    format.contains("knockout")
+    crate::world::format_is_cup(format)
 }
 
 #[derive(Debug, Error)]
@@ -67,6 +69,8 @@ pub struct PackTeamJson {
     pub balance: i64,
     #[serde(default, rename = "countryId")]
     pub country_id: Option<String>,
+    #[serde(default, rename = "regionId")]
+    pub region_id: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -123,6 +127,24 @@ pub struct PackCompetitionJson {
     pub relegation_slots: Option<u8>,
     #[serde(default, rename = "pyramidId")]
     pub pyramid_id: Option<String>,
+    #[serde(default, rename = "cupDraw")]
+    pub cup_draw: Option<PackCupDrawJson>,
+}
+
+#[derive(Debug, Default, Deserialize)]
+pub struct PackCupDrawJson {
+    #[serde(default)]
+    pub shuffle: Option<bool>,
+    #[serde(default, rename = "avoidSameRegionUntilTeams")]
+    pub avoid_same_region_until_teams: Option<u16>,
+    #[serde(default, rename = "avoidSameDivisionUntilTeams")]
+    pub avoid_same_division_until_teams: Option<u16>,
+    #[serde(default, rename = "oppositeDivisions")]
+    pub opposite_divisions: Option<bool>,
+    #[serde(default, rename = "penaltiesOnDraw")]
+    pub penalties_on_draw: Option<bool>,
+    #[serde(default, rename = "drawDelayDays")]
+    pub draw_delay_days: Option<u8>,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -135,6 +157,87 @@ pub struct PackCalendarJson {
     /// 1–12. A month earlier than `startMonth` runs into the next calendar year.
     #[serde(default, rename = "endMonth")]
     pub end_month: u8,
+    /// Preferred kickoff weekday: `0`–`6` or `"sunday"`…`"saturday"`.
+    #[serde(default, rename = "preferredWeekday")]
+    pub preferred_weekday: Option<WeekdayJson>,
+    /// Days matches may drift from the preferred weekday.
+    #[serde(default, rename = "weekdaySpread")]
+    pub weekday_spread: Option<u8>,
+    /// Max fixtures of this competition in one preferred-day week.
+    #[serde(default, rename = "maxMatchesPerWeek")]
+    pub max_matches_per_week: Option<u16>,
+    /// `MM-DD` opening date inside `startMonth`.
+    #[serde(default, rename = "startDate")]
+    pub start_date: Option<String>,
+    #[serde(default, rename = "startWeekday")]
+    pub start_weekday: Option<WeekdayJson>,
+    #[serde(default, rename = "startAfter")]
+    pub start_after: Option<String>,
+    #[serde(default, rename = "startOffsetDays")]
+    pub start_offset_days: Option<u8>,
+    #[serde(default, rename = "endWeek")]
+    pub end_week: Option<String>,
+    #[serde(default, rename = "endWeekday")]
+    pub end_weekday: Option<WeekdayJson>,
+    #[serde(default, rename = "endOffsetDays")]
+    pub end_offset_days: Option<i16>,
+    /// Month of each knockout round, opening round first.
+    #[serde(default, rename = "roundMonths")]
+    pub round_months: Vec<u8>,
+    #[serde(default, rename = "mondayMatches")]
+    pub monday_matches: Option<u8>,
+    #[serde(default, rename = "sundayLeadMin")]
+    pub sunday_lead_min: Option<u8>,
+    #[serde(default, rename = "sundayLeadMax")]
+    pub sunday_lead_max: Option<u8>,
+    #[serde(default, rename = "fridayOverflowMax")]
+    pub friday_overflow_max: Option<u8>,
+    #[serde(default, rename = "lastRoundSameDay")]
+    pub last_round_same_day: Option<bool>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+pub enum WeekdayJson {
+    Number(u8),
+    Name(String),
+}
+
+pub fn parse_weekday(value: &WeekdayJson) -> Option<u8> {
+    match value {
+        WeekdayJson::Number(day) if *day <= 6 => Some(*day),
+        WeekdayJson::Name(name) => match name.trim().to_ascii_lowercase().as_str() {
+            "sunday" | "sun" | "0" => Some(0),
+            "monday" | "mon" | "1" => Some(1),
+            "tuesday" | "tue" | "2" => Some(2),
+            "wednesday" | "wed" | "3" => Some(3),
+            "thursday" | "thu" | "4" => Some(4),
+            "friday" | "fri" | "5" => Some(5),
+            "saturday" | "sat" | "6" => Some(6),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+pub fn pack_calendar_rules(comp: &PackCompetitionJson) -> (u8, u8, u16) {
+    let format = comp.format.as_deref().unwrap_or("league_round_robin");
+    let (default_weekday, default_spread, default_cap) =
+        crate::world::default_calendar_rules(format);
+    let calendar = comp.calendar.as_ref();
+    let weekday = calendar
+        .and_then(|row| row.preferred_weekday.as_ref())
+        .and_then(parse_weekday)
+        .unwrap_or(default_weekday);
+    let spread = calendar
+        .and_then(|row| row.weekday_spread)
+        .unwrap_or(default_spread)
+        .clamp(0, 3);
+    let cap = calendar
+        .and_then(|row| row.max_matches_per_week)
+        .unwrap_or(default_cap)
+        .max(1);
+    (weekday, spread, cap)
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -224,6 +327,70 @@ fn attr_u8(v: f64) -> u8 {
     v.round().clamp(1.0, 20.0) as u8
 }
 
+/// Maps a 1–200 current-ability value onto the engine's 1–20 scale.
+pub(crate) fn rating_from_wide_ca(ca: i32) -> u8 {
+    ((ca as f64) / 9.0).round().clamp(1.0, 20.0) as u8
+}
+
+/// Pack CA may already be 1–20, or the 1–200 scale used by generated worlds.
+pub(crate) fn rating_on_20(value: u8) -> u8 {
+    if value == 0 {
+        10
+    } else if value <= 20 {
+        value
+    } else {
+        rating_from_wide_ca(i32::from(value))
+    }
+}
+
+fn pack_attribute(raw: f64, current_ability: u8) -> u8 {
+    let packed = attr_u8(raw);
+    // Generated packs store CA/2 clamped at 20, so attributes saturate near the cap.
+    if current_ability > 20 && packed >= 19 {
+        let mapped = i16::from(rating_on_20(current_ability));
+        let offset = i16::from(packed) - 20;
+        (mapped + offset).clamp(1, 20) as u8
+    } else {
+        packed
+    }
+}
+
+fn athlete_from_pack_row(
+    id: stadion_core::AthleteId,
+    club_id: stadion_core::ClubId,
+    row: &PackAthleteJson,
+) -> crate::world::Athlete {
+    let attrs = &row.attributes;
+    let finishing = pack_attribute(attrs.finishing, row.current_ability);
+    let ability = if row.current_ability == 0 {
+        finishing
+    } else {
+        rating_on_20(row.current_ability)
+    };
+    let potential = if row.potential_ability == 0 {
+        ability
+    } else {
+        rating_on_20(row.potential_ability).max(ability)
+    };
+    crate::world::Athlete {
+        id,
+        club_id,
+        name: row.name.clone().unwrap_or_else(|| row.id.clone()),
+        age_days: 25 * 365,
+        fatigue: 0,
+        ability,
+        potential,
+        finishing,
+        shooting: pack_attribute(attrs.shooting, row.current_ability),
+        passing: pack_attribute(attrs.passing, row.current_ability),
+        tackling: pack_attribute(attrs.tackling, row.current_ability),
+        positioning: pack_attribute(attrs.positioning, row.current_ability),
+        pace: pack_attribute(attrs.pace, row.current_ability),
+        stamina: pack_attribute(attrs.stamina, row.current_ability),
+        wage: u32::from(ability) * 100,
+    }
+}
+
 /// Materialize pack JSON into a dense world + round-robin fixtures for league comps.
 pub fn world_from_pack_json(
     pack: PackJson,
@@ -273,6 +440,7 @@ pub fn world_from_pack_json(
             has_custom_lineup: false,
             has_custom_bench: false,
             branding: None,
+            region_id: team.region_id.clone().unwrap_or_default(),
         });
     }
     world.club_slugs = clubs.slugs().to_vec();
@@ -281,30 +449,7 @@ pub fn world_from_pack_json(
     for row in &pack.athletes {
         let club_id = clubs.club(&row.team_id)?;
         let id = athletes.intern_athlete(&row.id)?;
-        let attrs = &row.attributes;
-        let finishing = attr_u8(attrs.finishing);
-        let ability = if row.current_ability == 0 {
-            finishing
-        } else {
-            row.current_ability.clamp(1, 20)
-        };
-        world.athletes.push(Athlete {
-            id,
-            club_id,
-            name: row.name.clone().unwrap_or_else(|| row.id.clone()),
-            age_days: 25 * 365,
-            fatigue: 0,
-            ability,
-            potential: row.potential_ability.max(ability),
-            finishing,
-            shooting: attr_u8(attrs.shooting),
-            passing: attr_u8(attrs.passing),
-            tackling: attr_u8(attrs.tackling),
-            positioning: attr_u8(attrs.positioning),
-            pace: attr_u8(attrs.pace),
-            stamina: attr_u8(attrs.stamina),
-            wage: u32::from(ability) * 100,
-        });
+        world.athletes.push(athlete_from_pack_row(id, club_id, row));
     }
     world.athlete_slugs = athletes.slugs().to_vec();
 
@@ -343,7 +488,28 @@ pub fn world_from_pack_json(
             pyramid_id: comp.pyramid_id.clone().unwrap_or_default(),
             start_month: pack_window(comp).0,
             end_month: pack_window(comp).1,
+            preferred_weekday: pack_calendar_rules(comp).0,
+            weekday_spread: pack_calendar_rules(comp).1,
+            max_matches_per_week: pack_calendar_rules(comp).2,
+            cup_draw: cup_draw_of(comp),
+            round_legs: round_legs_of(comp),
+            start_day: 0,
+            start_weekday: 255,
+            start_after: String::new(),
+            start_offset_days: 0,
+            end_week_last: false,
+            end_weekday: 255,
+            end_offset_days: 0,
+            round_months: Vec::new(),
+            monday_matches: 0,
+            sunday_lead_min: 0,
+            sunday_lead_max: 0,
+            friday_overflow_max: 0,
+            last_round_same_day: false,
         });
+        if let Some(row) = world.competitions.last_mut() {
+            apply_calendar_anchors(row, comp);
+        }
         // Points tables only for league formats — pure knockout cups use fixtures only.
         if format_is_round_robin(format) {
             let rows: Vec<_> = club_ids
@@ -411,7 +577,12 @@ pub fn overlay_pack_json(world: &mut WorldState, pack: PackJson) -> Result<(), P
     let default_nation = nations.intern_nation(&default_nation_slug)?;
 
     for team in &pack.teams {
-        if clubs.get(&team.id).is_some() {
+        if let Some(raw) = clubs.get(&team.id) {
+            if let Some(region) = team.region_id.as_ref().filter(|value| !value.is_empty()) {
+                if let Some(club) = world.clubs.get_mut(raw as usize) {
+                    club.region_id = region.clone();
+                }
+            }
             continue;
         }
         let nation = match &team.country_id {
@@ -432,6 +603,7 @@ pub fn overlay_pack_json(world: &mut WorldState, pack: PackJson) -> Result<(), P
             has_custom_lineup: false,
             has_custom_bench: false,
             branding: None,
+            region_id: team.region_id.clone().unwrap_or_default(),
         });
     }
     world.club_slugs = clubs.slugs().to_vec();
@@ -445,30 +617,7 @@ pub fn overlay_pack_json(world: &mut WorldState, pack: PackJson) -> Result<(), P
             continue;
         };
         let id = athletes.intern_athlete(&row.id)?;
-        let attrs = &row.attributes;
-        let finishing = attr_u8(attrs.finishing);
-        let ability = if row.current_ability == 0 {
-            finishing
-        } else {
-            row.current_ability.clamp(1, 20)
-        };
-        world.athletes.push(Athlete {
-            id,
-            club_id,
-            name: row.name.clone().unwrap_or_else(|| row.id.clone()),
-            age_days: 25 * 365,
-            fatigue: 0,
-            ability,
-            potential: row.potential_ability.max(ability),
-            finishing,
-            shooting: attr_u8(attrs.shooting),
-            passing: attr_u8(attrs.passing),
-            tackling: attr_u8(attrs.tackling),
-            positioning: attr_u8(attrs.positioning),
-            pace: attr_u8(attrs.pace),
-            stamina: attr_u8(attrs.stamina),
-            wage: u32::from(ability) * 100,
-        });
+        world.athletes.push(athlete_from_pack_row(id, club_id, row));
     }
     world.athlete_slugs = athletes.slugs().to_vec();
 
@@ -520,7 +669,28 @@ pub fn overlay_pack_json(world: &mut WorldState, pack: PackJson) -> Result<(), P
             pyramid_id: comp.pyramid_id.clone().unwrap_or_default(),
             start_month: pack_window(comp).0,
             end_month: pack_window(comp).1,
+            preferred_weekday: pack_calendar_rules(comp).0,
+            weekday_spread: pack_calendar_rules(comp).1,
+            max_matches_per_week: pack_calendar_rules(comp).2,
+            cup_draw: cup_draw_of(comp),
+            round_legs: round_legs_of(comp),
+            start_day: 0,
+            start_weekday: 255,
+            start_after: String::new(),
+            start_offset_days: 0,
+            end_week_last: false,
+            end_weekday: 255,
+            end_offset_days: 0,
+            round_months: Vec::new(),
+            monday_matches: 0,
+            sunday_lead_min: 0,
+            sunday_lead_max: 0,
+            friday_overflow_max: 0,
+            last_round_same_day: false,
         });
+        if let Some(row) = world.competitions.last_mut() {
+            apply_calendar_anchors(row, comp);
+        }
         if format_is_round_robin(format) {
             world.standings.push((
                 id,
@@ -543,6 +713,69 @@ pub fn overlay_pack_json(world: &mut WorldState, pack: PackJson) -> Result<(), P
     world.competition_slugs = comps.slugs().to_vec();
     apply_graphics(world, &pack.graphics);
     Ok(())
+}
+
+fn parse_month_day(value: &str) -> Option<(u8, u8)> {
+    let (month, day) = value.split_once('-')?;
+    let month = month.parse::<u8>().ok()?;
+    let day = day.parse::<u8>().ok()?;
+    if (1..=12).contains(&month) && (1..=31).contains(&day) {
+        Some((month, day))
+    } else {
+        None
+    }
+}
+
+fn apply_calendar_anchors(row: &mut Competition, comp: &PackCompetitionJson) {
+    let Some(calendar) = &comp.calendar else {
+        return;
+    };
+    if let Some(date) = calendar.start_date.as_deref().and_then(parse_month_day) {
+        row.start_month = date.0;
+        row.start_day = date.1;
+    }
+    if let Some(weekday) = calendar.start_weekday.as_ref().and_then(parse_weekday) {
+        row.start_weekday = weekday;
+    }
+    if let Some(after) = &calendar.start_after {
+        row.start_after = after.clone();
+    }
+    if let Some(days) = calendar.start_offset_days {
+        row.start_offset_days = days;
+    }
+    row.end_week_last = calendar.end_week.as_deref() == Some("last");
+    if let Some(weekday) = calendar.end_weekday.as_ref().and_then(parse_weekday) {
+        row.end_weekday = weekday;
+    }
+    if let Some(days) = calendar.end_offset_days {
+        row.end_offset_days = days;
+    }
+    if !calendar.round_months.is_empty() {
+        row.round_months = calendar
+            .round_months
+            .iter()
+            .copied()
+            .filter(|month| (1..=12).contains(month))
+            .collect();
+    }
+    if let Some(count) = calendar.monday_matches {
+        row.monday_matches = count.min(3);
+    }
+    if let Some(lead) = calendar.sunday_lead_min {
+        row.sunday_lead_min = lead.min(3);
+    }
+    if let Some(lead) = calendar.sunday_lead_max {
+        row.sunday_lead_max = lead.min(3);
+    }
+    if row.sunday_lead_max < row.sunday_lead_min {
+        row.sunday_lead_max = row.sunday_lead_min;
+    }
+    if let Some(count) = calendar.friday_overflow_max {
+        row.friday_overflow_max = count.min(3);
+    }
+    if let Some(same_day) = calendar.last_round_same_day {
+        row.last_round_same_day = same_day;
+    }
 }
 
 fn pack_window(comp: &PackCompetitionJson) -> (u8, u8) {
@@ -574,7 +807,63 @@ fn apply_pack_rules(row: &mut Competition, comp: &PackCompetitionJson) {
         let (start, end) = pack_window(comp);
         row.start_month = start;
         row.end_month = end;
+        let (weekday, spread, cap) = pack_calendar_rules(comp);
+        row.preferred_weekday = weekday;
+        row.weekday_spread = spread;
+        row.max_matches_per_week = cap;
+        apply_calendar_anchors(row, comp);
     }
+    if comp.cup_draw.is_some() {
+        row.cup_draw = cup_draw_of(comp);
+    }
+    let legs = round_legs_of(comp);
+    if !legs.is_empty() {
+        row.round_legs = legs;
+    }
+    if comp.legs > 0 {
+        row.legs = comp.legs;
+    }
+}
+
+fn cup_draw_of(comp: &PackCompetitionJson) -> CupDrawRules {
+    let mut rules = CupDrawRules::default();
+    let Some(draw) = &comp.cup_draw else {
+        return rules;
+    };
+    if let Some(shuffle) = draw.shuffle {
+        rules.shuffle = shuffle;
+    }
+    if let Some(until) = draw.avoid_same_region_until_teams {
+        rules.avoid_same_region_until_teams = until;
+    }
+    if let Some(until) = draw.avoid_same_division_until_teams {
+        rules.avoid_same_division_until_teams = until;
+    }
+    if let Some(opposite) = draw.opposite_divisions {
+        rules.opposite_divisions = opposite;
+    }
+    if let Some(pens) = draw.penalties_on_draw {
+        rules.penalties_on_draw = pens;
+    }
+    if let Some(days) = draw.draw_delay_days {
+        rules.draw_delay_days = days;
+    }
+    rules
+}
+
+fn round_legs_of(comp: &PackCompetitionJson) -> Vec<u8> {
+    let Some(calendar) = &comp.calendar else {
+        return Vec::new();
+    };
+    let mut phases = calendar.phases.iter().collect::<Vec<_>>();
+    phases.sort_by_key(|phase| phase.order);
+    let mut legs = Vec::new();
+    for phase in phases {
+        for round in &phase.knockout_rounds {
+            legs.push(if round.two_legged { 2 } else { 1 });
+        }
+    }
+    legs
 }
 
 fn phases_of(comp: &PackCompetitionJson) -> Vec<CompetitionPhase> {
@@ -618,6 +907,11 @@ fn phases_of(comp: &PackCompetitionJson) -> Vec<CompetitionPhase> {
                 .unwrap_or(0),
             knockout_rounds: u8::try_from(phase.knockout_rounds.len()).unwrap_or(u8::MAX),
             two_legged: phase.knockout_rounds.iter().any(|round| round.two_legged),
+            round_legs: phase
+                .knockout_rounds
+                .iter()
+                .map(|round| if round.two_legged { 2 } else { 1 })
+                .collect(),
             teams_qualify: phase.teams_qualify,
         })
         .collect()
@@ -698,20 +992,22 @@ fn competition_should_schedule(world: &WorldState, comp: &Competition) -> bool {
 }
 
 /// Generate fixtures for in-scope competitions (playable nations).
-/// Round-robin leagues get a full calendar; knockout cups get the opening round only
-/// (later rounds are advanced after results — same shape as the TS campaign).
+/// Round-robin leagues get a full calendar; knockout cups get the opening round,
+/// or a calendar draw when `drawDelayDays` is set.
 ///
-/// Dates use real-world spacing: league Saturdays, cup Wednesdays, min rest between
-/// club matches, and a rolling weekly match cap (see [`crate::ScheduleConstraints`]).
+/// Dates follow each competition's preferred weekday, with nearby days and a
+/// weekly fixture cap (see [`crate::ScheduleConstraints`]).
 pub fn schedule_world_competitions(world: &mut WorldState) {
+    world.cup_draws.clear();
     let mut fixtures = Vec::new();
     let mut serial = 0_u32;
     let mut next_comp_id = world.competitions.len() as u32;
+    let mut delayed_openings: Vec<stadion_core::CompetitionId> = Vec::new();
     let mut children: Vec<(String, Competition, Option<Vec<StandingRow>>)> = Vec::new();
     let parent_count = world.competitions.len();
     for index in 0..parent_count {
-        let comp = &world.competitions[index];
-        if !competition_should_schedule(world, comp) {
+        let comp = world.competitions[index].clone();
+        if !competition_should_schedule(world, &comp) {
             continue;
         }
         let parent_slug = world
@@ -722,7 +1018,8 @@ pub fn schedule_world_competitions(world: &mut WorldState) {
         let legs = if comp.legs == 0 { 2 } else { comp.legs };
         let scheduled = if comp.phases.len() > 1 {
             let plan = crate::league_phase::schedule_opening_phase(
-                comp,
+                world,
+                &comp,
                 &parent_slug,
                 &mut next_comp_id,
                 world.seed,
@@ -736,7 +1033,12 @@ pub fn schedule_world_competitions(world: &mut WorldState) {
         } else if format_is_round_robin(&comp.format) {
             generate_round_robin(comp.id, &comp.club_ids, legs)
         } else if format_is_knockout(&comp.format) {
-            generate_knockout_round(comp.id, &comp.club_ids, legs, 1)
+            if crate::cup_schedule::competition_uses_calendar_draws(&comp) {
+                delayed_openings.push(comp.id);
+                Vec::new()
+            } else {
+                draw_cup_round(world, &comp, &comp.club_ids, 1)
+            }
         } else {
             continue;
         };
@@ -751,6 +1053,8 @@ pub fn schedule_world_competitions(world: &mut WorldState) {
                 played: false,
                 home_goals: 0,
                 away_goals: 0,
+                home_pens: None,
+                away_pens: None,
             });
         }
         serial = serial.wrapping_add(50_000);
@@ -762,13 +1066,35 @@ pub fn schedule_world_competitions(world: &mut WorldState) {
         world.competition_slugs.push(slug);
         world.competitions.push(comp);
     }
-    crate::calendar::assign_fixture_days(
+    for competition_id in delayed_openings {
+        crate::cup_schedule::queue_opening_draw(world, competition_id);
+    }
+    let delayed_children: Vec<_> = world
+        .competitions
+        .iter()
+        .filter(|comp| {
+            !comp.parent_slug.is_empty()
+                && crate::cup_schedule::competition_uses_calendar_draws(comp)
+                && !world
+                    .fixtures
+                    .iter()
+                    .any(|fixture| fixture.competition_id == comp.id)
+        })
+        .map(|comp| comp.id)
+        .collect();
+    for competition_id in delayed_children {
+        crate::cup_schedule::queue_opening_draw(world, competition_id);
+    }
+    crate::calendar::assign_fixture_days_with_slugs(
         &mut fixtures,
         &world.competitions,
+        &world.competition_slugs,
         world.season_year,
+        world.seed,
         &crate::calendar::ScheduleConstraints::default(),
     );
     world.fixtures = fixtures;
+    crate::cup_schedule::maybe_run_due_cup_draws(world);
 }
 
 pub fn world_from_pack_value(
@@ -813,6 +1139,37 @@ mod tests {
         schedule_world_competitions(&mut world);
         assert_eq!(world.fixtures.len(), 12);
         assert_eq!(world.nation_slugs, vec!["FIC".to_string()]);
+        assert_eq!(world.athletes[0].ability, 12);
+        assert_eq!(world.athletes[0].finishing, 12);
+    }
+
+    #[test]
+    fn maps_wide_current_ability_onto_the_twenty_scale() {
+        let pack = json!({
+            "manifest": { "sport": "football", "scope": { "countryCode": "FIC" } },
+            "teams": [{ "id": "a", "name": "A", "reputation": 7000, "balance": 1 }],
+            "athletes": [{
+                "id": "a1",
+                "teamId": "a",
+                "currentAbility": 126,
+                "potentialAbility": 144,
+                "attributes": { "finishing": 20, "shooting": 20, "passing": 19, "tackling": 20, "positioning": 20, "pace": 20, "stamina": 20 }
+            }],
+            "competitions": [{
+                "id": "league",
+                "format": "league_round_robin",
+                "legs": 1,
+                "tier": 1,
+                "teamIds": ["a"]
+            }]
+        });
+        let world = world_from_pack_value(pack, 1, 2026).unwrap();
+        let athlete = &world.athletes[0];
+        assert_eq!(athlete.ability, 14);
+        assert_eq!(athlete.potential, 16);
+        assert_eq!(athlete.finishing, 14);
+        assert_eq!(athlete.passing, 13);
+        assert!(athlete.ability < 20);
     }
 
     #[test]
@@ -876,10 +1233,7 @@ mod tests {
             .collect();
         assert!(!league_days.is_empty());
         assert!(!cup_days.is_empty());
-        // Cups should not share the league Saturday skeleton.
-        for &cup in &cup_days {
-            assert!(!league_days.contains(&cup));
-        }
+        assert!(cup_days.iter().any(|day| !league_days.contains(day)));
     }
 
     #[test]
@@ -911,5 +1265,109 @@ mod tests {
         schedule_world_competitions(&mut world);
         assert_eq!(world.fixtures.len(), 4);
         assert!(world.fixtures.iter().all(|f| f.round == 1));
+    }
+
+    #[test]
+    fn delayed_cup_draw_waits_until_its_calendar_day() {
+        let pack = json!({
+            "manifest": { "sport": "football", "scope": { "countryCode": "BRA" } },
+            "teams": [
+                { "id": "a", "name": "A", "countryId": "BRA" },
+                { "id": "b", "name": "B", "countryId": "BRA" },
+                { "id": "c", "name": "C", "countryId": "BRA" },
+                { "id": "d", "name": "D", "countryId": "BRA" }
+            ],
+            "athletes": [],
+            "competitions": [{
+                "id": "bra_copa",
+                "name": "Copa do Brasil",
+                "format": "pure_knockout",
+                "legs": 1,
+                "tier": 1,
+                "teamIds": ["a", "b", "c", "d"],
+                "cupDraw": { "drawDelayDays": 3, "shuffle": false }
+            }]
+        });
+        let mut world = world_from_pack_value(pack, 1, 2026).unwrap();
+        world.live_cup_draws = false;
+        schedule_world_competitions(&mut world);
+        assert!(world.fixtures.is_empty());
+        assert_eq!(world.cup_draws.len(), 1);
+        assert_eq!(world.cup_draws[0].day_index, 4);
+        assert_eq!(
+            crate::calendar::weekday_of(2026, world.cup_draws[0].day_index),
+            1
+        );
+        assert!(!world.cup_draws[0].done);
+
+        crate::day::advance_days(&mut world, 4);
+        assert_eq!(world.day_index, 4);
+        assert!(world.cup_draws[0].done);
+        assert_eq!(world.fixtures.len(), 2);
+        assert!(world.fixtures.iter().all(|fixture| fixture.day_index > 3));
+
+        let last = world
+            .fixtures
+            .iter()
+            .map(|fixture| fixture.day_index)
+            .max()
+            .unwrap_or(0);
+        let days_to_finish = last.saturating_sub(world.day_index) + 1;
+        crate::day::advance_days(&mut world, days_to_finish);
+        let next = world
+            .cup_draws
+            .iter()
+            .find(|slot| slot.round == 2)
+            .expect("next draw");
+        let expected = {
+            let mut day = last + 3;
+            while matches!(crate::calendar::weekday_of(2026, day), 0 | 6) {
+                day += 1;
+            }
+            day
+        };
+        assert_eq!(next.day_index, expected);
+        assert!(!matches!(
+            crate::calendar::weekday_of(2026, next.day_index),
+            0 | 6
+        ));
+        assert!(!next.done);
+        assert!(world.fixtures.iter().all(|fixture| fixture.round == 1));
+    }
+
+    #[test]
+    fn live_campaigns_wait_for_the_draw_ceremony() {
+        let pack = json!({
+            "manifest": { "sport": "football", "scope": { "countryCode": "BRA" } },
+            "teams": [
+                { "id": "a", "name": "A", "countryId": "BRA", "regionId": "BRA-SP" },
+                { "id": "b", "name": "B", "countryId": "BRA", "regionId": "BRA-RJ" },
+                { "id": "c", "name": "C", "countryId": "BRA", "regionId": "BRA-MG" },
+                { "id": "d", "name": "D", "countryId": "BRA", "regionId": "BRA-RS" }
+            ],
+            "athletes": [],
+            "competitions": [{
+                "id": "bra_copa",
+                "name": "Taça Brasil",
+                "format": "pure_knockout",
+                "legs": 1,
+                "tier": 1,
+                "teamIds": ["a", "b", "c", "d"],
+                "cupDraw": { "drawDelayDays": 3, "shuffle": false }
+            }]
+        });
+        let mut world = world_from_pack_value(pack, 1, 2026).unwrap();
+        world.live_cup_draws = true;
+        schedule_world_competitions(&mut world);
+        crate::day::advance_days(&mut world, 3);
+        assert_eq!(world.day_index, 3);
+        assert!(!world.cup_draws[0].done);
+        assert!(world.fixtures.is_empty());
+        assert_eq!(world.cup_draws[0].day_index, 4);
+
+        crate::day::advance_days(&mut world, 1);
+        crate::cup_schedule::complete_due_cup_draws(&mut world);
+        assert!(world.cup_draws[0].done);
+        assert_eq!(world.fixtures.len(), 2);
     }
 }

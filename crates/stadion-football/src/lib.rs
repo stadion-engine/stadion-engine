@@ -10,6 +10,8 @@
 mod calendar;
 mod campaign;
 mod club_orders;
+mod cup_draw;
+mod cup_schedule;
 mod day;
 mod knockout;
 mod league_phase;
@@ -38,6 +40,7 @@ pub use club_orders::{
     set_club_matchday_squad, set_club_matchday_squad_by_slug, set_club_tactics,
     set_club_tactics_by_slug, ClubOrderError, SetClubMatchdaySquadRequest, SetClubTacticsRequest,
 };
+pub use cup_schedule::complete_due_cup_draws;
 pub use day::advance_days_with_parallelism;
 pub use knockout::maybe_advance_knockouts;
 pub use league_phase::maybe_advance_league_phases;
@@ -60,8 +63,10 @@ pub use progression::{
 pub use report::{run_report, ReportError, ReportMode, ReportRequest, SimulationReport};
 pub use save::{decode_save, encode_save, SaveError};
 pub use strength::{
-    apply_tactics_to_strength, compute_team_strength, FootballAttributes, FootballPosition,
-    LineupPlayer,
+    apply_club_context, apply_club_context_weighted, apply_tactics_to_strength,
+    compute_team_strength, compute_team_strength_weighted, dampen_toward_neutral, division_factor,
+    other_match_weight, reputation_factor, FootballAttributes, FootballPosition, LineupPlayer,
+    SAME_DIVISION_OTHER_WEIGHT,
 };
 pub use tactics::{
     clamp_tactic_axis, compute_tactical_modifiers, normalize_tactics, FootballTactics,
@@ -72,11 +77,12 @@ pub use universe::{
     NationCompetitionPreview, NationLobbyCatalog,
 };
 pub use view::{
-    build_season_shell, build_season_view, query_club, query_competition_standings,
-    query_fixtures_on, query_market_board, ClubViewDto, FixtureViewDto, MarketBoardDto,
-    SeasonViewDto, StandingViewDto,
+    build_season_shell, build_season_view, query_all_visible_fixtures, query_club,
+    query_competition_standings, query_fixtures_for_rounds_on, query_fixtures_on,
+    query_market_board, ClubViewDto, FixtureViewDto, MarketBoardDto, SeasonViewDto,
+    StandingViewDto,
 };
 pub use world::{
-    Athlete, Club, Competition, Fixture, MarketEventRecord, PreferredLineupSlot, StandingRow,
-    WorldState, SAVE_MAGIC, SAVE_SCHEMA_VERSION,
+    Athlete, Club, Competition, CupDrawRules, Fixture, MarketEventRecord, PreferredLineupSlot,
+    StandingRow, WorldState, SAVE_MAGIC, SAVE_SCHEMA_VERSION,
 };

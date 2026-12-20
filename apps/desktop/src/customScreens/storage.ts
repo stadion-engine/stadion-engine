@@ -158,19 +158,34 @@ export interface DefaultScreenNames {
   cups: string;
 }
 
+export const DEFAULT_MY_CLUB_SCREEN_ID = "default-my-club";
+export const DEFAULT_MY_LEAGUE_SCREEN_ID = "default-my-league";
+
+/** Observer campaigns have no managed club, so the club and league dashboards stay hidden. */
+export function customScreensForCampaign(
+  screens: readonly CustomScreenDef[],
+  managedClubId: string | null | undefined,
+): CustomScreenDef[] {
+  if (managedClubId) return [...screens];
+  return screens.filter(
+    (screen) =>
+      screen.id !== DEFAULT_MY_CLUB_SCREEN_ID && screen.id !== DEFAULT_MY_LEAGUE_SCREEN_ID,
+  );
+}
+
 /** Seeds initial custom screens shown on first launch when no layouts are stored yet. */
 export function buildDefaultCustomScreens(names: DefaultScreenNames): CustomScreenDef[] {
   const now = new Date().toISOString();
   return [
     {
-      id: "default-my-club",
+      id: DEFAULT_MY_CLUB_SCREEN_ID,
       name: names.myClub.trim() || "Meu Clube",
       widgets: buildTemplateWidgets("club-dashboard"),
       createdAt: now,
       updatedAt: now,
     },
     {
-      id: "default-my-league",
+      id: DEFAULT_MY_LEAGUE_SCREEN_ID,
       name: names.myLeague.trim() || "Minha Liga",
       widgets: [
         createWidgetInstance("league-standings", {

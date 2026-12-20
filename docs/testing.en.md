@@ -14,11 +14,11 @@ stadion sim season --seed 42 --nation BRB --seasons 20
 stadion sim season --seed 42 --nation BRB --markdown --out season.md
 pnpm calibrate:football
 pnpm calibrate:basketball
-pnpm desktop:dev
+pnpm dev
 ```
 
 Determinism: run the same command twice with the same `--seed` — the table should match.
 
-Desktop: **Save** stores in the browser (localStorage); **Export** / **Import** use the `.stadion` file (engine format, AES-GCM — do not edit by hand).
+Desktop: **Save** writes to the user data folder; **Export** / **Import** use the `.stadion` file (engine format, AES-GCM — do not edit by hand).
 
 Releases: add `pnpm changeset` on PRs; the Release workflow on `main` opens the “Version Packages” PR and, when merged, creates a tag + GitHub Release (no npm). The **Desktop Release** workflow then attaches Windows/Linux installers and portable zips to that release.

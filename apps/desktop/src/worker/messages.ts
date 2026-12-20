@@ -92,6 +92,18 @@ export interface CompetitionView {
   reputation: number;
   /** Clubs entered in this competition (includes cup byes with no fixtures yet). */
   participantIds: string[];
+  /** Highest knockout round that already has fixtures. */
+  scheduledRounds?: number;
+  /** Last calendar day already assigned in this competition. */
+  lastFixtureDate?: string;
+  /** Preferred kickoff weekday, `0` = Sunday … `6` = Saturday. */
+  preferredWeekday?: number;
+  /** Pack format (`league_round_robin`, `pure_knockout`, `super_cup`, …). */
+  format?: string;
+  /** Pyramid scope such as `country:BRA` or `region:BRA-RS`. */
+  pyramidId?: string;
+  /** Nation code when the competition belongs to one country. */
+  nationCode?: string;
   /** Optional competition logo/crest. */
   logo?: CompetitionCrestView;
   /** Optional owning country metadata. */
@@ -99,6 +111,52 @@ export interface CompetitionView {
   country?: CountryView;
   /** Optional calendar configuration. */
   calendar?: CompetitionCalendarView;
+  /** Pack and engine rules for the competition rules tab. */
+  rules?: CompetitionRulesView;
+}
+
+export interface CompetitionRulesView {
+  format: string;
+  legs: number;
+  clubCount: number;
+  pointsWin: number;
+  pointsDraw: number;
+  pointsLoss: number;
+  tiebreakers: string[];
+  startMonth: number;
+  endMonth: number;
+  startDate: string;
+  endDate: string;
+  preferredWeekday: number;
+  weekdaySpread: number;
+  maxMatchesPerWeek: number;
+  mondayMatches?: number;
+  sundayLeadMin?: number;
+  sundayLeadMax?: number;
+  fridayOverflowMax?: number;
+  lastRoundSameDay?: boolean;
+  startDay?: number;
+  startWeekday?: number;
+  startAfter?: string;
+  startAfterName?: string;
+  startOffsetDays: number;
+  endWeekLast: boolean;
+  endWeekday?: number;
+  endOffsetDays: number;
+  roundMonths?: number[];
+  roundLegs?: number[];
+  promotionSlots: number;
+  relegationSlots: number;
+  promotionTo?: string;
+  relegationTo?: string;
+  cupDraw?: {
+    shuffle: boolean;
+    avoidSameRegionUntilTeams: number;
+    avoidSameDivisionUntilTeams: number;
+    oppositeDivisions: boolean;
+    penaltiesOnDraw: boolean;
+    drawDelayDays: number;
+  };
 }
 
 export interface LineupPlayerView {
@@ -199,6 +257,13 @@ export interface FixtureView {
   awayName: string;
   homeScore: number | null;
   awayScore: number | null;
+  homePens?: number | null;
+  awayPens?: number | null;
+  /** `1` first leg, `2` return. Absent on single-match ties and league fixtures. */
+  leg?: 1 | 2 | null;
+  /** First-leg score oriented to this return fixture's home/away. */
+  firstLegHome?: number | null;
+  firstLegAway?: number | null;
   scheduledOn?: string;
 }
 
@@ -239,6 +304,8 @@ export interface SeasonView {
   standingsByCompetitionId: Record<string, StandingView[]>;
   clubs: ClubView[];
   fixtures: FixtureView[];
+  /** Calendar date of the fixture rows currently in `fixtures`. */
+  fixturesDate?: string;
   marketEvents: MarketEventView[];
   /** Club cash movements for the finances panel. */
   financeLedger: FinanceLedgerEntryView[];
@@ -261,10 +328,58 @@ export interface SeasonView {
   playableNationIds?: string[];
   /** Match days in the season, without the fixture rows. */
   fixtureDays?: FixtureDayView[];
-  /** Managed club (or anyone, in observer mode) has an unplayed match today. */
+  /** Managed club has an unplayed match today. Always false in observer mode. */
   matchDay?: boolean;
   /** Latest date that already has a result. */
   lastPlayedDate?: string;
+  /** Cup draws placed on the calendar. */
+  drawDays?: CupDrawDayView[];
+}
+
+export interface CupDrawTieView {
+  homeId: string;
+  awayId: string;
+  homeName: string;
+  awayName: string;
+  scheduledOn?: string;
+}
+
+export interface CupDrawClubView {
+  id: string;
+  name: string;
+  regionId: string;
+  division?: number;
+  reputation: number;
+}
+
+export interface CupDrawPotView {
+  index: number;
+  division?: number;
+  divisionName?: string;
+  clubs: CupDrawClubView[];
+}
+
+export interface CupDrawRulesView {
+  shuffle: boolean;
+  avoidSameRegionUntilTeams: number;
+  avoidSameDivisionUntilTeams: number;
+  oppositeDivisions: boolean;
+  penaltiesOnDraw: boolean;
+  drawDelayDays: number;
+}
+
+export interface CupDrawDayView {
+  date: string;
+  competitionId: string;
+  competitionName: string;
+  round: number;
+  done: boolean;
+  ties: CupDrawTieView[];
+  legs?: number;
+  entrantCount?: number;
+  pots?: CupDrawPotView[];
+  rules?: CupDrawRulesView;
+  bye?: CupDrawClubView;
 }
 
 export interface FixtureDayView {
@@ -272,6 +387,8 @@ export interface FixtureDayView {
   count: number;
   competitionIds: string[];
   competitionNames: string[];
+  /** Matches of each competition on this day. `count` is the day total. */
+  countsByCompetitionId?: Record<string, number>;
 }
 
 export type WorkerRequest = ResolvePacksRequest;

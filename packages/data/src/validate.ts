@@ -33,6 +33,7 @@ import {
   type CalendarConfig,
   type GroupStageConfig,
   type KnockoutRoundConfig,
+  type CupDrawConfig,
 } from "./schema.js";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -1038,6 +1039,51 @@ function parseGroupStageConfig(
   return result;
 }
 
+function parseCupDrawConfig(
+  raw: unknown,
+  path: string,
+  errors: ValidationIssue[],
+): CupDrawConfig | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (!raw || typeof raw !== "object") {
+    errors.push(issue(path, "invalid_object", `${path} must be an object`));
+    return undefined;
+  }
+  const obj = raw as Record<string, unknown>;
+  const shuffle = typeof obj.shuffle === "boolean" ? obj.shuffle : undefined;
+  const oppositeDivisions =
+    typeof obj.oppositeDivisions === "boolean" ? obj.oppositeDivisions : undefined;
+  const penaltiesOnDraw =
+    typeof obj.penaltiesOnDraw === "boolean" ? obj.penaltiesOnDraw : undefined;
+  const avoidSameRegionUntilTeams =
+    obj.avoidSameRegionUntilTeams !== undefined
+      ? (requireNumber(obj.avoidSameRegionUntilTeams, `${path}.avoidSameRegionUntilTeams`, errors, {
+          min: 0,
+        }) ?? undefined)
+      : undefined;
+  const avoidSameDivisionUntilTeams =
+    obj.avoidSameDivisionUntilTeams !== undefined
+      ? (requireNumber(
+          obj.avoidSameDivisionUntilTeams,
+          `${path}.avoidSameDivisionUntilTeams`,
+          errors,
+          { min: 0 },
+        ) ?? undefined)
+      : undefined;
+  const drawDelayDays =
+    obj.drawDelayDays !== undefined
+      ? (requireNumber(obj.drawDelayDays, `${path}.drawDelayDays`, errors, { min: 0 }) ?? undefined)
+      : undefined;
+  return {
+    ...(shuffle !== undefined ? { shuffle } : {}),
+    ...(avoidSameRegionUntilTeams !== undefined ? { avoidSameRegionUntilTeams } : {}),
+    ...(avoidSameDivisionUntilTeams !== undefined ? { avoidSameDivisionUntilTeams } : {}),
+    ...(oppositeDivisions !== undefined ? { oppositeDivisions } : {}),
+    ...(penaltiesOnDraw !== undefined ? { penaltiesOnDraw } : {}),
+    ...(drawDelayDays !== undefined ? { drawDelayDays } : {}),
+  };
+}
+
 function parseKnockoutRoundConfig(
   raw: unknown,
   path: string,
@@ -1283,13 +1329,145 @@ function parseCalendarConfig(
       : []
     : [];
   if (!type || startMonth === null || endMonth === null) return undefined;
+  const preferredWeekday = parsePreferredWeekday(
+    obj.preferredWeekday,
+    `${path}.preferredWeekday`,
+    errors,
+  );
+  const weekdaySpread =
+    obj.weekdaySpread !== undefined
+      ? (requireNumber(obj.weekdaySpread, `${path}.weekdaySpread`, errors, { min: 0, max: 3 }) ??
+        undefined)
+      : undefined;
+  const maxMatchesPerWeek =
+    obj.maxMatchesPerWeek !== undefined
+      ? (requireNumber(obj.maxMatchesPerWeek, `${path}.maxMatchesPerWeek`, errors, { min: 1 }) ??
+        undefined)
+      : undefined;
+  const startDate =
+    typeof obj.startDate === "string" && /^\d{2}-\d{2}$/.test(obj.startDate)
+      ? obj.startDate
+      : undefined;
+  if (obj.startDate !== undefined && startDate === undefined) {
+    errors.push(
+      issue(`${path}.startDate`, "invalid_start_date", `${path}.startDate must be MM-DD`),
+    );
+  }
+  const startWeekday = parsePreferredWeekday(obj.startWeekday, `${path}.startWeekday`, errors);
+  const startAfter =
+    typeof obj.startAfter === "string" && obj.startAfter.trim() ? obj.startAfter.trim() : undefined;
+  const startOffsetDays =
+    obj.startOffsetDays !== undefined
+      ? (requireNumber(obj.startOffsetDays, `${path}.startOffsetDays`, errors, {
+          min: 0,
+          max: 60,
+        }) ?? undefined)
+      : undefined;
+  const endWeek = obj.endWeek === "last" ? ("last" as const) : undefined;
+  if (obj.endWeek !== undefined && endWeek === undefined) {
+    errors.push(issue(`${path}.endWeek`, "invalid_end_week", `${path}.endWeek must be "last"`));
+  }
+  const endWeekday = parsePreferredWeekday(obj.endWeekday, `${path}.endWeekday`, errors);
+  const endOffsetDays =
+    obj.endOffsetDays !== undefined
+      ? (requireNumber(obj.endOffsetDays, `${path}.endOffsetDays`, errors, {
+          min: -60,
+          max: 60,
+        }) ?? undefined)
+      : undefined;
+  const roundMonths = Array.isArray(obj.roundMonths)
+    ? obj.roundMonths
+        .map((month, index) =>
+          requireNumber(month, `${path}.roundMonths[${index}]`, errors, { min: 1, max: 12 }),
+        )
+        .filter((month): month is number => month !== null)
+    : undefined;
+  if (obj.roundMonths !== undefined && !Array.isArray(obj.roundMonths)) {
+    errors.push(
+      issue(`${path}.roundMonths`, "invalid_round_months", `${path}.roundMonths must be an array`),
+    );
+  }
+  const mondayMatches =
+    obj.mondayMatches !== undefined
+      ? (requireNumber(obj.mondayMatches, `${path}.mondayMatches`, errors, { min: 0, max: 3 }) ??
+        undefined)
+      : undefined;
+  const sundayLeadMin =
+    obj.sundayLeadMin !== undefined
+      ? (requireNumber(obj.sundayLeadMin, `${path}.sundayLeadMin`, errors, { min: 0, max: 3 }) ??
+        undefined)
+      : undefined;
+  const sundayLeadMax =
+    obj.sundayLeadMax !== undefined
+      ? (requireNumber(obj.sundayLeadMax, `${path}.sundayLeadMax`, errors, { min: 0, max: 3 }) ??
+        undefined)
+      : undefined;
+  const fridayOverflowMax =
+    obj.fridayOverflowMax !== undefined
+      ? (requireNumber(obj.fridayOverflowMax, `${path}.fridayOverflowMax`, errors, {
+          min: 0,
+          max: 3,
+        }) ?? undefined)
+      : undefined;
+  const lastRoundSameDay =
+    typeof obj.lastRoundSameDay === "boolean" ? obj.lastRoundSameDay : undefined;
+  if (obj.lastRoundSameDay !== undefined && lastRoundSameDay === undefined) {
+    errors.push(
+      issue(
+        `${path}.lastRoundSameDay`,
+        "invalid_last_round_same_day",
+        `${path}.lastRoundSameDay must be a boolean`,
+      ),
+    );
+  }
   return {
     type: type as CalendarType,
     startMonth,
     endMonth,
     ...(winterBreak ? { winterBreak } : {}),
+    ...(preferredWeekday !== undefined ? { preferredWeekday } : {}),
+    ...(weekdaySpread !== undefined ? { weekdaySpread } : {}),
+    ...(maxMatchesPerWeek !== undefined ? { maxMatchesPerWeek } : {}),
+    ...(startDate ? { startDate } : {}),
+    ...(startWeekday !== undefined ? { startWeekday } : {}),
+    ...(startAfter ? { startAfter } : {}),
+    ...(startOffsetDays !== undefined ? { startOffsetDays } : {}),
+    ...(endWeek ? { endWeek } : {}),
+    ...(endWeekday !== undefined ? { endWeekday } : {}),
+    ...(endOffsetDays !== undefined ? { endOffsetDays } : {}),
+    ...(roundMonths && roundMonths.length > 0 ? { roundMonths } : {}),
+    ...(mondayMatches !== undefined ? { mondayMatches } : {}),
+    ...(sundayLeadMin !== undefined ? { sundayLeadMin } : {}),
+    ...(sundayLeadMax !== undefined ? { sundayLeadMax } : {}),
+    ...(fridayOverflowMax !== undefined ? { fridayOverflowMax } : {}),
+    ...(lastRoundSameDay !== undefined ? { lastRoundSameDay } : {}),
     phases,
   };
+}
+
+const WEEKDAY_NAMES = [
+  "sunday",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+] as const;
+
+function parsePreferredWeekday(
+  raw: unknown,
+  path: string,
+  errors: ValidationIssue[],
+): number | string | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw === "number" && Number.isInteger(raw) && raw >= 0 && raw <= 6) return raw;
+  if (typeof raw === "string") {
+    const name = raw.trim().toLowerCase();
+    if ((WEEKDAY_NAMES as readonly string[]).includes(name)) return name;
+  }
+  errors.push(issue(path, "invalid_preferred_weekday", `${path} must be 0–6 or sunday…saturday`));
+  return undefined;
 }
 
 export function parseCountries(raw: unknown): {
@@ -1872,6 +2050,7 @@ export function parseCompetitions(
       obj.rules && typeof obj.rules === "object"
         ? (obj.rules as Record<string, unknown>)
         : undefined;
+    const cupDraw = parseCupDrawConfig(obj.cupDraw, `${path}.cupDraw`, errors);
 
     // Validate V2 format requires calendar with phases
     if (isV2Format && (!calendar || calendar.phases.length === 0)) {
@@ -1976,6 +2155,7 @@ export function parseCompetitions(
       ...(foreignPlayerLimit !== undefined ? { foreignPlayerLimit } : {}),
       ...(youthPlayerRequirements !== undefined ? { youthPlayerRequirements } : {}),
       ...(rules !== undefined ? { rules } : {}),
+      ...(cupDraw !== undefined ? { cupDraw } : {}),
     });
   });
 

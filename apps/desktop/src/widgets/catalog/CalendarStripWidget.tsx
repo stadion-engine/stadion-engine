@@ -3,6 +3,8 @@ import { baseCompetitionIdOf, isFixtureOfCompetition } from "@stadion-engine/foo
 import { useMemo } from "react";
 import type { CalendarStripWidgetConfig } from "../../customScreens/types";
 import { useLocale } from "../../i18n/LocaleProvider";
+import { provisionalKnockoutDates } from "../../fixtures/estimateKnockoutPhaseDates";
+import { matchDaysForCompetition } from "../../fixtures/matchDaysForCompetition";
 import { CalendarStrip } from "../CalendarStrip";
 import { resolveCompetitionTarget, type WidgetRenderContext } from "../registry";
 
@@ -53,12 +55,26 @@ export function CalendarStripWidgetBody({ config, ctx }: CalendarStripWidgetBody
       ) : null}
       <CalendarStrip
         fixtures={fixtures}
-        matchDays={season.fixtureDays?.map((day) => ({
-          iso: day.date,
-          count: day.count,
-          competitions: day.competitionNames,
-        }))}
+        matchDays={matchDaysForCompetition(
+          season.fixtureDays,
+          resolved.all || resolved.cupsOnly ? null : (resolved.competition?.id ?? null),
+        )}
         currentDate={season.currentDate}
+        provisionalDates={
+          resolved.competition
+            ? provisionalKnockoutDates(resolved.competition, season.currentDate)
+            : []
+        }
+        drawDates={(season.drawDays ?? [])
+          .filter(
+            (draw) =>
+              resolved.all ||
+              resolved.cupsOnly ||
+              !resolved.competition ||
+              draw.competitionId === resolved.competition.id ||
+              draw.competitionId.startsWith(`${resolved.competition.id}__`),
+          )
+          .map((draw) => draw.date)}
         maxDays={config.maxDays}
         showAllDays={config.maxDays === 0}
         showCompetitions={config.showCompetitions}

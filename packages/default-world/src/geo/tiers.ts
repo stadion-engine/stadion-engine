@@ -73,7 +73,7 @@ export const TIER_DENSITY: Record<DensityTier, TierDensitySpec> = {
 
 /**
  * Brazil national pyramid:
- * Série A–D ×20 + Série E–F ×24 = 128 clubs (exact Copa do Brasil bracket).
+ * Série A–D ×20 + Série E–F ×24 = 128 clubs (exact Taça Brasil bracket).
  */
 export const BRA_NATIONAL_DENSITY: TierDensitySpec = {
   ...TIER_DENSITY.A,

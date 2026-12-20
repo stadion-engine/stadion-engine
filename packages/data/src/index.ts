@@ -42,6 +42,7 @@ export {
   type CalendarConfig,
   type GroupStageConfig,
   type KnockoutRoundConfig,
+  type CupDrawConfig,
 } from "./schema.js";
 export {
   parseAthleteRows,

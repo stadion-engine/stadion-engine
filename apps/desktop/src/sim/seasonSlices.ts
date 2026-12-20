@@ -65,8 +65,62 @@ export function applyClub(season: SeasonView, club: ClubView): SeasonView {
   return { ...season, clubs };
 }
 
-export function applyFixtures(season: SeasonView, fixtures: FixtureView[]): SeasonView {
-  return { ...season, fixtures };
+export function applyFixtures(
+  season: SeasonView,
+  fixtures: FixtureView[],
+  date: string,
+): SeasonView {
+  return { ...season, fixtures, fixturesDate: date };
+}
+
+export interface SliceLoadedState {
+  epoch: number;
+  competitionId: string | null;
+  fixturesDate: string | null;
+  clubKey: string | null;
+  marketClubId: string | null;
+}
+
+export function sliceClubKey(query: SeasonSliceQuery): string | null {
+  return query.screen === "match" || query.screen === "custom"
+    ? (query.managedClubId ?? query.clubId)
+    : query.clubId;
+}
+
+/** Custom dashboards keep a season-wide fixture list instead of one match day. */
+export function customFixturesKey(query: SeasonSliceQuery): string {
+  return `custom:${query.managedClubId ?? query.clubId ?? "all"}`;
+}
+
+/** Skip slices that are already on the shell when only the browsed date changed. */
+export function sliceRefetchNeeds(
+  query: SeasonSliceQuery,
+  loaded: SliceLoadedState,
+  epoch: number,
+): SliceNeeds {
+  const needs = sliceNeeds(query);
+  const sameEpoch = loaded.epoch === epoch;
+  return {
+    standings:
+      needs.standings &&
+      Boolean(query.competitionId) &&
+      (!sameEpoch || loaded.competitionId !== query.competitionId),
+    fixtures:
+      needs.fixtures &&
+      Boolean(query.date) &&
+      (!sameEpoch ||
+        loaded.fixturesDate !==
+          (query.screen === "custom" ? customFixturesKey(query) : query.date)),
+    club:
+      needs.club &&
+      Boolean(sliceClubKey(query)) &&
+      (!sameEpoch || loaded.clubKey !== sliceClubKey(query)),
+    market:
+      needs.market &&
+      Boolean(query.managedClubId ?? query.clubId) &&
+      (!sameEpoch || loaded.marketClubId !== (query.managedClubId ?? query.clubId)),
+    opponent: needs.opponent,
+  };
 }
 
 export interface MarketBoard {

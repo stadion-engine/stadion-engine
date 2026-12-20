@@ -28,6 +28,7 @@ pub fn run() {
             commands::sim_list_nation_clubs,
             commands::sim_start_campaign,
             commands::sim_advance_days,
+            commands::sim_complete_cup_draws,
             commands::sim_get_managed_overview,
             commands::sim_get_standings,
             commands::sim_buy_athlete,
@@ -45,6 +46,8 @@ pub fn run() {
             commands::sim_query_standings,
             commands::sim_query_club,
             commands::sim_query_fixtures,
+            commands::sim_query_all_fixtures,
+            commands::sim_query_fixtures_round,
             commands::sim_query_market,
         ])
         .run(tauri::generate_context!())

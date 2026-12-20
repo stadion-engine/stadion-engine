@@ -119,7 +119,19 @@ Estimates assume part-time solo development and are a reference, not a promise.
 - [x] Simulate one match and a full season from the CLI, on the same Rust engine as the desktop, with a fixed seed, to validate results
 - [x] Devlog-readable report: the match, the season’s scores, and the final table
 
-## v0.14 — Match tick in Rust
+## v0.14 — Calendar, cups, and match screens
+
+- [x] Brazilian calendar with date anchors: Supercopa, Taça Brasil, divisions, and round shape
+- [x] Cup draws on the calendar, a followable ceremony, and cascading pots
+- [x] Match center, day advance, competition rules, logos, and flags
+- [x] Saves on schema 12; earlier campaigns need to be started again
+
+## v0.15 — Visual UI adjustments
+
+- [ ] Apply the new palette and mark (Dark-Pitch, cream white, lime) across the desktop screens
+- [ ] Bring the splash, lobby, and in-game screens onto the same visual language
+
+## v0.16 — Match tick in Rust
 
 - [ ] Level 3 beside the Rust match engine, so the pitch shows the match already simulated
 - [ ] `PitchView` consumes frames over IPC; the pitch drawing stays in React

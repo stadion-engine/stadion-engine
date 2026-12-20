@@ -60,8 +60,8 @@ pnpm sim --sport basketball --seed 42 --teams 10
 pnpm calibrate:football
 pnpm calibrate:basketball
 
-# Desktop (browser)
-pnpm desktop:dev
+# Desktop
+pnpm dev    # requer Rust + WebKitGTK 4.1 no Linux
 ```
 
 ## Estrutura
@@ -83,13 +83,7 @@ docs/                   # arquitetura, modelos, ADRs, guias
 
 Documentação útil: [arquitetura](docs/ARCHITECTURE.md), [design system](docs/design-system.md), [como testar](docs/testing.md), [Data Packs](docs/data-packs.md), [sport packs](docs/sport-packs.md), [modelo futebol](docs/football-match-model.md), [modelo basquete](docs/basketball-match-model.md), [checklist open-source](docs/open-source-checklist.md).
 
-Desktop nativo:
-
-```bash
-pnpm desktop:tauri dev    # requer Rust + WebKitGTK 4.1 no Linux
-```
-
-Deps de sistema (Linux/macOS/Windows): [CONTRIBUTING.md](CONTRIBUTING.md#desktop-app-tauri).
+Deps de sistema do desktop (Linux/macOS/Windows): [CONTRIBUTING.md](CONTRIBUTING.md#desktop-app-tauri).
 
 Pacotes sob o escopo `@stadion-engine/*` (workspaces pnpm).
 

@@ -4,6 +4,9 @@ import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 
 import { createPortal } from "react-dom";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatFixtureDate } from "../state/types";
+import { competitionFieldSizes } from "../fixtures/cupPhaseLabel";
+import { formatFixtureFirstLeg, formatFixturePens } from "../fixtures/formatScore";
+import { clubDivisionById } from "../league/clubDivision";
 import { FixtureGrid } from "../widgets/FixtureGrid";
 import type {
   ClubView,
@@ -13,6 +16,7 @@ import type {
   SquadPlayerView,
 } from "../worker/messages";
 import { ClubCrest } from "./ClubCrest";
+import { CompetitionMark } from "./CompetitionMark";
 import { FixtureDateStack } from "./FixtureDateStack";
 import { OpponentScoutPanel } from "./OpponentScoutPanel";
 import { SquadRoleDialog, type SquadRole, type SquadRoleEditTarget } from "./SquadRoleDialog";
@@ -37,6 +41,10 @@ type SquadRow = SquadPlayerView & { role: SquadRole; slotPosition?: string };
 interface MatchDayModalProps {
   flow: MatchDayFlowState;
   season: SeasonView;
+  /** Results from the day that was just simulated, after the calendar moved on. */
+  playedFixtures?: FixtureView[] | null;
+  /** Today's fixtures, used when the shell is browsing another date. */
+  todayFixtures?: FixtureView[] | null;
   busy: boolean;
   strategyByClubId: Record<string, string>;
   onCancel: () => void;
@@ -89,24 +97,24 @@ function buildSquadRows(club: ClubView): SquadRow[] {
 }
 
 /** Find today's featured fixture for the match-day modal. */
-export function resolveMatchDayFixture(season: SeasonView): FixtureView | null {
+export function resolveMatchDayFixture(
+  season: SeasonView,
+  fixtures: readonly FixtureView[] = season.fixtures,
+): FixtureView | null {
   const day = season.currentDate;
   const managed = season.managedClubId;
-  const todays = season.fixtures.filter(
+  const todays = fixtures.filter(
     (fixture) => fixture.scheduledOn === day && fixture.homeScore === null,
   );
-  if (todays.length === 0) return null;
-  if (managed) {
-    return (
-      todays.find((fixture) => fixture.homeId === managed || fixture.awayId === managed) ?? null
-    );
-  }
-  return todays[0] ?? null;
+  if (todays.length === 0 || !managed) return null;
+  return todays.find((fixture) => fixture.homeId === managed || fixture.awayId === managed) ?? null;
 }
 
 export function MatchDayModal({
   flow,
   season,
+  playedFixtures = null,
+  todayFixtures = null,
   busy,
   strategyByClubId,
   onCancel,
@@ -120,10 +128,35 @@ export function MatchDayModal({
   const titleId = useId();
   const [roleEdit, setRoleEdit] = useState<SquadRoleEditTarget | null>(null);
   const [prepTab, setPrepTab] = useState<PrepTabId>("us");
+  const competitionKindById = useMemo(
+    () =>
+      Object.fromEntries(
+        season.competitions.map((competition) => [competition.id, competition.kind]),
+      ),
+    [season.competitions],
+  );
+  const divisionByClubId = useMemo(() => clubDivisionById(season), [season]);
 
+  const resultFixtures =
+    playedFixtures && playedFixtures.length > 0 ? playedFixtures : season.fixtures;
+  const prepFixtures = todayFixtures && todayFixtures.length > 0 ? todayFixtures : season.fixtures;
   const featured =
+    resultFixtures.find((fixture) => fixture.id === flow.fixtureId) ??
+    prepFixtures.find((fixture) => fixture.id === flow.fixtureId) ??
     season.fixtures.find((fixture) => fixture.id === flow.fixtureId) ??
-    (flow.phase === "prep" ? resolveMatchDayFixture(season) : null);
+    (flow.phase === "prep" ? resolveMatchDayFixture(season, prepFixtures) : null);
+  const featuredCompetition = featured
+    ? season.competitions.find(
+        (competition) =>
+          competition.id === featured.competitionId ||
+          featured.competitionId.startsWith(`${competition.id}__`),
+      )
+    : undefined;
+  const competitionById = useMemo(
+    () =>
+      Object.fromEntries(season.competitions.map((competition) => [competition.id, competition])),
+    [season.competitions],
+  );
 
   const homeClub = featured ? clubById(season, featured.homeId) : null;
   const awayClub = featured ? clubById(season, featured.awayId) : null;
@@ -140,12 +173,12 @@ export function MatchDayModal({
 
   const dayFixtures = useMemo(
     () =>
-      season.fixtures.filter(
+      resultFixtures.filter(
         (fixture) =>
           fixture.scheduledOn === flow.matchDate &&
           (flow.phase === "result" ? fixture.homeScore !== null : true),
       ),
-    [season.fixtures, flow.matchDate, flow.phase],
+    [resultFixtures, flow.matchDate, flow.phase],
   );
 
   const otherResults = useMemo(
@@ -155,8 +188,8 @@ export function MatchDayModal({
   );
 
   const prepDayFixtures = useMemo(
-    () => season.fixtures.filter((fixture) => fixture.scheduledOn === flow.matchDate),
-    [season.fixtures, flow.matchDate],
+    () => prepFixtures.filter((fixture) => fixture.scheduledOn === flow.matchDate),
+    [prepFixtures, flow.matchDate],
   );
 
   const strategyId = managedClubId
@@ -292,6 +325,9 @@ export function MatchDayModal({
             </h2>
             {featured ? (
               <p className="match-day-subtitle muted">
+                {featuredCompetition ? (
+                  <CompetitionMark competition={featuredCompetition} size="sm" />
+                ) : null}
                 {featured.competitionName}
                 {" · "}
                 {formatFixtureDate(flow.matchDate, locale)}
@@ -322,14 +358,27 @@ export function MatchDayModal({
             {flow.phase === "result" &&
             featured.homeScore !== null &&
             featured.awayScore !== null ? (
-              <div className="match-day-score" aria-label={t("desktop.matchDay.resultTitle")}>
-                <span>{featured.homeScore}</span>
-                <span className="match-day-score-sep">–</span>
-                <span>{featured.awayScore}</span>
+              <div className="match-day-score-block">
+                {formatFixtureFirstLeg(featured) ? (
+                  <div className="match-day-agg">{formatFixtureFirstLeg(featured)}</div>
+                ) : null}
+                <div className="match-day-score" aria-label={t("desktop.matchDay.resultTitle")}>
+                  <span>{featured.homeScore}</span>
+                  <span className="match-day-score-sep">–</span>
+                  <span>{featured.awayScore}</span>
+                </div>
+                {formatFixturePens(featured) ? (
+                  <div className="match-day-pens">{formatFixturePens(featured)}</div>
+                ) : null}
               </div>
             ) : (
               <div className="match-day-vs">
-                <FixtureDateStack iso={flow.matchDate} locale={locale} />
+                <div className="match-day-vs-meta">
+                  <FixtureDateStack iso={flow.matchDate} locale={locale} />
+                  {formatFixtureFirstLeg(featured) ? (
+                    <div className="match-day-agg">{formatFixtureFirstLeg(featured)}</div>
+                  ) : null}
+                </div>
                 <span className="muted">vs</span>
               </div>
             )}
@@ -396,6 +445,10 @@ export function MatchDayModal({
               clubs={season.clubs}
               groupBy="competition"
               showScores={false}
+              competitionKindById={competitionKindById}
+              competitionById={competitionById}
+              fieldSizeByCompetitionId={competitionFieldSizes(season.competitions)}
+              divisionByClubId={divisionByClubId}
             />
           ) : null}
 
@@ -414,6 +467,10 @@ export function MatchDayModal({
                   clubs={season.clubs}
                   groupBy="competition"
                   showScores
+                  competitionKindById={competitionKindById}
+                  competitionById={competitionById}
+                  fieldSizeByCompetitionId={competitionFieldSizes(season.competitions)}
+                  divisionByClubId={divisionByClubId}
                 />
               )}
             </section>
