@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useLocale } from "../i18n/LocaleProvider";
+import { HistoryOffsetFields } from "./HistoryOffsetFields";
+import type { HistoryOffsetDirection } from "./historyOffset";
 import { LobbyWizardShell } from "./LobbyWizardShell";
 import { PlayableNationsPicker } from "./PlayableNationsPicker";
 import type { PlayableNationOption } from "./playableNations";
@@ -10,7 +12,11 @@ export interface PlayableNationsStepProps {
   lockedSlug: string | null;
   managedClubLabel?: string | null;
   busy: boolean;
+  historyDirection: HistoryOffsetDirection;
+  historyYears: number;
   onChange: (slugs: string[]) => void;
+  onHistoryDirectionChange: (direction: HistoryOffsetDirection) => void;
+  onHistoryYearsChange: (years: number) => void;
   onBack: () => void;
   onConfirmStart: () => void;
 }
@@ -21,7 +27,11 @@ export function PlayableNationsStep({
   lockedSlug,
   managedClubLabel,
   busy,
+  historyDirection,
+  historyYears,
   onChange,
+  onHistoryDirectionChange,
+  onHistoryYearsChange,
   onBack,
   onConfirmStart,
 }: PlayableNationsStepProps) {
@@ -58,26 +68,35 @@ export function PlayableNationsStep({
         </>
       }
       footer={
-        <div className="lobby-wizard-actions lobby-wizard-actions--end">
-          <button className="btn btn-secondary" type="button" disabled={busy} onClick={onBack}>
-            {t("desktop.back")}
-          </button>
-          <button
-            className="btn"
-            type="button"
-            disabled={busy || !canStart}
-            onClick={onConfirmStart}
-          >
-            {busy ? (
-              <>
-                <span className="btn-spinner" aria-hidden="true" />
-                {t("desktop.starting")}
-              </>
-            ) : (
-              t("desktop.startCampaign")
-            )}
-          </button>
-        </div>
+        <>
+          <HistoryOffsetFields
+            direction={historyDirection}
+            years={historyYears}
+            busy={busy}
+            onDirectionChange={onHistoryDirectionChange}
+            onYearsChange={onHistoryYearsChange}
+          />
+          <div className="lobby-wizard-actions lobby-wizard-actions--end">
+            <button className="btn btn-secondary" type="button" disabled={busy} onClick={onBack}>
+              {t("desktop.back")}
+            </button>
+            <button
+              className="btn"
+              type="button"
+              disabled={busy || !canStart}
+              onClick={onConfirmStart}
+            >
+              {busy ? (
+                <>
+                  <span className="btn-spinner" aria-hidden="true" />
+                  {t("desktop.starting")}
+                </>
+              ) : (
+                t("desktop.startCampaign")
+              )}
+            </button>
+          </div>
+        </>
       }
     >
       <div className="playable-nations-step-body">

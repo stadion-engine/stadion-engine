@@ -2,10 +2,13 @@
 import { describe, expect, it } from "vitest";
 import type { UserDataPackEntry } from "../userData/listDataPacks";
 import {
+  continentKeyForCountryPack,
   filterPackEntries,
   flagViewForEntry,
+  groupCountryPacksByContinent,
   isUserPackEntry,
   packEntryDisplayName,
+  partitionCountryPacks,
   partitionPackEntriesByOrigin,
 } from "./packEntryUtils";
 
@@ -85,5 +88,61 @@ describe("packEntryUtils", () => {
         }),
       ),
     ).toEqual({ kind: "image", src: "/flags/states/br-sp.svg" });
+  });
+
+  it("groups country packs by continent and keeps unknown geography last", () => {
+    const list = [
+      entry({
+        id: "jpn",
+        path: "builtin:default-world/default-country-jpn",
+        name: "Japão",
+        shortName: "Japão",
+        scope: { code: "JPN", countryCode: "JPN", continentCode: "AS" },
+      }),
+      entry({
+        id: "fic",
+        path: "/docs/Data Packs/ficticia",
+        name: "Fictícia",
+        shortName: "Fictícia",
+        scope: { code: "FIC", countryCode: "FIC" },
+      }),
+      entry({
+        id: "bra",
+        path: "builtin:default-world/default-country-bra",
+        name: "Brasil",
+        shortName: "Brasil",
+        scope: { code: "BRA", countryCode: "BRA" },
+      }),
+      entry({
+        id: "eng",
+        path: "builtin:default-world/default-country-eng",
+        name: "Inglaterra",
+        shortName: "Inglaterra",
+        scope: { code: "ENG", countryCode: "ENG", continentCode: "EU" },
+      }),
+      entry({
+        id: "arg",
+        path: "builtin:default-world/default-country-arg",
+        name: "Argentina",
+        shortName: "Argentina",
+        scope: { code: "ARG", countryCode: "ARG", continentCode: "SA" },
+      }),
+    ];
+    expect(continentKeyForCountryPack(list[2]!)).toBe("SA");
+    const groups = groupCountryPacksByContinent(list);
+    expect(groups.map((group) => group.key)).toEqual(["SA", "EU", "AS", "OTHER"]);
+    expect(groups[0]?.countries.map((item) => item.id)).toEqual(["arg", "bra"]);
+    expect(groups[3]?.countries.map((item) => item.id)).toEqual(["fic"]);
+  });
+
+  it("separates country packs from other pack types", () => {
+    const list = [
+      entry({ id: "bra", path: "a", name: "Brasil", type: "country" }),
+      entry({ id: "world", path: "b", name: "Mundo", type: "world" }),
+      entry({ id: "sa", path: "c", name: "América do Sul", type: "continental" }),
+    ];
+    const parts = partitionCountryPacks(list);
+    expect(parts.countries.map((item) => item.id)).toEqual(["bra"]);
+    expect(parts.others.map((item) => item.id)).toEqual(["sa", "world"]);
   });
 });

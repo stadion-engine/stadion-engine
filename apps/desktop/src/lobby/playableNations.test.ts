@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import type { DataPack } from "@stadion-engine/data";
 import {
   defaultPlayableNations,
+  groupPlayableNationsByContinent,
   nationSlugForClub,
   playableNationsFromPack,
+  resolvePlayableContinent,
   syncPlayableNations,
 } from "./playableNations";
 
@@ -54,6 +56,33 @@ describe("playableNationsFromPack", () => {
     );
     expect(options.map((o) => o.slug)).toEqual(["ARG", "BRA"]);
     expect(options.find((o) => o.slug === "BRA")?.name).toBe("Brasil");
+    expect(options.find((o) => o.slug === "BRA")?.continent).toBe("SA");
+    expect(options.find((o) => o.slug === "ARG")?.continent).toBe("SA");
+  });
+});
+
+describe("groupPlayableNationsByContinent", () => {
+  it("orders continents and keeps unknown nations last", () => {
+    const groups = groupPlayableNationsByContinent([
+      { slug: "JPN", name: "Japão", continent: "AS" },
+      { slug: "FIC", name: "Ficticia" },
+      { slug: "BRA", name: "Brasil", continent: "SA" },
+      { slug: "ENG", name: "Inglaterra", continent: "EU" },
+      { slug: "ARG", name: "Argentina", continent: "SA" },
+    ]);
+    expect(groups.map((group) => group.key)).toEqual(["SA", "EU", "AS", "OTHER"]);
+    expect(groups[0]?.nations.map((nation) => nation.slug)).toEqual(["ARG", "BRA"]);
+    expect(groups[3]?.nations.map((nation) => nation.slug)).toEqual(["FIC"]);
+  });
+});
+
+describe("resolvePlayableContinent", () => {
+  it("uses pack region when it is a continent code", () => {
+    expect(resolvePlayableContinent("XXX", "XXX", "EU")).toBe("EU");
+  });
+
+  it("falls back to the default-world atlas", () => {
+    expect(resolvePlayableContinent("BRA")).toBe("SA");
   });
 });
 

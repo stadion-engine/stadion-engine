@@ -7,8 +7,11 @@ import { PackEntryCard } from "./PackEntryCards";
 import { PackOriginBadge } from "./PackOriginBadge";
 import {
   filterPackEntries,
+  groupCountryPacksByContinent,
   isUserPackEntry,
+  OTHER_PACK_CONTINENT,
   packEntryDisplayName,
+  partitionCountryPacks,
   partitionPackEntriesByOrigin,
 } from "./packEntryUtils";
 
@@ -53,6 +56,60 @@ export function CustomizePacksStep({
   );
   const canExportSelected = selected != null && !isUserPackEntry(selected);
   const canValidateSelected = selected != null && isUserPackEntry(selected);
+
+  function renderPackCard(entry: UserDataPackEntry) {
+    return (
+      <PackEntryCard
+        key={entry.path}
+        entry={entry}
+        selected={entry.path === selectedPath}
+        disabled={locked}
+        subtitle={[entry.type ?? "—", entry.scope?.code].filter(Boolean).join(" · ")}
+        onClick={() => setSelectedPath(entry.path)}
+      />
+    );
+  }
+
+  function renderOriginPacks(list: readonly UserDataPackEntry[]) {
+    const { countries, others } = partitionCountryPacks(list);
+    const continentSections = groupCountryPacksByContinent(countries);
+    return (
+      <>
+        {others.length > 0 ? (
+          <div className="customize-other-packs">
+            {countries.length > 0 ? <h5>{t("desktop.customizeOtherPacks")}</h5> : null}
+            <div className="wb-choice-grid">{others.map(renderPackCard)}</div>
+          </div>
+        ) : null}
+        {continentSections.length > 0 ? (
+          <div className="customize-country-groups">
+            {others.length > 0 ? <h5>{t("desktop.customizeCountries")}</h5> : null}
+            {continentSections.map((section) => {
+              const title =
+                section.key === OTHER_PACK_CONTINENT
+                  ? t("desktop.worldBuilder.layer.nations.otherContinent")
+                  : t(`desktop.wizard.continent.${section.key}`);
+              return (
+                <div key={section.key} className="wb-continent-block">
+                  <div className="wb-continent-header">
+                    <div className="wb-continent-title">
+                      <h4>{title}</h4>
+                      <span className="muted">
+                        {t("desktop.customizeContinentCount", {
+                          count: section.countries.length,
+                        })}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="wb-nation-grid">{section.countries.map(renderPackCard)}</div>
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
+      </>
+    );
+  }
 
   return (
     <LobbyWizardShell
@@ -149,20 +206,7 @@ export function CustomizePacksStep({
                     <PackOriginBadge custom={false} />
                     <span>{builtin.length}</span>
                   </p>
-                  <div className="wb-choice-grid">
-                    {builtin.map((entry) => (
-                      <PackEntryCard
-                        key={entry.path}
-                        entry={entry}
-                        selected={entry.path === selectedPath}
-                        disabled={locked}
-                        subtitle={[entry.type ?? "—", entry.scope?.code]
-                          .filter(Boolean)
-                          .join(" · ")}
-                        onClick={() => setSelectedPath(entry.path)}
-                      />
-                    ))}
-                  </div>
+                  {renderOriginPacks(builtin)}
                 </section>
               ) : null}
 
@@ -172,20 +216,7 @@ export function CustomizePacksStep({
                   <p className="muted wb-section-hint">
                     {t("desktop.worldBuilder.packOrigin.customHint")}
                   </p>
-                  <div className="wb-choice-grid">
-                    {custom.map((entry) => (
-                      <PackEntryCard
-                        key={entry.path}
-                        entry={entry}
-                        selected={entry.path === selectedPath}
-                        disabled={locked}
-                        subtitle={[entry.type ?? "—", entry.scope?.code]
-                          .filter(Boolean)
-                          .join(" · ")}
-                        onClick={() => setSelectedPath(entry.path)}
-                      />
-                    ))}
-                  </div>
+                  {renderOriginPacks(custom)}
                 </section>
               ) : null}
             </div>
