@@ -44,6 +44,7 @@ pub fn run() {
             commands::sim_load_campaign_bytes,
             commands::sim_get_season_view,
             commands::sim_query_standings,
+            commands::sim_query_standings_many,
             commands::sim_query_club,
             commands::sim_query_fixtures,
             commands::sim_query_all_fixtures,

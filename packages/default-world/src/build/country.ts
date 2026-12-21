@@ -4,6 +4,7 @@ import type {
   DataPack,
   DataPackCompetition,
   DataPackSlotLink,
+  DataPackTeamRow,
 } from "@stadion-engine/data";
 import {
   countryPackId,
@@ -24,6 +25,7 @@ import {
 import { densityForCountry } from "../geo/density-for-country.js";
 import { brazilCompensationScale } from "../geo/population-scale.js";
 import { buildSaNationalClubs, hasSaNationalCityRanking } from "../geo/sa-national-cities.js";
+import { buildWorldCityClubs, hasWorldCities } from "../geo/world-cities.js";
 import {
   divisionSizeForTier,
   nationalClubSlots,
@@ -36,8 +38,7 @@ import {
   assignStrategies,
   cupCompetition,
   generateAthletesForTeams,
-  graphicsForTeams,
-  graphicsForTeamsWithUfFlags,
+  graphicsForTeamsWithRegionFlags,
   hashSeed,
   leagueCompetition,
   superCupCompetition,
@@ -144,6 +145,37 @@ function collectPadCities(
 function padClubsToDensity(country: CountryPackDef, density: TierDensitySpec): ClubSeedDef[] {
   const needed = nationalClubSlots(density);
 
+  if (hasWorldCities(country.code)) {
+    const cities = buildWorldCityClubs(country.code, density, needed);
+    if (cities.length >= needed) return cities;
+
+    const used = new Set(cities.map((club) => club.name.toLowerCase()));
+    const usedSlugs = new Set(cities.map((club) => club.slug));
+    const previous = previousClubsForDensity(country, density).filter((club) => {
+      const key = club.name.toLowerCase();
+      if (used.has(key) || usedSlugs.has(club.slug)) return false;
+      used.add(key);
+      usedSlugs.add(club.slug);
+      return true;
+    });
+    const filled = [...cities, ...previous].slice(0, needed);
+    return filled.map((club, idx) => {
+      const tier = nationalTierForIndex(idx, density);
+      const uf = country.code === "BRA" ? braUfCodeForRegionName(club.regionName) : null;
+      return {
+        ...club,
+        tier,
+        ...(uf && !club.regionFlagId ? { code: uf, regionFlagId: `BRA-UF-${uf}` } : {}),
+      };
+    });
+  }
+
+  return previousClubsForDensity(country, density);
+}
+
+function previousClubsForDensity(country: CountryPackDef, density: TierDensitySpec): ClubSeedDef[] {
+  const needed = nationalClubSlots(density);
+
   // Brazil: rank by municipality population (IBGE-approx), not hand order / UF round-robin.
   if (country.code === "BRA") {
     return withBraUfCodes(buildBraNationalClubs(density, needed));
@@ -215,20 +247,25 @@ export function buildCountryPack(countryCode: string, seed = 1): DataPack {
   const clubs = padClubsToDensity(country, density);
   const byTier = clubsByDivision(clubs, density);
   const allClubs = NATIONAL_TIERS.flatMap((tier) => byTier[tier]);
-  let teams = teamRowsFromClubs(allClubs, {
+  let teams: DataPackTeamRow[] = teamRowsFromClubs(allClubs, {
     countryId: countryCode,
     territoryId: countryCode,
     // SA peers: budgets scaled vs Brazil to offset the 16-club floor boost.
     balanceScale: brazilCompensationScale(countryCode),
-  }).map((team, idx) => {
+  }).map((team, idx): DataPackTeamRow => {
     const club = allClubs[idx];
-    const uf = countryCode === "BRA" ? braUfCodeForRegionName(club?.regionName) : null;
-    if (!uf) return team;
-    return {
-      ...team,
-      code: uf,
-      regionId: `${countryCode}-${uf}`,
-    };
+    const uf =
+      countryCode === "BRA"
+        ? ((club?.code && /^[A-Z]{2}$/.test(club.code) ? club.code : null) ??
+          braUfCodeForRegionName(club?.regionName))
+        : null;
+    const regionFlagId = club?.regionFlagId ?? (uf ? `BRA-UF-${uf}` : undefined);
+    if (!uf && !regionFlagId) return team;
+    const next: DataPackTeamRow = { ...team };
+    if (uf) next.code = uf;
+    if (uf) next.regionId = `${countryCode}-${uf}`;
+    else if (regionFlagId) next.regionId = regionFlagId;
+    return next;
   });
   teams = assignStrategies(teams, hashSeed(packId, seed));
 
@@ -338,7 +375,7 @@ export function buildCountryPack(countryCode: string, seed = 1): DataPack {
     teams,
     athletes,
     competitions,
-    graphics: countryCode === "BRA" ? graphicsForTeamsWithUfFlags(teams) : graphicsForTeams(teams),
+    graphics: graphicsForTeamsWithRegionFlags(teams),
   };
 }
 

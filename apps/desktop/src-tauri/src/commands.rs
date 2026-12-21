@@ -6,18 +6,18 @@ use serde::Serialize;
 use stadion_core::{AthleteId, ClubId};
 use stadion_football::{
     advance_days, build_season_shell, buy_athlete, complete_background_cup_draws,
-    complete_due_cup_draws, decode_save,
-    encode_save, list_nation_clubs, managed_overview, query_all_visible_fixtures, query_club,
-    query_competition_standings, query_fixtures_for_rounds_on, query_fixtures_on,
-    query_honours, query_market_board, sell_athlete, set_club_matchday_squad_by_slug,
-    set_club_tactics_by_slug, set_playable_nations_by_slug, standings_view, start_campaign,
-    start_next_season, AdvanceSummary, ClubViewDto, HonourViewDto, ManagedOverview, MarketBoardDto,
-    MarketEvent, NationLobbyCatalog, NextSeasonSummary, SeasonViewDto, SetClubMatchdaySquadRequest,
+    complete_due_cup_draws, decode_save, encode_save, list_nation_clubs, managed_overview,
+    query_all_visible_fixtures, query_club, query_competition_standings,
+    query_fixtures_for_rounds_on, query_fixtures_on, query_honours, query_market_board,
+    sell_athlete, set_club_matchday_squad_by_slug, set_club_tactics_by_slug,
+    set_playable_nations_by_slug, standings_view, start_campaign, start_next_season,
+    AdvanceSummary, ClubViewDto, HonourViewDto, ManagedOverview, MarketBoardDto, MarketEvent,
+    NationLobbyCatalog, NextSeasonSummary, SeasonViewDto, SetClubMatchdaySquadRequest,
     SetClubTacticsRequest, StandingsView, StartCampaignRequest,
 };
 use std::fs;
 use std::path::PathBuf;
-use tauri::State;
+use tauri::{Manager, State};
 
 #[derive(Debug, Serialize)]
 pub struct EngineInfo {
@@ -53,32 +53,39 @@ pub async fn sim_start_campaign(
 }
 
 #[tauri::command]
-pub async fn sim_advance_days(state: State<'_, AppSim>, days: u32) -> Result<AdvanceSummary, String> {
-    let mut guard = state.world.lock().map_err(|e| e.to_string())?;
-    let world = guard
-        .as_mut()
-        .ok_or_else(|| "no active campaign".to_string())?;
-    Ok(advance_days(world, days))
+pub async fn sim_advance_days(app: tauri::AppHandle, days: u32) -> Result<AdvanceSummary, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppSim>();
+        let mut guard = state.world.lock().map_err(|e| e.to_string())?;
+        let world = guard
+            .as_mut()
+            .ok_or_else(|| "no active campaign".to_string())?;
+        Ok(advance_days(world, days))
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub async fn sim_complete_cup_draws(
-    state: State<'_, AppSim>,
+    app: tauri::AppHandle,
     background_for_club: Option<String>,
 ) -> Result<(), String> {
-    let mut guard = state.world.lock().map_err(|e| e.to_string())?;
-    let world = guard
-        .as_mut()
-        .ok_or_else(|| "no active campaign".to_string())?;
-    if background_for_club.is_some() {
-        complete_background_cup_draws(
-            world,
-            background_for_club.as_deref(),
-        );
-    } else {
-        complete_due_cup_draws(world);
-    }
-    Ok(())
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppSim>();
+        let mut guard = state.world.lock().map_err(|e| e.to_string())?;
+        let world = guard
+            .as_mut()
+            .ok_or_else(|| "no active campaign".to_string())?;
+        if background_for_club.is_some() {
+            complete_background_cup_draws(world, background_for_club.as_deref());
+        } else {
+            complete_due_cup_draws(world);
+        }
+        Ok(())
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -202,8 +209,36 @@ pub async fn sim_query_standings(
         .ok_or_else(|| format!("unknown competition: {competition_slug}"))
 }
 
+/// Standings for several competitions in one call, keyed by the requested competition.
 #[tauri::command]
-pub async fn sim_query_club(state: State<'_, AppSim>, club_slug: String) -> Result<ClubViewDto, String> {
+pub async fn sim_query_standings_many(
+    state: State<'_, AppSim>,
+    competition_slugs: Vec<String>,
+) -> Result<
+    std::collections::BTreeMap<
+        String,
+        std::collections::BTreeMap<String, Vec<stadion_football::StandingViewDto>>,
+    >,
+    String,
+> {
+    let guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_ref()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    let mut result = std::collections::BTreeMap::new();
+    for slug in competition_slugs {
+        if let Some(tables) = query_competition_standings(world, &slug) {
+            result.insert(slug, tables);
+        }
+    }
+    Ok(result)
+}
+
+#[tauri::command]
+pub async fn sim_query_club(
+    state: State<'_, AppSim>,
+    club_slug: String,
+) -> Result<ClubViewDto, String> {
     let guard = state.world.lock().map_err(|e| e.to_string())?;
     let world = guard
         .as_ref()

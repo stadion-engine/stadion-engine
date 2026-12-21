@@ -40,7 +40,7 @@ export function competitionLogoSrc(
   competition: CompetitionLogoInput,
   size: CompetitionLogoSize = 128,
 ): string {
-  return `/competitions/${logoStem(competition)}-${size}.png`;
+  return `/competitions/${logoStem(competition)}-${size}.webp`;
 }
 
 function flagFromScope(scope: string): string | null {

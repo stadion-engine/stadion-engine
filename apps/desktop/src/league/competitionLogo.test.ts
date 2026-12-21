@@ -5,7 +5,7 @@ import { competitionFlagSrc, competitionLogoSrc } from "./competitionLogo";
 describe("competitionLogoSrc", () => {
   it("picks the division shield from the league tier", () => {
     expect(competitionLogoSrc({ id: "bra_serie_b", kind: "roundRobin", tier: 2 }, 128)).toBe(
-      "/competitions/divisao-2-128.png",
+      "/competitions/divisao-2-128.webp",
     );
   });
 
@@ -21,13 +21,13 @@ describe("competitionLogoSrc", () => {
         },
         64,
       ),
-    ).toBe("/competitions/copa-nacional-64.png");
+    ).toBe("/competitions/copa-nacional-64.webp");
   });
 
   it("treats a hyphenated competition id as regional when the pyramid is missing", () => {
     expect(
       competitionLogoSrc({ id: "bra-rs_cup", kind: "knockout", format: "pure_knockout" }, 64),
-    ).toBe("/competitions/copa-regional-64.png");
+    ).toBe("/competitions/copa-regional-64.webp");
   });
 
   it("picks the regional cup shield for a state cup", () => {
@@ -41,7 +41,7 @@ describe("competitionLogoSrc", () => {
         },
         256,
       ),
-    ).toBe("/competitions/copa-regional-256.png");
+    ).toBe("/competitions/copa-regional-256.webp");
   });
 });
 
@@ -54,7 +54,7 @@ describe("competitionFlagSrc", () => {
         pyramidId: "country:BRA",
         nationCode: "BRA",
       }),
-    ).toBe("/flags/countries/br.svg");
+    ).toBe("/flags/countries/br.webp");
   });
 
   it("does not use a country flag for a continental competition", () => {
@@ -76,6 +76,6 @@ describe("competitionFlagSrc", () => {
         pyramidId: "region:BRA-RS",
         nationCode: "BRA",
       }),
-    ).toBe("/flags/states/br-rs.svg");
+    ).toBe("/flags/regions/BRA/BRA_rio-grande-do-sul.webp");
   });
 });

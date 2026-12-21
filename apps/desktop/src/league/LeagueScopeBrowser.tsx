@@ -2,6 +2,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { flagSrcForCode } from "@stadion-engine/default-world";
+import { currentFlagSrc } from "../components/flagSrc";
 import { useLocale } from "../i18n/LocaleProvider";
 import type { CompetitionView, SeasonView } from "../worker/messages";
 import {
@@ -95,7 +96,14 @@ function CountryFlag({ code }: { code: string }) {
   }
   return (
     <span className="miller-flag" aria-hidden="true">
-      <img className="miller-flag-img" src={src} alt="" draggable={false} />
+      <img
+        className="miller-flag-img"
+        src={currentFlagSrc(src)}
+        alt=""
+        draggable={false}
+        loading="lazy"
+        decoding="async"
+      />
     </span>
   );
 }

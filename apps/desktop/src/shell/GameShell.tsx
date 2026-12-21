@@ -2,6 +2,7 @@
 import { isFixtureOfCompetition } from "@stadion-engine/football";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { CommandPalette } from "../commands/CommandPalette";
+import { BrandWallpaper } from "../components/BrandWallpaper";
 import type { CommandId } from "../commands/registry";
 import {
   MatchDayModal,
@@ -606,6 +607,7 @@ export function GameShell({
 
   return (
     <div className="app app-shell">
+      <BrandWallpaper className="shell-wallpaper" />
       <div className="shell-main">
         <TitleBar
           season={season}

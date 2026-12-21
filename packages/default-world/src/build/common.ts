@@ -11,6 +11,7 @@ import { createRng, type Rng } from "@stadion-engine/kernel";
 import { flagAssetForCode } from "../flag-assets.js";
 import { colorsFromFlag, renderFlagSvg } from "../flags.js";
 import { curatedBraUfFlag } from "../geo/bra-uf-flags.js";
+import { regionFlagSrc } from "../geo/world-cities.js";
 import { generateCulturalAthleteName } from "../names.js";
 import type { ClubSeedDef, CultureId } from "../types.js";
 import { STRATEGY_POOL, TIE_BREAKERS } from "../constants.js";
@@ -153,16 +154,20 @@ export function graphicsForTeams(teams: readonly DataPackTeamRow[]): DataPackGra
 }
 
 /**
- * Like `graphicsForTeams`, but when `team.code` is a Brazilian UF sigla the crest
- * becomes that state's flag image (kit primary colors follow the geometric palette).
+ * Like `graphicsForTeams`, but when the club belongs to a region with a flag
+ * file, the crest becomes that region's flag image.
+ * Brazilian UF flags also set the kit colors from the flag palette.
  */
-export function graphicsForTeamsWithUfFlags(
+export function graphicsForTeamsWithRegionFlags(
   teams: readonly DataPackTeamRow[],
 ): DataPackGraphicsEntry[] {
   return teams.map((team) => {
+    const regionSrc = regionFlagSrc(team.regionId);
     const ufSpec = team.code ? curatedBraUfFlag(team.code) : null;
     if (!ufSpec) {
-      return graphicsForTeams([team])[0]!;
+      const graphics = graphicsForTeams([team])[0]!;
+      if (!regionSrc) return graphics;
+      return { ...graphics, crest: { kind: "image", src: regionSrc } };
     }
     const flagColors = colorsFromFlag(ufSpec);
     const primary = flagColors[0] ?? "#111111";

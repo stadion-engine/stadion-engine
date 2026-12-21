@@ -3137,7 +3137,34 @@ button.match-side.club-name-cell--link:focus-visible {
   z-index: 1;
 }
 
+.app-lobby-menu .lobby-brand {
+  position: relative;
+  isolation: isolate;
+}
+
+.app-lobby-menu .lobby-brand::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: min(46rem, 92vw);
+  height: 14rem;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.78) 0%,
+    rgba(0, 0, 0, 0.5) 38%,
+    rgba(0, 0, 0, 0.18) 62%,
+    transparent 76%
+  );
+  filter: blur(26px);
+  pointer-events: none;
+}
+
 .app-lobby-menu .lobby-mark {
+  position: relative;
   filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.55));
 }
 
@@ -3232,6 +3259,230 @@ body:has(.app-lobby-menu) .select-panel--portal {
   padding: 0;
   gap: 0;
   position: relative;
+  overflow: hidden;
+  background: #05080c;
+}
+
+.app-lobby-fullscreen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 40%, transparent 20%, rgba(0, 0, 0, 0.38) 100%),
+    linear-gradient(180deg, rgba(5, 8, 12, 0.28), rgba(5, 8, 12, 0.18));
+}
+
+.app-lobby-fullscreen .lobby-wallpaper {
+  z-index: 0;
+}
+
+.app-lobby-fullscreen .lobby-wizard-shell {
+  position: relative;
+  z-index: 1;
+}
+
+.app-lobby-fullscreen .lobby-wizard.world-builder-fullscreen,
+.app-lobby-fullscreen .lobby-wizard-club-fullscreen,
+.app-lobby-fullscreen .lobby-wizard-shell-fullscreen > .lobby-wizard {
+  background: transparent;
+}
+
+.app-lobby-fullscreen .wb-topbar,
+.app-lobby-fullscreen .wb-footer,
+.app-lobby-fullscreen .lobby-wizard-footer,
+.app-lobby-fullscreen .wb-side {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.12),
+    rgba(12, 20, 32, 0.32) 45%,
+    rgba(8, 14, 22, 0.42)
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(22px) saturate(1.35);
+  -webkit-backdrop-filter: blur(22px) saturate(1.35);
+}
+
+.app-lobby-fullscreen .wb-choice-card,
+.app-lobby-fullscreen .wb-nation-card,
+.app-lobby-fullscreen .wb-side-card,
+.app-lobby-fullscreen .wb-advanced,
+.app-lobby-fullscreen .miller-browser,
+.app-lobby-fullscreen .wb-chip {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.13),
+    rgba(12, 20, 32, 0.28) 48%,
+    rgba(8, 14, 22, 0.36)
+  );
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+}
+
+.app-lobby-fullscreen .wb-topbar .btn,
+.app-lobby-fullscreen .wb-footer .btn,
+.app-lobby-fullscreen .lobby-wizard-footer .btn,
+.app-lobby-fullscreen .wb-topbar-locale .select-trigger,
+.app-lobby-fullscreen .wb-search input,
+.app-lobby-fullscreen .wb-search {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(8, 14, 22, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+
+.app-lobby-fullscreen .wb-choice-card.selected,
+.app-lobby-fullscreen .wb-nation-card.selected,
+.app-lobby-fullscreen .wb-chip.selected {
+  border-color: var(--accent);
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--accent) 32%, rgba(255, 255, 255, 0.1)),
+    color-mix(in srgb, var(--accent) 18%, rgba(8, 14, 22, 0.38))
+  );
+}
+
+.app-lobby-fullscreen .lobby-wizard-playable-step .playable-nations-picker {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  gap: 1.25rem;
+}
+
+.app-lobby-fullscreen .lobby-wizard-playable-step .playable-nations-step-body {
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.app-lobby-fullscreen .lobby-wizard-playable-step .playable-nations-picker-title {
+  display: none;
+}
+
+.app-lobby-fullscreen .lobby-wizard-playable-step .playable-nations-picker-header {
+  align-items: center;
+  gap: 1rem;
+}
+
+.app-lobby-fullscreen .lobby-wizard-playable-step .playable-nations-picker-hint {
+  font-size: 0.9rem;
+  max-width: 46rem;
+}
+
+.app-lobby-fullscreen .lobby-wizard-playable-step .playable-nations-picker-meta {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.85rem;
+  margin-left: auto;
+}
+
+.app-lobby-fullscreen .lobby-wizard-playable-step .playable-nations-groups {
+  gap: 1.35rem;
+}
+
+.app-lobby-fullscreen .lobby-wizard-playable-step .playable-nations-continent {
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.app-lobby-fullscreen .lobby-wizard-playable-step .playable-nations-continent-title h4 {
+  font-size: 1.05rem;
+}
+
+.app-lobby-fullscreen .lobby-wizard-playable-step .playable-nations-grid {
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.55rem;
+}
+
+.app-lobby-fullscreen .lobby-wizard-playable-step .playable-nation-card {
+  min-height: 3.35rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--radius);
+}
+
+.app-lobby-fullscreen .lobby-wizard-playable-step .playable-nations-picker .btn {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(8, 14, 22, 0.3);
+  color: #f4f8ed;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+
+.app-lobby-fullscreen .lobby-wizard-playable-step .playable-nations-picker .btn:disabled {
+  opacity: 0.45;
+}
+
+.app-lobby-fullscreen .lobby-wizard-playable-step .wb-footer {
+  align-items: center;
+}
+
+.app-lobby-fullscreen .lobby-wizard-playable-step .history-offset {
+  flex: 1 1 auto;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 0.9rem;
+}
+
+.app-lobby-fullscreen .lobby-wizard-playable-step .history-offset-hint {
+  flex-basis: 100%;
+}
+
+.app-lobby-fullscreen .lobby-wizard-playable-step .lobby-wizard-actions--end {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.app-lobby-fullscreen .playable-nation-card {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.13),
+    rgba(12, 20, 32, 0.28) 48%,
+    rgba(8, 14, 22, 0.36)
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+}
+
+.app-lobby-fullscreen .playable-nation-card.is-selected {
+  border-color: color-mix(in srgb, var(--accent) 70%, var(--line));
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--accent) 32%, rgba(255, 255, 255, 0.1)),
+    color-mix(in srgb, var(--accent) 18%, rgba(8, 14, 22, 0.38))
+  );
+}
+
+.app-lobby-fullscreen .wb-footer .btn:not(.btn-secondary),
+.app-lobby-fullscreen .lobby-wizard-footer .btn:not(.btn-secondary) {
+  background: linear-gradient(180deg, rgba(110, 186, 255, 0.7), rgba(59, 158, 255, 0.46));
+  color: #f4f8ed;
+  border-color: rgba(186, 224, 255, 0.4);
+}
+
+body:has(.app-lobby-fullscreen) .select-panel--portal {
+  border-color: rgba(255, 255, 255, 0.2);
+  border-radius: 0.85rem;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.14), rgba(8, 14, 22, 0.55));
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(20px) saturate(1.3);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
 }
 
 .app-lobby.app-lobby-fullscreen .lobby-locale {
@@ -3249,10 +3500,11 @@ body:has(.app-lobby-menu) .select-panel--portal {
 }
 
 .lobby-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(18rem, 0.95fr);
-  gap: clamp(1.5rem, 4vw, 3.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.25rem, 3vh, 2.25rem);
   align-items: center;
+  justify-content: center;
   flex: 1;
   width: 100%;
   min-height: 0;
@@ -3261,7 +3513,7 @@ body:has(.app-lobby-menu) .select-panel--portal {
 .lobby-brand {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
   gap: var(--space-4);
   min-width: 0;
@@ -3276,7 +3528,7 @@ body:has(.app-lobby-menu) .select-panel--portal {
   min-width: 0;
   max-width: 28rem;
   width: 100%;
-  justify-self: end;
+  justify-self: center;
   animation: lobby-rise 0.55s ease-out 0.08s both;
 }
 
@@ -8945,4 +9197,420 @@ button.wb-step {
     animation: none;
     transition: none;
   }
+}
+
+/* Glassmorphism across the application */
+.app-shell {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #05080c;
+}
+
+.shell-wallpaper,
+.shell-wallpaper img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.shell-wallpaper {
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.shell-wallpaper img {
+  object-fit: cover;
+  object-position: center;
+}
+
+.app-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(5, 8, 12, 0.18), rgba(5, 8, 12, 0.42) 100%),
+    linear-gradient(180deg, rgba(5, 8, 12, 0.28), rgba(5, 8, 12, 0.36));
+}
+
+.app-shell > .shell-main {
+  position: relative;
+  z-index: 1;
+}
+
+.app-shell .title-bar,
+.app-shell .top-nav,
+.app-shell .control-bar {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.1),
+    color-mix(in srgb, var(--bg-surface) 48%, transparent) 46%,
+    color-mix(in srgb, var(--bg-app) 58%, transparent)
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(22px) saturate(1.3);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+}
+
+.app-shell .widget,
+.app-shell .panel:not(.shell-content),
+.app-shell .panel-inset,
+.app-shell .league-rules-card,
+.app-shell .match-fixture-detail,
+.app-shell .fixture-grid-competition,
+.app-shell .fixture-grid-row,
+.app-shell .group-stage-toolbar,
+.app-shell .group-table-section,
+.app-shell .calendar-strip-day,
+.app-shell .match-date-rail-day,
+.app-shell .inbox-row,
+.app-shell .cup-draw-ceremony-card,
+.app-shell .tactics-card,
+.app-shell .cs-template-card,
+.app-shell .league-hero,
+.app-shell .club-hero,
+.app-shell .match-hero,
+.app-shell .market-hero,
+.app-shell .home-hero {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+}
+
+.app-shell .widget,
+.app-shell .panel:not(.shell-content),
+.app-shell .panel-inset,
+.app-shell .league-rules-card,
+.app-shell .match-fixture-detail,
+.app-shell .fixture-grid-competition,
+.app-shell .group-stage-toolbar,
+.app-shell .cup-draw-ceremony-card,
+.app-shell .cs-template-card {
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.11),
+    color-mix(in srgb, var(--bg-surface) 46%, transparent) 48%,
+    color-mix(in srgb, var(--bg-app) 52%, transparent)
+  );
+}
+
+.app-shell .fixture-grid-row,
+.app-shell .calendar-strip-day,
+.app-shell .match-date-rail-day,
+.app-shell .inbox-row {
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.08),
+    color-mix(in srgb, var(--bg-surface) 38%, transparent)
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.app-shell .inbox-row.selected,
+.app-shell .calendar-strip-day.is-selected {
+  border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+  background: color-mix(in srgb, var(--accent) 18%, rgba(8, 14, 22, 0.38));
+}
+
+.app-shell .league-hero {
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--league-primary) 38%, transparent),
+    color-mix(in srgb, var(--league-secondary) 24%, transparent) 55%,
+    color-mix(in srgb, var(--bg-surface) 42%, transparent)
+  );
+}
+
+.app-shell .club-hero,
+.app-shell .match-hero,
+.app-shell .market-hero,
+.app-shell .home-hero {
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--club-primary) 38%, transparent),
+    color-mix(in srgb, var(--club-secondary) 24%, transparent) 55%,
+    color-mix(in srgb, var(--bg-surface) 42%, transparent)
+  );
+}
+
+.app-shell .match-screen .match-hero,
+.app-shell .market-screen .market-hero,
+.app-shell .home-screen .home-hero {
+  background: linear-gradient(
+    120deg,
+    color-mix(
+      in srgb,
+      var(--club-primary) 42%,
+      color-mix(in srgb, var(--bg-surface) 78%, transparent)
+    ),
+    color-mix(
+        in srgb,
+        var(--club-secondary) 28%,
+        color-mix(in srgb, var(--bg-surface) 78%, transparent)
+      )
+      55%,
+    color-mix(in srgb, var(--bg-surface) 82%, transparent)
+  );
+}
+
+.app-shell .table th {
+  background: color-mix(in srgb, var(--bg-surface) 36%, transparent);
+}
+
+.app-shell .btn-secondary,
+.app-shell .field input,
+.app-shell .field select,
+.app-shell .title-bar-search input,
+.app-shell .select-trigger,
+.app-shell .match-date-rail-arrow,
+.app-shell input[type="number"],
+.app-shell input[type="text"],
+.app-shell input[type="search"] {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: color-mix(in srgb, var(--bg-app) 34%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px) saturate(1.15);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+}
+
+.app-shell .btn-secondary {
+  color: var(--fg);
+}
+
+.app-shell .btn:not(.btn-secondary):not(.top-nav-tab) {
+  border: 1px solid rgba(186, 224, 255, 0.34);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 72%, rgba(255, 255, 255, 0.18)),
+    color-mix(in srgb, var(--accent) 48%, transparent)
+  );
+  color: #f4f8ed;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.app-shell .top-nav-tab.active {
+  background: color-mix(in srgb, var(--accent) 16%, rgba(255, 255, 255, 0.04));
+}
+
+.cs-modal,
+.modal.validation-modal,
+.command-palette,
+.screen-help-dialog,
+.settings-menu,
+.league-scope-popover,
+.squad-role-popover,
+.select-panel,
+.day-advance-modal,
+.match-day-modal,
+.cup-draw-ceremony {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.13),
+    color-mix(in srgb, var(--bg-surface-raised) 68%, transparent) 46%,
+    color-mix(in srgb, var(--bg-app) 74%, transparent)
+  );
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(24px) saturate(1.3);
+  -webkit-backdrop-filter: blur(24px) saturate(1.3);
+}
+
+.match-day-modal {
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--club-primary) 24%, transparent),
+    color-mix(in srgb, var(--club-secondary) 14%, transparent) 40%,
+    color-mix(in srgb, var(--bg-surface) 72%, transparent)
+  );
+}
+
+.cup-draw-ceremony {
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--bg-surface) 18%, transparent),
+    color-mix(in srgb, var(--bg-app) 24%, transparent)
+  );
+}
+
+body:has(.app-shell) {
+  background:
+    linear-gradient(rgba(5, 8, 12, 0.32), rgba(5, 8, 12, 0.42)),
+    url("/brand/splash-limpo-1080.webp") center / cover no-repeat fixed;
+}
+
+.cup-draw-ceremony-backdrop {
+  background:
+    linear-gradient(rgba(5, 8, 12, 0.22), rgba(5, 8, 12, 0.34)),
+    url("/brand/splash-limpo-1080.webp") center / cover no-repeat fixed;
+}
+
+.cup-draw-pot,
+.cup-draw-ceremony-pairings,
+.day-advance-modal .fixture-grid-competition,
+.day-advance-modal .fixture-grid-row,
+.match-day-modal .widget,
+.match-day-modal .panel {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.1),
+    color-mix(in srgb, var(--bg-surface) 42%, transparent) 48%,
+    color-mix(in srgb, var(--bg-app) 48%, transparent)
+  );
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+}
+
+.cup-draw-ceremony .btn-secondary,
+.day-advance-modal .btn-secondary,
+.match-day-modal .btn-secondary,
+.cs-modal .btn-secondary,
+.command-palette .btn-secondary,
+.settings-menu .btn-secondary {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: color-mix(in srgb, var(--bg-app) 34%, transparent);
+  color: var(--fg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.cup-draw-ceremony .btn:not(.btn-secondary),
+.day-advance-modal .btn:not(.btn-secondary),
+.match-day-modal .btn:not(.btn-secondary),
+.cs-modal .btn:not(.btn-secondary) {
+  border: 1px solid rgba(186, 224, 255, 0.34);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 72%, rgba(255, 255, 255, 0.18)),
+    color-mix(in srgb, var(--accent) 48%, transparent)
+  );
+  color: #f4f8ed;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.modal-overlay,
+.cs-modal-backdrop,
+.command-palette-backdrop,
+.screen-help-backdrop,
+.day-advance-backdrop,
+.cup-draw-ceremony-backdrop {
+  background: rgba(5, 8, 12, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+body:has(.app-shell) .select-panel--portal {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.14),
+    color-mix(in srgb, var(--bg-surface-raised) 72%, transparent)
+  );
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(20px) saturate(1.3);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+}
+
+/* Keep backdrop blur on the main surfaces and lower its cost. */
+.app-lobby-menu .lobby-panel,
+.app-lobby-fullscreen .wb-topbar,
+.app-lobby-fullscreen .wb-footer,
+.app-lobby-fullscreen .lobby-wizard-footer,
+.app-lobby-fullscreen .wb-side,
+.app-shell .title-bar,
+.app-shell .top-nav,
+.app-shell .control-bar,
+.app-shell .league-hero,
+.app-shell .club-hero,
+.app-shell .match-hero,
+.app-shell .market-hero,
+.app-shell .home-hero,
+.screen-help-dialog,
+.settings-menu,
+.league-scope-popover,
+.squad-role-popover,
+.select-panel,
+.day-advance-modal,
+.match-day-modal,
+.cup-draw-ceremony,
+body:has(.app-lobby-menu) .select-panel--portal,
+body:has(.app-lobby-fullscreen) .select-panel--portal,
+body:has(.app-shell) .select-panel--portal {
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+
+/* Repeated cards, rows, buttons, and inputs keep their translucent background without blur. */
+.app-lobby-menu .lobby-locale .select-trigger,
+.app-lobby-menu .lobby-panel .select-trigger,
+.app-lobby-menu .lobby-panel .field input,
+.app-lobby-menu .lobby-panel .field select,
+.app-lobby-menu .lobby-panel .btn,
+.app-lobby-fullscreen .wb-choice-card,
+.app-lobby-fullscreen .wb-nation-card,
+.app-lobby-fullscreen .wb-side-card,
+.app-lobby-fullscreen .wb-advanced,
+.app-lobby-fullscreen .miller-browser,
+.app-lobby-fullscreen .wb-chip,
+.app-lobby-fullscreen .wb-topbar .btn,
+.app-lobby-fullscreen .wb-footer .btn,
+.app-lobby-fullscreen .lobby-wizard-footer .btn,
+.app-lobby-fullscreen .wb-topbar-locale .select-trigger,
+.app-lobby-fullscreen .wb-search input,
+.app-lobby-fullscreen .wb-search,
+.app-lobby-fullscreen .lobby-wizard-playable-step .playable-nations-picker .btn,
+.app-lobby-fullscreen .playable-nation-card,
+.tactics-pool-free-drop,
+.app-shell .widget,
+.app-shell .panel:not(.shell-content),
+.app-shell .panel-inset,
+.app-shell .league-rules-card,
+.app-shell .match-fixture-detail,
+.app-shell .fixture-grid-competition,
+.app-shell .fixture-grid-row,
+.app-shell .group-stage-toolbar,
+.app-shell .group-table-section,
+.app-shell .calendar-strip-day,
+.app-shell .match-date-rail-day,
+.app-shell .inbox-row,
+.app-shell .cup-draw-ceremony-card,
+.app-shell .tactics-card,
+.app-shell .cs-template-card,
+.app-shell .btn-secondary,
+.app-shell .field input,
+.app-shell .field select,
+.app-shell .title-bar-search input,
+.app-shell .select-trigger,
+.app-shell .match-date-rail-arrow,
+.app-shell input[type="number"],
+.app-shell input[type="text"],
+.app-shell input[type="search"],
+.cup-draw-pot,
+.cup-draw-ceremony-pairings,
+.day-advance-modal .fixture-grid-competition,
+.day-advance-modal .fixture-grid-row,
+.match-day-modal .widget,
+.match-day-modal .panel,
+.modal-overlay,
+.cs-modal-backdrop,
+.command-palette-backdrop,
+.screen-help-backdrop,
+.day-advance-backdrop,
+.cup-draw-ceremony-backdrop {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }

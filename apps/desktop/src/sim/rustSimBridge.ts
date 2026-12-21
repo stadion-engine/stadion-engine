@@ -4,8 +4,14 @@
  * Desktop campaign simulation is Rust-only; the TS Worker only resolves packs.
  */
 
-import { generateClubColors, hashSeed, resolveClubGraphics } from "@stadion-engine/graphics";
+import {
+  generateClubColors,
+  generateCrestSvg,
+  hashSeed,
+  resolveClubGraphics,
+} from "@stadion-engine/graphics";
 import type {
+  ClubCrestView,
   ClubGraphicsView,
   ClubView,
   FixtureView,
@@ -14,6 +20,7 @@ import type {
   SquadPlayerView,
   StandingView,
 } from "../worker/messages";
+import { currentFlagSrc } from "../components/flagSrc";
 
 export interface RustManagedOverview {
   day_index: number;
@@ -370,7 +377,25 @@ function fullClubGraphics(teamId: string, name: string): ClubGraphicsView {
   };
 }
 
-type RustClubWire = Omit<ClubView, "graphics"> & { graphics?: ClubGraphicsView };
+type RustGraphicsWire = Omit<ClubGraphicsView, "crest"> & { crest?: ClubCrestView };
+type RustClubWire = Omit<ClubView, "graphics"> & { graphics?: RustGraphicsWire };
+
+const generatedCrestCache = new Map<string, ClubCrestView>();
+
+/** Rebuilds the procedural crest that the nation catalog no longer stores inline. */
+function generatedCrest(
+  clubId: string,
+  name: string,
+  colors: { primary: string; secondary: string; accent: string },
+): ClubCrestView {
+  const key = `${clubId}\0${name}\0${colors.primary}\0${colors.secondary}\0${colors.accent}`;
+  const cached = generatedCrestCache.get(key);
+  if (cached) return cached;
+  const crest = generateCrestSvg(hashSeed(clubId, name), name, colors);
+  const view: ClubCrestView = { kind: "svg", markup: crest.markup };
+  generatedCrestCache.set(key, view);
+  return view;
+}
 type RustSeasonWire = Omit<SeasonView, "clubs"> & { clubs: RustClubWire[] };
 
 export interface HydrateRustSeasonOptions {
@@ -390,11 +415,13 @@ export function hydrateRustSeasonView(
   if (season.managedClubId) fullIds.add(season.managedClubId);
 
   const clubs: ClubView[] = season.clubs.map((club) => {
-    if (club.graphics?.crest) {
+    if (club.graphics) {
+      const crest = club.graphics.crest ?? generatedCrest(club.id, club.name, club.graphics);
       return {
         ...club,
         graphics: {
           ...club.graphics,
+          crest: crest.kind === "image" ? { kind: "image", src: currentFlagSrc(crest.src) } : crest,
           homeKitMarkup: club.graphics.homeKitMarkup || EMPTY_KIT,
           awayKitMarkup: club.graphics.awayKitMarkup || EMPTY_KIT,
         },
@@ -417,6 +444,12 @@ export async function rustQueryStandings(
   competitionId: string,
 ): Promise<Record<string, StandingView[]>> {
   return invoke("sim_query_standings", { competitionSlug: competitionId });
+}
+
+export async function rustQueryStandingsMany(
+  competitionIds: readonly string[],
+): Promise<Record<string, Record<string, StandingView[]>>> {
+  return invoke("sim_query_standings_many", { competitionSlugs: competitionIds });
 }
 
 export async function rustQueryClub(clubId: string): Promise<ClubView> {
@@ -460,7 +493,17 @@ export function withFullClubGraphics(season: SeasonView, clubId: string): Season
     if (club.graphics?.homeKitMarkup && club.graphics.homeKitMarkup !== EMPTY_KIT) {
       return club;
     }
-    return { ...club, graphics: fullClubGraphics(club.id, club.name) };
+    const full = fullClubGraphics(club.id, club.name);
+    return {
+      ...club,
+      graphics: {
+        ...full,
+        primary: club.graphics?.primary ?? full.primary,
+        secondary: club.graphics?.secondary ?? full.secondary,
+        accent: club.graphics?.accent ?? full.accent,
+        crest: club.graphics?.crest ?? full.crest,
+      },
+    };
   });
   return { ...season, clubs };
 }

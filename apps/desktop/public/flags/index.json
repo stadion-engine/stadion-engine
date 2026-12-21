@@ -1,2464 +1,2464 @@
 {
-  "format": "svg",
+  "format": "webp",
   "pngWidth": null,
-  "totalFiles": 333,
+  "totalFiles": 641,
   "totalErrors": 0,
   "items": [
     {
       "code": "ad",
       "name": "Andorra",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ad.svg",
+      "format": "webp",
+      "path": "countries/ad.webp",
       "source": "flagcdn"
     },
     {
       "code": "ae",
       "name": "United Arab Emirates",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ae.svg",
+      "format": "webp",
+      "path": "countries/ae.webp",
       "source": "flagcdn"
     },
     {
       "code": "af",
       "name": "Afghanistan",
       "category": "country",
-      "format": "svg",
-      "path": "countries/af.svg",
+      "format": "webp",
+      "path": "countries/af.webp",
       "source": "flagcdn"
     },
     {
       "code": "ag",
       "name": "Antigua and Barbuda",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ag.svg",
+      "format": "webp",
+      "path": "countries/ag.webp",
       "source": "flagcdn"
     },
     {
       "code": "ai",
       "name": "Anguilla",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ai.svg",
+      "format": "webp",
+      "path": "countries/ai.webp",
       "source": "flagcdn"
     },
     {
       "code": "al",
       "name": "Albania",
       "category": "country",
-      "format": "svg",
-      "path": "countries/al.svg",
+      "format": "webp",
+      "path": "countries/al.webp",
       "source": "flagcdn"
     },
     {
       "code": "am",
       "name": "Armenia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/am.svg",
+      "format": "webp",
+      "path": "countries/am.webp",
       "source": "flagcdn"
     },
     {
       "code": "ao",
       "name": "Angola",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ao.svg",
+      "format": "webp",
+      "path": "countries/ao.webp",
       "source": "flagcdn"
     },
     {
       "code": "aq",
       "name": "Antarctica",
       "category": "country",
-      "format": "svg",
-      "path": "countries/aq.svg",
+      "format": "webp",
+      "path": "countries/aq.webp",
       "source": "flagcdn"
     },
     {
       "code": "ar",
       "name": "Argentina",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ar.svg",
+      "format": "webp",
+      "path": "countries/ar.webp",
       "source": "flagcdn"
     },
     {
       "code": "as",
       "name": "American Samoa",
       "category": "country",
-      "format": "svg",
-      "path": "countries/as.svg",
+      "format": "webp",
+      "path": "countries/as.webp",
       "source": "flagcdn"
     },
     {
       "code": "at",
       "name": "Austria",
       "category": "country",
-      "format": "svg",
-      "path": "countries/at.svg",
+      "format": "webp",
+      "path": "countries/at.webp",
       "source": "flagcdn"
     },
     {
       "code": "au",
       "name": "Australia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/au.svg",
+      "format": "webp",
+      "path": "countries/au.webp",
       "source": "flagcdn"
     },
     {
       "code": "aw",
       "name": "Aruba",
       "category": "country",
-      "format": "svg",
-      "path": "countries/aw.svg",
+      "format": "webp",
+      "path": "countries/aw.webp",
       "source": "flagcdn"
     },
     {
       "code": "ax",
       "name": "Åland Islands",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ax.svg",
+      "format": "webp",
+      "path": "countries/ax.webp",
       "source": "flagcdn"
     },
     {
       "code": "az",
       "name": "Azerbaijan",
       "category": "country",
-      "format": "svg",
-      "path": "countries/az.svg",
+      "format": "webp",
+      "path": "countries/az.webp",
       "source": "flagcdn"
     },
     {
       "code": "ba",
       "name": "Bosnia and Herzegovina",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ba.svg",
+      "format": "webp",
+      "path": "countries/ba.webp",
       "source": "flagcdn"
     },
     {
       "code": "bb",
       "name": "Barbados",
       "category": "country",
-      "format": "svg",
-      "path": "countries/bb.svg",
+      "format": "webp",
+      "path": "countries/bb.webp",
       "source": "flagcdn"
     },
     {
       "code": "bd",
       "name": "Bangladesh",
       "category": "country",
-      "format": "svg",
-      "path": "countries/bd.svg",
+      "format": "webp",
+      "path": "countries/bd.webp",
       "source": "flagcdn"
     },
     {
       "code": "be",
       "name": "Belgium",
       "category": "country",
-      "format": "svg",
-      "path": "countries/be.svg",
+      "format": "webp",
+      "path": "countries/be.webp",
       "source": "flagcdn"
     },
     {
       "code": "bf",
       "name": "Burkina Faso",
       "category": "country",
-      "format": "svg",
-      "path": "countries/bf.svg",
+      "format": "webp",
+      "path": "countries/bf.webp",
       "source": "flagcdn"
     },
     {
       "code": "bg",
       "name": "Bulgaria",
       "category": "country",
-      "format": "svg",
-      "path": "countries/bg.svg",
+      "format": "webp",
+      "path": "countries/bg.webp",
       "source": "flagcdn"
     },
     {
       "code": "bh",
       "name": "Bahrain",
       "category": "country",
-      "format": "svg",
-      "path": "countries/bh.svg",
+      "format": "webp",
+      "path": "countries/bh.webp",
       "source": "flagcdn"
     },
     {
       "code": "bi",
       "name": "Burundi",
       "category": "country",
-      "format": "svg",
-      "path": "countries/bi.svg",
+      "format": "webp",
+      "path": "countries/bi.webp",
       "source": "flagcdn"
     },
     {
       "code": "bj",
       "name": "Benin",
       "category": "country",
-      "format": "svg",
-      "path": "countries/bj.svg",
+      "format": "webp",
+      "path": "countries/bj.webp",
       "source": "flagcdn"
     },
     {
       "code": "bl",
       "name": "Saint Barthélemy",
       "category": "country",
-      "format": "svg",
-      "path": "countries/bl.svg",
+      "format": "webp",
+      "path": "countries/bl.webp",
       "source": "flagcdn"
     },
     {
       "code": "bm",
       "name": "Bermuda",
       "category": "country",
-      "format": "svg",
-      "path": "countries/bm.svg",
+      "format": "webp",
+      "path": "countries/bm.webp",
       "source": "flagcdn"
     },
     {
       "code": "bn",
       "name": "Brunei",
       "category": "country",
-      "format": "svg",
-      "path": "countries/bn.svg",
+      "format": "webp",
+      "path": "countries/bn.webp",
       "source": "flagcdn"
     },
     {
       "code": "bo",
       "name": "Bolivia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/bo.svg",
+      "format": "webp",
+      "path": "countries/bo.webp",
       "source": "flagcdn"
     },
     {
       "code": "bq",
       "name": "Caribbean Netherlands",
       "category": "country",
-      "format": "svg",
-      "path": "countries/bq.svg",
+      "format": "webp",
+      "path": "countries/bq.webp",
       "source": "flagcdn"
     },
     {
       "code": "br",
       "name": "Brazil",
       "category": "country",
-      "format": "svg",
-      "path": "countries/br.svg",
+      "format": "webp",
+      "path": "countries/br.webp",
       "source": "flagcdn"
     },
     {
       "code": "bs",
       "name": "Bahamas",
       "category": "country",
-      "format": "svg",
-      "path": "countries/bs.svg",
+      "format": "webp",
+      "path": "countries/bs.webp",
       "source": "flagcdn"
     },
     {
       "code": "bt",
       "name": "Bhutan",
       "category": "country",
-      "format": "svg",
-      "path": "countries/bt.svg",
+      "format": "webp",
+      "path": "countries/bt.webp",
       "source": "flagcdn"
     },
     {
       "code": "bv",
       "name": "Bouvet Island",
       "category": "country",
-      "format": "svg",
-      "path": "countries/bv.svg",
+      "format": "webp",
+      "path": "countries/bv.webp",
       "source": "flagcdn"
     },
     {
       "code": "bw",
       "name": "Botswana",
       "category": "country",
-      "format": "svg",
-      "path": "countries/bw.svg",
+      "format": "webp",
+      "path": "countries/bw.webp",
       "source": "flagcdn"
     },
     {
       "code": "by",
       "name": "Belarus",
       "category": "country",
-      "format": "svg",
-      "path": "countries/by.svg",
+      "format": "webp",
+      "path": "countries/by.webp",
       "source": "flagcdn"
     },
     {
       "code": "bz",
       "name": "Belize",
       "category": "country",
-      "format": "svg",
-      "path": "countries/bz.svg",
+      "format": "webp",
+      "path": "countries/bz.webp",
       "source": "flagcdn"
     },
     {
       "code": "ca",
       "name": "Canada",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ca.svg",
+      "format": "webp",
+      "path": "countries/ca.webp",
       "source": "flagcdn"
     },
     {
       "code": "cc",
       "name": "Cocos (Keeling) Islands",
       "category": "country",
-      "format": "svg",
-      "path": "countries/cc.svg",
+      "format": "webp",
+      "path": "countries/cc.webp",
       "source": "flagcdn"
     },
     {
       "code": "cd",
       "name": "DR Congo",
       "category": "country",
-      "format": "svg",
-      "path": "countries/cd.svg",
+      "format": "webp",
+      "path": "countries/cd.webp",
       "source": "flagcdn"
     },
     {
       "code": "cf",
       "name": "Central African Republic",
       "category": "country",
-      "format": "svg",
-      "path": "countries/cf.svg",
+      "format": "webp",
+      "path": "countries/cf.webp",
       "source": "flagcdn"
     },
     {
       "code": "cg",
       "name": "Republic of the Congo",
       "category": "country",
-      "format": "svg",
-      "path": "countries/cg.svg",
+      "format": "webp",
+      "path": "countries/cg.webp",
       "source": "flagcdn"
     },
     {
       "code": "ch",
       "name": "Switzerland",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ch.svg",
+      "format": "webp",
+      "path": "countries/ch.webp",
       "source": "flagcdn"
     },
     {
       "code": "ci",
       "name": "Côte d'Ivoire (Ivory Coast)",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ci.svg",
+      "format": "webp",
+      "path": "countries/ci.webp",
       "source": "flagcdn"
     },
     {
       "code": "ck",
       "name": "Cook Islands",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ck.svg",
+      "format": "webp",
+      "path": "countries/ck.webp",
       "source": "flagcdn"
     },
     {
       "code": "cl",
       "name": "Chile",
       "category": "country",
-      "format": "svg",
-      "path": "countries/cl.svg",
+      "format": "webp",
+      "path": "countries/cl.webp",
       "source": "flagcdn"
     },
     {
       "code": "cm",
       "name": "Cameroon",
       "category": "country",
-      "format": "svg",
-      "path": "countries/cm.svg",
+      "format": "webp",
+      "path": "countries/cm.webp",
       "source": "flagcdn"
     },
     {
       "code": "cn",
       "name": "China",
       "category": "country",
-      "format": "svg",
-      "path": "countries/cn.svg",
+      "format": "webp",
+      "path": "countries/cn.webp",
       "source": "flagcdn"
     },
     {
       "code": "co",
       "name": "Colombia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/co.svg",
+      "format": "webp",
+      "path": "countries/co.webp",
       "source": "flagcdn"
     },
     {
       "code": "cr",
       "name": "Costa Rica",
       "category": "country",
-      "format": "svg",
-      "path": "countries/cr.svg",
+      "format": "webp",
+      "path": "countries/cr.webp",
       "source": "flagcdn"
     },
     {
       "code": "cu",
       "name": "Cuba",
       "category": "country",
-      "format": "svg",
-      "path": "countries/cu.svg",
+      "format": "webp",
+      "path": "countries/cu.webp",
       "source": "flagcdn"
     },
     {
       "code": "cv",
       "name": "Cape Verde",
       "category": "country",
-      "format": "svg",
-      "path": "countries/cv.svg",
+      "format": "webp",
+      "path": "countries/cv.webp",
       "source": "flagcdn"
     },
     {
       "code": "cw",
       "name": "Curaçao",
       "category": "country",
-      "format": "svg",
-      "path": "countries/cw.svg",
+      "format": "webp",
+      "path": "countries/cw.webp",
       "source": "flagcdn"
     },
     {
       "code": "cx",
       "name": "Christmas Island",
       "category": "country",
-      "format": "svg",
-      "path": "countries/cx.svg",
+      "format": "webp",
+      "path": "countries/cx.webp",
       "source": "flagcdn"
     },
     {
       "code": "cy",
       "name": "Cyprus",
       "category": "country",
-      "format": "svg",
-      "path": "countries/cy.svg",
+      "format": "webp",
+      "path": "countries/cy.webp",
       "source": "flagcdn"
     },
     {
       "code": "cz",
       "name": "Czechia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/cz.svg",
+      "format": "webp",
+      "path": "countries/cz.webp",
       "source": "flagcdn"
     },
     {
       "code": "de",
       "name": "Germany",
       "category": "country",
-      "format": "svg",
-      "path": "countries/de.svg",
+      "format": "webp",
+      "path": "countries/de.webp",
       "source": "flagcdn"
     },
     {
       "code": "dj",
       "name": "Djibouti",
       "category": "country",
-      "format": "svg",
-      "path": "countries/dj.svg",
+      "format": "webp",
+      "path": "countries/dj.webp",
       "source": "flagcdn"
     },
     {
       "code": "dk",
       "name": "Denmark",
       "category": "country",
-      "format": "svg",
-      "path": "countries/dk.svg",
+      "format": "webp",
+      "path": "countries/dk.webp",
       "source": "flagcdn"
     },
     {
       "code": "dm",
       "name": "Dominica",
       "category": "country",
-      "format": "svg",
-      "path": "countries/dm.svg",
+      "format": "webp",
+      "path": "countries/dm.webp",
       "source": "flagcdn"
     },
     {
       "code": "do",
       "name": "Dominican Republic",
       "category": "country",
-      "format": "svg",
-      "path": "countries/do.svg",
+      "format": "webp",
+      "path": "countries/do.webp",
       "source": "flagcdn"
     },
     {
       "code": "dz",
       "name": "Algeria",
       "category": "country",
-      "format": "svg",
-      "path": "countries/dz.svg",
+      "format": "webp",
+      "path": "countries/dz.webp",
       "source": "flagcdn"
     },
     {
       "code": "ec",
       "name": "Ecuador",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ec.svg",
+      "format": "webp",
+      "path": "countries/ec.webp",
       "source": "flagcdn"
     },
     {
       "code": "ee",
       "name": "Estonia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ee.svg",
+      "format": "webp",
+      "path": "countries/ee.webp",
       "source": "flagcdn"
     },
     {
       "code": "eg",
       "name": "Egypt",
       "category": "country",
-      "format": "svg",
-      "path": "countries/eg.svg",
+      "format": "webp",
+      "path": "countries/eg.webp",
       "source": "flagcdn"
     },
     {
       "code": "eh",
       "name": "Western Sahara",
       "category": "country",
-      "format": "svg",
-      "path": "countries/eh.svg",
+      "format": "webp",
+      "path": "countries/eh.webp",
       "source": "flagcdn"
     },
     {
       "code": "er",
       "name": "Eritrea",
       "category": "country",
-      "format": "svg",
-      "path": "countries/er.svg",
+      "format": "webp",
+      "path": "countries/er.webp",
       "source": "flagcdn"
     },
     {
       "code": "es",
       "name": "Spain",
       "category": "country",
-      "format": "svg",
-      "path": "countries/es.svg",
+      "format": "webp",
+      "path": "countries/es.webp",
       "source": "flagcdn"
     },
     {
       "code": "et",
       "name": "Ethiopia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/et.svg",
+      "format": "webp",
+      "path": "countries/et.webp",
       "source": "flagcdn"
     },
     {
       "code": "eu",
       "name": "European Union",
       "category": "country",
-      "format": "svg",
-      "path": "countries/eu.svg",
+      "format": "webp",
+      "path": "countries/eu.webp",
       "source": "flagcdn"
     },
     {
       "code": "fi",
       "name": "Finland",
       "category": "country",
-      "format": "svg",
-      "path": "countries/fi.svg",
+      "format": "webp",
+      "path": "countries/fi.webp",
       "source": "flagcdn"
     },
     {
       "code": "fj",
       "name": "Fiji",
       "category": "country",
-      "format": "svg",
-      "path": "countries/fj.svg",
+      "format": "webp",
+      "path": "countries/fj.webp",
       "source": "flagcdn"
     },
     {
       "code": "fk",
       "name": "Falkland Islands",
       "category": "country",
-      "format": "svg",
-      "path": "countries/fk.svg",
+      "format": "webp",
+      "path": "countries/fk.webp",
       "source": "flagcdn"
     },
     {
       "code": "fm",
       "name": "Micronesia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/fm.svg",
+      "format": "webp",
+      "path": "countries/fm.webp",
       "source": "flagcdn"
     },
     {
       "code": "fo",
       "name": "Faroe Islands",
       "category": "country",
-      "format": "svg",
-      "path": "countries/fo.svg",
+      "format": "webp",
+      "path": "countries/fo.webp",
       "source": "flagcdn"
     },
     {
       "code": "fr",
       "name": "France",
       "category": "country",
-      "format": "svg",
-      "path": "countries/fr.svg",
+      "format": "webp",
+      "path": "countries/fr.webp",
       "source": "flagcdn"
     },
     {
       "code": "ga",
       "name": "Gabon",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ga.svg",
+      "format": "webp",
+      "path": "countries/ga.webp",
       "source": "flagcdn"
     },
     {
       "code": "gb",
       "name": "United Kingdom",
       "category": "country",
-      "format": "svg",
-      "path": "countries/gb.svg",
+      "format": "webp",
+      "path": "countries/gb.webp",
       "source": "flagcdn"
     },
     {
       "code": "gd",
       "name": "Grenada",
       "category": "country",
-      "format": "svg",
-      "path": "countries/gd.svg",
+      "format": "webp",
+      "path": "countries/gd.webp",
       "source": "flagcdn"
     },
     {
       "code": "ge",
       "name": "Georgia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ge.svg",
+      "format": "webp",
+      "path": "countries/ge.webp",
       "source": "flagcdn"
     },
     {
       "code": "gf",
       "name": "French Guiana",
       "category": "country",
-      "format": "svg",
-      "path": "countries/gf.svg",
+      "format": "webp",
+      "path": "countries/gf.webp",
       "source": "flagcdn"
     },
     {
       "code": "gg",
       "name": "Guernsey",
       "category": "country",
-      "format": "svg",
-      "path": "countries/gg.svg",
+      "format": "webp",
+      "path": "countries/gg.webp",
       "source": "flagcdn"
     },
     {
       "code": "gh",
       "name": "Ghana",
       "category": "country",
-      "format": "svg",
-      "path": "countries/gh.svg",
+      "format": "webp",
+      "path": "countries/gh.webp",
       "source": "flagcdn"
     },
     {
       "code": "gi",
       "name": "Gibraltar",
       "category": "country",
-      "format": "svg",
-      "path": "countries/gi.svg",
+      "format": "webp",
+      "path": "countries/gi.webp",
       "source": "flagcdn"
     },
     {
       "code": "gl",
       "name": "Greenland",
       "category": "country",
-      "format": "svg",
-      "path": "countries/gl.svg",
+      "format": "webp",
+      "path": "countries/gl.webp",
       "source": "flagcdn"
     },
     {
       "code": "gm",
       "name": "Gambia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/gm.svg",
+      "format": "webp",
+      "path": "countries/gm.webp",
       "source": "flagcdn"
     },
     {
       "code": "gn",
       "name": "Guinea",
       "category": "country",
-      "format": "svg",
-      "path": "countries/gn.svg",
+      "format": "webp",
+      "path": "countries/gn.webp",
       "source": "flagcdn"
     },
     {
       "code": "gp",
       "name": "Guadeloupe",
       "category": "country",
-      "format": "svg",
-      "path": "countries/gp.svg",
+      "format": "webp",
+      "path": "countries/gp.webp",
       "source": "flagcdn"
     },
     {
       "code": "gq",
       "name": "Equatorial Guinea",
       "category": "country",
-      "format": "svg",
-      "path": "countries/gq.svg",
+      "format": "webp",
+      "path": "countries/gq.webp",
       "source": "flagcdn"
     },
     {
       "code": "gr",
       "name": "Greece",
       "category": "country",
-      "format": "svg",
-      "path": "countries/gr.svg",
+      "format": "webp",
+      "path": "countries/gr.webp",
       "source": "flagcdn"
     },
     {
       "code": "gs",
       "name": "South Georgia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/gs.svg",
+      "format": "webp",
+      "path": "countries/gs.webp",
       "source": "flagcdn"
     },
     {
       "code": "gt",
       "name": "Guatemala",
       "category": "country",
-      "format": "svg",
-      "path": "countries/gt.svg",
+      "format": "webp",
+      "path": "countries/gt.webp",
       "source": "flagcdn"
     },
     {
       "code": "gu",
       "name": "Guam",
       "category": "country",
-      "format": "svg",
-      "path": "countries/gu.svg",
+      "format": "webp",
+      "path": "countries/gu.webp",
       "source": "flagcdn"
     },
     {
       "code": "gw",
       "name": "Guinea-Bissau",
       "category": "country",
-      "format": "svg",
-      "path": "countries/gw.svg",
+      "format": "webp",
+      "path": "countries/gw.webp",
       "source": "flagcdn"
     },
     {
       "code": "gy",
       "name": "Guyana",
       "category": "country",
-      "format": "svg",
-      "path": "countries/gy.svg",
+      "format": "webp",
+      "path": "countries/gy.webp",
       "source": "flagcdn"
     },
     {
       "code": "hk",
       "name": "Hong Kong",
       "category": "country",
-      "format": "svg",
-      "path": "countries/hk.svg",
+      "format": "webp",
+      "path": "countries/hk.webp",
       "source": "flagcdn"
     },
     {
       "code": "hm",
       "name": "Heard Island and McDonald Islands",
       "category": "country",
-      "format": "svg",
-      "path": "countries/hm.svg",
+      "format": "webp",
+      "path": "countries/hm.webp",
       "source": "flagcdn"
     },
     {
       "code": "hn",
       "name": "Honduras",
       "category": "country",
-      "format": "svg",
-      "path": "countries/hn.svg",
+      "format": "webp",
+      "path": "countries/hn.webp",
       "source": "flagcdn"
     },
     {
       "code": "hr",
       "name": "Croatia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/hr.svg",
+      "format": "webp",
+      "path": "countries/hr.webp",
       "source": "flagcdn"
     },
     {
       "code": "ht",
       "name": "Haiti",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ht.svg",
+      "format": "webp",
+      "path": "countries/ht.webp",
       "source": "flagcdn"
     },
     {
       "code": "hu",
       "name": "Hungary",
       "category": "country",
-      "format": "svg",
-      "path": "countries/hu.svg",
+      "format": "webp",
+      "path": "countries/hu.webp",
       "source": "flagcdn"
     },
     {
       "code": "id",
       "name": "Indonesia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/id.svg",
+      "format": "webp",
+      "path": "countries/id.webp",
       "source": "flagcdn"
     },
     {
       "code": "ie",
       "name": "Ireland",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ie.svg",
+      "format": "webp",
+      "path": "countries/ie.webp",
       "source": "flagcdn"
     },
     {
       "code": "il",
       "name": "Israel",
       "category": "country",
-      "format": "svg",
-      "path": "countries/il.svg",
+      "format": "webp",
+      "path": "countries/il.webp",
       "source": "flagcdn"
     },
     {
       "code": "im",
       "name": "Isle of Man",
       "category": "country",
-      "format": "svg",
-      "path": "countries/im.svg",
+      "format": "webp",
+      "path": "countries/im.webp",
       "source": "flagcdn"
     },
     {
       "code": "in",
       "name": "India",
       "category": "country",
-      "format": "svg",
-      "path": "countries/in.svg",
+      "format": "webp",
+      "path": "countries/in.webp",
       "source": "flagcdn"
     },
     {
       "code": "io",
       "name": "British Indian Ocean Territory",
       "category": "country",
-      "format": "svg",
-      "path": "countries/io.svg",
+      "format": "webp",
+      "path": "countries/io.webp",
       "source": "flagcdn"
     },
     {
       "code": "iq",
       "name": "Iraq",
       "category": "country",
-      "format": "svg",
-      "path": "countries/iq.svg",
+      "format": "webp",
+      "path": "countries/iq.webp",
       "source": "flagcdn"
     },
     {
       "code": "ir",
       "name": "Iran",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ir.svg",
+      "format": "webp",
+      "path": "countries/ir.webp",
       "source": "flagcdn"
     },
     {
       "code": "is",
       "name": "Iceland",
       "category": "country",
-      "format": "svg",
-      "path": "countries/is.svg",
+      "format": "webp",
+      "path": "countries/is.webp",
       "source": "flagcdn"
     },
     {
       "code": "it",
       "name": "Italy",
       "category": "country",
-      "format": "svg",
-      "path": "countries/it.svg",
+      "format": "webp",
+      "path": "countries/it.webp",
       "source": "flagcdn"
     },
     {
       "code": "je",
       "name": "Jersey",
       "category": "country",
-      "format": "svg",
-      "path": "countries/je.svg",
+      "format": "webp",
+      "path": "countries/je.webp",
       "source": "flagcdn"
     },
     {
       "code": "jm",
       "name": "Jamaica",
       "category": "country",
-      "format": "svg",
-      "path": "countries/jm.svg",
+      "format": "webp",
+      "path": "countries/jm.webp",
       "source": "flagcdn"
     },
     {
       "code": "jo",
       "name": "Jordan",
       "category": "country",
-      "format": "svg",
-      "path": "countries/jo.svg",
+      "format": "webp",
+      "path": "countries/jo.webp",
       "source": "flagcdn"
     },
     {
       "code": "jp",
       "name": "Japan",
       "category": "country",
-      "format": "svg",
-      "path": "countries/jp.svg",
+      "format": "webp",
+      "path": "countries/jp.webp",
       "source": "flagcdn"
     },
     {
       "code": "ke",
       "name": "Kenya",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ke.svg",
+      "format": "webp",
+      "path": "countries/ke.webp",
       "source": "flagcdn"
     },
     {
       "code": "kg",
       "name": "Kyrgyzstan",
       "category": "country",
-      "format": "svg",
-      "path": "countries/kg.svg",
+      "format": "webp",
+      "path": "countries/kg.webp",
       "source": "flagcdn"
     },
     {
       "code": "kh",
       "name": "Cambodia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/kh.svg",
+      "format": "webp",
+      "path": "countries/kh.webp",
       "source": "flagcdn"
     },
     {
       "code": "ki",
       "name": "Kiribati",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ki.svg",
+      "format": "webp",
+      "path": "countries/ki.webp",
       "source": "flagcdn"
     },
     {
       "code": "km",
       "name": "Comoros",
       "category": "country",
-      "format": "svg",
-      "path": "countries/km.svg",
+      "format": "webp",
+      "path": "countries/km.webp",
       "source": "flagcdn"
     },
     {
       "code": "kn",
       "name": "Saint Kitts and Nevis",
       "category": "country",
-      "format": "svg",
-      "path": "countries/kn.svg",
+      "format": "webp",
+      "path": "countries/kn.webp",
       "source": "flagcdn"
     },
     {
       "code": "kp",
       "name": "North Korea",
       "category": "country",
-      "format": "svg",
-      "path": "countries/kp.svg",
+      "format": "webp",
+      "path": "countries/kp.webp",
       "source": "flagcdn"
     },
     {
       "code": "kr",
       "name": "South Korea",
       "category": "country",
-      "format": "svg",
-      "path": "countries/kr.svg",
+      "format": "webp",
+      "path": "countries/kr.webp",
       "source": "flagcdn"
     },
     {
       "code": "kw",
       "name": "Kuwait",
       "category": "country",
-      "format": "svg",
-      "path": "countries/kw.svg",
+      "format": "webp",
+      "path": "countries/kw.webp",
       "source": "flagcdn"
     },
     {
       "code": "ky",
       "name": "Cayman Islands",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ky.svg",
+      "format": "webp",
+      "path": "countries/ky.webp",
       "source": "flagcdn"
     },
     {
       "code": "kz",
       "name": "Kazakhstan",
       "category": "country",
-      "format": "svg",
-      "path": "countries/kz.svg",
+      "format": "webp",
+      "path": "countries/kz.webp",
       "source": "flagcdn"
     },
     {
       "code": "la",
       "name": "Laos",
       "category": "country",
-      "format": "svg",
-      "path": "countries/la.svg",
+      "format": "webp",
+      "path": "countries/la.webp",
       "source": "flagcdn"
     },
     {
       "code": "lb",
       "name": "Lebanon",
       "category": "country",
-      "format": "svg",
-      "path": "countries/lb.svg",
+      "format": "webp",
+      "path": "countries/lb.webp",
       "source": "flagcdn"
     },
     {
       "code": "lc",
       "name": "Saint Lucia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/lc.svg",
+      "format": "webp",
+      "path": "countries/lc.webp",
       "source": "flagcdn"
     },
     {
       "code": "li",
       "name": "Liechtenstein",
       "category": "country",
-      "format": "svg",
-      "path": "countries/li.svg",
+      "format": "webp",
+      "path": "countries/li.webp",
       "source": "flagcdn"
     },
     {
       "code": "lk",
       "name": "Sri Lanka",
       "category": "country",
-      "format": "svg",
-      "path": "countries/lk.svg",
+      "format": "webp",
+      "path": "countries/lk.webp",
       "source": "flagcdn"
     },
     {
       "code": "lr",
       "name": "Liberia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/lr.svg",
+      "format": "webp",
+      "path": "countries/lr.webp",
       "source": "flagcdn"
     },
     {
       "code": "ls",
       "name": "Lesotho",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ls.svg",
+      "format": "webp",
+      "path": "countries/ls.webp",
       "source": "flagcdn"
     },
     {
       "code": "lt",
       "name": "Lithuania",
       "category": "country",
-      "format": "svg",
-      "path": "countries/lt.svg",
+      "format": "webp",
+      "path": "countries/lt.webp",
       "source": "flagcdn"
     },
     {
       "code": "lu",
       "name": "Luxembourg",
       "category": "country",
-      "format": "svg",
-      "path": "countries/lu.svg",
+      "format": "webp",
+      "path": "countries/lu.webp",
       "source": "flagcdn"
     },
     {
       "code": "lv",
       "name": "Latvia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/lv.svg",
+      "format": "webp",
+      "path": "countries/lv.webp",
       "source": "flagcdn"
     },
     {
       "code": "ly",
       "name": "Libya",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ly.svg",
+      "format": "webp",
+      "path": "countries/ly.webp",
       "source": "flagcdn"
     },
     {
       "code": "ma",
       "name": "Morocco",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ma.svg",
+      "format": "webp",
+      "path": "countries/ma.webp",
       "source": "flagcdn"
     },
     {
       "code": "mc",
       "name": "Monaco",
       "category": "country",
-      "format": "svg",
-      "path": "countries/mc.svg",
+      "format": "webp",
+      "path": "countries/mc.webp",
       "source": "flagcdn"
     },
     {
       "code": "md",
       "name": "Moldova",
       "category": "country",
-      "format": "svg",
-      "path": "countries/md.svg",
+      "format": "webp",
+      "path": "countries/md.webp",
       "source": "flagcdn"
     },
     {
       "code": "me",
       "name": "Montenegro",
       "category": "country",
-      "format": "svg",
-      "path": "countries/me.svg",
+      "format": "webp",
+      "path": "countries/me.webp",
       "source": "flagcdn"
     },
     {
       "code": "mf",
       "name": "Saint Martin",
       "category": "country",
-      "format": "svg",
-      "path": "countries/mf.svg",
+      "format": "webp",
+      "path": "countries/mf.webp",
       "source": "flagcdn"
     },
     {
       "code": "mg",
       "name": "Madagascar",
       "category": "country",
-      "format": "svg",
-      "path": "countries/mg.svg",
+      "format": "webp",
+      "path": "countries/mg.webp",
       "source": "flagcdn"
     },
     {
       "code": "mh",
       "name": "Marshall Islands",
       "category": "country",
-      "format": "svg",
-      "path": "countries/mh.svg",
+      "format": "webp",
+      "path": "countries/mh.webp",
       "source": "flagcdn"
     },
     {
       "code": "mk",
       "name": "North Macedonia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/mk.svg",
+      "format": "webp",
+      "path": "countries/mk.webp",
       "source": "flagcdn"
     },
     {
       "code": "ml",
       "name": "Mali",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ml.svg",
+      "format": "webp",
+      "path": "countries/ml.webp",
       "source": "flagcdn"
     },
     {
       "code": "mm",
       "name": "Myanmar",
       "category": "country",
-      "format": "svg",
-      "path": "countries/mm.svg",
+      "format": "webp",
+      "path": "countries/mm.webp",
       "source": "flagcdn"
     },
     {
       "code": "mn",
       "name": "Mongolia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/mn.svg",
+      "format": "webp",
+      "path": "countries/mn.webp",
       "source": "flagcdn"
     },
     {
       "code": "mo",
       "name": "Macau",
       "category": "country",
-      "format": "svg",
-      "path": "countries/mo.svg",
+      "format": "webp",
+      "path": "countries/mo.webp",
       "source": "flagcdn"
     },
     {
       "code": "mp",
       "name": "Northern Mariana Islands",
       "category": "country",
-      "format": "svg",
-      "path": "countries/mp.svg",
+      "format": "webp",
+      "path": "countries/mp.webp",
       "source": "flagcdn"
     },
     {
       "code": "mq",
       "name": "Martinique",
       "category": "country",
-      "format": "svg",
-      "path": "countries/mq.svg",
+      "format": "webp",
+      "path": "countries/mq.webp",
       "source": "flagcdn"
     },
     {
       "code": "mr",
       "name": "Mauritania",
       "category": "country",
-      "format": "svg",
-      "path": "countries/mr.svg",
+      "format": "webp",
+      "path": "countries/mr.webp",
       "source": "flagcdn"
     },
     {
       "code": "ms",
       "name": "Montserrat",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ms.svg",
+      "format": "webp",
+      "path": "countries/ms.webp",
       "source": "flagcdn"
     },
     {
       "code": "mt",
       "name": "Malta",
       "category": "country",
-      "format": "svg",
-      "path": "countries/mt.svg",
+      "format": "webp",
+      "path": "countries/mt.webp",
       "source": "flagcdn"
     },
     {
       "code": "mu",
       "name": "Mauritius",
       "category": "country",
-      "format": "svg",
-      "path": "countries/mu.svg",
+      "format": "webp",
+      "path": "countries/mu.webp",
       "source": "flagcdn"
     },
     {
       "code": "mv",
       "name": "Maldives",
       "category": "country",
-      "format": "svg",
-      "path": "countries/mv.svg",
+      "format": "webp",
+      "path": "countries/mv.webp",
       "source": "flagcdn"
     },
     {
       "code": "mw",
       "name": "Malawi",
       "category": "country",
-      "format": "svg",
-      "path": "countries/mw.svg",
+      "format": "webp",
+      "path": "countries/mw.webp",
       "source": "flagcdn"
     },
     {
       "code": "mx",
       "name": "Mexico",
       "category": "country",
-      "format": "svg",
-      "path": "countries/mx.svg",
+      "format": "webp",
+      "path": "countries/mx.webp",
       "source": "flagcdn"
     },
     {
       "code": "my",
       "name": "Malaysia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/my.svg",
+      "format": "webp",
+      "path": "countries/my.webp",
       "source": "flagcdn"
     },
     {
       "code": "mz",
       "name": "Mozambique",
       "category": "country",
-      "format": "svg",
-      "path": "countries/mz.svg",
+      "format": "webp",
+      "path": "countries/mz.webp",
       "source": "flagcdn"
     },
     {
       "code": "na",
       "name": "Namibia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/na.svg",
+      "format": "webp",
+      "path": "countries/na.webp",
       "source": "flagcdn"
     },
     {
       "code": "nc",
       "name": "New Caledonia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/nc.svg",
+      "format": "webp",
+      "path": "countries/nc.webp",
       "source": "flagcdn"
     },
     {
       "code": "ne",
       "name": "Niger",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ne.svg",
+      "format": "webp",
+      "path": "countries/ne.webp",
       "source": "flagcdn"
     },
     {
       "code": "nf",
       "name": "Norfolk Island",
       "category": "country",
-      "format": "svg",
-      "path": "countries/nf.svg",
+      "format": "webp",
+      "path": "countries/nf.webp",
       "source": "flagcdn"
     },
     {
       "code": "ng",
       "name": "Nigeria",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ng.svg",
+      "format": "webp",
+      "path": "countries/ng.webp",
       "source": "flagcdn"
     },
     {
       "code": "ni",
       "name": "Nicaragua",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ni.svg",
+      "format": "webp",
+      "path": "countries/ni.webp",
       "source": "flagcdn"
     },
     {
       "code": "nl",
       "name": "Netherlands",
       "category": "country",
-      "format": "svg",
-      "path": "countries/nl.svg",
+      "format": "webp",
+      "path": "countries/nl.webp",
       "source": "flagcdn"
     },
     {
       "code": "no",
       "name": "Norway",
       "category": "country",
-      "format": "svg",
-      "path": "countries/no.svg",
+      "format": "webp",
+      "path": "countries/no.webp",
       "source": "flagcdn"
     },
     {
       "code": "np",
       "name": "Nepal",
       "category": "country",
-      "format": "svg",
-      "path": "countries/np.svg",
+      "format": "webp",
+      "path": "countries/np.webp",
       "source": "flagcdn"
     },
     {
       "code": "nr",
       "name": "Nauru",
       "category": "country",
-      "format": "svg",
-      "path": "countries/nr.svg",
+      "format": "webp",
+      "path": "countries/nr.webp",
       "source": "flagcdn"
     },
     {
       "code": "nu",
       "name": "Niue",
       "category": "country",
-      "format": "svg",
-      "path": "countries/nu.svg",
+      "format": "webp",
+      "path": "countries/nu.webp",
       "source": "flagcdn"
     },
     {
       "code": "nz",
       "name": "New Zealand",
       "category": "country",
-      "format": "svg",
-      "path": "countries/nz.svg",
+      "format": "webp",
+      "path": "countries/nz.webp",
       "source": "flagcdn"
     },
     {
       "code": "om",
       "name": "Oman",
       "category": "country",
-      "format": "svg",
-      "path": "countries/om.svg",
+      "format": "webp",
+      "path": "countries/om.webp",
       "source": "flagcdn"
     },
     {
       "code": "pa",
       "name": "Panama",
       "category": "country",
-      "format": "svg",
-      "path": "countries/pa.svg",
+      "format": "webp",
+      "path": "countries/pa.webp",
       "source": "flagcdn"
     },
     {
       "code": "pe",
       "name": "Peru",
       "category": "country",
-      "format": "svg",
-      "path": "countries/pe.svg",
+      "format": "webp",
+      "path": "countries/pe.webp",
       "source": "flagcdn"
     },
     {
       "code": "pf",
       "name": "French Polynesia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/pf.svg",
+      "format": "webp",
+      "path": "countries/pf.webp",
       "source": "flagcdn"
     },
     {
       "code": "pg",
       "name": "Papua New Guinea",
       "category": "country",
-      "format": "svg",
-      "path": "countries/pg.svg",
+      "format": "webp",
+      "path": "countries/pg.webp",
       "source": "flagcdn"
     },
     {
       "code": "ph",
       "name": "Philippines",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ph.svg",
+      "format": "webp",
+      "path": "countries/ph.webp",
       "source": "flagcdn"
     },
     {
       "code": "pk",
       "name": "Pakistan",
       "category": "country",
-      "format": "svg",
-      "path": "countries/pk.svg",
+      "format": "webp",
+      "path": "countries/pk.webp",
       "source": "flagcdn"
     },
     {
       "code": "pl",
       "name": "Poland",
       "category": "country",
-      "format": "svg",
-      "path": "countries/pl.svg",
+      "format": "webp",
+      "path": "countries/pl.webp",
       "source": "flagcdn"
     },
     {
       "code": "pm",
       "name": "Saint Pierre and Miquelon",
       "category": "country",
-      "format": "svg",
-      "path": "countries/pm.svg",
+      "format": "webp",
+      "path": "countries/pm.webp",
       "source": "flagcdn"
     },
     {
       "code": "pn",
       "name": "Pitcairn Islands",
       "category": "country",
-      "format": "svg",
-      "path": "countries/pn.svg",
+      "format": "webp",
+      "path": "countries/pn.webp",
       "source": "flagcdn"
     },
     {
       "code": "pr",
       "name": "Puerto Rico",
       "category": "country",
-      "format": "svg",
-      "path": "countries/pr.svg",
+      "format": "webp",
+      "path": "countries/pr.webp",
       "source": "flagcdn"
     },
     {
       "code": "ps",
       "name": "Palestine",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ps.svg",
+      "format": "webp",
+      "path": "countries/ps.webp",
       "source": "flagcdn"
     },
     {
       "code": "pt",
       "name": "Portugal",
       "category": "country",
-      "format": "svg",
-      "path": "countries/pt.svg",
+      "format": "webp",
+      "path": "countries/pt.webp",
       "source": "flagcdn"
     },
     {
       "code": "pw",
       "name": "Palau",
       "category": "country",
-      "format": "svg",
-      "path": "countries/pw.svg",
+      "format": "webp",
+      "path": "countries/pw.webp",
       "source": "flagcdn"
     },
     {
       "code": "py",
       "name": "Paraguay",
       "category": "country",
-      "format": "svg",
-      "path": "countries/py.svg",
+      "format": "webp",
+      "path": "countries/py.webp",
       "source": "flagcdn"
     },
     {
       "code": "qa",
       "name": "Qatar",
       "category": "country",
-      "format": "svg",
-      "path": "countries/qa.svg",
+      "format": "webp",
+      "path": "countries/qa.webp",
       "source": "flagcdn"
     },
     {
       "code": "re",
       "name": "Réunion",
       "category": "country",
-      "format": "svg",
-      "path": "countries/re.svg",
+      "format": "webp",
+      "path": "countries/re.webp",
       "source": "flagcdn"
     },
     {
       "code": "ro",
       "name": "Romania",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ro.svg",
+      "format": "webp",
+      "path": "countries/ro.webp",
       "source": "flagcdn"
     },
     {
       "code": "rs",
       "name": "Serbia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/rs.svg",
+      "format": "webp",
+      "path": "countries/rs.webp",
       "source": "flagcdn"
     },
     {
       "code": "ru",
       "name": "Russia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ru.svg",
+      "format": "webp",
+      "path": "countries/ru.webp",
       "source": "flagcdn"
     },
     {
       "code": "rw",
       "name": "Rwanda",
       "category": "country",
-      "format": "svg",
-      "path": "countries/rw.svg",
+      "format": "webp",
+      "path": "countries/rw.webp",
       "source": "flagcdn"
     },
     {
       "code": "sa",
       "name": "Saudi Arabia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/sa.svg",
+      "format": "webp",
+      "path": "countries/sa.webp",
       "source": "flagcdn"
     },
     {
       "code": "sb",
       "name": "Solomon Islands",
       "category": "country",
-      "format": "svg",
-      "path": "countries/sb.svg",
+      "format": "webp",
+      "path": "countries/sb.webp",
       "source": "flagcdn"
     },
     {
       "code": "sc",
       "name": "Seychelles",
       "category": "country",
-      "format": "svg",
-      "path": "countries/sc.svg",
+      "format": "webp",
+      "path": "countries/sc.webp",
       "source": "flagcdn"
     },
     {
       "code": "sd",
       "name": "Sudan",
       "category": "country",
-      "format": "svg",
-      "path": "countries/sd.svg",
+      "format": "webp",
+      "path": "countries/sd.webp",
       "source": "flagcdn"
     },
     {
       "code": "se",
       "name": "Sweden",
       "category": "country",
-      "format": "svg",
-      "path": "countries/se.svg",
+      "format": "webp",
+      "path": "countries/se.webp",
       "source": "flagcdn"
     },
     {
       "code": "sg",
       "name": "Singapore",
       "category": "country",
-      "format": "svg",
-      "path": "countries/sg.svg",
+      "format": "webp",
+      "path": "countries/sg.webp",
       "source": "flagcdn"
     },
     {
       "code": "sh",
       "name": "Saint Helena, Ascension and Tristan da Cunha",
       "category": "country",
-      "format": "svg",
-      "path": "countries/sh.svg",
+      "format": "webp",
+      "path": "countries/sh.webp",
       "source": "flagcdn"
     },
     {
       "code": "si",
       "name": "Slovenia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/si.svg",
+      "format": "webp",
+      "path": "countries/si.webp",
       "source": "flagcdn"
     },
     {
       "code": "sj",
       "name": "Svalbard and Jan Mayen",
       "category": "country",
-      "format": "svg",
-      "path": "countries/sj.svg",
+      "format": "webp",
+      "path": "countries/sj.webp",
       "source": "flagcdn"
     },
     {
       "code": "sk",
       "name": "Slovakia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/sk.svg",
+      "format": "webp",
+      "path": "countries/sk.webp",
       "source": "flagcdn"
     },
     {
       "code": "sl",
       "name": "Sierra Leone",
       "category": "country",
-      "format": "svg",
-      "path": "countries/sl.svg",
+      "format": "webp",
+      "path": "countries/sl.webp",
       "source": "flagcdn"
     },
     {
       "code": "sm",
       "name": "San Marino",
       "category": "country",
-      "format": "svg",
-      "path": "countries/sm.svg",
+      "format": "webp",
+      "path": "countries/sm.webp",
       "source": "flagcdn"
     },
     {
       "code": "sn",
       "name": "Senegal",
       "category": "country",
-      "format": "svg",
-      "path": "countries/sn.svg",
+      "format": "webp",
+      "path": "countries/sn.webp",
       "source": "flagcdn"
     },
     {
       "code": "so",
       "name": "Somalia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/so.svg",
+      "format": "webp",
+      "path": "countries/so.webp",
       "source": "flagcdn"
     },
     {
       "code": "sr",
       "name": "Suriname",
       "category": "country",
-      "format": "svg",
-      "path": "countries/sr.svg",
+      "format": "webp",
+      "path": "countries/sr.webp",
       "source": "flagcdn"
     },
     {
       "code": "ss",
       "name": "South Sudan",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ss.svg",
+      "format": "webp",
+      "path": "countries/ss.webp",
       "source": "flagcdn"
     },
     {
       "code": "st",
       "name": "São Tomé and Príncipe",
       "category": "country",
-      "format": "svg",
-      "path": "countries/st.svg",
+      "format": "webp",
+      "path": "countries/st.webp",
       "source": "flagcdn"
     },
     {
       "code": "sv",
       "name": "El Salvador",
       "category": "country",
-      "format": "svg",
-      "path": "countries/sv.svg",
+      "format": "webp",
+      "path": "countries/sv.webp",
       "source": "flagcdn"
     },
     {
       "code": "sx",
       "name": "Sint Maarten",
       "category": "country",
-      "format": "svg",
-      "path": "countries/sx.svg",
+      "format": "webp",
+      "path": "countries/sx.webp",
       "source": "flagcdn"
     },
     {
       "code": "sy",
       "name": "Syria",
       "category": "country",
-      "format": "svg",
-      "path": "countries/sy.svg",
+      "format": "webp",
+      "path": "countries/sy.webp",
       "source": "flagcdn"
     },
     {
       "code": "sz",
       "name": "Eswatini (Swaziland)",
       "category": "country",
-      "format": "svg",
-      "path": "countries/sz.svg",
+      "format": "webp",
+      "path": "countries/sz.webp",
       "source": "flagcdn"
     },
     {
       "code": "tc",
       "name": "Turks and Caicos Islands",
       "category": "country",
-      "format": "svg",
-      "path": "countries/tc.svg",
+      "format": "webp",
+      "path": "countries/tc.webp",
       "source": "flagcdn"
     },
     {
       "code": "td",
       "name": "Chad",
       "category": "country",
-      "format": "svg",
-      "path": "countries/td.svg",
+      "format": "webp",
+      "path": "countries/td.webp",
       "source": "flagcdn"
     },
     {
       "code": "tf",
       "name": "French Southern and Antarctic Lands",
       "category": "country",
-      "format": "svg",
-      "path": "countries/tf.svg",
+      "format": "webp",
+      "path": "countries/tf.webp",
       "source": "flagcdn"
     },
     {
       "code": "tg",
       "name": "Togo",
       "category": "country",
-      "format": "svg",
-      "path": "countries/tg.svg",
+      "format": "webp",
+      "path": "countries/tg.webp",
       "source": "flagcdn"
     },
     {
       "code": "th",
       "name": "Thailand",
       "category": "country",
-      "format": "svg",
-      "path": "countries/th.svg",
+      "format": "webp",
+      "path": "countries/th.webp",
       "source": "flagcdn"
     },
     {
       "code": "tj",
       "name": "Tajikistan",
       "category": "country",
-      "format": "svg",
-      "path": "countries/tj.svg",
+      "format": "webp",
+      "path": "countries/tj.webp",
       "source": "flagcdn"
     },
     {
       "code": "tk",
       "name": "Tokelau",
       "category": "country",
-      "format": "svg",
-      "path": "countries/tk.svg",
+      "format": "webp",
+      "path": "countries/tk.webp",
       "source": "flagcdn"
     },
     {
       "code": "tl",
       "name": "Timor-Leste",
       "category": "country",
-      "format": "svg",
-      "path": "countries/tl.svg",
+      "format": "webp",
+      "path": "countries/tl.webp",
       "source": "flagcdn"
     },
     {
       "code": "tm",
       "name": "Turkmenistan",
       "category": "country",
-      "format": "svg",
-      "path": "countries/tm.svg",
+      "format": "webp",
+      "path": "countries/tm.webp",
       "source": "flagcdn"
     },
     {
       "code": "tn",
       "name": "Tunisia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/tn.svg",
+      "format": "webp",
+      "path": "countries/tn.webp",
       "source": "flagcdn"
     },
     {
       "code": "to",
       "name": "Tonga",
       "category": "country",
-      "format": "svg",
-      "path": "countries/to.svg",
+      "format": "webp",
+      "path": "countries/to.webp",
       "source": "flagcdn"
     },
     {
       "code": "tr",
       "name": "Turkey",
       "category": "country",
-      "format": "svg",
-      "path": "countries/tr.svg",
+      "format": "webp",
+      "path": "countries/tr.webp",
       "source": "flagcdn"
     },
     {
       "code": "tt",
       "name": "Trinidad and Tobago",
       "category": "country",
-      "format": "svg",
-      "path": "countries/tt.svg",
+      "format": "webp",
+      "path": "countries/tt.webp",
       "source": "flagcdn"
     },
     {
       "code": "tv",
       "name": "Tuvalu",
       "category": "country",
-      "format": "svg",
-      "path": "countries/tv.svg",
+      "format": "webp",
+      "path": "countries/tv.webp",
       "source": "flagcdn"
     },
     {
       "code": "tw",
       "name": "Taiwan",
       "category": "country",
-      "format": "svg",
-      "path": "countries/tw.svg",
+      "format": "webp",
+      "path": "countries/tw.webp",
       "source": "flagcdn"
     },
     {
       "code": "tz",
       "name": "Tanzania",
       "category": "country",
-      "format": "svg",
-      "path": "countries/tz.svg",
+      "format": "webp",
+      "path": "countries/tz.webp",
       "source": "flagcdn"
     },
     {
       "code": "ua",
       "name": "Ukraine",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ua.svg",
+      "format": "webp",
+      "path": "countries/ua.webp",
       "source": "flagcdn"
     },
     {
       "code": "ug",
       "name": "Uganda",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ug.svg",
+      "format": "webp",
+      "path": "countries/ug.webp",
       "source": "flagcdn"
     },
     {
       "code": "um",
       "name": "United States Minor Outlying Islands",
       "category": "country",
-      "format": "svg",
-      "path": "countries/um.svg",
+      "format": "webp",
+      "path": "countries/um.webp",
       "source": "flagcdn"
     },
     {
       "code": "un",
       "name": "United Nations",
       "category": "country",
-      "format": "svg",
-      "path": "countries/un.svg",
+      "format": "webp",
+      "path": "countries/un.webp",
       "source": "flagcdn"
     },
     {
       "code": "us",
       "name": "United States",
       "category": "country",
-      "format": "svg",
-      "path": "countries/us.svg",
+      "format": "webp",
+      "path": "countries/us.webp",
       "source": "flagcdn"
     },
     {
       "code": "uy",
       "name": "Uruguay",
       "category": "country",
-      "format": "svg",
-      "path": "countries/uy.svg",
+      "format": "webp",
+      "path": "countries/uy.webp",
       "source": "flagcdn"
     },
     {
       "code": "uz",
       "name": "Uzbekistan",
       "category": "country",
-      "format": "svg",
-      "path": "countries/uz.svg",
+      "format": "webp",
+      "path": "countries/uz.webp",
       "source": "flagcdn"
     },
     {
       "code": "va",
       "name": "Vatican City (Holy See)",
       "category": "country",
-      "format": "svg",
-      "path": "countries/va.svg",
+      "format": "webp",
+      "path": "countries/va.webp",
       "source": "flagcdn"
     },
     {
       "code": "vc",
       "name": "Saint Vincent and the Grenadines",
       "category": "country",
-      "format": "svg",
-      "path": "countries/vc.svg",
+      "format": "webp",
+      "path": "countries/vc.webp",
       "source": "flagcdn"
     },
     {
       "code": "ve",
       "name": "Venezuela",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ve.svg",
+      "format": "webp",
+      "path": "countries/ve.webp",
       "source": "flagcdn"
     },
     {
       "code": "vg",
       "name": "British Virgin Islands",
       "category": "country",
-      "format": "svg",
-      "path": "countries/vg.svg",
+      "format": "webp",
+      "path": "countries/vg.webp",
       "source": "flagcdn"
     },
     {
       "code": "vi",
       "name": "United States Virgin Islands",
       "category": "country",
-      "format": "svg",
-      "path": "countries/vi.svg",
+      "format": "webp",
+      "path": "countries/vi.webp",
       "source": "flagcdn"
     },
     {
       "code": "vn",
       "name": "Vietnam",
       "category": "country",
-      "format": "svg",
-      "path": "countries/vn.svg",
+      "format": "webp",
+      "path": "countries/vn.webp",
       "source": "flagcdn"
     },
     {
       "code": "vu",
       "name": "Vanuatu",
       "category": "country",
-      "format": "svg",
-      "path": "countries/vu.svg",
+      "format": "webp",
+      "path": "countries/vu.webp",
       "source": "flagcdn"
     },
     {
       "code": "wf",
       "name": "Wallis and Futuna",
       "category": "country",
-      "format": "svg",
-      "path": "countries/wf.svg",
+      "format": "webp",
+      "path": "countries/wf.webp",
       "source": "flagcdn"
     },
     {
       "code": "ws",
       "name": "Samoa",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ws.svg",
+      "format": "webp",
+      "path": "countries/ws.webp",
       "source": "flagcdn"
     },
     {
       "code": "xk",
       "name": "Kosovo",
       "category": "country",
-      "format": "svg",
-      "path": "countries/xk.svg",
+      "format": "webp",
+      "path": "countries/xk.webp",
       "source": "flagcdn"
     },
     {
       "code": "ye",
       "name": "Yemen",
       "category": "country",
-      "format": "svg",
-      "path": "countries/ye.svg",
+      "format": "webp",
+      "path": "countries/ye.webp",
       "source": "flagcdn"
     },
     {
       "code": "yt",
       "name": "Mayotte",
       "category": "country",
-      "format": "svg",
-      "path": "countries/yt.svg",
+      "format": "webp",
+      "path": "countries/yt.webp",
       "source": "flagcdn"
     },
     {
       "code": "za",
       "name": "South Africa",
       "category": "country",
-      "format": "svg",
-      "path": "countries/za.svg",
+      "format": "webp",
+      "path": "countries/za.webp",
       "source": "flagcdn"
     },
     {
       "code": "zm",
       "name": "Zambia",
       "category": "country",
-      "format": "svg",
-      "path": "countries/zm.svg",
+      "format": "webp",
+      "path": "countries/zm.webp",
       "source": "flagcdn"
     },
     {
       "code": "zw",
       "name": "Zimbabwe",
       "category": "country",
-      "format": "svg",
-      "path": "countries/zw.svg",
+      "format": "webp",
+      "path": "countries/zw.webp",
       "source": "flagcdn"
     },
     {
       "code": "gb-eng",
       "name": "England",
-      "category": "subdivision_gb",
-      "format": "svg",
-      "path": "subdivisions/gb/gb-eng.svg",
+      "category": "country",
+      "format": "webp",
+      "path": "countries/eng.webp",
       "source": "flagcdn"
     },
     {
       "code": "gb-nir",
       "name": "Northern Ireland",
-      "category": "subdivision_gb",
-      "format": "svg",
-      "path": "subdivisions/gb/gb-nir.svg",
+      "category": "country",
+      "format": "webp",
+      "path": "countries/nir.webp",
       "source": "flagcdn"
     },
     {
       "code": "gb-sct",
       "name": "Scotland",
-      "category": "subdivision_gb",
-      "format": "svg",
-      "path": "subdivisions/gb/gb-sct.svg",
+      "category": "country",
+      "format": "webp",
+      "path": "countries/sco.webp",
       "source": "flagcdn"
     },
     {
       "code": "gb-wls",
       "name": "Wales",
-      "category": "subdivision_gb",
-      "format": "svg",
-      "path": "subdivisions/gb/gb-wls.svg",
+      "category": "country",
+      "format": "webp",
+      "path": "countries/wal.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-ak",
       "name": "Alaska",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-ak.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_alaska.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-al",
       "name": "Alabama",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-al.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_alabama.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-ar",
       "name": "Arkansas",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-ar.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_arkansas.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-az",
       "name": "Arizona",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-az.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_arizona.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-ca",
       "name": "California",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-ca.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_california.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-co",
       "name": "Colorado",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-co.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_colorado.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-ct",
       "name": "Connecticut",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-ct.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_connecticut.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-de",
       "name": "Delaware",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-de.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_delaware.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-fl",
       "name": "Florida",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-fl.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_florida.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-ga",
       "name": "Georgia",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-ga.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_georgia.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-hi",
       "name": "Hawaii",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-hi.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_hawaii.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-ia",
       "name": "Iowa",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-ia.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_iowa.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-id",
       "name": "Idaho",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-id.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_idaho.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-il",
       "name": "Illinois",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-il.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_illinois.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-in",
       "name": "Indiana",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-in.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_indiana.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-ks",
       "name": "Kansas",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-ks.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_kansas.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-ky",
       "name": "Kentucky",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-ky.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_kentucky.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-la",
       "name": "Louisiana",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-la.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_louisiana.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-ma",
       "name": "Massachusetts",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-ma.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_massachusetts.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-md",
       "name": "Maryland",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-md.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_maryland.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-me",
       "name": "Maine",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-me.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_maine.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-mi",
       "name": "Michigan",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-mi.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_michigan.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-mn",
       "name": "Minnesota",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-mn.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_minnesota.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-mo",
       "name": "Missouri",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-mo.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_missouri.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-ms",
       "name": "Mississippi",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-ms.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_mississippi.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-mt",
       "name": "Montana",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-mt.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_montana.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-nc",
       "name": "North Carolina",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-nc.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_north-carolina.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-nd",
       "name": "North Dakota",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-nd.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_north-dakota.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-ne",
       "name": "Nebraska",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-ne.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_nebraska.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-nh",
       "name": "New Hampshire",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-nh.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_new-hampshire.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-nj",
       "name": "New Jersey",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-nj.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_new-jersey.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-nm",
       "name": "New Mexico",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-nm.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_new-mexico.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-nv",
       "name": "Nevada",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-nv.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_nevada.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-ny",
       "name": "New York",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-ny.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_new-york.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-oh",
       "name": "Ohio",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-oh.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_ohio.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-ok",
       "name": "Oklahoma",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-ok.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_oklahoma.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-or",
       "name": "Oregon",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-or.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_oregon.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-pa",
       "name": "Pennsylvania",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-pa.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_pennsylvania.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-ri",
       "name": "Rhode Island",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-ri.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_rhode-island.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-sc",
       "name": "South Carolina",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-sc.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_south-carolina.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-sd",
       "name": "South Dakota",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-sd.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_south-dakota.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-tn",
       "name": "Tennessee",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-tn.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_tennessee.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-tx",
       "name": "Texas",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-tx.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_texas.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-ut",
       "name": "Utah",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-ut.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_utah.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-va",
       "name": "Virginia",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-va.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_virginia.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-vt",
       "name": "Vermont",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-vt.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_vermont.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-wa",
       "name": "Washington",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-wa.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_washington.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-wi",
       "name": "Wisconsin",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-wi.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_wisconsin.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-wv",
       "name": "West Virginia",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-wv.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_west-virginia.webp",
       "source": "flagcdn"
     },
     {
       "code": "us-wy",
       "name": "Wyoming",
-      "category": "subdivision_us",
-      "format": "svg",
-      "path": "subdivisions/us/us-wy.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/USA/USA_wyoming.webp",
       "source": "flagcdn"
     },
     {
       "code": "br-ac",
       "uf": "AC",
       "name": "Acre",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-ac.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_acre.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira do Acre.svg"
     },
@@ -2466,9 +2466,9 @@
       "code": "br-al",
       "uf": "AL",
       "name": "Alagoas",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-al.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_alagoas.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira de Alagoas.svg"
     },
@@ -2476,9 +2476,9 @@
       "code": "br-am",
       "uf": "AM",
       "name": "Amazonas",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-am.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_amazonas.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira do Amazonas.svg"
     },
@@ -2486,9 +2486,9 @@
       "code": "br-ap",
       "uf": "AP",
       "name": "Amapá",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-ap.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_amapa.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira do Amapá.svg"
     },
@@ -2496,9 +2496,9 @@
       "code": "br-ba",
       "uf": "BA",
       "name": "Bahia",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-ba.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_bahia.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira da Bahia.svg"
     },
@@ -2506,9 +2506,9 @@
       "code": "br-ce",
       "uf": "CE",
       "name": "Ceará",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-ce.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_ceara.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira do Ceará.svg"
     },
@@ -2516,9 +2516,9 @@
       "code": "br-df",
       "uf": "DF",
       "name": "Distrito Federal",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-df.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_federal-district.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira do Distrito Federal (Brasil).svg"
     },
@@ -2526,9 +2526,9 @@
       "code": "br-es",
       "uf": "ES",
       "name": "Espírito Santo",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-es.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_espirito-santo.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira do Espírito Santo.svg"
     },
@@ -2536,9 +2536,9 @@
       "code": "br-go",
       "uf": "GO",
       "name": "Goiás",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-go.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_goias.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Flag of Goiás.svg"
     },
@@ -2546,9 +2546,9 @@
       "code": "br-ma",
       "uf": "MA",
       "name": "Maranhão",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-ma.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_maranhao.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira do Maranhão.svg"
     },
@@ -2556,9 +2556,9 @@
       "code": "br-mg",
       "uf": "MG",
       "name": "Minas Gerais",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-mg.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_minas-gerais.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira de Minas Gerais.svg"
     },
@@ -2566,9 +2566,9 @@
       "code": "br-ms",
       "uf": "MS",
       "name": "Mato Grosso do Sul",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-ms.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_mato-grosso-do-sul.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira de Mato Grosso do Sul.svg"
     },
@@ -2576,9 +2576,9 @@
       "code": "br-mt",
       "uf": "MT",
       "name": "Mato Grosso",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-mt.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_mato-grosso.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira de Mato Grosso.svg"
     },
@@ -2586,9 +2586,9 @@
       "code": "br-pa",
       "uf": "PA",
       "name": "Pará",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-pa.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_para.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira do Pará.svg"
     },
@@ -2596,9 +2596,9 @@
       "code": "br-pb",
       "uf": "PB",
       "name": "Paraíba",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-pb.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_paraiba.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira da Paraíba.svg"
     },
@@ -2606,9 +2606,9 @@
       "code": "br-pe",
       "uf": "PE",
       "name": "Pernambuco",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-pe.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_pernambuco.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira de Pernambuco.svg"
     },
@@ -2616,9 +2616,9 @@
       "code": "br-pi",
       "uf": "PI",
       "name": "Piauí",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-pi.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_piaui.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira do Piauí.svg"
     },
@@ -2626,9 +2626,9 @@
       "code": "br-pr",
       "uf": "PR",
       "name": "Paraná",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-pr.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_parana.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira do Paraná.svg"
     },
@@ -2636,9 +2636,9 @@
       "code": "br-rj",
       "uf": "RJ",
       "name": "Rio de Janeiro",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-rj.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_rio-de-janeiro.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira do estado do Rio de Janeiro.svg"
     },
@@ -2646,9 +2646,9 @@
       "code": "br-rn",
       "uf": "RN",
       "name": "Rio Grande do Norte",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-rn.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_rio-grande-do-norte.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira do Rio Grande do Norte.svg"
     },
@@ -2656,9 +2656,9 @@
       "code": "br-ro",
       "uf": "RO",
       "name": "Rondônia",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-ro.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_rondonia.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira de Rondônia.svg"
     },
@@ -2666,9 +2666,9 @@
       "code": "br-rr",
       "uf": "RR",
       "name": "Roraima",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-rr.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_roraima.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira de Roraima.svg"
     },
@@ -2676,9 +2676,9 @@
       "code": "br-rs",
       "uf": "RS",
       "name": "Rio Grande do Sul",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-rs.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_rio-grande-do-sul.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira do Rio Grande do Sul.svg"
     },
@@ -2686,9 +2686,9 @@
       "code": "br-sc",
       "uf": "SC",
       "name": "Santa Catarina",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-sc.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_santa-catarina.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira de Santa Catarina.svg"
     },
@@ -2696,9 +2696,9 @@
       "code": "br-se",
       "uf": "SE",
       "name": "Sergipe",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-se.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_sergipe.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira de Sergipe.svg"
     },
@@ -2706,9 +2706,9 @@
       "code": "br-sp",
       "uf": "SP",
       "name": "São Paulo",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-sp.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_sao-paulo.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira do estado de São Paulo.svg"
     },
@@ -2716,11 +2716,2475 @@
       "code": "br-to",
       "uf": "TO",
       "name": "Tocantins",
-      "category": "brazil_state",
-      "format": "svg",
-      "path": "states/br-to.svg",
+      "category": "region",
+      "format": "webp",
+      "path": "regions/BRA/BRA_tocantins.webp",
       "source": "wikimedia_commons",
       "commonsTitle": "File:Bandeira do Tocantins.svg"
+    },
+    {
+      "code": "ARG_buenos-aires",
+      "name": "Buenos Aires",
+      "category": "region",
+      "country": "ARG",
+      "format": "webp",
+      "path": "regions/ARG/ARG_buenos-aires.webp"
+    },
+    {
+      "code": "ARG_catamarca",
+      "name": "Catamarca",
+      "category": "region",
+      "country": "ARG",
+      "format": "webp",
+      "path": "regions/ARG/ARG_catamarca.webp"
+    },
+    {
+      "code": "ARG_chaco",
+      "name": "Chaco",
+      "category": "region",
+      "country": "ARG",
+      "format": "webp",
+      "path": "regions/ARG/ARG_chaco.webp"
+    },
+    {
+      "code": "ARG_chubut",
+      "name": "Chubut",
+      "category": "region",
+      "country": "ARG",
+      "format": "webp",
+      "path": "regions/ARG/ARG_chubut.webp"
+    },
+    {
+      "code": "ARG_cordoba",
+      "name": "Cordoba",
+      "category": "region",
+      "country": "ARG",
+      "format": "webp",
+      "path": "regions/ARG/ARG_cordoba.webp"
+    },
+    {
+      "code": "ARG_corrientes",
+      "name": "Corrientes",
+      "category": "region",
+      "country": "ARG",
+      "format": "webp",
+      "path": "regions/ARG/ARG_corrientes.webp"
+    },
+    {
+      "code": "ARG_entre-rios",
+      "name": "Entre Rios",
+      "category": "region",
+      "country": "ARG",
+      "format": "webp",
+      "path": "regions/ARG/ARG_entre-rios.webp"
+    },
+    {
+      "code": "ARG_formosa",
+      "name": "Formosa",
+      "category": "region",
+      "country": "ARG",
+      "format": "webp",
+      "path": "regions/ARG/ARG_formosa.webp"
+    },
+    {
+      "code": "ARG_jujuy",
+      "name": "Jujuy",
+      "category": "region",
+      "country": "ARG",
+      "format": "webp",
+      "path": "regions/ARG/ARG_jujuy.webp"
+    },
+    {
+      "code": "ARG_la-pampa",
+      "name": "La Pampa",
+      "category": "region",
+      "country": "ARG",
+      "format": "webp",
+      "path": "regions/ARG/ARG_la-pampa.webp"
+    },
+    {
+      "code": "ARG_la-rioja",
+      "name": "La Rioja",
+      "category": "region",
+      "country": "ARG",
+      "format": "webp",
+      "path": "regions/ARG/ARG_la-rioja.webp"
+    },
+    {
+      "code": "ARG_mendoza",
+      "name": "Mendoza",
+      "category": "region",
+      "country": "ARG",
+      "format": "webp",
+      "path": "regions/ARG/ARG_mendoza.webp"
+    },
+    {
+      "code": "ARG_misiones",
+      "name": "Misiones",
+      "category": "region",
+      "country": "ARG",
+      "format": "webp",
+      "path": "regions/ARG/ARG_misiones.webp"
+    },
+    {
+      "code": "ARG_neuquen",
+      "name": "Neuquen",
+      "category": "region",
+      "country": "ARG",
+      "format": "webp",
+      "path": "regions/ARG/ARG_neuquen.webp"
+    },
+    {
+      "code": "ARG_rio-negro",
+      "name": "Rio Negro",
+      "category": "region",
+      "country": "ARG",
+      "format": "webp",
+      "path": "regions/ARG/ARG_rio-negro.webp"
+    },
+    {
+      "code": "ARG_salta",
+      "name": "Salta",
+      "category": "region",
+      "country": "ARG",
+      "format": "webp",
+      "path": "regions/ARG/ARG_salta.webp"
+    },
+    {
+      "code": "ARG_san-juan",
+      "name": "San Juan",
+      "category": "region",
+      "country": "ARG",
+      "format": "webp",
+      "path": "regions/ARG/ARG_san-juan.webp"
+    },
+    {
+      "code": "ARG_san-luis",
+      "name": "San Luis",
+      "category": "region",
+      "country": "ARG",
+      "format": "webp",
+      "path": "regions/ARG/ARG_san-luis.webp"
+    },
+    {
+      "code": "ARG_santa-cruz",
+      "name": "Santa Cruz",
+      "category": "region",
+      "country": "ARG",
+      "format": "webp",
+      "path": "regions/ARG/ARG_santa-cruz.webp"
+    },
+    {
+      "code": "ARG_santa-fe",
+      "name": "Santa Fe",
+      "category": "region",
+      "country": "ARG",
+      "format": "webp",
+      "path": "regions/ARG/ARG_santa-fe.webp"
+    },
+    {
+      "code": "ARG_santiago-del-estero",
+      "name": "Santiago del Estero",
+      "category": "region",
+      "country": "ARG",
+      "format": "webp",
+      "path": "regions/ARG/ARG_santiago-del-estero.webp"
+    },
+    {
+      "code": "ARG_tucuman",
+      "name": "Tucuman",
+      "category": "region",
+      "country": "ARG",
+      "format": "webp",
+      "path": "regions/ARG/ARG_tucuman.webp"
+    },
+    {
+      "code": "AUS_australian-capital-territory",
+      "name": "Australian Capital Territory",
+      "category": "region",
+      "country": "AUS",
+      "format": "webp",
+      "path": "regions/AUS/AUS_australian-capital-territory.webp"
+    },
+    {
+      "code": "AUS_new-south-wales",
+      "name": "New South Wales",
+      "category": "region",
+      "country": "AUS",
+      "format": "webp",
+      "path": "regions/AUS/AUS_new-south-wales.webp"
+    },
+    {
+      "code": "AUS_queensland",
+      "name": "Queensland",
+      "category": "region",
+      "country": "AUS",
+      "format": "webp",
+      "path": "regions/AUS/AUS_queensland.webp"
+    },
+    {
+      "code": "AUS_south-australia",
+      "name": "South Australia",
+      "category": "region",
+      "country": "AUS",
+      "format": "webp",
+      "path": "regions/AUS/AUS_south-australia.webp"
+    },
+    {
+      "code": "AUS_victoria",
+      "name": "Victoria",
+      "category": "region",
+      "country": "AUS",
+      "format": "webp",
+      "path": "regions/AUS/AUS_victoria.webp"
+    },
+    {
+      "code": "AUS_western-australia",
+      "name": "Western Australia",
+      "category": "region",
+      "country": "AUS",
+      "format": "webp",
+      "path": "regions/AUS/AUS_western-australia.webp"
+    },
+    {
+      "code": "AUT_carinthia",
+      "name": "Carinthia",
+      "category": "region",
+      "country": "AUT",
+      "format": "webp",
+      "path": "regions/AUT/AUT_carinthia.webp"
+    },
+    {
+      "code": "AUT_lower-austria",
+      "name": "Lower Austria",
+      "category": "region",
+      "country": "AUT",
+      "format": "webp",
+      "path": "regions/AUT/AUT_lower-austria.webp"
+    },
+    {
+      "code": "AUT_salzburg",
+      "name": "Salzburg",
+      "category": "region",
+      "country": "AUT",
+      "format": "webp",
+      "path": "regions/AUT/AUT_salzburg.webp"
+    },
+    {
+      "code": "AUT_styria",
+      "name": "Styria",
+      "category": "region",
+      "country": "AUT",
+      "format": "webp",
+      "path": "regions/AUT/AUT_styria.webp"
+    },
+    {
+      "code": "AUT_tyrol",
+      "name": "Tyrol",
+      "category": "region",
+      "country": "AUT",
+      "format": "webp",
+      "path": "regions/AUT/AUT_tyrol.webp"
+    },
+    {
+      "code": "AUT_upper-austria",
+      "name": "Upper Austria",
+      "category": "region",
+      "country": "AUT",
+      "format": "webp",
+      "path": "regions/AUT/AUT_upper-austria.webp"
+    },
+    {
+      "code": "AUT_vorarlberg",
+      "name": "Vorarlberg",
+      "category": "region",
+      "country": "AUT",
+      "format": "webp",
+      "path": "regions/AUT/AUT_vorarlberg.webp"
+    },
+    {
+      "code": "BEL_brussels-capital",
+      "name": "Brussels Capital",
+      "category": "region",
+      "country": "BEL",
+      "format": "webp",
+      "path": "regions/BEL/BEL_brussels-capital.webp"
+    },
+    {
+      "code": "BEL_flanders",
+      "name": "Flanders",
+      "category": "region",
+      "country": "BEL",
+      "format": "webp",
+      "path": "regions/BEL/BEL_flanders.webp"
+    },
+    {
+      "code": "BEL_wallonia",
+      "name": "Wallonia",
+      "category": "region",
+      "country": "BEL",
+      "format": "webp",
+      "path": "regions/BEL/BEL_wallonia.webp"
+    },
+    {
+      "code": "CAN_alberta",
+      "name": "Alberta",
+      "category": "region",
+      "country": "CAN",
+      "format": "webp",
+      "path": "regions/CAN/CAN_alberta.webp"
+    },
+    {
+      "code": "CAN_british-columbia",
+      "name": "British Columbia",
+      "category": "region",
+      "country": "CAN",
+      "format": "webp",
+      "path": "regions/CAN/CAN_british-columbia.webp"
+    },
+    {
+      "code": "CAN_manitoba",
+      "name": "Manitoba",
+      "category": "region",
+      "country": "CAN",
+      "format": "webp",
+      "path": "regions/CAN/CAN_manitoba.webp"
+    },
+    {
+      "code": "CAN_ontario",
+      "name": "Ontario",
+      "category": "region",
+      "country": "CAN",
+      "format": "webp",
+      "path": "regions/CAN/CAN_ontario.webp"
+    },
+    {
+      "code": "CAN_quebec",
+      "name": "Quebec",
+      "category": "region",
+      "country": "CAN",
+      "format": "webp",
+      "path": "regions/CAN/CAN_quebec.webp"
+    },
+    {
+      "code": "CHI_antofagasta",
+      "name": "Antofagasta",
+      "category": "region",
+      "country": "CHI",
+      "format": "webp",
+      "path": "regions/CHI/CHI_antofagasta.webp"
+    },
+    {
+      "code": "CHI_araucania",
+      "name": "Araucania",
+      "category": "region",
+      "country": "CHI",
+      "format": "webp",
+      "path": "regions/CHI/CHI_araucania.webp"
+    },
+    {
+      "code": "CHI_arica-y-parinacota-region",
+      "name": "Arica y Parinacota Region",
+      "category": "region",
+      "country": "CHI",
+      "format": "webp",
+      "path": "regions/CHI/CHI_arica-y-parinacota-region.webp"
+    },
+    {
+      "code": "CHI_atacama",
+      "name": "Atacama",
+      "category": "region",
+      "country": "CHI",
+      "format": "webp",
+      "path": "regions/CHI/CHI_atacama.webp"
+    },
+    {
+      "code": "CHI_biobio",
+      "name": "Biobio",
+      "category": "region",
+      "country": "CHI",
+      "format": "webp",
+      "path": "regions/CHI/CHI_biobio.webp"
+    },
+    {
+      "code": "CHI_coquimbo-region",
+      "name": "Coquimbo Region",
+      "category": "region",
+      "country": "CHI",
+      "format": "webp",
+      "path": "regions/CHI/CHI_coquimbo-region.webp"
+    },
+    {
+      "code": "CHI_los-lagos-region",
+      "name": "Los Lagos Region",
+      "category": "region",
+      "country": "CHI",
+      "format": "webp",
+      "path": "regions/CHI/CHI_los-lagos-region.webp"
+    },
+    {
+      "code": "CHI_los-rios-region",
+      "name": "Los Ríos Region",
+      "category": "region",
+      "country": "CHI",
+      "format": "webp",
+      "path": "regions/CHI/CHI_los-rios-region.webp"
+    },
+    {
+      "code": "CHI_maule-region",
+      "name": "Maule Region",
+      "category": "region",
+      "country": "CHI",
+      "format": "webp",
+      "path": "regions/CHI/CHI_maule-region.webp"
+    },
+    {
+      "code": "CHI_nuble",
+      "name": "Ñuble",
+      "category": "region",
+      "country": "CHI",
+      "format": "webp",
+      "path": "regions/CHI/CHI_nuble.webp"
+    },
+    {
+      "code": "CHI_o-higgins-region",
+      "name": "O'Higgins Region",
+      "category": "region",
+      "country": "CHI",
+      "format": "webp",
+      "path": "regions/CHI/CHI_o-higgins-region.webp"
+    },
+    {
+      "code": "CHI_region-of-magallanes",
+      "name": "Region of Magallanes",
+      "category": "region",
+      "country": "CHI",
+      "format": "webp",
+      "path": "regions/CHI/CHI_region-of-magallanes.webp"
+    },
+    {
+      "code": "CHI_santiago-metropolitan",
+      "name": "Santiago Metropolitan",
+      "category": "region",
+      "country": "CHI",
+      "format": "webp",
+      "path": "regions/CHI/CHI_santiago-metropolitan.webp"
+    },
+    {
+      "code": "CHI_tarapaca",
+      "name": "Tarapacá",
+      "category": "region",
+      "country": "CHI",
+      "format": "webp",
+      "path": "regions/CHI/CHI_tarapaca.webp"
+    },
+    {
+      "code": "CHI_valparaiso",
+      "name": "Valparaiso",
+      "category": "region",
+      "country": "CHI",
+      "format": "webp",
+      "path": "regions/CHI/CHI_valparaiso.webp"
+    },
+    {
+      "code": "COL_antioquia",
+      "name": "Antioquia",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_antioquia.webp"
+    },
+    {
+      "code": "COL_atlantico",
+      "name": "Atlántico",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_atlantico.webp"
+    },
+    {
+      "code": "COL_bolivar",
+      "name": "Bolívar",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_bolivar.webp"
+    },
+    {
+      "code": "COL_boyaca",
+      "name": "Boyacá",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_boyaca.webp"
+    },
+    {
+      "code": "COL_caldas-department",
+      "name": "Caldas Department",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_caldas-department.webp"
+    },
+    {
+      "code": "COL_caqueta",
+      "name": "Caquetá",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_caqueta.webp"
+    },
+    {
+      "code": "COL_casanare-department",
+      "name": "Casanare Department",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_casanare-department.webp"
+    },
+    {
+      "code": "COL_cauca-department",
+      "name": "Cauca Department",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_cauca-department.webp"
+    },
+    {
+      "code": "COL_cesar-department",
+      "name": "Cesar Department",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_cesar-department.webp"
+    },
+    {
+      "code": "COL_cordoba",
+      "name": "Córdoba",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_cordoba.webp"
+    },
+    {
+      "code": "COL_cundinamarca",
+      "name": "Cundinamarca",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_cundinamarca.webp"
+    },
+    {
+      "code": "COL_huila-department",
+      "name": "Huila Department",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_huila-department.webp"
+    },
+    {
+      "code": "COL_la-guajira-department",
+      "name": "La Guajira Department",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_la-guajira-department.webp"
+    },
+    {
+      "code": "COL_magdalena-department",
+      "name": "Magdalena Department",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_magdalena-department.webp"
+    },
+    {
+      "code": "COL_meta-department",
+      "name": "Meta Department",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_meta-department.webp"
+    },
+    {
+      "code": "COL_narino",
+      "name": "Nariño",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_narino.webp"
+    },
+    {
+      "code": "COL_norte-de-santander-department",
+      "name": "Norte de Santander Department",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_norte-de-santander-department.webp"
+    },
+    {
+      "code": "COL_quindio-department",
+      "name": "Quindío Department",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_quindio-department.webp"
+    },
+    {
+      "code": "COL_risaralda-department",
+      "name": "Risaralda Department",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_risaralda-department.webp"
+    },
+    {
+      "code": "COL_santander-department",
+      "name": "Santander Department",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_santander-department.webp"
+    },
+    {
+      "code": "COL_sucre-department",
+      "name": "Sucre Department",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_sucre-department.webp"
+    },
+    {
+      "code": "COL_tolima-department",
+      "name": "Tolima Department",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_tolima-department.webp"
+    },
+    {
+      "code": "COL_valle-del-cauca-department",
+      "name": "Valle del Cauca Department",
+      "category": "region",
+      "country": "COL",
+      "format": "webp",
+      "path": "regions/COL/COL_valle-del-cauca-department.webp"
+    },
+    {
+      "code": "ENG_brighton-and-hove",
+      "name": "Brighton and Hove",
+      "category": "region",
+      "country": "ENG",
+      "format": "webp",
+      "path": "regions/ENG/ENG_brighton-and-hove.webp"
+    },
+    {
+      "code": "ENG_cambridgeshire",
+      "name": "Cambridgeshire",
+      "category": "region",
+      "country": "ENG",
+      "format": "webp",
+      "path": "regions/ENG/ENG_cambridgeshire.webp"
+    },
+    {
+      "code": "ENG_greater-london",
+      "name": "Greater London",
+      "category": "region",
+      "country": "ENG",
+      "format": "webp",
+      "path": "regions/ENG/ENG_greater-london.webp"
+    },
+    {
+      "code": "ENG_hertfordshire",
+      "name": "Hertfordshire",
+      "category": "region",
+      "country": "ENG",
+      "format": "webp",
+      "path": "regions/ENG/ENG_hertfordshire.webp"
+    },
+    {
+      "code": "ENG_norfolk",
+      "name": "Norfolk",
+      "category": "region",
+      "country": "ENG",
+      "format": "webp",
+      "path": "regions/ENG/ENG_norfolk.webp"
+    },
+    {
+      "code": "ENG_oxfordshire",
+      "name": "Oxfordshire",
+      "category": "region",
+      "country": "ENG",
+      "format": "webp",
+      "path": "regions/ENG/ENG_oxfordshire.webp"
+    },
+    {
+      "code": "ENG_suffolk",
+      "name": "Suffolk",
+      "category": "region",
+      "country": "ENG",
+      "format": "webp",
+      "path": "regions/ENG/ENG_suffolk.webp"
+    },
+    {
+      "code": "ENG_surrey",
+      "name": "Surrey",
+      "category": "region",
+      "country": "ENG",
+      "format": "webp",
+      "path": "regions/ENG/ENG_surrey.webp"
+    },
+    {
+      "code": "ENG_warwickshire",
+      "name": "Warwickshire",
+      "category": "region",
+      "country": "ENG",
+      "format": "webp",
+      "path": "regions/ENG/ENG_warwickshire.webp"
+    },
+    {
+      "code": "ENG_west-sussex",
+      "name": "West Sussex",
+      "category": "region",
+      "country": "ENG",
+      "format": "webp",
+      "path": "regions/ENG/ENG_west-sussex.webp"
+    },
+    {
+      "code": "ENG_worcestershire",
+      "name": "Worcestershire",
+      "category": "region",
+      "country": "ENG",
+      "format": "webp",
+      "path": "regions/ENG/ENG_worcestershire.webp"
+    },
+    {
+      "code": "ESP_andalusia",
+      "name": "Andalusia",
+      "category": "region",
+      "country": "ESP",
+      "format": "webp",
+      "path": "regions/ESP/ESP_andalusia.webp"
+    },
+    {
+      "code": "ESP_aragon",
+      "name": "Aragon",
+      "category": "region",
+      "country": "ESP",
+      "format": "webp",
+      "path": "regions/ESP/ESP_aragon.webp"
+    },
+    {
+      "code": "ESP_asturias",
+      "name": "Asturias",
+      "category": "region",
+      "country": "ESP",
+      "format": "webp",
+      "path": "regions/ESP/ESP_asturias.webp"
+    },
+    {
+      "code": "ESP_balearic-islands",
+      "name": "Balearic Islands",
+      "category": "region",
+      "country": "ESP",
+      "format": "webp",
+      "path": "regions/ESP/ESP_balearic-islands.webp"
+    },
+    {
+      "code": "ESP_basque-country",
+      "name": "Basque Country",
+      "category": "region",
+      "country": "ESP",
+      "format": "webp",
+      "path": "regions/ESP/ESP_basque-country.webp"
+    },
+    {
+      "code": "ESP_canary-islands",
+      "name": "Canary Islands",
+      "category": "region",
+      "country": "ESP",
+      "format": "webp",
+      "path": "regions/ESP/ESP_canary-islands.webp"
+    },
+    {
+      "code": "ESP_cantabria",
+      "name": "Cantabria",
+      "category": "region",
+      "country": "ESP",
+      "format": "webp",
+      "path": "regions/ESP/ESP_cantabria.webp"
+    },
+    {
+      "code": "ESP_castille-and-leon",
+      "name": "Castille and León",
+      "category": "region",
+      "country": "ESP",
+      "format": "webp",
+      "path": "regions/ESP/ESP_castille-and-leon.webp"
+    },
+    {
+      "code": "ESP_castille-la-mancha",
+      "name": "Castille-La Mancha",
+      "category": "region",
+      "country": "ESP",
+      "format": "webp",
+      "path": "regions/ESP/ESP_castille-la-mancha.webp"
+    },
+    {
+      "code": "ESP_catalonia",
+      "name": "Catalonia",
+      "category": "region",
+      "country": "ESP",
+      "format": "webp",
+      "path": "regions/ESP/ESP_catalonia.webp"
+    },
+    {
+      "code": "ESP_ceuta",
+      "name": "Ceuta",
+      "category": "region",
+      "country": "ESP",
+      "format": "webp",
+      "path": "regions/ESP/ESP_ceuta.webp"
+    },
+    {
+      "code": "ESP_extremadura",
+      "name": "Extremadura",
+      "category": "region",
+      "country": "ESP",
+      "format": "webp",
+      "path": "regions/ESP/ESP_extremadura.webp"
+    },
+    {
+      "code": "ESP_galicia",
+      "name": "Galicia",
+      "category": "region",
+      "country": "ESP",
+      "format": "webp",
+      "path": "regions/ESP/ESP_galicia.webp"
+    },
+    {
+      "code": "ESP_la-rioja",
+      "name": "La Rioja",
+      "category": "region",
+      "country": "ESP",
+      "format": "webp",
+      "path": "regions/ESP/ESP_la-rioja.webp"
+    },
+    {
+      "code": "ESP_madrid",
+      "name": "Madrid",
+      "category": "region",
+      "country": "ESP",
+      "format": "webp",
+      "path": "regions/ESP/ESP_madrid.webp"
+    },
+    {
+      "code": "ESP_melilla",
+      "name": "Melilla",
+      "category": "region",
+      "country": "ESP",
+      "format": "webp",
+      "path": "regions/ESP/ESP_melilla.webp"
+    },
+    {
+      "code": "ESP_murcia",
+      "name": "Murcia",
+      "category": "region",
+      "country": "ESP",
+      "format": "webp",
+      "path": "regions/ESP/ESP_murcia.webp"
+    },
+    {
+      "code": "ESP_navarre",
+      "name": "Navarre",
+      "category": "region",
+      "country": "ESP",
+      "format": "webp",
+      "path": "regions/ESP/ESP_navarre.webp"
+    },
+    {
+      "code": "ESP_valencia",
+      "name": "Valencia",
+      "category": "region",
+      "country": "ESP",
+      "format": "webp",
+      "path": "regions/ESP/ESP_valencia.webp"
+    },
+    {
+      "code": "GER_baden-wurttemberg",
+      "name": "Baden-Wurttemberg",
+      "category": "region",
+      "country": "GER",
+      "format": "webp",
+      "path": "regions/GER/GER_baden-wurttemberg.webp"
+    },
+    {
+      "code": "GER_bavaria",
+      "name": "Bavaria",
+      "category": "region",
+      "country": "GER",
+      "format": "webp",
+      "path": "regions/GER/GER_bavaria.webp"
+    },
+    {
+      "code": "GER_brandenburg",
+      "name": "Brandenburg",
+      "category": "region",
+      "country": "GER",
+      "format": "webp",
+      "path": "regions/GER/GER_brandenburg.webp"
+    },
+    {
+      "code": "GER_bremen",
+      "name": "Bremen",
+      "category": "region",
+      "country": "GER",
+      "format": "webp",
+      "path": "regions/GER/GER_bremen.webp"
+    },
+    {
+      "code": "GER_hesse",
+      "name": "Hesse",
+      "category": "region",
+      "country": "GER",
+      "format": "webp",
+      "path": "regions/GER/GER_hesse.webp"
+    },
+    {
+      "code": "GER_lower-saxony",
+      "name": "Lower Saxony",
+      "category": "region",
+      "country": "GER",
+      "format": "webp",
+      "path": "regions/GER/GER_lower-saxony.webp"
+    },
+    {
+      "code": "GER_mecklenburg-vorpommern",
+      "name": "Mecklenburg-Vorpommern",
+      "category": "region",
+      "country": "GER",
+      "format": "webp",
+      "path": "regions/GER/GER_mecklenburg-vorpommern.webp"
+    },
+    {
+      "code": "GER_north-rhine-westphalia",
+      "name": "North Rhine-Westphalia",
+      "category": "region",
+      "country": "GER",
+      "format": "webp",
+      "path": "regions/GER/GER_north-rhine-westphalia.webp"
+    },
+    {
+      "code": "GER_rheinland-pfalz",
+      "name": "Rheinland-Pfalz",
+      "category": "region",
+      "country": "GER",
+      "format": "webp",
+      "path": "regions/GER/GER_rheinland-pfalz.webp"
+    },
+    {
+      "code": "GER_saarland",
+      "name": "Saarland",
+      "category": "region",
+      "country": "GER",
+      "format": "webp",
+      "path": "regions/GER/GER_saarland.webp"
+    },
+    {
+      "code": "GER_saxony-anhalt",
+      "name": "Saxony-Anhalt",
+      "category": "region",
+      "country": "GER",
+      "format": "webp",
+      "path": "regions/GER/GER_saxony-anhalt.webp"
+    },
+    {
+      "code": "GER_saxony",
+      "name": "Saxony",
+      "category": "region",
+      "country": "GER",
+      "format": "webp",
+      "path": "regions/GER/GER_saxony.webp"
+    },
+    {
+      "code": "GER_schleswig-holstein",
+      "name": "Schleswig-Holstein",
+      "category": "region",
+      "country": "GER",
+      "format": "webp",
+      "path": "regions/GER/GER_schleswig-holstein.webp"
+    },
+    {
+      "code": "GER_state-of-berlin",
+      "name": "State of Berlin",
+      "category": "region",
+      "country": "GER",
+      "format": "webp",
+      "path": "regions/GER/GER_state-of-berlin.webp"
+    },
+    {
+      "code": "GER_thuringia",
+      "name": "Thuringia",
+      "category": "region",
+      "country": "GER",
+      "format": "webp",
+      "path": "regions/GER/GER_thuringia.webp"
+    },
+    {
+      "code": "ITA_abruzzo",
+      "name": "Abruzzo",
+      "category": "region",
+      "country": "ITA",
+      "format": "webp",
+      "path": "regions/ITA/ITA_abruzzo.webp"
+    },
+    {
+      "code": "ITA_apulia",
+      "name": "Apulia",
+      "category": "region",
+      "country": "ITA",
+      "format": "webp",
+      "path": "regions/ITA/ITA_apulia.webp"
+    },
+    {
+      "code": "ITA_calabria",
+      "name": "Calabria",
+      "category": "region",
+      "country": "ITA",
+      "format": "webp",
+      "path": "regions/ITA/ITA_calabria.webp"
+    },
+    {
+      "code": "ITA_campania",
+      "name": "Campania",
+      "category": "region",
+      "country": "ITA",
+      "format": "webp",
+      "path": "regions/ITA/ITA_campania.webp"
+    },
+    {
+      "code": "ITA_emilia-romagna",
+      "name": "Emilia-Romagna",
+      "category": "region",
+      "country": "ITA",
+      "format": "webp",
+      "path": "regions/ITA/ITA_emilia-romagna.webp"
+    },
+    {
+      "code": "ITA_friuli-venezia-giulia",
+      "name": "Friuli Venezia Giulia",
+      "category": "region",
+      "country": "ITA",
+      "format": "webp",
+      "path": "regions/ITA/ITA_friuli-venezia-giulia.webp"
+    },
+    {
+      "code": "ITA_lazio",
+      "name": "Lazio",
+      "category": "region",
+      "country": "ITA",
+      "format": "webp",
+      "path": "regions/ITA/ITA_lazio.webp"
+    },
+    {
+      "code": "ITA_liguria",
+      "name": "Liguria",
+      "category": "region",
+      "country": "ITA",
+      "format": "webp",
+      "path": "regions/ITA/ITA_liguria.webp"
+    },
+    {
+      "code": "ITA_lombardy",
+      "name": "Lombardy",
+      "category": "region",
+      "country": "ITA",
+      "format": "webp",
+      "path": "regions/ITA/ITA_lombardy.webp"
+    },
+    {
+      "code": "ITA_piedmont",
+      "name": "Piedmont",
+      "category": "region",
+      "country": "ITA",
+      "format": "webp",
+      "path": "regions/ITA/ITA_piedmont.webp"
+    },
+    {
+      "code": "ITA_sardinia",
+      "name": "Sardinia",
+      "category": "region",
+      "country": "ITA",
+      "format": "webp",
+      "path": "regions/ITA/ITA_sardinia.webp"
+    },
+    {
+      "code": "ITA_sicily",
+      "name": "Sicily",
+      "category": "region",
+      "country": "ITA",
+      "format": "webp",
+      "path": "regions/ITA/ITA_sicily.webp"
+    },
+    {
+      "code": "ITA_the-marches",
+      "name": "The Marches",
+      "category": "region",
+      "country": "ITA",
+      "format": "webp",
+      "path": "regions/ITA/ITA_the-marches.webp"
+    },
+    {
+      "code": "ITA_trentino-alto-adige",
+      "name": "Trentino-Alto Adige",
+      "category": "region",
+      "country": "ITA",
+      "format": "webp",
+      "path": "regions/ITA/ITA_trentino-alto-adige.webp"
+    },
+    {
+      "code": "ITA_tuscany",
+      "name": "Tuscany",
+      "category": "region",
+      "country": "ITA",
+      "format": "webp",
+      "path": "regions/ITA/ITA_tuscany.webp"
+    },
+    {
+      "code": "ITA_umbria",
+      "name": "Umbria",
+      "category": "region",
+      "country": "ITA",
+      "format": "webp",
+      "path": "regions/ITA/ITA_umbria.webp"
+    },
+    {
+      "code": "ITA_veneto",
+      "name": "Veneto",
+      "category": "region",
+      "country": "ITA",
+      "format": "webp",
+      "path": "regions/ITA/ITA_veneto.webp"
+    },
+    {
+      "code": "JPN_aichi",
+      "name": "Aichi",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_aichi.webp"
+    },
+    {
+      "code": "JPN_chiba",
+      "name": "Chiba",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_chiba.webp"
+    },
+    {
+      "code": "JPN_ehime",
+      "name": "Ehime",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_ehime.webp"
+    },
+    {
+      "code": "JPN_fukuoka",
+      "name": "Fukuoka",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_fukuoka.webp"
+    },
+    {
+      "code": "JPN_fukushima",
+      "name": "Fukushima",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_fukushima.webp"
+    },
+    {
+      "code": "JPN_gifu",
+      "name": "Gifu",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_gifu.webp"
+    },
+    {
+      "code": "JPN_gunma",
+      "name": "Gunma",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_gunma.webp"
+    },
+    {
+      "code": "JPN_hiroshima",
+      "name": "Hiroshima",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_hiroshima.webp"
+    },
+    {
+      "code": "JPN_hokkaido",
+      "name": "Hokkaido",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_hokkaido.webp"
+    },
+    {
+      "code": "JPN_hyogo",
+      "name": "Hyōgo",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_hyogo.webp"
+    },
+    {
+      "code": "JPN_ibaraki",
+      "name": "Ibaraki",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_ibaraki.webp"
+    },
+    {
+      "code": "JPN_ishikawa",
+      "name": "Ishikawa",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_ishikawa.webp"
+    },
+    {
+      "code": "JPN_kagawa",
+      "name": "Kagawa",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_kagawa.webp"
+    },
+    {
+      "code": "JPN_kagoshima",
+      "name": "Kagoshima",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_kagoshima.webp"
+    },
+    {
+      "code": "JPN_kanagawa",
+      "name": "Kanagawa",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_kanagawa.webp"
+    },
+    {
+      "code": "JPN_kumamoto",
+      "name": "Kumamoto",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_kumamoto.webp"
+    },
+    {
+      "code": "JPN_kyoto",
+      "name": "Kyoto",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_kyoto.webp"
+    },
+    {
+      "code": "JPN_miyagi",
+      "name": "Miyagi",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_miyagi.webp"
+    },
+    {
+      "code": "JPN_miyazaki",
+      "name": "Miyazaki",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_miyazaki.webp"
+    },
+    {
+      "code": "JPN_nagano",
+      "name": "Nagano",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_nagano.webp"
+    },
+    {
+      "code": "JPN_nagasaki",
+      "name": "Nagasaki",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_nagasaki.webp"
+    },
+    {
+      "code": "JPN_nara",
+      "name": "Nara",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_nara.webp"
+    },
+    {
+      "code": "JPN_niigata",
+      "name": "Niigata",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_niigata.webp"
+    },
+    {
+      "code": "JPN_oita",
+      "name": "Oita",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_oita.webp"
+    },
+    {
+      "code": "JPN_okayama",
+      "name": "Okayama",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_okayama.webp"
+    },
+    {
+      "code": "JPN_osaka",
+      "name": "Osaka",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_osaka.webp"
+    },
+    {
+      "code": "JPN_saitama",
+      "name": "Saitama",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_saitama.webp"
+    },
+    {
+      "code": "JPN_shiga",
+      "name": "Shiga",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_shiga.webp"
+    },
+    {
+      "code": "JPN_shizuoka",
+      "name": "Shizuoka",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_shizuoka.webp"
+    },
+    {
+      "code": "JPN_tochigi",
+      "name": "Tochigi",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_tochigi.webp"
+    },
+    {
+      "code": "JPN_tokyo",
+      "name": "Tokyo",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_tokyo.webp"
+    },
+    {
+      "code": "JPN_toyama",
+      "name": "Toyama",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_toyama.webp"
+    },
+    {
+      "code": "JPN_wakayama",
+      "name": "Wakayama",
+      "category": "region",
+      "country": "JPN",
+      "format": "webp",
+      "path": "regions/JPN/JPN_wakayama.webp"
+    },
+    {
+      "code": "NED_drenthe",
+      "name": "Drenthe",
+      "category": "region",
+      "country": "NED",
+      "format": "webp",
+      "path": "regions/NED/NED_drenthe.webp"
+    },
+    {
+      "code": "NED_flevoland",
+      "name": "Flevoland",
+      "category": "region",
+      "country": "NED",
+      "format": "webp",
+      "path": "regions/NED/NED_flevoland.webp"
+    },
+    {
+      "code": "NED_friesland",
+      "name": "Friesland",
+      "category": "region",
+      "country": "NED",
+      "format": "webp",
+      "path": "regions/NED/NED_friesland.webp"
+    },
+    {
+      "code": "NED_gelderland",
+      "name": "Gelderland",
+      "category": "region",
+      "country": "NED",
+      "format": "webp",
+      "path": "regions/NED/NED_gelderland.webp"
+    },
+    {
+      "code": "NED_groningen",
+      "name": "Groningen",
+      "category": "region",
+      "country": "NED",
+      "format": "webp",
+      "path": "regions/NED/NED_groningen.webp"
+    },
+    {
+      "code": "NED_limburg",
+      "name": "Limburg",
+      "category": "region",
+      "country": "NED",
+      "format": "webp",
+      "path": "regions/NED/NED_limburg.webp"
+    },
+    {
+      "code": "NED_north-brabant",
+      "name": "North Brabant",
+      "category": "region",
+      "country": "NED",
+      "format": "webp",
+      "path": "regions/NED/NED_north-brabant.webp"
+    },
+    {
+      "code": "NED_north-holland",
+      "name": "North Holland",
+      "category": "region",
+      "country": "NED",
+      "format": "webp",
+      "path": "regions/NED/NED_north-holland.webp"
+    },
+    {
+      "code": "NED_overijssel",
+      "name": "Overijssel",
+      "category": "region",
+      "country": "NED",
+      "format": "webp",
+      "path": "regions/NED/NED_overijssel.webp"
+    },
+    {
+      "code": "NED_south-holland",
+      "name": "South Holland",
+      "category": "region",
+      "country": "NED",
+      "format": "webp",
+      "path": "regions/NED/NED_south-holland.webp"
+    },
+    {
+      "code": "NED_utrecht",
+      "name": "Utrecht",
+      "category": "region",
+      "country": "NED",
+      "format": "webp",
+      "path": "regions/NED/NED_utrecht.webp"
+    },
+    {
+      "code": "POL_greater-poland",
+      "name": "Greater Poland",
+      "category": "region",
+      "country": "POL",
+      "format": "webp",
+      "path": "regions/POL/POL_greater-poland.webp"
+    },
+    {
+      "code": "POL_kujawsko-pomorskie",
+      "name": "Kujawsko-Pomorskie",
+      "category": "region",
+      "country": "POL",
+      "format": "webp",
+      "path": "regions/POL/POL_kujawsko-pomorskie.webp"
+    },
+    {
+      "code": "POL_lesser-poland",
+      "name": "Lesser Poland",
+      "category": "region",
+      "country": "POL",
+      "format": "webp",
+      "path": "regions/POL/POL_lesser-poland.webp"
+    },
+    {
+      "code": "POL_lodz-voivodeship",
+      "name": "Łódź Voivodeship",
+      "category": "region",
+      "country": "POL",
+      "format": "webp",
+      "path": "regions/POL/POL_lodz-voivodeship.webp"
+    },
+    {
+      "code": "POL_lower-silesia",
+      "name": "Lower Silesia",
+      "category": "region",
+      "country": "POL",
+      "format": "webp",
+      "path": "regions/POL/POL_lower-silesia.webp"
+    },
+    {
+      "code": "POL_lublin",
+      "name": "Lublin",
+      "category": "region",
+      "country": "POL",
+      "format": "webp",
+      "path": "regions/POL/POL_lublin.webp"
+    },
+    {
+      "code": "POL_lubusz",
+      "name": "Lubusz",
+      "category": "region",
+      "country": "POL",
+      "format": "webp",
+      "path": "regions/POL/POL_lubusz.webp"
+    },
+    {
+      "code": "POL_mazovia",
+      "name": "Mazovia",
+      "category": "region",
+      "country": "POL",
+      "format": "webp",
+      "path": "regions/POL/POL_mazovia.webp"
+    },
+    {
+      "code": "POL_opole-voivodeship",
+      "name": "Opole Voivodeship",
+      "category": "region",
+      "country": "POL",
+      "format": "webp",
+      "path": "regions/POL/POL_opole-voivodeship.webp"
+    },
+    {
+      "code": "POL_podlasie",
+      "name": "Podlasie",
+      "category": "region",
+      "country": "POL",
+      "format": "webp",
+      "path": "regions/POL/POL_podlasie.webp"
+    },
+    {
+      "code": "POL_pomerania",
+      "name": "Pomerania",
+      "category": "region",
+      "country": "POL",
+      "format": "webp",
+      "path": "regions/POL/POL_pomerania.webp"
+    },
+    {
+      "code": "POL_silesia",
+      "name": "Silesia",
+      "category": "region",
+      "country": "POL",
+      "format": "webp",
+      "path": "regions/POL/POL_silesia.webp"
+    },
+    {
+      "code": "POL_subcarpathia",
+      "name": "Subcarpathia",
+      "category": "region",
+      "country": "POL",
+      "format": "webp",
+      "path": "regions/POL/POL_subcarpathia.webp"
+    },
+    {
+      "code": "POL_swietokrzyskie",
+      "name": "Świętokrzyskie",
+      "category": "region",
+      "country": "POL",
+      "format": "webp",
+      "path": "regions/POL/POL_swietokrzyskie.webp"
+    },
+    {
+      "code": "POL_warmia-masuria",
+      "name": "Warmia-Masuria",
+      "category": "region",
+      "country": "POL",
+      "format": "webp",
+      "path": "regions/POL/POL_warmia-masuria.webp"
+    },
+    {
+      "code": "POL_west-pomerania",
+      "name": "West Pomerania",
+      "category": "region",
+      "country": "POL",
+      "format": "webp",
+      "path": "regions/POL/POL_west-pomerania.webp"
+    },
+    {
+      "code": "RUS_altai-krai",
+      "name": "Altai Krai",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_altai-krai.webp"
+    },
+    {
+      "code": "RUS_arkhangelskaya",
+      "name": "Arkhangelskaya",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_arkhangelskaya.webp"
+    },
+    {
+      "code": "RUS_astrakhan-oblast",
+      "name": "Astrakhan Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_astrakhan-oblast.webp"
+    },
+    {
+      "code": "RUS_bashkortostan-republic",
+      "name": "Bashkortostan Republic",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_bashkortostan-republic.webp"
+    },
+    {
+      "code": "RUS_belgorod-oblast",
+      "name": "Belgorod Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_belgorod-oblast.webp"
+    },
+    {
+      "code": "RUS_bryansk-oblast",
+      "name": "Bryansk Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_bryansk-oblast.webp"
+    },
+    {
+      "code": "RUS_buryatiya-republic",
+      "name": "Buryatiya Republic",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_buryatiya-republic.webp"
+    },
+    {
+      "code": "RUS_chelyabinsk",
+      "name": "Chelyabinsk",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_chelyabinsk.webp"
+    },
+    {
+      "code": "RUS_chuvash-republic",
+      "name": "Chuvash Republic",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_chuvash-republic.webp"
+    },
+    {
+      "code": "RUS_dagestan",
+      "name": "Dagestan",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_dagestan.webp"
+    },
+    {
+      "code": "RUS_irkutsk-oblast",
+      "name": "Irkutsk Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_irkutsk-oblast.webp"
+    },
+    {
+      "code": "RUS_ivanovo-oblast",
+      "name": "Ivanovo Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_ivanovo-oblast.webp"
+    },
+    {
+      "code": "RUS_kaliningrad-oblast",
+      "name": "Kaliningrad Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_kaliningrad-oblast.webp"
+    },
+    {
+      "code": "RUS_kaluga-oblast",
+      "name": "Kaluga Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_kaluga-oblast.webp"
+    },
+    {
+      "code": "RUS_khabarovsk",
+      "name": "Khabarovsk",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_khabarovsk.webp"
+    },
+    {
+      "code": "RUS_kirov-oblast",
+      "name": "Kirov Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_kirov-oblast.webp"
+    },
+    {
+      "code": "RUS_krasnodar-krai",
+      "name": "Krasnodar Krai",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_krasnodar-krai.webp"
+    },
+    {
+      "code": "RUS_krasnoyarsk-krai",
+      "name": "Krasnoyarsk Krai",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_krasnoyarsk-krai.webp"
+    },
+    {
+      "code": "RUS_kursk-oblast",
+      "name": "Kursk Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_kursk-oblast.webp"
+    },
+    {
+      "code": "RUS_kuzbass",
+      "name": "Kuzbass",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_kuzbass.webp"
+    },
+    {
+      "code": "RUS_lipetsk-oblast",
+      "name": "Lipetsk Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_lipetsk-oblast.webp"
+    },
+    {
+      "code": "RUS_moscow",
+      "name": "Moscow",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_moscow.webp"
+    },
+    {
+      "code": "RUS_nizhny-novgorod-oblast",
+      "name": "Nizhny Novgorod Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_nizhny-novgorod-oblast.webp"
+    },
+    {
+      "code": "RUS_novosibirsk-oblast",
+      "name": "Novosibirsk Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_novosibirsk-oblast.webp"
+    },
+    {
+      "code": "RUS_omsk-oblast",
+      "name": "Omsk Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_omsk-oblast.webp"
+    },
+    {
+      "code": "RUS_orenburg-oblast",
+      "name": "Orenburg Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_orenburg-oblast.webp"
+    },
+    {
+      "code": "RUS_penza-oblast",
+      "name": "Penza Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_penza-oblast.webp"
+    },
+    {
+      "code": "RUS_perm-krai",
+      "name": "Perm Krai",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_perm-krai.webp"
+    },
+    {
+      "code": "RUS_primorye",
+      "name": "Primorye",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_primorye.webp"
+    },
+    {
+      "code": "RUS_rostov",
+      "name": "Rostov",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_rostov.webp"
+    },
+    {
+      "code": "RUS_ryazan-oblast",
+      "name": "Ryazan Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_ryazan-oblast.webp"
+    },
+    {
+      "code": "RUS_samara-oblast",
+      "name": "Samara Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_samara-oblast.webp"
+    },
+    {
+      "code": "RUS_saratov-oblast",
+      "name": "Saratov Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_saratov-oblast.webp"
+    },
+    {
+      "code": "RUS_st-petersburg",
+      "name": "St. Petersburg",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_st-petersburg.webp"
+    },
+    {
+      "code": "RUS_stavropol-kray",
+      "name": "Stavropol Kray",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_stavropol-kray.webp"
+    },
+    {
+      "code": "RUS_sverdlovsk-oblast",
+      "name": "Sverdlovsk Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_sverdlovsk-oblast.webp"
+    },
+    {
+      "code": "RUS_tatarstan-republic",
+      "name": "Tatarstan Republic",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_tatarstan-republic.webp"
+    },
+    {
+      "code": "RUS_tomsk-oblast",
+      "name": "Tomsk Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_tomsk-oblast.webp"
+    },
+    {
+      "code": "RUS_tula-oblast",
+      "name": "Tula Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_tula-oblast.webp"
+    },
+    {
+      "code": "RUS_tver-oblast",
+      "name": "Tver Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_tver-oblast.webp"
+    },
+    {
+      "code": "RUS_tyumen-oblast",
+      "name": "Tyumen Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_tyumen-oblast.webp"
+    },
+    {
+      "code": "RUS_udmurtiya-republic",
+      "name": "Udmurtiya Republic",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_udmurtiya-republic.webp"
+    },
+    {
+      "code": "RUS_ulyanovsk",
+      "name": "Ulyanovsk",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_ulyanovsk.webp"
+    },
+    {
+      "code": "RUS_vladimir-oblast",
+      "name": "Vladimir Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_vladimir-oblast.webp"
+    },
+    {
+      "code": "RUS_volgograd-oblast",
+      "name": "Volgograd Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_volgograd-oblast.webp"
+    },
+    {
+      "code": "RUS_voronezh-oblast",
+      "name": "Voronezh Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_voronezh-oblast.webp"
+    },
+    {
+      "code": "RUS_yaroslavl-oblast",
+      "name": "Yaroslavl Oblast",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_yaroslavl-oblast.webp"
+    },
+    {
+      "code": "RUS_zabaykalskiy-transbaikal-kray",
+      "name": "Zabaykalskiy (Transbaikal) Kray",
+      "category": "region",
+      "country": "RUS",
+      "format": "webp",
+      "path": "regions/RUS/RUS_zabaykalskiy-transbaikal-kray.webp"
+    },
+    {
+      "code": "SUI_basel-city",
+      "name": "Basel-City",
+      "category": "region",
+      "country": "SUI",
+      "format": "webp",
+      "path": "regions/SUI/SUI_basel-city.webp"
+    },
+    {
+      "code": "SUI_bern",
+      "name": "Bern",
+      "category": "region",
+      "country": "SUI",
+      "format": "webp",
+      "path": "regions/SUI/SUI_bern.webp"
+    },
+    {
+      "code": "SUI_fribourg",
+      "name": "Fribourg",
+      "category": "region",
+      "country": "SUI",
+      "format": "webp",
+      "path": "regions/SUI/SUI_fribourg.webp"
+    },
+    {
+      "code": "SUI_geneva",
+      "name": "Geneva",
+      "category": "region",
+      "country": "SUI",
+      "format": "webp",
+      "path": "regions/SUI/SUI_geneva.webp"
+    },
+    {
+      "code": "SUI_grisons",
+      "name": "Grisons",
+      "category": "region",
+      "country": "SUI",
+      "format": "webp",
+      "path": "regions/SUI/SUI_grisons.webp"
+    },
+    {
+      "code": "SUI_lucerne",
+      "name": "Lucerne",
+      "category": "region",
+      "country": "SUI",
+      "format": "webp",
+      "path": "regions/SUI/SUI_lucerne.webp"
+    },
+    {
+      "code": "SUI_neuchatel",
+      "name": "Neuchâtel",
+      "category": "region",
+      "country": "SUI",
+      "format": "webp",
+      "path": "regions/SUI/SUI_neuchatel.webp"
+    },
+    {
+      "code": "SUI_saint-gallen",
+      "name": "Saint Gallen",
+      "category": "region",
+      "country": "SUI",
+      "format": "webp",
+      "path": "regions/SUI/SUI_saint-gallen.webp"
+    },
+    {
+      "code": "SUI_schaffhausen",
+      "name": "Schaffhausen",
+      "category": "region",
+      "country": "SUI",
+      "format": "webp",
+      "path": "regions/SUI/SUI_schaffhausen.webp"
+    },
+    {
+      "code": "SUI_thurgau",
+      "name": "Thurgau",
+      "category": "region",
+      "country": "SUI",
+      "format": "webp",
+      "path": "regions/SUI/SUI_thurgau.webp"
+    },
+    {
+      "code": "SUI_ticino",
+      "name": "Ticino",
+      "category": "region",
+      "country": "SUI",
+      "format": "webp",
+      "path": "regions/SUI/SUI_ticino.webp"
+    },
+    {
+      "code": "SUI_valais",
+      "name": "Valais",
+      "category": "region",
+      "country": "SUI",
+      "format": "webp",
+      "path": "regions/SUI/SUI_valais.webp"
+    },
+    {
+      "code": "SUI_vaud",
+      "name": "Vaud",
+      "category": "region",
+      "country": "SUI",
+      "format": "webp",
+      "path": "regions/SUI/SUI_vaud.webp"
+    },
+    {
+      "code": "SUI_zug",
+      "name": "Zug",
+      "category": "region",
+      "country": "SUI",
+      "format": "webp",
+      "path": "regions/SUI/SUI_zug.webp"
+    },
+    {
+      "code": "SUI_zurich",
+      "name": "Zurich",
+      "category": "region",
+      "country": "SUI",
+      "format": "webp",
+      "path": "regions/SUI/SUI_zurich.webp"
+    },
+    {
+      "code": "UKR_cherkasy",
+      "name": "Cherkasy",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_cherkasy.webp"
+    },
+    {
+      "code": "UKR_chernihiv-oblast",
+      "name": "Chernihiv Oblast",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_chernihiv-oblast.webp"
+    },
+    {
+      "code": "UKR_chernivtsi",
+      "name": "Chernivtsi",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_chernivtsi.webp"
+    },
+    {
+      "code": "UKR_crimea",
+      "name": "Crimea",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_crimea.webp"
+    },
+    {
+      "code": "UKR_dnipropetrovsk",
+      "name": "Dnipropetrovsk",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_dnipropetrovsk.webp"
+    },
+    {
+      "code": "UKR_donetsk",
+      "name": "Donetsk",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_donetsk.webp"
+    },
+    {
+      "code": "UKR_ivano-frankivsk",
+      "name": "Ivano-Frankivsk",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_ivano-frankivsk.webp"
+    },
+    {
+      "code": "UKR_kharkiv",
+      "name": "Kharkiv",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_kharkiv.webp"
+    },
+    {
+      "code": "UKR_khmelnytskyi",
+      "name": "Khmelnytskyi",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_khmelnytskyi.webp"
+    },
+    {
+      "code": "UKR_kirovohrad",
+      "name": "Kirovohrad",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_kirovohrad.webp"
+    },
+    {
+      "code": "UKR_kyiv-oblast",
+      "name": "Kyiv Oblast",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_kyiv-oblast.webp"
+    },
+    {
+      "code": "UKR_luhansk",
+      "name": "Luhansk",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_luhansk.webp"
+    },
+    {
+      "code": "UKR_lviv",
+      "name": "Lviv",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_lviv.webp"
+    },
+    {
+      "code": "UKR_mykolaiv",
+      "name": "Mykolaiv",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_mykolaiv.webp"
+    },
+    {
+      "code": "UKR_odesa",
+      "name": "Odesa",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_odesa.webp"
+    },
+    {
+      "code": "UKR_poltava",
+      "name": "Poltava",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_poltava.webp"
+    },
+    {
+      "code": "UKR_rivne-oblast",
+      "name": "Rivne Oblast",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_rivne-oblast.webp"
+    },
+    {
+      "code": "UKR_sumy",
+      "name": "Sumy",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_sumy.webp"
+    },
+    {
+      "code": "UKR_ternopil",
+      "name": "Ternopil",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_ternopil.webp"
+    },
+    {
+      "code": "UKR_vinnytsia",
+      "name": "Vinnytsia",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_vinnytsia.webp"
+    },
+    {
+      "code": "UKR_volyn",
+      "name": "Volyn",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_volyn.webp"
+    },
+    {
+      "code": "UKR_zakarpattia",
+      "name": "Zakarpattia",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_zakarpattia.webp"
+    },
+    {
+      "code": "UKR_zaporizhzhia",
+      "name": "Zaporizhzhia",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_zaporizhzhia.webp"
+    },
+    {
+      "code": "UKR_zhytomyr-oblast",
+      "name": "Zhytomyr Oblast",
+      "category": "region",
+      "country": "UKR",
+      "format": "webp",
+      "path": "regions/UKR/UKR_zhytomyr-oblast.webp"
+    },
+    {
+      "code": "USA_district-of-columbia",
+      "name": "District of Columbia",
+      "category": "region",
+      "country": "USA",
+      "format": "webp",
+      "path": "regions/USA/USA_district-of-columbia.webp"
+    },
+    {
+      "code": "VEN_anzoategui",
+      "name": "Anzoátegui",
+      "category": "region",
+      "country": "VEN",
+      "format": "webp",
+      "path": "regions/VEN/VEN_anzoategui.webp"
+    },
+    {
+      "code": "VEN_apure",
+      "name": "Apure",
+      "category": "region",
+      "country": "VEN",
+      "format": "webp",
+      "path": "regions/VEN/VEN_apure.webp"
+    },
+    {
+      "code": "VEN_aragua",
+      "name": "Aragua",
+      "category": "region",
+      "country": "VEN",
+      "format": "webp",
+      "path": "regions/VEN/VEN_aragua.webp"
+    },
+    {
+      "code": "VEN_barinas",
+      "name": "Barinas",
+      "category": "region",
+      "country": "VEN",
+      "format": "webp",
+      "path": "regions/VEN/VEN_barinas.webp"
+    },
+    {
+      "code": "VEN_bolivar",
+      "name": "Bolívar",
+      "category": "region",
+      "country": "VEN",
+      "format": "webp",
+      "path": "regions/VEN/VEN_bolivar.webp"
+    },
+    {
+      "code": "VEN_carabobo",
+      "name": "Carabobo",
+      "category": "region",
+      "country": "VEN",
+      "format": "webp",
+      "path": "regions/VEN/VEN_carabobo.webp"
+    },
+    {
+      "code": "VEN_falcon",
+      "name": "Falcón",
+      "category": "region",
+      "country": "VEN",
+      "format": "webp",
+      "path": "regions/VEN/VEN_falcon.webp"
+    },
+    {
+      "code": "VEN_lara",
+      "name": "Lara",
+      "category": "region",
+      "country": "VEN",
+      "format": "webp",
+      "path": "regions/VEN/VEN_lara.webp"
+    },
+    {
+      "code": "VEN_merida",
+      "name": "Mérida",
+      "category": "region",
+      "country": "VEN",
+      "format": "webp",
+      "path": "regions/VEN/VEN_merida.webp"
+    },
+    {
+      "code": "VEN_miranda",
+      "name": "Miranda",
+      "category": "region",
+      "country": "VEN",
+      "format": "webp",
+      "path": "regions/VEN/VEN_miranda.webp"
+    },
+    {
+      "code": "VEN_monagas",
+      "name": "Monagas",
+      "category": "region",
+      "country": "VEN",
+      "format": "webp",
+      "path": "regions/VEN/VEN_monagas.webp"
+    },
+    {
+      "code": "VEN_nueva-esparta",
+      "name": "Nueva Esparta",
+      "category": "region",
+      "country": "VEN",
+      "format": "webp",
+      "path": "regions/VEN/VEN_nueva-esparta.webp"
+    },
+    {
+      "code": "VEN_sucre",
+      "name": "Sucre",
+      "category": "region",
+      "country": "VEN",
+      "format": "webp",
+      "path": "regions/VEN/VEN_sucre.webp"
+    },
+    {
+      "code": "VEN_tachira",
+      "name": "Táchira",
+      "category": "region",
+      "country": "VEN",
+      "format": "webp",
+      "path": "regions/VEN/VEN_tachira.webp"
+    },
+    {
+      "code": "VEN_trujillo",
+      "name": "Trujillo",
+      "category": "region",
+      "country": "VEN",
+      "format": "webp",
+      "path": "regions/VEN/VEN_trujillo.webp"
+    },
+    {
+      "code": "VEN_yaracuy",
+      "name": "Yaracuy",
+      "category": "region",
+      "country": "VEN",
+      "format": "webp",
+      "path": "regions/VEN/VEN_yaracuy.webp"
+    },
+    {
+      "code": "VEN_zulia",
+      "name": "Zulia",
+      "category": "region",
+      "country": "VEN",
+      "format": "webp",
+      "path": "regions/VEN/VEN_zulia.webp"
     }
   ],
   "errors": []

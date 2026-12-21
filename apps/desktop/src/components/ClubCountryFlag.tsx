@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { ATLAS_COUNTRIES, flagSrcForCode } from "@stadion-engine/default-world";
+import { currentFlagSrc } from "./flagSrc";
 
 const COUNTRY_NAMES = new Map(
   ATLAS_COUNTRIES.map((country) => [country.code.toUpperCase(), country.shortName ?? country.name]),
@@ -25,7 +26,7 @@ export function ClubCountryFlag({ code }: { code?: string | null }) {
   }
   return (
     <span className="club-country-flag" title={name}>
-      <img src={src} alt={name} draggable={false} />
+      <img src={currentFlagSrc(src)} alt={name} draggable={false} loading="lazy" decoding="async" />
     </span>
   );
 }

@@ -65,6 +65,8 @@ export interface ClubSeedDef {
   tier: 1 | 2 | 3 | 4 | 5 | 6;
   reputation: number;
   regionName?: string;
+  /** Region whose flag is shown as this club's crest, when a flag file exists. */
+  regionFlagId?: string;
 }
 
 export interface CompetitionNameSpec {

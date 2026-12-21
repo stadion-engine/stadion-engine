@@ -316,7 +316,7 @@ export function LobbyScreen({
     <div
       className={`app app-lobby${wizardFullscreen ? " app-lobby-fullscreen" : " app-lobby-menu"}`}
     >
-      {!wizardFullscreen ? <BrandWallpaper className="lobby-wallpaper" /> : null}
+      <BrandWallpaper className="lobby-wallpaper" />
       {!wizardFullscreen ? (
         <div className="lobby-locale">
           <LanguageSelect id="lobby-language" />

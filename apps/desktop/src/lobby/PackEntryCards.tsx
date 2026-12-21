@@ -3,13 +3,21 @@ import { useLocale } from "../i18n/LocaleProvider";
 import type { UserDataPackEntry } from "../userData/listDataPacks";
 import { PackOriginBadge } from "./PackOriginBadge";
 import { flagViewForEntry, isUserPackEntry, packEntryDisplayName } from "./packEntryUtils";
+import { currentFlagSrc } from "../components/flagSrc";
 
 export function PackFlag({ entry }: { entry: UserDataPackEntry }) {
   const flag = flagViewForEntry(entry);
   if (flag?.kind === "image") {
     return (
       <span className="wb-nation-flag" aria-hidden="true">
-        <img className="wb-nation-flag-img" src={flag.src} alt="" draggable={false} />
+        <img
+          className="wb-nation-flag-img"
+          src={currentFlagSrc(flag.src)}
+          alt=""
+          draggable={false}
+          loading="lazy"
+          decoding="async"
+        />
       </span>
     );
   }

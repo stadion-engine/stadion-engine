@@ -61,7 +61,10 @@ export function normalizeClubToponym(
   let clean = name.replace(/\s+/g, " ").trim();
   clean = clean.replace(/\s+V\.$/u, "").trim();
 
-  if (ADMIN_WRAPPER_PARTICLE.test(clean)) {
+  // "Ciudad del Este" is the city's own name, so the prefix stays.
+  const keepFullName = /^ciudad del este$/iu.test(clean);
+
+  if (!keepFullName && ADMIN_WRAPPER_PARTICLE.test(clean)) {
     const stripped = clean.replace(ADMIN_WRAPPER_PARTICLE, "").trim();
     if (stripped.length >= 2) clean = stripped;
   } else if (ADMIN_WRAPPER_PREFIX.test(clean)) {

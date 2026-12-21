@@ -83,6 +83,7 @@ import {
   rustQueryHonours,
   rustQueryMarket,
   rustQueryStandings,
+  rustQueryStandingsMany,
   rustStartCampaign,
   rustStartNextSeason,
   withFullClubGraphics,
@@ -422,14 +423,19 @@ export function App() {
           }
         }
         if (needs.standings && query.screen === "custom" && currentSeason) {
-          for (const competition of currentSeason.competitions) {
-            if (competition.kind !== "roundRobin") continue;
-            const tables = await rustQueryStandings(competition.id);
-            if (cancelled) return;
-            setSeason((current) =>
-              current ? applyStandings(current, competition.id, tables) : current,
-            );
-          }
+          const competitionIds = currentSeason.competitions
+            .filter((competition) => competition.kind === "roundRobin")
+            .map((competition) => competition.id);
+          const tablesByCompetition = await rustQueryStandingsMany(competitionIds);
+          if (cancelled) return;
+          setSeason((current) => {
+            if (!current) return current;
+            let next = current;
+            for (const [competitionId, tables] of Object.entries(tablesByCompetition)) {
+              next = applyStandings(next, competitionId, tables);
+            }
+            return next;
+          });
           sliceLoadedRef.current = {
             ...sliceLoadedRef.current,
             competitionId: query.competitionId,

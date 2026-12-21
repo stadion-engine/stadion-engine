@@ -117,7 +117,7 @@ describe("default-world builders", () => {
     expect(serieA!.teamIds.slice(0, 3)).toEqual([
       "bra_sao_paulo",
       "bra_rio_de_janeiro",
-      "bra_brasilia",
+      "bra_belo_horizonte",
     ]);
     expect(serieA!.teamIds).toContain("bra_manaus");
     expect(serieA!.teamIds).not.toContain("bra_hortolandia");
@@ -127,7 +127,7 @@ describe("default-world builders", () => {
     expect(saoPaulo?.regionId).toBe("BRA-SP");
     expect(country.teams.every((t) => Boolean(t.code) && /^[A-Z]{2}$/.test(t.code!))).toBe(true);
     const spCrest = country.graphics?.find((g) => g.teamId === saoPaulo?.id)?.crest;
-    expect(spCrest).toEqual({ kind: "image", src: "/flags/states/br-sp.svg" });
+    expect(spCrest).toEqual({ kind: "image", src: "/flags/regions/BRA/BRA_sao-paulo.webp" });
 
     // Reputation follows population rank (A clubs stronger than F).
     const byId = new Map(country.teams.map((t) => [t.id, t]));

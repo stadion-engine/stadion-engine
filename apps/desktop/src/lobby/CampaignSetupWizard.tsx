@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import type { DataPack } from "@stadion-engine/data";
 import type { ResolvedPacksResult } from "@stadion-engine/pack-resolver";
 import { ClubNameCell } from "../components/ClubNameCell";
+import { currentFlagSrc } from "../components/flagSrc";
 import { useLocale } from "../i18n/LocaleProvider";
 import type { LobbyCampaignMode } from "../screens/LobbyScreen";
 import {
@@ -41,7 +42,14 @@ function TerritoryBadge({ territory }: { territory: WizardTerritoryNode }) {
     if (territory.flag.kind === "image") {
       return (
         <span className="miller-flag" aria-hidden="true">
-          <img className="miller-flag-img" src={territory.flag.src} alt="" draggable={false} />
+          <img
+            className="miller-flag-img"
+            src={currentFlagSrc(territory.flag.src)}
+            alt=""
+            draggable={false}
+            loading="lazy"
+            decoding="async"
+          />
         </span>
       );
     }

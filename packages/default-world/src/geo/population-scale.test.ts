@@ -154,16 +154,16 @@ describe("Brazil population coefficient", () => {
     const primera = arg.competitions.find((c) => c.shortName === "Primera")!;
     expect(primera.teamIds.slice(0, 5)).toEqual([
       "arg_buenos_aires",
-      "arg_la_matanza",
       "arg_cordoba",
       "arg_rosario",
-      "arg_mendoza",
+      "arg_mar_del_plata",
+      "arg_san_miguel_de_tucuman",
     ]);
     expect(primera.teamIds[0]).not.toBe("arg_28_de_noviembre");
 
     const col = buildCountryPack("COL", 1);
     const primeraA = col.competitions.find((c) => c.shortName === "Primera A")!;
-    expect(primeraA.teamIds.slice(0, 3)).toEqual(["col_bogota", "col_medellin", "col_cali"]);
+    expect(primeraA.teamIds.slice(0, 3)).toEqual(["col_bogota", "col_cali", "col_medellin"]);
   });
 
   it("nationalDensityFromPopulation is monotonic with population", () => {

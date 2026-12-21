@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { ClubCrestView } from "../worker/messages";
+import { currentFlagSrc } from "./flagSrc";
 
 interface ClubCrestProps {
   crest: ClubCrestView;
@@ -14,7 +15,14 @@ export function ClubCrest({ crest, name, size = "md", className }: ClubCrestProp
   if (crest.kind === "image") {
     return (
       <span className={classes} role="img" aria-label={name}>
-        <img className="club-crest-img" src={crest.src} alt="" draggable={false} />
+        <img
+          className="club-crest-img"
+          src={currentFlagSrc(crest.src)}
+          alt=""
+          draggable={false}
+          loading="lazy"
+          decoding="async"
+        />
       </span>
     );
   }

@@ -1308,7 +1308,7 @@ mod tests {
         assert!(!report.text.contains("Barbados National Cup"));
         assert!(report
             .text
-            .starts_with("Stadion\nseed 42 · BRB · 2026\n42 jogos"));
+            .starts_with("Stadion\nseed 42 · BRB · 2026\n132 jogos"));
     }
 
     #[test]

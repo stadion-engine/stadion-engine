@@ -2,6 +2,7 @@
 import { useMemo } from "react";
 import { useLocale } from "../i18n/LocaleProvider";
 import type { ClubCrestView } from "../worker/messages";
+import { currentFlagSrc } from "../components/flagSrc";
 import {
   groupPlayableNationsByContinent,
   OTHER_PLAYABLE_CONTINENT,
@@ -21,7 +22,14 @@ function NationFlag({ flag, code }: { flag?: ClubCrestView; code?: string }) {
   if (flag?.kind === "image") {
     return (
       <span className="playable-nation-flag" aria-hidden="true">
-        <img className="playable-nation-flag-img" src={flag.src} alt="" draggable={false} />
+        <img
+          className="playable-nation-flag-img"
+          src={currentFlagSrc(flag.src)}
+          alt=""
+          draggable={false}
+          loading="lazy"
+          decoding="async"
+        />
       </span>
     );
   }

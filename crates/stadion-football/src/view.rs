@@ -323,7 +323,9 @@ pub struct ClubGraphicsDto {
     pub primary: String,
     pub secondary: String,
     pub accent: String,
-    pub crest: ClubCrestDto,
+    /// Absent when the UI rebuilds the procedural crest from the club and its colors.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub crest: Option<ClubCrestDto>,
     pub home_kit_markup: String,
     pub away_kit_markup: String,
 }
@@ -566,15 +568,15 @@ fn build_club(
 
 fn graphics_dto(branding: &crate::world::ClubBranding) -> Option<ClubGraphicsDto> {
     let crest = if !branding.crest_markup.is_empty() {
-        ClubCrestDto::Svg {
+        Some(ClubCrestDto::Svg {
             markup: branding.crest_markup.clone(),
-        }
+        })
     } else if !branding.crest_src.is_empty() {
-        ClubCrestDto::Image {
+        Some(ClubCrestDto::Image {
             src: branding.crest_src.clone(),
-        }
+        })
     } else {
-        return None;
+        None
     };
     let empty_kit =
         "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" aria-hidden=\"true\"></svg>";
