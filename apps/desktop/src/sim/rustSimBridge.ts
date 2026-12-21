@@ -9,6 +9,7 @@ import type {
   ClubGraphicsView,
   ClubView,
   FixtureView,
+  HonourView,
   SeasonView,
   SquadPlayerView,
   StandingView,
@@ -41,6 +42,10 @@ export interface RustStartCampaignRequest {
   generate_nation_codes?: string[];
   /** Authored datapacks folded onto the generated nations. */
   user_packs?: unknown[];
+  /** Full seasons to auto-play before the player enters. */
+  history_years?: number;
+  /** Past lands on `season_year`. Future starts on `season_year` and jumps ahead. */
+  history_direction?: "past" | "future";
 }
 
 async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
@@ -458,6 +463,10 @@ export async function rustQueryFixtures(date: string): Promise<FixtureView[]> {
 
 export async function rustQueryAllFixtures(): Promise<FixtureView[]> {
   return invoke("sim_query_all_fixtures");
+}
+
+export async function rustQueryHonours(): Promise<HonourView[]> {
+  return invoke("sim_query_honours");
 }
 
 export async function rustQueryFixturesRound(date: string): Promise<FixtureView[]> {

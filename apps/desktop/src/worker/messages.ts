@@ -334,6 +334,16 @@ export interface SeasonView {
   lastPlayedDate?: string;
   /** Cup draws placed on the calendar. */
   drawDays?: CupDrawDayView[];
+  /** Champions recorded so far, newest season first. */
+  honours?: HonourView[];
+}
+
+export interface HonourView {
+  seasonYear: number;
+  competitionId: string;
+  competitionName: string;
+  championId: string;
+  championName: string;
 }
 
 export interface CupDrawTieView {

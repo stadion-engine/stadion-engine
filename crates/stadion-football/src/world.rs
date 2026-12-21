@@ -7,7 +7,7 @@ use stadion_core::{AthleteId, ClubId, CompetitionId, FixtureId, NationId};
 /// File magic for postcard+zstd saves (`STAD` little-endian intent).
 pub const SAVE_MAGIC: [u8; 4] = *b"STAD";
 /// Bump when `WorldState` layout changes incompatibly.
-pub const SAVE_SCHEMA_VERSION: u16 = 12;
+pub const SAVE_SCHEMA_VERSION: u16 = 13;
 
 /// Pack crest / palette kept on the club so the season view does not invent one.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -144,6 +144,14 @@ pub struct CupDrawSlot {
     pub round: u16,
     pub day_index: u32,
     pub done: bool,
+}
+
+/// Champion of one competition in one season. Kept after the next season starts.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HonourRecord {
+    pub season_year: u16,
+    pub competition_id: CompetitionId,
+    pub champion: ClubId,
 }
 
 fn default_true() -> bool {
@@ -380,6 +388,9 @@ pub struct WorldState {
     /// Cup draws scheduled on the calendar.
     #[serde(default)]
     pub cup_draws: Vec<CupDrawSlot>,
+    /// Champions recorded when each competition is decided.
+    #[serde(default)]
+    pub honours: Vec<HonourRecord>,
 }
 
 impl WorldState {
@@ -402,6 +413,7 @@ impl WorldState {
             nation_slugs: Vec::new(),
             live_cup_draws: true,
             cup_draws: Vec::new(),
+            honours: Vec::new(),
         }
     }
 

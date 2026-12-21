@@ -8,6 +8,20 @@ export const CAMPAIGN_START_PHASES: readonly CampaignInitProgressPhase[] = [
   "finalizing",
 ];
 
+export const CAMPAIGN_START_HISTORY_PHASES: readonly CampaignInitProgressPhase[] = [
+  "building_universe",
+  "transfer_window",
+  "building_schedule",
+  "simulating_history",
+  "finalizing",
+];
+
+export function campaignStartPhases(
+  simulateHistory: boolean,
+): readonly CampaignInitProgressPhase[] {
+  return simulateHistory ? CAMPAIGN_START_HISTORY_PHASES : CAMPAIGN_START_PHASES;
+}
+
 /** Long enough to read each step when the engine finishes immediately. */
 export const CAMPAIGN_START_PHASE_MS = 850;
 /** Beat after every step is marked done, before the modal closes. */
@@ -28,8 +42,10 @@ export async function presentCampaignStart(
   report: (event: CampaignInitProgressEvent) => void,
   work: () => Promise<void>,
   sleep: (ms: number) => Promise<void> = delay,
+  simulateHistory = false,
 ): Promise<void> {
-  const total = CAMPAIGN_START_PHASES.length;
+  const phases = campaignStartPhases(simulateHistory);
+  const total = phases.length;
   let failure: unknown;
   const settled = work().then(
     () => "ok" as const,
@@ -41,7 +57,7 @@ export async function presentCampaignStart(
 
   for (let index = 0; index < total; index += 1) {
     if (failure !== undefined) throw failure;
-    const phase = CAMPAIGN_START_PHASES[index]!;
+    const phase = phases[index]!;
     report({ phase, current: index, total });
     const step = sleep(CAMPAIGN_START_PHASE_MS);
     const raced = await Promise.race([

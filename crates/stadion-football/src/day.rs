@@ -421,6 +421,7 @@ fn simulate_day(world: &mut WorldState, parallel: bool) -> (u32, bool) {
     crate::league_phase::maybe_advance_league_phases(world);
     crate::knockout::maybe_advance_knockouts(world);
     crate::cup_schedule::maybe_run_due_cup_draws(world);
+    crate::history::record_decided_honours(world);
     (played, use_parallel)
 }
 
