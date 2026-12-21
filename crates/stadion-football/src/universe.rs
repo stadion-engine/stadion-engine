@@ -184,6 +184,17 @@ pub struct NationCompetitionPreview {
     pub nation_code: String,
 }
 
+/// Nation code of a catalog club, used to give the managed club's nation full depth.
+pub fn nation_code_for_club(club_slug: &str) -> Option<String> {
+    catalog().nations.iter().find_map(|nation| {
+        nation
+            .clubs
+            .iter()
+            .any(|club| club.id == club_slug)
+            .then(|| nation.code.clone())
+    })
+}
+
 /// Clubs and domestic competitions for the lobby picker. No athletes.
 #[derive(Clone, Debug, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -277,6 +288,18 @@ pub fn build_nations(
     season_year: u16,
     codes: &[String],
 ) -> Result<WorldState, PackError> {
+    build_nations_with_depth(seed, season_year, codes, &[])
+}
+
+/// Materialize nations, giving playable nations their full pyramid and the
+/// remaining loaded nations only the top division, national cups, and smaller squads.
+/// An empty playable list keeps every nation at full depth.
+pub fn build_nations_with_depth(
+    seed: u32,
+    season_year: u16,
+    codes: &[String],
+    playable: &[String],
+) -> Result<WorldState, PackError> {
     let mut world = WorldState::empty(seed, season_year);
     let mut nations = IdInterner::new();
     let mut clubs = IdInterner::new();
@@ -296,10 +319,15 @@ pub fn build_nations(
         else {
             continue;
         };
+        let full_depth = playable.is_empty()
+            || playable
+                .iter()
+                .any(|slug| slug.trim().eq_ignore_ascii_case(&nation.code));
         add_nation(
             &mut world,
             nation,
             seed,
+            full_depth,
             &mut nations,
             &mut clubs,
             &mut athletes,
@@ -321,10 +349,135 @@ pub fn build_nations(
     Ok(world)
 }
 
+/// Restore the full pyramid of nations that are becoming playable.
+pub fn append_full_depth(world: &mut WorldState, codes: &[String]) {
+    let Ok(full) = build_nations(world.seed, world.season_year, codes) else {
+        return;
+    };
+
+    let mut club_map: HashMap<usize, stadion_core::ClubId> = HashMap::new();
+    for (index, club) in full.clubs.iter().enumerate() {
+        let Some(slug) = full.club_slugs.get(index) else {
+            continue;
+        };
+        if let Some(existing) = world.club_slugs.iter().position(|item| item == slug) {
+            club_map.insert(
+                index,
+                world
+                    .clubs
+                    .get(existing)
+                    .map(|club| club.id)
+                    .unwrap_or(stadion_core::ClubId::from_raw(existing as u32)),
+            );
+            continue;
+        }
+        let id = stadion_core::ClubId::from_raw(world.clubs.len() as u32);
+        let nation_slug = full
+            .nation_slugs
+            .get(club.nation_id.index())
+            .cloned()
+            .unwrap_or_default();
+        let nation_id = match world
+            .nation_slugs
+            .iter()
+            .position(|item| item.eq_ignore_ascii_case(&nation_slug))
+        {
+            Some(position) => stadion_core::NationId::from_raw(position as u32),
+            None => continue,
+        };
+        let mut copy = club.clone();
+        copy.id = id;
+        copy.nation_id = nation_id;
+        world.clubs.push(copy);
+        world.club_slugs.push(slug.clone());
+        club_map.insert(index, id);
+    }
+
+    for (index, athlete) in full.athletes.iter().enumerate() {
+        let Some(slug) = full.athlete_slugs.get(index) else {
+            continue;
+        };
+        if world.athlete_slugs.iter().any(|item| item == slug) {
+            continue;
+        }
+        let Some(&club_id) = club_map.get(&athlete.club_id.index()) else {
+            continue;
+        };
+        let mut copy = athlete.clone();
+        copy.id = stadion_core::AthleteId::from_raw(world.athletes.len() as u32);
+        copy.club_id = club_id;
+        world.athletes.push(copy);
+        world.athlete_slugs.push(slug.clone());
+    }
+
+    for (index, comp) in full.competitions.iter().enumerate() {
+        let Some(slug) = full.competition_slugs.get(index) else {
+            continue;
+        };
+        let club_ids: Vec<_> = comp
+            .club_ids
+            .iter()
+            .filter_map(|club| club_map.get(&club.index()).copied())
+            .collect();
+        if club_ids.len() < 2 {
+            continue;
+        }
+        if let Some(existing) = world.competition_slugs.iter().position(|item| item == slug) {
+            if let Some(row) = world
+                .competitions
+                .iter_mut()
+                .find(|competition| competition.id.raw() as usize == existing)
+            {
+                if row.club_ids.len() < club_ids.len() {
+                    row.club_ids = club_ids;
+                }
+            }
+            continue;
+        }
+        let nation_slug = comp
+            .nation_id
+            .and_then(|id| full.nation_slugs.get(id.index()))
+            .cloned()
+            .unwrap_or_default();
+        let nation_id = world
+            .nation_slugs
+            .iter()
+            .position(|item| item.eq_ignore_ascii_case(&nation_slug))
+            .map(|position| stadion_core::NationId::from_raw(position as u32));
+        let id = stadion_core::CompetitionId::from_raw(world.competitions.len() as u32);
+        let mut copy = comp.clone();
+        copy.id = id;
+        copy.nation_id = nation_id;
+        copy.club_ids = club_ids.clone();
+        world.competitions.push(copy);
+        world.competition_slugs.push(slug.clone());
+        if comp.format.contains("round_robin") {
+            world.standings.push((
+                id,
+                club_ids
+                    .iter()
+                    .map(|&club_id| StandingRow {
+                        club_id,
+                        played: 0,
+                        won: 0,
+                        drawn: 0,
+                        lost: 0,
+                        goals_for: 0,
+                        goals_against: 0,
+                        points: 0,
+                    })
+                    .collect(),
+            ));
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
 fn add_nation(
     world: &mut WorldState,
     nation: &CatalogNation,
     seed: u32,
+    full_depth: bool,
     nations: &mut IdInterner,
     clubs: &mut IdInterner,
     athletes: &mut IdInterner,
@@ -337,8 +490,28 @@ fn add_nation(
     let athlete_seed = hash_seed(&[&nation.pack_id, &seed_text, "ath"]) ^ 0xa7e1;
     let mut athlete_rng = Rng::new(athlete_seed);
 
+    let included_competitions: Vec<&CatalogCompetition> = nation
+        .competitions
+        .iter()
+        .filter(|comp| {
+            full_depth
+                || crate::depth::view_only_catalog_competition(
+                    &comp.format,
+                    comp.tier,
+                    &comp.pyramid_id,
+                )
+        })
+        .collect();
+    let included_clubs: std::collections::HashSet<&str> = included_competitions
+        .iter()
+        .flat_map(|comp| comp.team_ids.iter().map(String::as_str))
+        .collect();
+
     let mut club_ids = Vec::with_capacity(nation.clubs.len());
     for club in &nation.clubs {
+        if !full_depth && !included_clubs.contains(club.id.as_str()) {
+            continue;
+        }
         let strategy =
             STRATEGIES[(strategy_rng.next_f64() * STRATEGIES.len() as f64).floor() as usize];
         let id = clubs.intern_club(&club.id)?;
@@ -378,10 +551,11 @@ fn add_nation(
             club.reputation,
             &nation.culture,
             &mut athlete_rng,
+            if full_depth { None } else { Some(11) },
         );
     }
 
-    for comp in &nation.competitions {
+    for comp in included_competitions {
         let id = comps.intern_competition(&comp.id)?;
         let team_ids: Vec<_> = comp
             .team_ids
@@ -519,6 +693,7 @@ fn catalog_cup_draw(draw: Option<&CatalogCupDraw>) -> CupDrawRules {
     rules
 }
 
+#[allow(clippy::too_many_arguments)]
 fn generate_squad(
     world: &mut WorldState,
     athletes: &mut IdInterner,
@@ -527,13 +702,17 @@ fn generate_squad(
     reputation: u16,
     culture: &str,
     rng: &mut Rng,
+    squad_limit: Option<u32>,
 ) {
     let pools = names();
     let pool = pools
         .get(culture)
         .or_else(|| pools.get("english"))
         .expect("english name pool");
-    let squad = 18 + (rng.next_f64() * 5.0).floor() as u32;
+    let generated = 18 + (rng.next_f64() * 5.0).floor() as u32;
+    let squad = squad_limit
+        .map(|limit| generated.min(limit))
+        .unwrap_or(generated);
     for index in 0..squad {
         let current = {
             let mean = js_round(42.0 + (f64::from(reputation) / 9500.0) * 120.0);

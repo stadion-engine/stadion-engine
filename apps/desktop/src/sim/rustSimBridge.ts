@@ -46,6 +46,8 @@ export interface RustStartCampaignRequest {
   history_years?: number;
   /** Past lands on `season_year`. Future starts on `season_year` and jumps ahead. */
   history_direction?: "past" | "future";
+  /** Continental club competitions built from the loaded national leagues. */
+  continental_codes?: string[];
 }
 
 async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
@@ -72,12 +74,6 @@ type PackCompetition = {
   teamIds?: string[];
   [k: string]: unknown;
 };
-
-function nationKey(raw: unknown): string {
-  return String(raw ?? "")
-    .trim()
-    .toLowerCase();
-}
 
 function yieldToMain(): Promise<void> {
   return new Promise((resolve) => {
@@ -134,8 +130,8 @@ function slimCompetition(comp: PackCompetition, teamIds: string[]): Record<strin
 const ATHLETE_CHUNK = 25_000;
 
 /**
- * Keep only domestic competitions for the selected playable nations.
- * Continental cups that pull foreign clubs are dropped so IPC/ingest stay small.
+ * Keep the loaded competitions of the merged pack, including continental cups
+ * and countries that are only viewable.
  */
 export function slimPackForRust(
   pack: unknown,
@@ -155,30 +151,16 @@ export function slimPackForRust(
     ? (p.competitions as PackCompetition[])
     : [];
 
-  const playable = new Set(playableNationSlugs.map(nationKey).filter(Boolean));
+  void playableNationSlugs;
+  void fallbackNation;
 
-  let teams = allTeams;
-  if (playable.size > 0) {
-    const seedTeamIds = new Set<string>();
-    for (const team of allTeams) {
-      const nation = nationKey(team.countryId ?? fallbackNation);
-      if (team.id && playable.has(nation)) seedTeamIds.add(team.id);
-    }
-    teams = allTeams.filter((team) => team.id !== undefined && seedTeamIds.has(team.id));
-  }
+  const teams = allTeams.filter((team) => team.id !== undefined);
 
   const teamIds = new Set(teams.map((t) => t.id).filter(Boolean) as string[]);
   const athletes = allAthletes
     .filter((a) => a.teamId !== undefined && teamIds.has(a.teamId))
     .map(slimAthlete);
-  const competitions = (
-    playable.size > 0
-      ? allCompetitions.filter((comp) => {
-          const ids = comp.teamIds ?? [];
-          return ids.length > 0 && ids.every((id) => teamIds.has(id));
-        })
-      : allCompetitions
-  ).map((comp) =>
+  const competitions = allCompetitions.map((comp) =>
     slimCompetition(
       comp,
       (comp.teamIds ?? []).filter((id) => teamIds.has(id)),
@@ -221,18 +203,11 @@ export async function slimPackForRustAsync(
     ? (p.competitions as PackCompetition[])
     : [];
 
-  const playable = new Set(playableNationSlugs.map(nationKey).filter(Boolean));
+  void playableNationSlugs;
+  void fallbackNation;
   await yieldToMain();
 
-  let teams = allTeams;
-  if (playable.size > 0) {
-    const seedTeamIds = new Set<string>();
-    for (const team of allTeams) {
-      const nation = nationKey(team.countryId ?? fallbackNation);
-      if (team.id && playable.has(nation)) seedTeamIds.add(team.id);
-    }
-    teams = allTeams.filter((team) => team.id !== undefined && seedTeamIds.has(team.id));
-  }
+  const teams = allTeams.filter((team) => team.id !== undefined);
   await yieldToMain();
 
   const teamIds = new Set(teams.map((t) => t.id).filter(Boolean) as string[]);
@@ -247,14 +222,7 @@ export async function slimPackForRustAsync(
     if (i + ATHLETE_CHUNK < allAthletes.length) await yieldToMain();
   }
 
-  const competitions = (
-    playable.size > 0
-      ? allCompetitions.filter((comp) => {
-          const ids = comp.teamIds ?? [];
-          return ids.length > 0 && ids.every((id) => teamIds.has(id));
-        })
-      : allCompetitions
-  ).map((comp) =>
+  const competitions = allCompetitions.map((comp) =>
     slimCompetition(
       comp,
       (comp.teamIds ?? []).filter((id) => teamIds.has(id)),
@@ -353,8 +321,10 @@ export async function rustAdvanceDays(days: number): Promise<RustAdvanceSummary>
   return invoke("sim_advance_days", { days });
 }
 
-export async function rustCompleteCupDraws(): Promise<void> {
-  return invoke("sim_complete_cup_draws");
+export async function rustCompleteCupDraws(backgroundForClub?: string | null): Promise<void> {
+  return invoke("sim_complete_cup_draws", {
+    backgroundForClub: backgroundForClub ?? null,
+  });
 }
 
 function escapeXml(value: string): string {

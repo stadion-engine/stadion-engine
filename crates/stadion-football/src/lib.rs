@@ -10,9 +10,12 @@
 mod calendar;
 mod campaign;
 mod club_orders;
+mod continental;
+mod continental_calendar;
 mod cup_draw;
 mod cup_schedule;
 mod day;
+mod depth;
 mod history;
 mod knockout;
 mod league_phase;
@@ -41,7 +44,9 @@ pub use club_orders::{
     set_club_matchday_squad, set_club_matchday_squad_by_slug, set_club_tactics,
     set_club_tactics_by_slug, ClubOrderError, SetClubMatchdaySquadRequest, SetClubTacticsRequest,
 };
-pub use cup_schedule::complete_due_cup_draws;
+pub use cup_schedule::{
+    complete_background_cup_draws, complete_due_cup_draws, prepare_pending_cup_draws,
+};
 pub use day::advance_days_with_parallelism;
 pub use history::{query_honours, record_decided_honours, simulate_opening_history, HonourViewDto};
 pub use knockout::maybe_advance_knockouts;

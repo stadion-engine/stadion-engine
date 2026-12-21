@@ -247,6 +247,20 @@ fn competition_champion(world: &WorldState, competition_id: CompetitionId) -> Op
     if format_is_cup(&competition.format) {
         return cup_champion(world, competition_id);
     }
+    if !competition.phases.is_empty() {
+        let parent_slug = competition_slug(world, competition_id);
+        let knockout = world.competitions.iter().find(|child| {
+            child.parent_slug == parent_slug
+                && format_is_cup(&child.format)
+                && world
+                    .competition_slugs
+                    .get(child.id.index())
+                    .is_some_and(|slug| !slug.contains("__GROUP__"))
+        });
+        if let Some(knockout) = knockout {
+            return cup_champion(world, knockout.id);
+        }
+    }
     league_champion(world, competition_id)
 }
 
@@ -310,18 +324,7 @@ fn honour_visible(world: &WorldState, competition_id: CompetitionId) -> bool {
 }
 
 fn competition_in_view(world: &WorldState, comp: &crate::world::Competition) -> bool {
-    if world.playable_nation_ids.is_empty() {
-        return true;
-    }
-    if let Some(nation) = comp.nation_id {
-        return world.is_nation_playable(nation);
-    }
-    comp.club_ids.iter().any(|id| {
-        world
-            .clubs
-            .get(id.index())
-            .is_some_and(|club| world.is_nation_playable(club.nation_id))
-    })
+    crate::depth::competition_visible(world, comp)
 }
 
 fn competition_slug(world: &WorldState, id: CompetitionId) -> String {

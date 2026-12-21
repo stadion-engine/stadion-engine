@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { baseCompetitionIdOf } from "@stadion-engine/football";
+import { competitionLeagueScope } from "../league/competitionScope";
 import { drawInvolvesManagedClub } from "./cupDraw";
 import type { FixtureDayView, FixtureView, SeasonView } from "../worker/messages";
 
@@ -55,6 +57,45 @@ export function dayHasMatches(season: SeasonView, date: string): boolean {
 
 export function fixturesOnDate(fixtures: readonly FixtureView[], date: string): FixtureView[] {
   return fixtures.filter((fixture) => fixture.scheduledOn === date);
+}
+
+function normalizeCountry(raw: string | undefined): string | null {
+  const code = raw?.trim().toUpperCase();
+  return code ? code : null;
+}
+
+/** Matches shown while the date advances: competitions of the followed club's country. */
+export function fixturesForClubCountry(
+  season: SeasonView,
+  fixtures: readonly FixtureView[],
+  clubId?: string | null,
+): FixtureView[] {
+  const club = clubId ? season.clubs.find((item) => item.id === clubId) : undefined;
+  const country = normalizeCountry(club?.nationId);
+  if (!country) return [...fixtures];
+
+  const nationByClub = new Map(
+    season.clubs.map((item) => [item.id, normalizeCountry(item.nationId)] as const),
+  );
+  const competitionById = new Map(
+    season.competitions.map((competition) => [competition.id, competition] as const),
+  );
+
+  return fixtures.filter((fixture) => {
+    const competition =
+      competitionById.get(fixture.competitionId) ??
+      competitionById.get(baseCompetitionIdOf(fixture.competitionId));
+    if (!competition) {
+      return (
+        nationByClub.get(fixture.homeId) === country || nationByClub.get(fixture.awayId) === country
+      );
+    }
+    const scope = competitionLeagueScope(competition);
+    if (scope.kind === "country") return scope.countryCode === country;
+    return (
+      nationByClub.get(fixture.homeId) === country || nationByClub.get(fixture.awayId) === country
+    );
+  });
 }
 
 export function addIsoDays(iso: string, days: number): string {

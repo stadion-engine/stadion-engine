@@ -104,6 +104,7 @@ import {
   dayAdvanceMinMs,
   dayHasMatches,
   daysToAdvance,
+  fixturesForClubCountry,
   fixturesOnDate,
   revealStepMs,
   sleep,
@@ -127,6 +128,8 @@ export function App() {
   const { t, ready: localeReady } = useLocale();
   const activeSaveIdRef = useRef<string | null>(null);
   const [campaignUserPacks, setCampaignUserPacks] = useState<DataPack[]>([]);
+  const [campaignNationCodes, setCampaignNationCodes] = useState<string[]>([]);
+  const [campaignContinentalCodes, setCampaignContinentalCodes] = useState<string[]>([]);
   const [saveNameOpen, setSaveNameOpen] = useState(false);
   const [saveNameDraft, setSaveNameDraft] = useState("");
   const [sliceQuery, setSliceQuery] = useState<SeasonSliceQuery | null>(null);
@@ -331,13 +334,12 @@ export function App() {
     const clubId = followedClubId(season, focusedClubId);
     if (pendingClubCupDraws(season, clubId).length > 0) {
       setCupDrawOpen(true);
-      return;
     }
     if (pendingBackgroundCupDraws(season, clubId).length === 0) return;
     let cancelled = false;
     void (async () => {
       try {
-        await rustCompleteCupDraws();
+        await rustCompleteCupDraws(clubId);
         if (cancelled) return;
         applySeasonState(await rustGetSeasonView());
       } catch (err) {
@@ -709,11 +711,15 @@ export function App() {
       const snapshots: SavePackSnapshot[] = [];
       const diskPaths: string[] = [];
       const nationCodes: string[] = [];
+      const continentalCodes: string[] = [];
       for (const path of paths) {
         if (isBuiltinDefaultWorldPath(path)) {
           const id = packIdFromBuiltinPath(path);
           if (id?.startsWith("default-country-")) {
             nationCodes.push(id.slice("default-country-".length).toUpperCase());
+          }
+          if (id?.startsWith("default-continental-")) {
+            continentalCodes.push(id.slice("default-continental-".length).toUpperCase());
           }
           if (id) {
             const catalog = catalogItemByPath(path);
@@ -766,6 +772,18 @@ export function App() {
       }
       const packs = [...manualPacks, ...diskLoaded.map((item) => item.pack)];
       setCampaignUserPacks(packs);
+      for (const pack of packs) {
+        if (pack.manifest.type === "continental") {
+          const code = pack.manifest.scope?.continentCode ?? pack.manifest.scope?.code;
+          if (code) continentalCodes.push(code.toUpperCase());
+        }
+        for (const nation of playableNationsFromPack(pack)) {
+          if (pack.manifest.type === "continental") continue;
+          nationCodes.push(nation.slug);
+        }
+      }
+      setCampaignNationCodes([...new Set(nationCodes)]);
+      setCampaignContinentalCodes([...new Set(continentalCodes)]);
       setActivePackSnapshots(snapshots);
       const catalog =
         nationCodes.length > 0
@@ -841,9 +859,10 @@ export function App() {
             await rustStartCampaign({
               seed: nextSeed,
               season_year: 2026,
-              generate_nation_codes: nations,
+              generate_nation_codes: campaignNationCodes.length > 0 ? campaignNationCodes : nations,
               ...(campaignUserPacks.length > 0 ? { user_packs: campaignUserPacks } : {}),
               playable_nation_slugs: nations,
+              continental_codes: campaignContinentalCodes,
               ...historyStartPayload(historyDirection, historyYears),
             });
             await applyRustSeason({ resetSelection: true });
@@ -903,7 +922,8 @@ export function App() {
             await rustStartCampaign({
               seed,
               season_year: 2026,
-              generate_nation_codes: nations,
+              generate_nation_codes: campaignNationCodes.length > 0 ? campaignNationCodes : nations,
+              continental_codes: campaignContinentalCodes,
               ...(campaignUserPacks.length > 0 ? { user_packs: campaignUserPacks } : {}),
               ...(campaignMode === "manager" && managedClubId
                 ? { managed_club_slug: managedClubId }
@@ -1072,7 +1092,7 @@ export function App() {
         setBusy(true);
         setError(null);
         try {
-          await rustCompleteCupDraws();
+          await rustCompleteCupDraws(clubId);
           current = await rustGetSeasonView();
           applySeasonState(current);
         } catch (err) {
@@ -1096,18 +1116,27 @@ export function App() {
       setDayAdvance({ date: playedDate, fixtures: [], revealedCount: 0, days });
       try {
         const sim = rustAdvanceDays(days);
-        let pending = fixturesOnDate(current.fixtures, playedDate);
+        let pending = fixturesForClubCountry(
+          current,
+          fixturesOnDate(current.fixtures, playedDate),
+          clubId,
+        );
         if (pending.length === 0 && dayHasMatches(current, playedDate)) {
-          pending = fixturesOnDate(await rustQueryFixtures(playedDate), playedDate);
+          pending = fixturesForClubCountry(
+            current,
+            fixturesOnDate(await rustQueryFixtures(playedDate), playedDate),
+            clubId,
+          );
         }
         setDayAdvance({ date: playedDate, fixtures: pending, revealedCount: 0, days });
 
         await sim;
-        const results =
+        const queried =
           pending.length > 0 || dayHasMatches(current, playedDate)
             ? fixturesOnDate(await rustQueryFixtures(playedDate), playedDate)
             : [];
-        setPlayedFixtures(results);
+        const results = fixturesForClubCountry(current, queried, clubId);
+        setPlayedFixtures(queried);
         setDayAdvance({ date: playedDate, fixtures: results, revealedCount: 0, days });
 
         const step = revealStepMs(results.length);
@@ -1547,7 +1576,20 @@ export function App() {
               setCupDrawBusy(false);
             }
           }}
-          onClose={() => setCupDrawOpen(false)}
+          onClose={() => {
+            setCupDrawOpen(false);
+            setCupDrawBusy(true);
+            void (async () => {
+              try {
+                await rustCompleteCupDraws();
+                applySeasonState(await rustGetSeasonView());
+              } catch (err) {
+                setError(err instanceof Error ? err.message : String(err));
+              } finally {
+                setCupDrawBusy(false);
+              }
+            })();
+          }}
         />
       ) : null}
       {saveNameOpen ? (

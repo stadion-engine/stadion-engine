@@ -305,10 +305,6 @@ select {
   font-size: 0.85rem;
 }
 
-.title-bar-club {
-  flex: 0 1 11rem;
-}
-
 .title-bar-search {
   flex: 0 1 14rem;
   min-width: 8rem;
@@ -4379,6 +4375,31 @@ button.club-name-cell--link:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.club-country-flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 0.8rem;
+  border-radius: 2px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.club-country-flag img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.club-country-flag--code {
+  width: auto;
+  padding: 0 0.25rem;
+  font-size: 0.65rem;
 }
 
 .club-color-chips {

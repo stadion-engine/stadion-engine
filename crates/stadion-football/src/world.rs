@@ -263,11 +263,16 @@ fn default_weekday_unset() -> u8 {
 impl Competition {
     /// Legs for one knockout round. The final is a single match unless the pack says otherwise.
     pub fn knockout_legs_for(&self, round: u16, field_size: usize) -> u8 {
+        // Byes can make the final arrive before the last entry of `round_legs`.
+        // A final with two clubs follows the legs configured for the final.
+        if field_size <= 3 {
+            if let Some(&legs) = self.round_legs.last() {
+                return legs.max(1);
+            }
+            return 1;
+        }
         if let Some(&legs) = self.round_legs.get(round.saturating_sub(1) as usize) {
             return legs.max(1);
-        }
-        if field_size <= 2 {
-            return 1;
         }
         if self.legs == 0 {
             2

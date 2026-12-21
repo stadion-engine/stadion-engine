@@ -146,6 +146,11 @@ export function LeagueStandingsWidgetBody({ config, ctx }: LeagueStandingsWidget
                     crest={club?.graphics?.crest}
                     clubId={row.participantId}
                     onOpenClub={onOpenClub}
+                    countryCode={
+                      competition?.pyramidId?.trim().toLowerCase().startsWith("continental:")
+                        ? club?.nationId
+                        : undefined
+                    }
                   />
                 </td>
                 <td className="num">{row.played}</td>

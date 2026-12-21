@@ -80,9 +80,13 @@ export function ClubScopePicker({
   const panelRef = useRef<HTMLDivElement | null>(null);
   const panelId = useId();
   const [coords, setCoords] = useState<{ top: number; left: number; width: number } | null>(null);
-  const divisionCount = catalog.countries.reduce(
-    (total, country) => total + divisionsForCountry(season, country.code).length,
-    0,
+  const divisionCount = useMemo(
+    () =>
+      catalog.countries.reduce(
+        (total, country) => total + divisionsForCountry(season, country.code).length,
+        0,
+      ),
+    [catalog.countries, season],
   );
   const showPicker = catalog.countries.length > 1 || divisionCount > 1;
 

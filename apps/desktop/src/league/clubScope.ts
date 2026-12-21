@@ -28,8 +28,20 @@ function normalizeCode(raw: string): string {
   return raw.trim().toUpperCase();
 }
 
+const knownClubsBySeason = new WeakMap<SeasonView, Set<string>>();
+const divisionsBySeason = new WeakMap<SeasonView, Map<string, ClubDivisionOption[]>>();
+
+function knownClubIds(season: SeasonView): Set<string> {
+  let known = knownClubsBySeason.get(season);
+  if (!known) {
+    known = new Set(season.clubs.map((club) => club.id));
+    knownClubsBySeason.set(season, known);
+  }
+  return known;
+}
+
 function clubIdsOf(season: SeasonView, competition: CompetitionView): string[] {
-  const known = new Set(season.clubs.map((club) => club.id));
+  const known = knownClubIds(season);
   const ids = new Set<string>();
   for (const id of competition.participantIds ?? []) {
     if (known.has(id)) ids.add(id);
@@ -70,6 +82,20 @@ export function clubScopeCatalog(season: SeasonView): LeagueScopeCatalog {
 }
 
 export function divisionsForCountry(season: SeasonView, countryCode: string): ClubDivisionOption[] {
+  const code = normalizeCode(countryCode);
+  let byCountry = divisionsBySeason.get(season);
+  if (!byCountry) {
+    byCountry = new Map();
+    divisionsBySeason.set(season, byCountry);
+  }
+  const cached = byCountry.get(code);
+  if (cached) return cached;
+  const divisions = computeDivisionsForCountry(season, code);
+  byCountry.set(code, divisions);
+  return divisions;
+}
+
+function computeDivisionsForCountry(season: SeasonView, countryCode: string): ClubDivisionOption[] {
   const scoped = competitionsForScope(season.competitions, {
     kind: "country",
     countryCode: normalizeCode(countryCode),

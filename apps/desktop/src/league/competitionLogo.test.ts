@@ -57,6 +57,17 @@ describe("competitionFlagSrc", () => {
     ).toBe("/flags/countries/br.svg");
   });
 
+  it("does not use a country flag for a continental competition", () => {
+    expect(
+      competitionFlagSrc({
+        id: "sa_continental_cup",
+        kind: "custom",
+        format: "league_cup_hybrid",
+        pyramidId: "continental:SA",
+      }),
+    ).toBeNull();
+  });
+
   it("uses the state flag for a regional competition", () => {
     expect(
       competitionFlagSrc({

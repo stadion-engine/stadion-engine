@@ -609,9 +609,7 @@ export function GameShell({
       <div className="shell-main">
         <TitleBar
           season={season}
-          focusedClubId={focusedClubId}
           clubs={season.clubs}
-          onFocusClub={focusClub}
           onOpenClub={openClub}
           canGoBack={canGoBack}
           canGoForward={canGoForward}

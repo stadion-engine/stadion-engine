@@ -60,6 +60,8 @@ export function competitionFlagSrc(competition: CompetitionLogoInput): string | 
     return flagFromScope(region);
   }
   if (parsed?.kind === "country") return flagFromScope(parsed.scope);
+  // Continent codes such as SA are not country codes. SA is also the ISO code of Saudi Arabia.
+  if (parsed?.kind === "continental" || parsed?.kind === "world") return null;
   if (competition.nationCode) return flagSrcForCode(competition.nationCode);
   const prefix = competition.id.split("_")[0];
   return prefix ? flagFromScope(prefix) : null;

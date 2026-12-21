@@ -5,7 +5,8 @@ use crate::AppSim;
 use serde::Serialize;
 use stadion_core::{AthleteId, ClubId};
 use stadion_football::{
-    advance_days, build_season_shell, buy_athlete, complete_due_cup_draws, decode_save,
+    advance_days, build_season_shell, buy_athlete, complete_background_cup_draws,
+    complete_due_cup_draws, decode_save,
     encode_save, list_nation_clubs, managed_overview, query_all_visible_fixtures, query_club,
     query_competition_standings, query_fixtures_for_rounds_on, query_fixtures_on,
     query_honours, query_market_board, sell_athlete, set_club_matchday_squad_by_slug,
@@ -52,7 +53,7 @@ pub async fn sim_start_campaign(
 }
 
 #[tauri::command]
-pub fn sim_advance_days(state: State<'_, AppSim>, days: u32) -> Result<AdvanceSummary, String> {
+pub async fn sim_advance_days(state: State<'_, AppSim>, days: u32) -> Result<AdvanceSummary, String> {
     let mut guard = state.world.lock().map_err(|e| e.to_string())?;
     let world = guard
         .as_mut()
@@ -61,12 +62,22 @@ pub fn sim_advance_days(state: State<'_, AppSim>, days: u32) -> Result<AdvanceSu
 }
 
 #[tauri::command]
-pub fn sim_complete_cup_draws(state: State<'_, AppSim>) -> Result<(), String> {
+pub async fn sim_complete_cup_draws(
+    state: State<'_, AppSim>,
+    background_for_club: Option<String>,
+) -> Result<(), String> {
     let mut guard = state.world.lock().map_err(|e| e.to_string())?;
     let world = guard
         .as_mut()
         .ok_or_else(|| "no active campaign".to_string())?;
-    complete_due_cup_draws(world);
+    if background_for_club.is_some() {
+        complete_background_cup_draws(
+            world,
+            background_for_club.as_deref(),
+        );
+    } else {
+        complete_due_cup_draws(world);
+    }
     Ok(())
 }
 
@@ -139,7 +150,8 @@ pub fn sim_load_campaign(
     path: String,
 ) -> Result<ManagedOverview, String> {
     let bytes = fs::read(path).map_err(|e| e.to_string())?;
-    let world = decode_save(&bytes).map_err(|e| e.to_string())?;
+    let mut world = decode_save(&bytes).map_err(|e| e.to_string())?;
+    stadion_football::prepare_pending_cup_draws(&mut world);
     let overview = managed_overview(&world);
     *state.world.lock().map_err(|e| e.to_string())? = Some(world);
     Ok(overview)
@@ -159,14 +171,15 @@ pub fn sim_load_campaign_bytes(
     state: State<'_, AppSim>,
     bytes: Vec<u8>,
 ) -> Result<ManagedOverview, String> {
-    let world = decode_save(&bytes).map_err(|e| e.to_string())?;
+    let mut world = decode_save(&bytes).map_err(|e| e.to_string())?;
+    stadion_football::prepare_pending_cup_draws(&mut world);
     let overview = managed_overview(&world);
     *state.world.lock().map_err(|e| e.to_string())? = Some(world);
     Ok(overview)
 }
 
 #[tauri::command]
-pub fn sim_get_season_view(state: State<'_, AppSim>) -> Result<SeasonViewDto, String> {
+pub async fn sim_get_season_view(state: State<'_, AppSim>) -> Result<SeasonViewDto, String> {
     // Build under the lock — cloning WorldState just to move into spawn_blocking
     // doubled peak memory and stalled the UI on large playable sets.
     let guard = state.world.lock().map_err(|e| e.to_string())?;
@@ -177,7 +190,7 @@ pub fn sim_get_season_view(state: State<'_, AppSim>) -> Result<SeasonViewDto, St
 }
 
 #[tauri::command]
-pub fn sim_query_standings(
+pub async fn sim_query_standings(
     state: State<'_, AppSim>,
     competition_slug: String,
 ) -> Result<std::collections::BTreeMap<String, Vec<stadion_football::StandingViewDto>>, String> {
@@ -190,7 +203,7 @@ pub fn sim_query_standings(
 }
 
 #[tauri::command]
-pub fn sim_query_club(state: State<'_, AppSim>, club_slug: String) -> Result<ClubViewDto, String> {
+pub async fn sim_query_club(state: State<'_, AppSim>, club_slug: String) -> Result<ClubViewDto, String> {
     let guard = state.world.lock().map_err(|e| e.to_string())?;
     let world = guard
         .as_ref()
@@ -199,7 +212,7 @@ pub fn sim_query_club(state: State<'_, AppSim>, club_slug: String) -> Result<Clu
 }
 
 #[tauri::command]
-pub fn sim_query_fixtures(
+pub async fn sim_query_fixtures(
     state: State<'_, AppSim>,
     date: String,
 ) -> Result<Vec<stadion_football::FixtureViewDto>, String> {
@@ -211,7 +224,7 @@ pub fn sim_query_fixtures(
 }
 
 #[tauri::command]
-pub fn sim_query_all_fixtures(
+pub async fn sim_query_all_fixtures(
     state: State<'_, AppSim>,
 ) -> Result<Vec<stadion_football::FixtureViewDto>, String> {
     let guard = state.world.lock().map_err(|e| e.to_string())?;
@@ -222,7 +235,7 @@ pub fn sim_query_all_fixtures(
 }
 
 #[tauri::command]
-pub fn sim_query_fixtures_round(
+pub async fn sim_query_fixtures_round(
     state: State<'_, AppSim>,
     date: String,
 ) -> Result<Vec<stadion_football::FixtureViewDto>, String> {
@@ -234,7 +247,7 @@ pub fn sim_query_fixtures_round(
 }
 
 #[tauri::command]
-pub fn sim_query_honours(state: State<'_, AppSim>) -> Result<Vec<HonourViewDto>, String> {
+pub async fn sim_query_honours(state: State<'_, AppSim>) -> Result<Vec<HonourViewDto>, String> {
     let guard = state.world.lock().map_err(|e| e.to_string())?;
     let world = guard
         .as_ref()

@@ -5,7 +5,7 @@ use crate::cup_draw::draw_cup_round_by_id;
 use crate::knockout::{opening_bye_clubs, tie_winner};
 use crate::world::{Competition, CupDrawSlot, Fixture, WorldState};
 use stadion_core::{ClubId, CompetitionId, FixtureId};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 fn format_is_knockout(format: &str) -> bool {
     crate::world::format_is_cup(format)
@@ -64,7 +64,101 @@ pub fn queue_cup_draw(
     });
     if delay == 0 {
         run_due_cup_draws(world);
+    } else {
+        prepare_pending_cup_draws(world);
     }
+}
+
+/// Create the pairings of queued draws ahead of their calendar date.
+/// The draw stays unfinished, so the ceremony can reveal those pairings later
+/// and the fixtures stay hidden until then.
+pub fn prepare_pending_cup_draws(world: &mut WorldState) {
+    let pending: Vec<(CompetitionId, u16, u32)> = world
+        .cup_draws
+        .iter()
+        .filter(|slot| !slot.done)
+        .filter(|slot| {
+            !world.fixtures.iter().any(|fixture| {
+                fixture.competition_id == slot.competition_id && fixture.round == slot.round
+            })
+        })
+        .map(|slot| (slot.competition_id, slot.round, slot.day_index))
+        .collect();
+    if pending.is_empty() {
+        return;
+    }
+    let mut serial = next_fixture_serial(world);
+    let mut new_fixtures = Vec::new();
+    let mut earliest_by_fixture = HashMap::new();
+    for &(competition_id, round, day_index) in &pending {
+        let drawn = draw_round_fixtures(world, competition_id, round, &mut serial, &new_fixtures);
+        let not_before = day_index.saturating_add(1);
+        for fixture in &drawn {
+            earliest_by_fixture.insert(fixture.id.raw(), not_before);
+        }
+        new_fixtures.extend(drawn);
+    }
+    if new_fixtures.is_empty() {
+        return;
+    }
+    let competitions = world.competitions.clone();
+    let league_days: Vec<(u32, u32)> = world
+        .fixtures
+        .iter()
+        .filter(|fixture| {
+            competitions.iter().any(|competition| {
+                competition.id == fixture.competition_id
+                    && competition.format.contains("round_robin")
+            })
+        })
+        .map(|fixture| (fixture.id.raw(), fixture.day_index))
+        .collect();
+    crate::calendar::schedule_drawn_cup_fixtures(
+        &mut new_fixtures,
+        &mut world.fixtures,
+        &competitions,
+        &world.competition_slugs,
+        world.season_year,
+        world.seed,
+        &earliest_by_fixture,
+        &ScheduleConstraints::default(),
+    );
+    world.fixtures.extend(new_fixtures);
+    // Keep the league calendar that was already planned. Restore a moved league
+    // match when doing so does not put either club on the same day as another match.
+    for (id, day) in league_days {
+        let Some(index) = world
+            .fixtures
+            .iter()
+            .position(|fixture| fixture.id.raw() == id)
+        else {
+            continue;
+        };
+        if world.fixtures[index].day_index == day || world.fixtures[index].played {
+            continue;
+        }
+        let home = world.fixtures[index].home;
+        let away = world.fixtures[index].away;
+        let conflict = world.fixtures.iter().enumerate().any(|(other, fixture)| {
+            other != index
+                && fixture.day_index == day
+                && (fixture.home == home
+                    || fixture.away == home
+                    || fixture.home == away
+                    || fixture.away == away)
+        });
+        if !conflict {
+            world.fixtures[index].day_index = day;
+        }
+    }
+    crate::continental_calendar::apply_continental_calendar(world);
+}
+
+/// Fixtures of a draw that has been prepared but not yet revealed.
+pub fn fixture_awaits_draw(world: &WorldState, fixture: &Fixture) -> bool {
+    world.cup_draws.iter().any(|slot| {
+        !slot.done && slot.competition_id == fixture.competition_id && slot.round == fixture.round
+    })
 }
 
 /// Opening draw of a cup that waits for a calendar date.
@@ -155,33 +249,28 @@ pub(crate) fn entrants_for_round(
     winners
 }
 
-fn materialize_round(
-    world: &mut WorldState,
+fn draw_round_fixtures(
+    world: &WorldState,
     competition_id: CompetitionId,
     round: u16,
-    draw_day: u32,
-) {
-    if world
-        .fixtures
-        .iter()
-        .any(|fixture| fixture.competition_id == competition_id && fixture.round == round)
-    {
-        return;
+    serial: &mut u32,
+    pending: &[Fixture],
+) -> Vec<Fixture> {
+    let already =
+        |fixture: &Fixture| fixture.competition_id == competition_id && fixture.round == round;
+    if world.fixtures.iter().any(already) || pending.iter().any(already) {
+        return Vec::new();
     }
     let entrants = entrants_for_round(world, competition_id, round);
     if entrants.len() < 2 {
-        return;
+        return Vec::new();
     }
     let scheduled = draw_cup_round_by_id(world, competition_id, &entrants, round);
-    if scheduled.is_empty() {
-        return;
-    }
-    let mut serial = next_fixture_serial(world);
-    let mut new_fixtures: Vec<Fixture> = scheduled
+    scheduled
         .into_iter()
         .map(|fixture| {
-            let id = FixtureId::from_raw(serial);
-            serial = serial.saturating_add(1);
+            let id = FixtureId::from_raw(*serial);
+            *serial = serial.saturating_add(1);
             Fixture {
                 id,
                 competition_id: fixture.competition_id,
@@ -196,22 +285,8 @@ fn materialize_round(
                 away_pens: None,
             }
         })
-        .collect();
-    let not_before = draw_day.saturating_add(1).max(world.day_index);
-    let competitions = world.competitions.clone();
-    crate::calendar::schedule_new_cup_fixtures_with_slugs(
-        &mut new_fixtures,
-        &mut world.fixtures,
-        &competitions,
-        &world.competition_slugs,
-        world.season_year,
-        world.seed,
-        not_before,
-        &ScheduleConstraints::default(),
-    );
-    world.fixtures.extend(new_fixtures);
+        .collect()
 }
-
 /// Live campaigns wait for the desktop ceremony. Reports and tests draw at once.
 pub fn maybe_run_due_cup_draws(world: &mut WorldState) {
     if world.live_cup_draws {
@@ -225,16 +300,54 @@ pub fn complete_due_cup_draws(world: &mut WorldState) {
     run_due_cup_draws(world);
 }
 
+/// Complete due draws in the background, leaving draws that include `club_slug` for the ceremony.
+pub fn complete_background_cup_draws(world: &mut WorldState, club_slug: Option<&str>) {
+    let Some(club) = club_slug.and_then(|slug| {
+        world
+            .club_slugs
+            .iter()
+            .position(|item| item == slug)
+            .map(|index| ClubId::from_raw(index as u32))
+    }) else {
+        run_due_cup_draws(world);
+        return;
+    };
+    run_due_cup_draws_except(world, Some(club));
+}
+
 /// Draw every cup whose calendar date has arrived.
 pub fn run_due_cup_draws(world: &mut WorldState) {
+    run_due_cup_draws_except(world, None);
+}
+
+fn run_due_cup_draws_except(world: &mut WorldState, keep_club: Option<ClubId>) {
     let due: Vec<(CompetitionId, u16, u32)> = world
         .cup_draws
         .iter()
         .filter(|slot| !slot.done && slot.day_index <= world.day_index)
+        .filter(|slot| {
+            keep_club.map_or(true, |club| {
+                let entrants = entrants_for_round(world, slot.competition_id, slot.round);
+                if !entrants.is_empty() {
+                    return !entrants.contains(&club);
+                }
+                !world.competitions.iter().any(|competition| {
+                    competition.id == slot.competition_id && competition.club_ids.contains(&club)
+                })
+            })
+        })
         .map(|slot| (slot.competition_id, slot.round, slot.day_index))
         .collect();
-    for (competition_id, round, day_index) in due {
-        materialize_round(world, competition_id, round, day_index);
+    let mut serial = next_fixture_serial(world);
+    let mut new_fixtures = Vec::new();
+    let mut earliest_by_fixture = HashMap::new();
+    for &(competition_id, round, day_index) in &due {
+        let drawn = draw_round_fixtures(world, competition_id, round, &mut serial, &new_fixtures);
+        let not_before = day_index.saturating_add(1).max(world.day_index);
+        for fixture in &drawn {
+            earliest_by_fixture.insert(fixture.id.raw(), not_before);
+        }
+        new_fixtures.extend(drawn);
         if let Some(slot) = world
             .cup_draws
             .iter_mut()
@@ -243,6 +356,23 @@ pub fn run_due_cup_draws(world: &mut WorldState) {
             slot.done = true;
         }
     }
+    if new_fixtures.is_empty() {
+        crate::continental_calendar::apply_continental_calendar(world);
+        return;
+    }
+    let competitions = world.competitions.clone();
+    crate::calendar::schedule_drawn_cup_fixtures(
+        &mut new_fixtures,
+        &mut world.fixtures,
+        &competitions,
+        &world.competition_slugs,
+        world.season_year,
+        world.seed,
+        &earliest_by_fixture,
+        &ScheduleConstraints::default(),
+    );
+    world.fixtures.extend(new_fixtures);
+    crate::continental_calendar::apply_continental_calendar(world);
 }
 
 pub fn competition_uses_calendar_draws(comp: &Competition) -> bool {

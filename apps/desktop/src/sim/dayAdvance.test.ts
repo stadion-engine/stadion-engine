@@ -8,8 +8,73 @@ import {
   dayAdvanceVisibleCount,
   dayHasMatches,
   daysToAdvance,
+  fixturesForClubCountry,
   revealStepMs,
 } from "./dayAdvance";
+
+describe("fixturesForClubCountry", () => {
+  const season = {
+    clubs: [
+      { id: "bra_a", name: "Brasil A", nationId: "BRA" },
+      { id: "bra_b", name: "Brasil B", nationId: "BRA" },
+      { id: "arg_a", name: "Argentina A", nationId: "ARG" },
+      { id: "arg_b", name: "Argentina B", nationId: "ARG" },
+    ],
+    competitions: [
+      {
+        id: "bra_serie_a",
+        name: "Série A",
+        kind: "roundRobin",
+        nationCode: "BRA",
+        pyramidId: "country:BRA",
+        participantIds: [],
+        reputation: 1,
+      },
+      {
+        id: "arg_div_1",
+        name: "Primera",
+        kind: "roundRobin",
+        nationCode: "ARG",
+        pyramidId: "country:ARG",
+        participantIds: [],
+        reputation: 1,
+      },
+      {
+        id: "sa_continental_cup",
+        name: "Copa dos Campeões da América do Sul",
+        kind: "custom",
+        pyramidId: "continental:SA",
+        participantIds: [],
+        reputation: 1,
+      },
+    ],
+  } as unknown as SeasonView;
+
+  const fixture = (id: string, competitionId: string, homeId: string, awayId: string) =>
+    ({
+      id,
+      competitionId,
+      homeId,
+      awayId,
+      homeName: homeId,
+      awayName: awayId,
+      scheduledOn: "2026-03-01",
+      round: 1,
+    }) as SeasonView["fixtures"][number];
+
+  it("keeps matches from the followed club's country and its continental matches", () => {
+    const fixtures = [
+      fixture("1", "bra_serie_a", "bra_a", "bra_b"),
+      fixture("2", "arg_div_1", "arg_a", "arg_b"),
+      fixture("3", "sa_continental_cup__PHASE__Group Stage__GROUP__1", "bra_a", "arg_a"),
+      fixture("4", "sa_continental_cup__PHASE__Group Stage__GROUP__2", "arg_a", "arg_b"),
+    ];
+    expect(fixturesForClubCountry(season, fixtures, "bra_a").map((item) => item.id)).toEqual([
+      "1",
+      "3",
+    ]);
+  });
+});
 
 describe("revealStepMs", () => {
   it("keeps each simulated match on screen for the reading beat", () => {

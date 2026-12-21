@@ -46,8 +46,10 @@ pub fn start_next_season(world: &mut WorldState) -> Result<NextSeasonSummary, Ne
 
     let market_deals = run_transfer_window(world, &mut rng, 24).len();
 
+    crate::continental::refresh_continental_qualifiers(world);
     apply_promotion_relegation(world);
     refresh_super_cups(world);
+    drop_phase_children(world);
 
     // Reset standings shells, then schedule only in-scope (playable) competitions.
     let mut standings = Vec::new();
@@ -221,6 +223,59 @@ fn refresh_super_cups(world: &mut WorldState) {
             world.competitions[index].club_ids = vec![champion, opponent];
         }
     }
+}
+
+/// Remove group and knockout rows created during the season so the next schedule starts clean.
+fn drop_phase_children(world: &mut WorldState) {
+    if !world
+        .competitions
+        .iter()
+        .any(|competition| !competition.parent_slug.is_empty())
+    {
+        return;
+    }
+    let mut kept_competitions = Vec::new();
+    let mut kept_slugs = Vec::new();
+    let mut remap = Vec::new();
+    for (index, competition) in world.competitions.iter().enumerate() {
+        if competition.parent_slug.is_empty() {
+            remap.push(Some(kept_competitions.len() as u32));
+            let mut copy = competition.clone();
+            copy.id = stadion_core::CompetitionId::from_raw(kept_competitions.len() as u32);
+            kept_competitions.push(copy);
+            kept_slugs.push(
+                world
+                    .competition_slugs
+                    .get(index)
+                    .cloned()
+                    .unwrap_or_default(),
+            );
+        } else {
+            remap.push(None);
+        }
+    }
+    world
+        .standings
+        .retain(|(id, _)| remap.get(id.index()).copied().flatten().is_some());
+    for (id, _) in &mut world.standings {
+        if let Some(Some(next)) = remap.get(id.index()) {
+            *id = stadion_core::CompetitionId::from_raw(*next);
+        }
+    }
+    world.honours.retain(|honour| {
+        remap
+            .get(honour.competition_id.index())
+            .copied()
+            .flatten()
+            .is_some()
+    });
+    for honour in &mut world.honours {
+        if let Some(Some(next)) = remap.get(honour.competition_id.index()) {
+            honour.competition_id = stadion_core::CompetitionId::from_raw(*next);
+        }
+    }
+    world.competitions = kept_competitions;
+    world.competition_slugs = kept_slugs;
 }
 
 fn league_indexes(world: &WorldState) -> Vec<usize> {

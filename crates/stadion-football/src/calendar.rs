@@ -5,7 +5,7 @@
 
 use crate::world::{Competition, Fixture};
 use stadion_core::{ClubId, CompetitionId, Rng};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// Hard scheduling rules applied when dating fixtures.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -1525,20 +1525,33 @@ pub fn assign_fixture_days_with_slugs(
     }
 }
 
+/// Fixture indexes grouped by club, in calendar order, so conflict checks skip other clubs.
+fn fixtures_by_club(fixtures: &[Fixture]) -> HashMap<ClubId, Vec<usize>> {
+    let mut by_club: HashMap<ClubId, Vec<usize>> = HashMap::new();
+    for (index, fixture) in fixtures.iter().enumerate() {
+        by_club.entry(fixture.home).or_default().push(index);
+        if fixture.away != fixture.home {
+            by_club.entry(fixture.away).or_default().push(index);
+        }
+    }
+    by_club
+}
+
+#[allow(clippy::too_many_arguments)]
 fn club_free_on_day(
     club: ClubId,
     day: u32,
     fixtures: &[Fixture],
+    by_club: &HashMap<ClubId, Vec<usize>>,
     ignore: Option<usize>,
     constraints: &ScheduleConstraints,
 ) -> bool {
     let mut in_week = 1_u32;
     let week_start = day.saturating_sub(6);
-    for (index, fixture) in fixtures.iter().enumerate() {
+    let indexes = by_club.get(&club).map(Vec::as_slice).unwrap_or(&[]);
+    for &index in indexes {
+        let fixture = &fixtures[index];
         if ignore == Some(index) {
-            continue;
-        }
-        if fixture.home != club && fixture.away != club {
             continue;
         }
         if fixture.day_index.abs_diff(day) <= constraints.min_days_between_matches {
@@ -1565,42 +1578,40 @@ fn tie_has_cup_day(
     fixture: &Fixture,
     days: &[u32],
     existing: &[Fixture],
+    by_club: &HashMap<ClubId, Vec<usize>>,
     constraints: &ScheduleConstraints,
 ) -> bool {
     days.iter().copied().any(|day| {
-        club_free_on_day(fixture.home, day, existing, None, constraints)
-            && club_free_on_day(fixture.away, day, existing, None, constraints)
+        club_free_on_day(fixture.home, day, existing, by_club, None, constraints)
+            && club_free_on_day(fixture.away, day, existing, by_club, None, constraints)
     })
 }
 
 fn league_fixture_near_cup(
     existing: &[Fixture],
-    competitions: &[Competition],
+    by_club: &HashMap<ClubId, Vec<usize>>,
+    cup_competitions: &HashSet<CompetitionId>,
     club: ClubId,
     cup_day: u32,
 ) -> Option<usize> {
-    existing.iter().enumerate().find_map(|(index, fixture)| {
-        if fixture.home != club && fixture.away != club {
-            return None;
-        }
-        if competition_is_cup(competitions, fixture.competition_id) {
-            return None;
-        }
-        if fixture.day_index.abs_diff(cup_day) <= 4 {
-            Some(index)
-        } else {
-            None
-        }
+    by_club.get(&club)?.iter().copied().find(|&index| {
+        let fixture = &existing[index];
+        !cup_competitions.contains(&fixture.competition_id)
+            && fixture.day_index.abs_diff(cup_day) <= 4
     })
 }
 
 fn move_league_fixture_to_weekday(
     existing: &mut [Fixture],
+    by_club: &HashMap<ClubId, Vec<usize>>,
     index: usize,
     weekday: u8,
     season_year: u16,
     constraints: &ScheduleConstraints,
 ) -> bool {
+    if existing[index].played {
+        return false;
+    }
     let current = existing[index].day_index;
     let target = day_on_weekday(current, season_year, weekday);
     if target == current {
@@ -1608,8 +1619,8 @@ fn move_league_fixture_to_weekday(
     }
     let home = existing[index].home;
     let away = existing[index].away;
-    if !club_free_on_day(home, target, existing, Some(index), constraints)
-        || !club_free_on_day(away, target, existing, Some(index), constraints)
+    if !club_free_on_day(home, target, existing, by_club, Some(index), constraints)
+        || !club_free_on_day(away, target, existing, by_club, Some(index), constraints)
     {
         return false;
     }
@@ -1628,35 +1639,43 @@ fn restore_monday_fixture(
     cup_fixture: &Fixture,
     cup_days: &[u32],
     new_fixtures: &[Fixture],
+    by_club: &HashMap<ClubId, Vec<usize>>,
+    by_round: &HashMap<(CompetitionId, u16), Vec<usize>>,
 ) {
-    if existing.iter().any(|fixture| {
-        fixture.competition_id == competition_id
-            && fixture.round == round
-            && fixture.day_index == monday
-    }) {
+    let round_indexes = by_round
+        .get(&(competition_id, round))
+        .map(Vec::as_slice)
+        .unwrap_or(&[]);
+    if round_indexes
+        .iter()
+        .any(|&index| existing[index].day_index == monday)
+    {
         return;
     }
-    let candidate = existing.iter().enumerate().find_map(|(index, fixture)| {
-        if fixture.competition_id != competition_id || fixture.round != round {
-            return None;
-        }
-        if weekday_of(season_year, fixture.day_index) == 1 {
-            return None;
-        }
-        if fixture.home == cup_fixture.home
-            || fixture.away == cup_fixture.home
-            || fixture.home == cup_fixture.away
-            || fixture.away == cup_fixture.away
-        {
-            return None;
-        }
-        if club_free_on_day(fixture.home, monday, existing, Some(index), constraints)
-            && club_free_on_day(fixture.away, monday, existing, Some(index), constraints)
-        {
-            Some(index)
-        } else {
-            None
-        }
+    let candidate = round_indexes.iter().copied().find(|&index| {
+        let fixture = &existing[index];
+        !fixture.played
+            && weekday_of(season_year, fixture.day_index) != 1
+            && fixture.home != cup_fixture.home
+            && fixture.away != cup_fixture.home
+            && fixture.home != cup_fixture.away
+            && fixture.away != cup_fixture.away
+            && club_free_on_day(
+                fixture.home,
+                monday,
+                existing,
+                by_club,
+                Some(index),
+                constraints,
+            )
+            && club_free_on_day(
+                fixture.away,
+                monday,
+                existing,
+                by_club,
+                Some(index),
+                constraints,
+            )
     });
     if let Some(index) = candidate {
         let previous = existing[index].day_index;
@@ -1668,8 +1687,8 @@ fn restore_monday_fixture(
                 || cup.away == moved_home
                 || cup.home == moved_away
                 || cup.away == moved_away;
-            involved && !tie_has_cup_day(cup, cup_days, existing, constraints)
-        }) || !tie_has_cup_day(cup_fixture, cup_days, existing, constraints);
+            involved && !tie_has_cup_day(cup, cup_days, existing, by_club, constraints)
+        }) || !tie_has_cup_day(cup_fixture, cup_days, existing, by_club, constraints);
         if broken {
             existing[index].day_index = previous;
         }
@@ -1684,6 +1703,19 @@ fn repair_league_days_for_new_cups(
     season_year: u16,
     constraints: &ScheduleConstraints,
 ) {
+    let by_club = fixtures_by_club(existing);
+    let mut by_round: HashMap<(CompetitionId, u16), Vec<usize>> = HashMap::new();
+    for (index, fixture) in existing.iter().enumerate() {
+        by_round
+            .entry((fixture.competition_id, fixture.round))
+            .or_default()
+            .push(index);
+    }
+    let cup_competitions: HashSet<CompetitionId> = competitions
+        .iter()
+        .filter(|competition| format_is_knockout(&competition.format))
+        .map(|competition| competition.id)
+        .collect();
     for _pass in 0..4 {
         repair_league_days_for_new_cups_once(
             existing,
@@ -1692,10 +1724,14 @@ fn repair_league_days_for_new_cups(
             slugs,
             season_year,
             constraints,
+            &by_club,
+            &cup_competitions,
+            &by_round,
         );
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn repair_league_days_for_new_cups_once(
     existing: &mut [Fixture],
     new_fixtures: &[Fixture],
@@ -1703,6 +1739,9 @@ fn repair_league_days_for_new_cups_once(
     slugs: &[String],
     season_year: u16,
     constraints: &ScheduleConstraints,
+    by_club: &HashMap<ClubId, Vec<usize>>,
+    cup_competitions: &HashSet<CompetitionId>,
+    by_round: &HashMap<(CompetitionId, u16), Vec<usize>>,
 ) {
     for fixture in new_fixtures {
         let Some(competition) = competition_by_id(competitions, fixture.competition_id) else {
@@ -1725,12 +1764,13 @@ fn repair_league_days_for_new_cups_once(
         for week in 0..10 {
             let week_anchor = anchor.saturating_add(week * 7);
             let days = cup_midweek_days(week_anchor, season_year, weekday, spread);
-            if tie_has_cup_day(fixture, &days, existing, constraints) {
+            if tie_has_cup_day(fixture, &days, existing, by_club, constraints) {
                 continue;
             }
             let cup_day = days.get(days.len() / 2).copied().unwrap_or(week_anchor);
             for club in [fixture.home, fixture.away] {
-                let Some(index) = league_fixture_near_cup(existing, competitions, club, cup_day)
+                let Some(index) =
+                    league_fixture_near_cup(existing, by_club, cup_competitions, club, cup_day)
                 else {
                     continue;
                 };
@@ -1740,7 +1780,14 @@ fn repair_league_days_for_new_cups_once(
                 let competition_id = existing[index].competition_id;
                 let round = existing[index].round;
                 let monday = existing[index].day_index;
-                if !move_league_fixture_to_weekday(existing, index, 0, season_year, constraints) {
+                if !move_league_fixture_to_weekday(
+                    existing,
+                    by_club,
+                    index,
+                    0,
+                    season_year,
+                    constraints,
+                ) {
                     continue;
                 }
                 restore_monday_fixture(
@@ -1753,8 +1800,10 @@ fn repair_league_days_for_new_cups_once(
                     fixture,
                     &days,
                     new_fixtures,
+                    by_club,
+                    by_round,
                 );
-                if tie_has_cup_day(fixture, &days, existing, constraints) {
+                if tie_has_cup_day(fixture, &days, existing, by_club, constraints) {
                     break;
                 }
             }
@@ -1798,18 +1847,77 @@ pub fn schedule_new_cup_fixtures_with_slugs(
     not_before: u32,
     constraints: &ScheduleConstraints,
 ) {
+    schedule_new_cup_fixtures_batch(
+        new_fixtures,
+        existing,
+        competitions,
+        slugs,
+        season_year,
+        seed,
+        not_before,
+        constraints,
+        None,
+        false,
+        true,
+    );
+}
+
+/// Schedule fixtures from several cup draws together.
+/// `earliest_by_fixture` keeps each fixture on or after its own draw date.
+#[allow(clippy::too_many_arguments)]
+pub fn schedule_drawn_cup_fixtures(
+    new_fixtures: &mut [Fixture],
+    existing: &mut [Fixture],
+    competitions: &[Competition],
+    slugs: &[String],
+    season_year: u16,
+    seed: u32,
+    earliest_by_fixture: &HashMap<u32, u32>,
+    constraints: &ScheduleConstraints,
+) {
+    schedule_new_cup_fixtures_batch(
+        new_fixtures,
+        existing,
+        competitions,
+        slugs,
+        season_year,
+        seed,
+        0,
+        constraints,
+        Some(earliest_by_fixture),
+        true,
+        true,
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+fn schedule_new_cup_fixtures_batch(
+    new_fixtures: &mut [Fixture],
+    existing: &mut [Fixture],
+    competitions: &[Competition],
+    slugs: &[String],
+    season_year: u16,
+    seed: u32,
+    not_before: u32,
+    constraints: &ScheduleConstraints,
+    earliest_by_fixture: Option<&HashMap<u32, u32>>,
+    group_by_competition: bool,
+    repair_leagues: bool,
+) {
     if new_fixtures.is_empty() {
         return;
     }
 
-    repair_league_days_for_new_cups(
-        existing,
-        new_fixtures,
-        competitions,
-        slugs,
-        season_year,
-        constraints,
-    );
+    if repair_leagues {
+        repair_league_days_for_new_cups(
+            existing,
+            new_fixtures,
+            competitions,
+            slugs,
+            season_year,
+            constraints,
+        );
+    }
 
     let mut scheduled: HashMap<ClubId, Vec<u32>> = HashMap::new();
     let mut competition_days: HashMap<CompetitionId, Vec<u32>> = HashMap::new();
@@ -1821,14 +1929,31 @@ pub fn schedule_new_cup_fixtures_with_slugs(
             .push(f.day_index);
     }
 
+    let mut competition_order: HashMap<CompetitionId, usize> = HashMap::new();
+    if group_by_competition {
+        for fixture in new_fixtures.iter() {
+            let next = competition_order.len();
+            competition_order
+                .entry(fixture.competition_id)
+                .or_insert(next);
+        }
+    }
     let mut order: Vec<usize> = (0..new_fixtures.len()).collect();
     order.sort_by_key(|&i| {
         let f = &new_fixtures[i];
-        (f.round, cup_leg_of(new_fixtures, f), f.id.raw())
+        (
+            competition_order
+                .get(&f.competition_id)
+                .copied()
+                .unwrap_or(0),
+            f.round,
+            cup_leg_of(new_fixtures, f),
+            f.id.raw(),
+        )
     });
 
     let mut slot_day: HashMap<(CompetitionId, u16, u8), u32> = HashMap::new();
-    let mut last_cup_day: Option<u32> = None;
+    let mut last_cup_day: HashMap<Option<CompetitionId>, u32> = HashMap::new();
     let mut last_first_leg_day: HashMap<(CompetitionId, u16), u32> = HashMap::new();
     let mut first_leg_day: HashMap<(CompetitionId, u32, u32), u32> = HashMap::new();
 
@@ -1854,6 +1979,9 @@ pub fn schedule_new_cup_fixtures_with_slugs(
             .get(&(fixture.competition_id, fixture.round))
             .copied();
 
+        let not_before = earliest_by_fixture
+            .and_then(|days| days.get(&fixture.id.raw()).copied())
+            .unwrap_or(not_before);
         let mut earliest = not_before.max(window_start);
         if is_second_leg {
             if let Some(first_day) = own_first {
@@ -1883,7 +2011,9 @@ pub fn schedule_new_cup_fixtures_with_slugs(
         } else if is_second_leg {
             let after = round_first
                 .or(own_first)
-                .or(last_cup_day)
+                .or(last_cup_day
+                    .get(&last_day_key(fixture.competition_id, group_by_competition))
+                    .copied())
                 .unwrap_or(not_before)
                 .saturating_add(constraints.cup_matchday_gap)
                 .max(earliest);
@@ -1896,7 +2026,12 @@ pub fn schedule_new_cup_fixtures_with_slugs(
                 .filter(|((id, _, leg), _)| *id == fixture.competition_id && *leg == 1)
                 .map(|(_, day)| *day)
                 .max();
-            let base = match (previous_anchor, last_cup_day) {
+            let base = match (
+                previous_anchor,
+                last_cup_day
+                    .get(&last_day_key(fixture.competition_id, group_by_competition))
+                    .copied(),
+            ) {
                 (Some(anchor), Some(last)) => anchor
                     .saturating_add(constraints.cup_matchday_gap)
                     .max(last.saturating_add(1)),
@@ -1945,10 +2080,18 @@ pub fn schedule_new_cup_fixtures_with_slugs(
                 .and_modify(|last| *last = (*last).max(day))
                 .or_insert(day);
         }
-        if last_cup_day.map(|d| day > d).unwrap_or(true) {
-            last_cup_day = Some(day);
+        let key = last_day_key(fixture.competition_id, group_by_competition);
+        if last_cup_day.get(&key).map(|d| day > *d).unwrap_or(true) {
+            last_cup_day.insert(key, day);
         }
     }
+}
+
+fn last_day_key(
+    competition_id: CompetitionId,
+    group_by_competition: bool,
+) -> Option<CompetitionId> {
+    group_by_competition.then_some(competition_id)
 }
 
 #[cfg(test)]

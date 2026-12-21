@@ -150,6 +150,15 @@ export function FixtureGrid({
     return t("desktop.league.tierLabel", { tier });
   }
 
+  function countryFlagFor(competitionId: string, clubId: string): string | undefined {
+    const competition =
+      competitionById?.[competitionId] ?? competitionById?.[baseCompetitionIdOf(competitionId)];
+    if (!competition?.pyramidId?.trim().toLowerCase().startsWith("continental:")) {
+      return undefined;
+    }
+    return clubs?.find((club) => club.id === clubId)?.nationId;
+  }
+
   function kindFor(competitionId: string): CompetitionView["kind"] | undefined {
     return (
       competitionKindById?.[competitionId] ??
@@ -484,6 +493,7 @@ export function FixtureGrid({
                               crest={crestFor(clubs, fixture.homeId)}
                               clubId={fixture.homeId}
                               onOpenClub={onOpenClub}
+                              countryCode={countryFlagFor(fixture.competitionId, fixture.homeId)}
                             />
                           </span>
                           {showScore ? (
@@ -499,6 +509,7 @@ export function FixtureGrid({
                               crest={crestFor(clubs, fixture.awayId)}
                               clubId={fixture.awayId}
                               onOpenClub={onOpenClub}
+                              countryCode={countryFlagFor(fixture.competitionId, fixture.awayId)}
                             />
                             {showDivisions && awayDivision ? (
                               <span

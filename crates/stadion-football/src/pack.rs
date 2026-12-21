@@ -977,21 +977,11 @@ fn apply_graphics(world: &mut WorldState, graphics: &[PackGraphicsJson]) {
 }
 
 fn competition_should_schedule(world: &WorldState, comp: &Competition) -> bool {
-    if world.playable_nation_ids.is_empty() {
-        return true;
-    }
-    if let Some(nation) = comp.nation_id {
-        return world.is_nation_playable(nation);
-    }
-    comp.club_ids.iter().any(|id| {
-        world
-            .clubs
-            .get(id.index())
-            .is_some_and(|c| world.is_nation_playable(c.nation_id))
-    })
+    crate::depth::competition_visible(world, comp)
 }
 
-/// Generate fixtures for in-scope competitions (playable nations).
+/// Generate fixtures for loaded competitions, including view-only top divisions
+/// and continental competitions. Lower divisions of view-only nations stay idle.
 /// Round-robin leagues get a full calendar; knockout cups get the opening round,
 /// or a calendar draw when `drawDelayDays` is set.
 ///
@@ -1095,6 +1085,8 @@ pub fn schedule_world_competitions(world: &mut WorldState) {
     );
     world.fixtures = fixtures;
     crate::cup_schedule::maybe_run_due_cup_draws(world);
+    crate::cup_schedule::prepare_pending_cup_draws(world);
+    crate::continental_calendar::apply_continental_calendar(world);
 }
 
 pub fn world_from_pack_value(
@@ -1291,7 +1283,15 @@ mod tests {
         let mut world = world_from_pack_value(pack, 1, 2026).unwrap();
         world.live_cup_draws = false;
         schedule_world_competitions(&mut world);
-        assert!(world.fixtures.is_empty());
+        assert_eq!(
+            world.fixtures.len(),
+            2,
+            "the opening draw is prepared in advance"
+        );
+        assert!(world
+            .fixtures
+            .iter()
+            .all(|fixture| crate::cup_schedule::fixture_awaits_draw(&world, fixture)));
         assert_eq!(world.cup_draws.len(), 1);
         assert_eq!(world.cup_draws[0].day_index, 4);
         assert_eq!(
@@ -1332,7 +1332,12 @@ mod tests {
             0 | 6
         ));
         assert!(!next.done);
-        assert!(world.fixtures.iter().all(|fixture| fixture.round == 1));
+        assert!(world
+            .fixtures
+            .iter()
+            .filter(|fixture| fixture.round == 2)
+            .all(|fixture| crate::cup_schedule::fixture_awaits_draw(&world, fixture)));
+        assert!(world.fixtures.iter().any(|fixture| fixture.round == 2));
     }
 
     #[test]
@@ -1362,7 +1367,15 @@ mod tests {
         crate::day::advance_days(&mut world, 3);
         assert_eq!(world.day_index, 3);
         assert!(!world.cup_draws[0].done);
-        assert!(world.fixtures.is_empty());
+        assert_eq!(world.fixtures.len(), 2);
+        assert!(world
+            .fixtures
+            .iter()
+            .all(|fixture| crate::cup_schedule::fixture_awaits_draw(&world, fixture)));
+        assert!(crate::view::build_season_shell(&world)
+            .fixtures
+            .iter()
+            .all(|fixture| fixture.competition_id != "bra_copa"));
         assert_eq!(world.cup_draws[0].day_index, 4);
 
         crate::day::advance_days(&mut world, 1);

@@ -90,19 +90,13 @@ export function LeagueScreen({
     season.competitions[0] ??
     null;
 
-  // Detect if the active competition has a group stage phase
-  const hasGroupStage = useMemo(() => {
-    if (!activeCompetition?.calendar?.phases) return false;
-    return activeCompetition.calendar.phases.some(
-      (phase) => phase.format === "groups" && phase.groupStage,
-    );
-  }, [activeCompetition]);
-
-  // Find all group-specific entries for the active competition's group stage
+  // Group rows are stored under the parent competition, including when phase metadata is absent.
   const groupEntries = useMemo(() => {
-    if (!hasGroupStage || !activeCompetition) return [];
+    if (!activeCompetition) return [];
     return getCompetitionGroupEntries(season, activeCompetition.id);
-  }, [hasGroupStage, activeCompetition, season]);
+  }, [activeCompetition, season]);
+
+  const hasGroupStage = groupEntries.length > 0;
 
   const groupCompetitionIds = useMemo(() => groupEntries.map((entry) => entry.id), [groupEntries]);
 
@@ -188,6 +182,9 @@ export function LeagueScreen({
     : -1;
   const divisionByClubId = useMemo(() => clubDivisionById(season), [season]);
   const showDivisionBadges = activeCompetition?.kind === "knockout";
+  const continentalCompetition = Boolean(
+    activeCompetition?.pyramidId?.trim().toLowerCase().startsWith("continental:"),
+  );
   const themeStyle = identity
     ? ({
         "--league-primary": identity.primary,
@@ -635,6 +632,9 @@ export function LeagueScreen({
                                       crest={club?.graphics?.crest}
                                       clubId={row.participantId}
                                       onOpenClub={onOpenClub}
+                                      countryCode={
+                                        continentalCompetition ? club?.nationId : undefined
+                                      }
                                     />
                                   </td>
                                   <td>{row.played}</td>
@@ -698,6 +698,7 @@ export function LeagueScreen({
                               crest={club?.graphics?.crest}
                               clubId={row.participantId}
                               onOpenClub={onOpenClub}
+                              countryCode={continentalCompetition ? club?.nationId : undefined}
                             />
                           </td>
                           <td>{row.played}</td>

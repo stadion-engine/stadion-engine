@@ -17,6 +17,7 @@ import type {
   SeasonView,
 } from "../worker/messages";
 import { ClubCrest } from "./ClubCrest";
+import { ClubCountryFlag } from "./ClubCountryFlag";
 import { CompetitionMark } from "./CompetitionMark";
 
 export interface CupDrawCeremonyProps {
@@ -165,19 +166,20 @@ export function CupDrawCeremony({ season, draws, busy, onRunDraw, onClose }: Cup
     startedRef.current = true;
     skipRef.current = skipAll;
     setPhase("drawing");
-    try {
-      if (!draws.every((draw) => draw.done)) {
+    // The pairings were prepared in advance. If an older save has none yet, draw them now.
+    if (draws.some((draw) => !draw.done && draw.ties.length === 0)) {
+      try {
         await onRunDraw();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+        setPhase("done");
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-      setPhase("done");
     }
   }
 
   useEffect(() => {
     if (phase !== "drawing" || !active) return;
-    if (!active.done) return;
+    if (!active.done && active.ties.length === 0) return;
     if (skipRef.current) {
       setRevealedCount(active.ties.length);
       if (drawIndex + 1 < draws.length) {
@@ -213,8 +215,8 @@ export function CupDrawCeremony({ season, draws, busy, onRunDraw, onClose }: Cup
       return;
     }
     skipRef.current = true;
-    if (!active?.done) return;
-    setRevealedCount(active.ties.length);
+    if (!active?.done && (active?.ties.length ?? 0) === 0) return;
+    setRevealedCount(active?.ties.length ?? 0);
     if (drawIndex + 1 >= draws.length) setPhase("done");
   }
 
@@ -264,6 +266,9 @@ export function CupDrawCeremony({ season, draws, busy, onRunDraw, onClose }: Cup
                         club={club}
                         clubs={season.clubs}
                         drawn={drawnIds.has(club.id)}
+                        showCountry={Boolean(
+                          competition?.pyramidId?.trim().toLowerCase().startsWith("continental:"),
+                        )}
                       />
                     ))}
                   </ul>
@@ -394,16 +399,20 @@ function PotClub({
   club,
   clubs,
   drawn,
+  showCountry,
 }: {
   club: CupDrawClubView;
   clubs: ClubView[];
   drawn: boolean;
+  showCountry: boolean;
 }) {
   const crest = clubCrest(clubs, club.id);
+  const nationId = clubs.find((item) => item.id === club.id)?.nationId;
   return (
     <li className={drawn ? "is-drawn" : undefined}>
       {crest ? <ClubCrest crest={crest} name={club.name} size="sm" /> : null}
       <span>{club.name}</span>
+      {showCountry ? <ClubCountryFlag code={nationId} /> : null}
     </li>
   );
 }
