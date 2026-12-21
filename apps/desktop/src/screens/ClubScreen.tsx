@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { FOOTBALL_BENCH_SIZE } from "@stadion-engine/football";
 import { ClubColorChips, ClubCrest } from "../components/ClubCrest";
 import { ReputationStars } from "../components/ReputationStars";
@@ -13,7 +13,15 @@ import { PlayerStatChips } from "../components/PlayerStatChips";
 import { ClubFinancesPanel } from "../components/ClubFinancesPanel";
 import { ScreenHelp } from "../components/ScreenHelp";
 import { TacticsBoard } from "../components/TacticsBoard";
+import { ClubScopePicker } from "../club/ClubScopePicker";
 import { useLocale } from "../i18n/LocaleProvider";
+import {
+  clubHomeScope,
+  clubsForDivision,
+  divisionsForCountry,
+  type ClubScopeSelection,
+} from "../league/clubScope";
+import { countryDisplayName } from "../league/competitionScope";
 import { type ClubSubId } from "../state/types";
 import type { ClubView, LineupSlotView, SeasonView, SquadPlayerView } from "../worker/messages";
 
@@ -75,11 +83,50 @@ export function ClubScreen({
 }: ClubScreenProps) {
   const { t } = useLocale();
   const [roleEdit, setRoleEdit] = useState<SquadRoleEditTarget | null>(null);
+  const [clubScope, setClubScope] = useState<ClubScopeSelection | null>(() =>
+    focusedClubId ? clubHomeScope(season, focusedClubId) : null,
+  );
   const standing = focusedClub
     ? season.standings.find((row) => row.participantId === focusedClub.id)
     : undefined;
   const canEdit = Boolean(focusedClubId && (!managedClubId || managedClubId === focusedClubId));
-  const orderedClubs = clubsSortedByName(season.clubs);
+  const scopedClubs = clubScope ? clubsForDivision(season, clubScope.divisionId) : [];
+  const orderedClubs = clubsSortedByName(scopedClubs.length > 0 ? scopedClubs : season.clubs);
+  const scopeDivision = clubScope
+    ? divisionsForCountry(season, clubScope.countryCode).find(
+        (division) => division.id === clubScope.divisionId,
+      )
+    : undefined;
+  const scopeLabel =
+    clubScope && scopeDivision
+      ? `${countryDisplayName(season, clubScope.countryCode)} · ${scopeDivision.shortName ?? scopeDivision.name}`
+      : null;
+
+  useEffect(() => {
+    if (!focusedClubId) return;
+    const home = clubHomeScope(season, focusedClubId);
+    if (!home) return;
+    setClubScope((current) => {
+      if (
+        current &&
+        clubsForDivision(season, current.divisionId).some((club) => club.id === focusedClubId)
+      ) {
+        return current;
+      }
+      return home;
+    });
+  }, [focusedClubId, season]);
+
+  function selectClubScope(next: ClubScopeSelection) {
+    setClubScope(next);
+    const clubs = clubsForDivision(season, next.divisionId);
+    if (focusedClubId && clubs.some((club) => club.id === focusedClubId)) return;
+    const preferred =
+      managedClubId && clubs.some((club) => club.id === managedClubId)
+        ? managedClubId
+        : clubs[0]?.id;
+    if (preferred) onFocusClub(preferred);
+  }
 
   const squadRows = useMemo((): SquadRow[] => {
     if (!focusedClub) return [];
@@ -237,11 +284,11 @@ export function ClubScreen({
       } as CSSProperties)
     : undefined;
 
-  const clubSwitcher =
-    orderedClubs.length > 1 ? (
-      <div className="club-picker club-hero-picker">
-        <span className="club-hero-picker-label muted">{t("desktop.club.club")}</span>
-        <div className="club-switcher">
+  const clubSwitcher = (
+    <div className="club-picker club-hero-picker">
+      <span className="club-hero-picker-label muted">{scopeLabel ?? t("desktop.club.club")}</span>
+      <div className="club-switcher">
+        {orderedClubs.length > 1 ? (
           <div className="club-step" role="group" aria-label={t("desktop.club.club")}>
             <button
               type="button"
@@ -264,27 +311,18 @@ export function ClubScreen({
               ▼
             </button>
           </div>
-          <Select
-            id="club-focus"
-            className="club-switcher-select"
-            value={focusedClubId ?? ""}
-            options={clubSelectOptions(season.clubs)}
-            onChange={onFocusClub}
-            aria-label={t("desktop.club.club")}
-          />
-        </div>
-      </div>
-    ) : (
-      <div className="field club-picker club-hero-picker">
-        <label htmlFor="club-focus">{t("desktop.club.club")}</label>
+        ) : null}
         <Select
           id="club-focus"
+          className="club-switcher-select"
           value={focusedClubId ?? ""}
-          options={clubSelectOptions(season.clubs)}
+          options={clubSelectOptions(orderedClubs)}
           onChange={onFocusClub}
+          aria-label={t("desktop.club.club")}
         />
       </div>
-    );
+    </div>
+  );
 
   return (
     <div
@@ -293,6 +331,12 @@ export function ClubScreen({
     >
       {focusedClub ? (
         <header className="club-hero">
+          <ClubScopePicker
+            season={season}
+            focusedClubId={focusedClubId}
+            selection={clubScope}
+            onSelect={selectClubScope}
+          />
           <ScreenHelp className="hero-help-btn" title={helpTitle} tips={helpTips} />
           <div className="club-hero-top">
             <div className="club-hero-main">
@@ -353,6 +397,12 @@ export function ClubScreen({
         <>
           <div className="screen-head-row">
             <h2 className="screen-title">{t("desktop.club.title")}</h2>
+            <ClubScopePicker
+              season={season}
+              focusedClubId={focusedClubId}
+              selection={clubScope}
+              onSelect={selectClubScope}
+            />
             {clubSwitcher}
           </div>
           <div className="sub-nav-with-help">

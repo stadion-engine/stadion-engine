@@ -11,6 +11,7 @@ export type CommandId =
   | "nav.club"
   | "nav.match"
   | "nav.market"
+  | "nav.history"
   | "lobby";
 
 export interface CommandDef {
@@ -31,6 +32,7 @@ export const COMMAND_DEFS: readonly CommandDef[] = [
   { id: "nav.club", labelKey: "desktop.nav.club" },
   { id: "nav.match", labelKey: "desktop.nav.match" },
   { id: "nav.market", labelKey: "desktop.nav.market" },
+  { id: "nav.history", labelKey: "desktop.nav.history" },
   { id: "lobby", labelKey: "desktop.lobby" },
 ] as const;
 

@@ -24,6 +24,8 @@ export interface SaveMeta {
   seed: number;
   label?: string;
   packSnapshots?: SavePackSnapshotMeta[];
+  /** Nation slugs the human can manage in this campaign. */
+  playableNationSlugs?: string[];
 }
 
 export interface SaveGame<TPayload = unknown> {

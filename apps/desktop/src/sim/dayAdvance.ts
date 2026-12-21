@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { drawInvolvesManagedClub } from "./cupDraw";
 import type { FixtureDayView, FixtureView, SeasonView } from "../worker/messages";
 
 /** Reading time given to each simulated match in the day-advance drawer. */
@@ -63,9 +64,15 @@ export function addIsoDays(iso: string, days: number): string {
 }
 
 /** A day the player should land on: matches, or the winter date. */
-export function dayHasEvent(season: SeasonView, date: string): boolean {
+export function dayHasEvent(season: SeasonView, date: string, clubId?: string | null): boolean {
   if (dayHasMatches(season, date)) return true;
-  if (season.drawDays?.some((draw) => draw.date === date)) return true;
+  if (
+    season.drawDays?.some(
+      (draw) => draw.date === date && !draw.done && drawInvolvesManagedClub(season, draw, clubId),
+    )
+  ) {
+    return true;
+  }
   return Boolean(season.winterDate) && season.winterDate === date;
 }
 
@@ -74,13 +81,13 @@ export function dayHasEvent(season: SeasonView, date: string): boolean {
  * Match or event days still move one day. Empty stretches jump ahead,
  * stopping on the next event and never passing more than 7 days.
  */
-export function daysToAdvance(season: SeasonView): number {
-  if (dayHasEvent(season, season.currentDate)) return 1;
+export function daysToAdvance(season: SeasonView, clubId?: string | null): number {
+  if (dayHasEvent(season, season.currentDate, clubId)) return 1;
   if (!season.fixtureDays) return 1;
   let days = 1;
   while (days < DAY_ADVANCE_MAX_SKIP) {
     const next = addIsoDays(season.currentDate, days);
-    if (dayHasEvent(season, next)) break;
+    if (dayHasEvent(season, next, clubId)) break;
     days += 1;
   }
   return days;

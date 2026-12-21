@@ -11,11 +11,15 @@ import {
 import { isBuiltinDefaultWorldPath } from "@stadion-engine/default-world";
 import type { SaveMeta } from "@stadion-engine/kernel";
 import type { ResolvedPacksResult, ResolveProgressEvent } from "@stadion-engine/pack-resolver";
+import { BrandWallpaper } from "../components/BrandWallpaper";
 import { isDevBuild } from "../dev/isDevBuild";
 import { dateLocaleTag } from "../i18n/dateLocaleTag";
 import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
 import { CampaignSetupWizard } from "../lobby/CampaignSetupWizard";
 import { CampaignStartProgressModal } from "../lobby/CampaignStartProgressModal";
+import { HistoryOffsetFields } from "../lobby/HistoryOffsetFields";
+import type { HistoryOffsetDirection } from "../lobby/historyOffset";
+import { simulatesHistory } from "../lobby/historyOffset";
 import type { LobbyClubOption } from "../lobby/clubOptions";
 import { CustomizePacksStep } from "../lobby/CustomizePacksStep";
 import type { PlayableNationOption } from "../lobby/playableNations";
@@ -23,10 +27,12 @@ import { PlayableNationsStep } from "../lobby/PlayableNationsStep";
 import { WorldBuilderStep } from "../lobby/WorldBuilderStep";
 import { validateDataPackFromDirectory } from "../pack/loadPackFolder";
 import type { SavePackStatusEntry } from "../save/packSnapshots";
+import { SaveCountrySummary } from "../save/SaveCountrySummary";
 import type { LobbyStepId } from "../state/types";
 import { exportPackToDataPacks } from "../userData/exportPackToDataPacks";
 import type { UserDataPackEntry } from "../userData/listDataPacks";
 import { DisplayModeSelect } from "../window/DisplayModeSelect";
+import { MonitorSelect } from "../window/MonitorSelect";
 import type { CampaignInitProgressEvent } from "../worker/messages";
 
 export type LobbyCampaignMode = "observer" | "manager";
@@ -46,6 +52,8 @@ export interface LobbyScreenProps {
   savePackStatusBySaveId: Readonly<Record<string, SavePackStatusEntry[]>>;
   campaignMode: LobbyCampaignMode;
   managedClubId: string | null;
+  historyDirection: HistoryOffsetDirection;
+  historyYears: number;
   playableNationOptions: readonly PlayableNationOption[];
   playableNationSlugs: readonly string[];
   lockedPlayableNationSlug: string | null;
@@ -68,6 +76,8 @@ export interface LobbyScreenProps {
   onTeamsChange: (value: number) => void;
   onCampaignModeChange: (mode: LobbyCampaignMode) => void;
   onManagedClubChange: (id: string) => void;
+  onHistoryDirectionChange: (direction: HistoryOffsetDirection) => void;
+  onHistoryYearsChange: (years: number) => void;
   onPlayableNationsChange: (slugs: string[]) => void;
   onConfirmClubContinue: () => void;
   onBackFromPlayableNations: () => void;
@@ -107,6 +117,8 @@ export function LobbyScreen({
   savePackStatusBySaveId,
   campaignMode,
   managedClubId,
+  historyDirection,
+  historyYears,
   playableNationOptions,
   playableNationSlugs,
   lockedPlayableNationSlug,
@@ -129,6 +141,8 @@ export function LobbyScreen({
   onTeamsChange,
   onCampaignModeChange,
   onManagedClubChange,
+  onHistoryDirectionChange,
+  onHistoryYearsChange,
   onPlayableNationsChange,
   onConfirmClubContinue,
   onBackFromPlayableNations,
@@ -299,7 +313,10 @@ export function LobbyScreen({
     clubOptions.find((club) => club.id === managedClubId)?.name ?? managedClubId;
 
   return (
-    <div className={`app app-lobby${wizardFullscreen ? " app-lobby-fullscreen" : ""}`}>
+    <div
+      className={`app app-lobby${wizardFullscreen ? " app-lobby-fullscreen" : " app-lobby-menu"}`}
+    >
+      {!wizardFullscreen ? <BrandWallpaper className="lobby-wallpaper" /> : null}
       {!wizardFullscreen ? (
         <div className="lobby-locale">
           <LanguageSelect id="lobby-language" />
@@ -364,8 +381,12 @@ export function LobbyScreen({
             managedClubId={managedClubId}
             continueToPlayableNations={playableNationOptions.length > 1}
             busy={busy}
+            historyDirection={historyDirection}
+            historyYears={historyYears}
             onCampaignModeChange={onCampaignModeChange}
             onManagedClubChange={onManagedClubChange}
+            onHistoryDirectionChange={onHistoryDirectionChange}
+            onHistoryYearsChange={onHistoryYearsChange}
             onBack={onBackFromClubSelect}
             onConfirmStart={onConfirmClubContinue}
           />
@@ -380,7 +401,11 @@ export function LobbyScreen({
             lockedSlug={lockedPlayableNationSlug}
             managedClubLabel={managedClubLabel}
             busy={busy || startingCampaign}
+            historyDirection={historyDirection}
+            historyYears={historyYears}
             onChange={onPlayableNationsChange}
+            onHistoryDirectionChange={onHistoryDirectionChange}
+            onHistoryYearsChange={onHistoryYearsChange}
             onBack={onBackFromPlayableNations}
             onConfirmStart={onConfirmClubStart}
           />
@@ -491,9 +516,6 @@ export function LobbyScreen({
                   <ul className="save-list">
                     {saves.map((entry) => {
                       const statuses = savePackStatusBySaveId[entry.id] ?? [];
-                      const statusByPackId = new Map(
-                        statuses.map((s) => [s.snapshot.id, s.status]),
-                      );
                       const hasChanges = statuses.some((s) => s.status !== "unchanged");
 
                       return (
@@ -503,39 +525,7 @@ export function LobbyScreen({
                             <p className="muted">
                               {new Date(entry.createdAt).toLocaleString(dateLocale)}
                             </p>
-                            {entry.packSnapshots && entry.packSnapshots.length > 0 ? (
-                              <div className="save-pack-badges">
-                                {entry.packSnapshots.map((snap) => {
-                                  const st = statusByPackId.get(snap.id);
-                                  const statusLabel =
-                                    st === "unchanged"
-                                      ? t("desktop.saves.packUnchanged")
-                                      : st === "updated"
-                                        ? t("desktop.saves.packUpdated")
-                                        : st === "removed"
-                                          ? t("desktop.saves.packRemoved")
-                                          : null;
-
-                                  return (
-                                    <span
-                                      key={`${snap.id}:${snap.scopeCode}`}
-                                      className={`save-pack-badge${
-                                        st ? ` save-pack-badge--${st}` : ""
-                                      }`}
-                                    >
-                                      <span>
-                                        {snap.name} ({snap.version})
-                                      </span>
-                                      {statusLabel ? (
-                                        <span className="save-pack-badge-status">
-                                          · {statusLabel}
-                                        </span>
-                                      ) : null}
-                                    </span>
-                                  );
-                                })}
-                              </div>
-                            ) : null}
+                            <SaveCountrySummary meta={entry} />
                             {hasChanges ? (
                               <p className="muted save-pack-hint">
                                 {t("desktop.saves.snapshotPlayableHint")}
@@ -580,6 +570,14 @@ export function LobbyScreen({
                 <h2 className="lobby-step-title">{t("desktop.advancedOptions")}</h2>
                 <p className="muted">{t("desktop.advancedOptionsHint")}</p>
                 <DisplayModeSelect id="lobby-display-mode" />
+                <MonitorSelect id="lobby-monitor" />
+                <HistoryOffsetFields
+                  direction={historyDirection}
+                  years={historyYears}
+                  busy={busy}
+                  onDirectionChange={onHistoryDirectionChange}
+                  onYearsChange={onHistoryYearsChange}
+                />
                 <div className="lobby-cta">
                   <button className="btn" type="button" disabled={busy} onClick={onStartObserver}>
                     {busy ? t("desktop.starting") : t("desktop.modeObserver")}
@@ -637,6 +635,13 @@ export function LobbyScreen({
                 </button>
                 <h2 className="lobby-step-title">{t("desktop.devOptions")}</h2>
                 <p className="muted">{t("desktop.devOptionsHint")}</p>
+                <HistoryOffsetFields
+                  direction={historyDirection}
+                  years={historyYears}
+                  busy={busy}
+                  onDirectionChange={onHistoryDirectionChange}
+                  onYearsChange={onHistoryYearsChange}
+                />
                 <div className="lobby-setup">
                   <div className="field">
                     <label htmlFor="lobby-seed">{t("desktop.seed")}</label>
@@ -689,7 +694,11 @@ export function LobbyScreen({
         </div>
       )}
 
-      <CampaignStartProgressModal open={startingCampaign} progress={startProgress} />
+      <CampaignStartProgressModal
+        open={startingCampaign}
+        progress={startProgress}
+        simulateHistory={simulatesHistory(historyDirection, historyYears)}
+      />
 
       {/* Validation Modal */}
       {validationModal.open && (

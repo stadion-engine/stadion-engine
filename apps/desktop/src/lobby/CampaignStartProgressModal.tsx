@@ -1,19 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { CampaignInitProgressEvent, CampaignInitProgressPhase } from "../worker/messages";
 import { useLocale } from "../i18n/LocaleProvider";
-
-const PHASE_ORDER: readonly CampaignInitProgressPhase[] = [
-  "building_universe",
-  "transfer_window",
-  "building_schedule",
-  "finalizing",
-];
+import { campaignStartPhases } from "./campaignStartSequence";
 
 function phaseLabelKey(phase: CampaignInitProgressPhase): string {
   const keys: Record<CampaignInitProgressPhase, string> = {
     building_universe: "desktop.startProgress.buildingUniverse",
     transfer_window: "desktop.startProgress.transferWindow",
     building_schedule: "desktop.startProgress.buildingSchedule",
+    simulating_history: "desktop.startProgress.simulatingHistory",
     finalizing: "desktop.startProgress.finalizing",
   };
   return keys[phase];
@@ -23,14 +18,20 @@ export interface CampaignStartProgressModalProps {
   progress: CampaignInitProgressEvent | null;
   /** True while the campaign start request is in flight (shows modal even before first event). */
   open: boolean;
+  simulateHistory?: boolean;
 }
 
-export function CampaignStartProgressModal({ progress, open }: CampaignStartProgressModalProps) {
+export function CampaignStartProgressModal({
+  progress,
+  open,
+  simulateHistory = false,
+}: CampaignStartProgressModalProps) {
   const { t } = useLocale();
   if (!open) return null;
 
+  const phaseOrder = campaignStartPhases(simulateHistory);
   const current = progress?.current ?? 0;
-  const total = progress?.total ?? PHASE_ORDER.length;
+  const total = progress?.total ?? phaseOrder.length;
   const activePhase = progress?.phase ?? "building_universe";
   const completed = Math.min(current, total);
   const showingFinal = completed >= total;
@@ -51,7 +52,11 @@ export function CampaignStartProgressModal({ progress, open }: CampaignStartProg
           <h2 id="campaign-start-title">{t("desktop.startProgress.title")}</h2>
         </header>
         <div className="modal-body campaign-start-body">
-          <p className="muted">{t("desktop.startProgress.hint")}</p>
+          <p className="muted">
+            {simulateHistory
+              ? t("desktop.startProgress.hintHistory")
+              : t("desktop.startProgress.hint")}
+          </p>
 
           <div
             className="campaign-start-bar"
@@ -76,7 +81,7 @@ export function CampaignStartProgressModal({ progress, open }: CampaignStartProg
           </p>
 
           <ol className="campaign-start-phases">
-            {PHASE_ORDER.map((phase, index) => {
+            {phaseOrder.map((phase, index) => {
               const step = index + 1;
               const done = current > index;
               const active = !done && phase === activePhase;

@@ -13,6 +13,8 @@ import {
   type WizardTerritoryNode,
 } from "./campaignHierarchy";
 import type { LobbyClubOption } from "./clubOptions";
+import { HistoryOffsetFields } from "./HistoryOffsetFields";
+import type { HistoryOffsetDirection } from "./historyOffset";
 import { LobbyWizardShell } from "./LobbyWizardShell";
 import { VirtualClubList } from "./VirtualClubList";
 export interface CampaignSetupWizardProps {
@@ -24,8 +26,12 @@ export interface CampaignSetupWizardProps {
   /** When true, confirm advances to playable-nations instead of starting. */
   continueToPlayableNations?: boolean;
   busy: boolean;
+  historyDirection: HistoryOffsetDirection;
+  historyYears: number;
   onCampaignModeChange?: (mode: LobbyCampaignMode) => void;
   onManagedClubChange: (clubId: string) => void;
+  onHistoryDirectionChange: (direction: HistoryOffsetDirection) => void;
+  onHistoryYearsChange: (years: number) => void;
   onBack: () => void;
   onConfirmStart: () => void;
 }
@@ -83,8 +89,12 @@ export function CampaignSetupWizard({
   managedClubId,
   continueToPlayableNations = false,
   busy,
+  historyDirection,
+  historyYears,
   onCampaignModeChange,
   onManagedClubChange,
+  onHistoryDirectionChange,
+  onHistoryYearsChange,
   onBack,
   onConfirmStart,
 }: CampaignSetupWizardProps) {
@@ -412,6 +422,13 @@ export function CampaignSetupWizard({
           </div>
         </div>
 
+        <HistoryOffsetFields
+          direction={historyDirection}
+          years={historyYears}
+          busy={busy}
+          onDirectionChange={onHistoryDirectionChange}
+          onYearsChange={onHistoryYearsChange}
+        />
         <div className="lobby-wizard-actions">
           {onCampaignModeChange ? (
             <div
