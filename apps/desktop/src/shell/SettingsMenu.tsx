@@ -2,8 +2,9 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
 import { PlayableNationsPicker } from "../lobby/PlayableNationsPicker";
-import type { PlayableNationOption } from "../lobby/playableNations";
+import { resolvePlayableContinent, type PlayableNationOption } from "../lobby/playableNations";
 import { DisplayModeSelect } from "../window/DisplayModeSelect";
+import { MonitorSelect } from "../window/MonitorSelect";
 import type { CountryView } from "../worker/messages";
 
 interface SettingsMenuProps {
@@ -34,25 +35,29 @@ export function SettingsMenu({
   const menuId = useId();
   const nationOptions = useMemo<PlayableNationOption[]>(
     () =>
-      countries.map((country) => ({
-        slug: country.id,
-        name: country.shortName ?? country.name,
-        code: country.code,
-        ...(country.flag
-          ? {
-              flag:
-                country.flag.kind === "image"
-                  ? {
-                      kind: "image" as const,
-                      src:
-                        country.flag.src ??
-                        ("path" in country.flag ? country.flag.path : undefined) ??
-                        "",
-                    }
-                  : { kind: "svg" as const, markup: country.flag.markup },
-            }
-          : {}),
-      })),
+      countries.map((country) => {
+        const continent = resolvePlayableContinent(country.id, country.code, country.region);
+        return {
+          slug: country.id,
+          name: country.shortName ?? country.name,
+          code: country.code,
+          ...(continent ? { continent } : {}),
+          ...(country.flag
+            ? {
+                flag:
+                  country.flag.kind === "image"
+                    ? {
+                        kind: "image" as const,
+                        src:
+                          country.flag.src ??
+                          ("path" in country.flag ? country.flag.path : undefined) ??
+                          "",
+                      }
+                    : { kind: "svg" as const, markup: country.flag.markup },
+              }
+            : {}),
+        };
+      }),
     [countries],
   );
   const showPlayable =
@@ -102,6 +107,7 @@ export function SettingsMenu({
         >
           <LanguageSelect id="settings-language" />
           <DisplayModeSelect id="settings-display-mode" />
+          <MonitorSelect id="settings-monitor" />
           {showPlayable && onPlayableNationsChange ? (
             <PlayableNationsPicker
               compact
