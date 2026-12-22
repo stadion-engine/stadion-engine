@@ -515,6 +515,8 @@ fn maybe_shootout(
 }
 
 fn simulate_day(world: &mut WorldState, parallel: bool) -> (u32, bool) {
+    // Correct unplayed super cups before today's matches are simulated.
+    crate::next_season::refresh_super_cups_after_carried(world);
     let day = world.day_index;
     let awaiting_draw: std::collections::HashSet<(u32, u16)> = world
         .cup_draws

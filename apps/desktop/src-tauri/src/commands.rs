@@ -47,6 +47,35 @@ pub async fn sim_start_campaign(
     state: State<'_, AppSim>,
     request: StartCampaignRequest,
 ) -> Result<ManagedOverview, String> {
+    let profile = if cfg!(debug_assertions) {
+        "debug"
+    } else {
+        "release"
+    };
+    let configuration = format!(
+        "seed={} ano={} jogáveis={} países no mundo={} continentais={} modo={} histórico={} {:?} referência={}",
+        request.seed,
+        request.season_year,
+        request.playable_nation_slugs.join(","),
+        request.generate_nation_codes.len(),
+        if request.continental_codes.is_empty() {
+            "nenhuma".to_string()
+        } else {
+            request.continental_codes.join(",")
+        },
+        request
+            .managed_club_slug
+            .as_ref()
+            .map(|club| format!("clube {club}"))
+            .unwrap_or_else(|| "observador".to_string()),
+        request.history_years,
+        request.history_direction,
+        request
+            .history_reference_nation
+            .clone()
+            .unwrap_or_else(|| "automática".to_string()),
+    );
+    let started = std::time::Instant::now();
     let world = tauri::async_runtime::spawn_blocking(move || {
         start_campaign_with_progress(request, &mut |progress| {
             let _ = app.emit(CAMPAIGN_HISTORY_PROGRESS_EVENT, progress);
@@ -56,6 +85,21 @@ pub async fn sim_start_campaign(
     .map_err(|e| e.to_string())?
     .map_err(|e| e.to_string())?;
     let overview = managed_overview(&world);
+    eprintln!("[stadion-bench] aplicativo perfil de compilação: {profile}");
+    eprintln!("[stadion-bench] aplicativo configuração: {configuration}");
+    eprintln!(
+        "[stadion-bench] aplicativo geração em {:.3}s",
+        started.elapsed().as_secs_f64()
+    );
+    eprintln!(
+        "[stadion-bench] aplicativo estado: temporada {} dia {} clubes {} atletas {} jogos {} arquivos de temporadas {}",
+        world.season_year,
+        world.day_index,
+        overview.club_count,
+        overview.athlete_count,
+        overview.fixture_count,
+        world.season_archives.len(),
+    );
     *state.world.lock().map_err(|e| e.to_string())? = Some(world);
     Ok(overview)
 }
@@ -137,9 +181,7 @@ pub fn sim_buy_athlete(
 }
 
 #[tauri::command]
-pub async fn sim_start_next_season(
-    app: tauri::AppHandle,
-) -> Result<NextSeasonSummary, String> {
+pub async fn sim_start_next_season(app: tauri::AppHandle) -> Result<NextSeasonSummary, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppSim>();
         let mut guard = state.world.lock().map_err(|e| e.to_string())?;
@@ -192,6 +234,12 @@ pub async fn sim_load_campaign(
 fn install_world(state: &AppSim, bytes: &[u8]) -> Result<ManagedOverview, String> {
     let mut world = decode_save(bytes).map_err(|e| e.to_string())?;
     stadion_football::prepare_pending_cup_draws(&mut world);
+    // Align unplayed national super cups with the previous season in memory.
+    // Loading does not write the save file.
+    stadion_football::refresh_super_cups_after_carried(&mut world);
+    // Put unplayed fixtures of carried competitions back on their saved dates in memory.
+    // Loading does not write the save file.
+    stadion_football::keep_carried_dates(&mut world);
     let overview = managed_overview(&world);
     *state.world.lock().map_err(|e| e.to_string())? = Some(world);
     Ok(overview)

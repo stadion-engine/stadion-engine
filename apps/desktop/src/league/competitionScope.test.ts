@@ -190,6 +190,89 @@ describe("buildLeagueScopeCatalog", () => {
   });
 });
 
+describe("continental competition order", () => {
+  it("orders European continental competitions by level instead of name", () => {
+    const europe = [
+      competition({
+        id: "eu_continental_trophy",
+        name: "Copa Continental da Europa",
+        kind: "roundRobin",
+        tier: 1,
+        format: "league_cup_hybrid",
+        pyramidId: "continental:EU",
+      }),
+      competition({
+        id: "eu_continental_supercup",
+        name: "Supercopa Continental da Europa",
+        kind: "knockout",
+        tier: 1,
+        format: "super_cup",
+        pyramidId: "continental:EU",
+      }),
+      competition({
+        id: "eu_club_cup",
+        name: "Copa dos Clubes da Europa",
+        kind: "roundRobin",
+        tier: 1,
+        format: "league_cup_hybrid",
+        pyramidId: "continental:EU",
+      }),
+      competition({
+        id: "eu_continental_cup",
+        name: "Copa dos Campeões da Europa",
+        kind: "roundRobin",
+        tier: 1,
+        format: "league_cup_hybrid",
+        pyramidId: "continental:EU",
+      }),
+    ];
+
+    expect(
+      competitionsForScope(europe, { kind: "continent", continent: "EU" }).map((item) => item.id),
+    ).toEqual([
+      "eu_continental_cup",
+      "eu_club_cup",
+      "eu_continental_trophy",
+      "eu_continental_supercup",
+    ]);
+  });
+
+  it("orders the South American continental competitions by level", () => {
+    const southAmerica = [
+      competition({
+        id: "sa_continental_supercup",
+        name: "Supercopa Continental da América do Sul",
+        kind: "knockout",
+        tier: 1,
+        format: "super_cup",
+        pyramidId: "continental:SA",
+      }),
+      competition({
+        id: "sa_sudamericana",
+        name: "Copa dos Clubes da América do Sul",
+        kind: "roundRobin",
+        tier: 1,
+        format: "league_cup_hybrid",
+        pyramidId: "continental:SA",
+      }),
+      competition({
+        id: "sa_continental_cup",
+        name: "Copa dos Campeões da América do Sul",
+        kind: "roundRobin",
+        tier: 1,
+        format: "league_cup_hybrid",
+        pyramidId: "continental:SA",
+      }),
+    ];
+
+    expect(
+      competitionsForScope(southAmerica, { kind: "continent", continent: "SA" }).map(
+        (item) => item.id,
+      ),
+    ).toEqual(["sa_continental_cup", "sa_sudamericana", "sa_continental_supercup"]);
+  });
+});
+
 describe("defaultLeagueCompetitionId", () => {
   it("opens the managed club country on the top division", () => {
     expect(defaultLeagueCompetitionId(season(world, "home"))).toBe("bra-1");

@@ -6,20 +6,37 @@ import { cupPhaseId, cupPhaseMessageKey, cupPhaseTeamsRemaining } from "../fixtu
 import { useLocale } from "../i18n/LocaleProvider";
 import { clubDivisionById } from "../league/clubDivision";
 import { formatFixtureDate } from "../state/types";
-import type { CompetitionView, SeasonHistoryFixture, SeasonView } from "../worker/messages";
+import { CupDrawPanel } from "../components/CupDrawPanel";
+import type {
+  CompetitionView,
+  CupDrawDayView,
+  SeasonHistoryFixture,
+  SeasonView,
+} from "../worker/messages";
+
+export type CarouselFixture = Omit<SeasonHistoryFixture, "homeScore" | "awayScore"> & {
+  homeScore: number | null;
+  awayScore: number | null;
+};
 
 interface HistoryResultsCarouselProps {
   season: SeasonView;
   competitionId: string;
-  fixtures: SeasonHistoryFixture[];
+  fixtures: CarouselFixture[];
   onOpenClub: (clubId: string) => void;
+  /** Cup draws shown as their own slides, in date order. */
+  draws?: readonly CupDrawDayView[];
+  onWatchCupDraw?: () => void;
+  /** Open on the round closest to the current date instead of the first round. */
+  focusCurrent?: boolean;
+  emptyMessage?: string;
 }
 
 interface ResultSubgroup {
   key: string;
   label: string | null;
-  fixtures: SeasonHistoryFixture[];
-  ties: SeasonHistoryFixture[][] | null;
+  fixtures: CarouselFixture[];
+  ties: CarouselFixture[][] | null;
 }
 
 interface ResultGroup {
@@ -28,8 +45,9 @@ interface ResultGroup {
   knockout: boolean;
   date: string;
   round: number;
-  fixtures: SeasonHistoryFixture[];
+  fixtures: CarouselFixture[];
   subgroups: ResultSubgroup[];
+  draws?: CupDrawDayView[];
 }
 
 function phaseNameFromCompetitionId(competitionId: string): string | null {
@@ -59,29 +77,29 @@ function isKnockoutFormat(format: string | undefined, kind: CompetitionView["kin
   return value.includes("knockout") || value === "super_cup" || value === "playoff_range";
 }
 
-function tieKey(fixture: SeasonHistoryFixture): string {
+function tieKey(fixture: CarouselFixture): string {
   const a = fixture.homeId;
   const b = fixture.awayId;
   return a < b ? `${a}:${b}` : `${b}:${a}`;
 }
 
-function tieCount(fixtures: SeasonHistoryFixture[]): number {
+function tieCount(fixtures: CarouselFixture[]): number {
   return new Set(fixtures.map(tieKey)).size;
 }
 
-function byDate(left: SeasonHistoryFixture, right: SeasonHistoryFixture): number {
+function byDate(left: CarouselFixture, right: CarouselFixture): number {
   return left.date.localeCompare(right.date) || left.homeName.localeCompare(right.homeName);
 }
 
-function earliestDate(fixtures: SeasonHistoryFixture[]): string {
+function earliestDate(fixtures: CarouselFixture[]): string {
   return fixtures.reduce(
     (earliest, fixture) => (fixture.date < earliest ? fixture.date : earliest),
     fixtures[0]?.date ?? "",
   );
 }
 
-function tiesOf(fixtures: SeasonHistoryFixture[]): SeasonHistoryFixture[][] {
-  const ties = new Map<string, SeasonHistoryFixture[]>();
+function tiesOf(fixtures: CarouselFixture[]): CarouselFixture[][] {
+  const ties = new Map<string, CarouselFixture[]>();
   for (const fixture of [...fixtures].sort(byDate)) {
     const key = tieKey(fixture);
     const list = ties.get(key) ?? [];
@@ -91,7 +109,7 @@ function tiesOf(fixtures: SeasonHistoryFixture[]): SeasonHistoryFixture[][] {
   return [...ties.values()];
 }
 
-function sameTieSet(left: SeasonHistoryFixture[], right: SeasonHistoryFixture[]): boolean {
+function sameTieSet(left: CarouselFixture[], right: CarouselFixture[]): boolean {
   const leftTies = new Set(left.map(tieKey));
   const rightTies = new Set(right.map(tieKey));
   if (leftTies.size === 0 || leftTies.size !== rightTies.size) return false;
@@ -103,9 +121,13 @@ export function HistoryResultsCarousel({
   competitionId,
   fixtures,
   onOpenClub,
+  draws,
+  onWatchCupDraw,
+  focusCurrent = false,
+  emptyMessage,
 }: HistoryResultsCarouselProps) {
   const { t, locale } = useLocale();
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState<number | null>(null);
 
   const competition =
     season.competitions.find((item) => item.id === competitionId) ??
@@ -118,7 +140,7 @@ export function HistoryResultsCarousel({
     const parentKnockout = isKnockoutFormat(competition?.format, competition?.kind);
     const cup = competition?.kind === "knockout" || parentKnockout || continental;
 
-    const knockoutOf = (fixture: SeasonHistoryFixture) => {
+    const knockoutOf = (fixture: CarouselFixture) => {
       const phaseName = phaseNameFromCompetitionId(fixture.competitionId);
       const configuredPhase = phaseName
         ? competition?.calendar?.phases.find((phase) => phase.name === phaseName)
@@ -135,10 +157,9 @@ export function HistoryResultsCarousel({
         : false;
     };
 
-    const groupStageOf = (fixture: SeasonHistoryFixture) =>
-      fixture.competitionId.includes("__GROUP__");
+    const groupStageOf = (fixture: CarouselFixture) => fixture.competitionId.includes("__GROUP__");
 
-    const buckets = new Map<string, SeasonHistoryFixture[]>();
+    const buckets = new Map<string, CarouselFixture[]>();
     for (const fixture of fixtures) {
       const phaseName = phaseNameFromCompetitionId(fixture.competitionId);
       const phaseKey = phaseName
@@ -182,7 +203,7 @@ export function HistoryResultsCarousel({
 
       const subgroups: ResultSubgroup[] = [];
       if (groupStage) {
-        const sections = new Map<string, SeasonHistoryFixture[]>();
+        const sections = new Map<string, CarouselFixture[]>();
         for (const fixture of items) {
           const sectionKey = `${groupNumberFromCompetitionId(fixture.competitionId) ?? 0}:R${fixture.round}`;
           const list = sections.get(sectionKey) ?? [];
@@ -235,12 +256,24 @@ export function HistoryResultsCarousel({
       };
     });
 
-    result.sort(
-      (left, right) =>
+    result.sort((left, right) => {
+      const leftPhase = left.key.replace(/:R\d+$/, "");
+      const rightPhase = right.key.replace(/:R\d+$/, "");
+      if (
+        focusCurrent &&
+        !left.knockout &&
+        !right.knockout &&
+        leftPhase === rightPhase &&
+        left.round !== right.round
+      ) {
+        return left.round - right.round;
+      }
+      return (
         left.date.localeCompare(right.date) ||
         left.round - right.round ||
-        left.key.localeCompare(right.key),
-    );
+        left.key.localeCompare(right.key)
+      );
+    });
 
     const merged: ResultGroup[] = [];
     for (const group of result) {
@@ -270,18 +303,66 @@ export function HistoryResultsCarousel({
     }
     result = merged;
 
+    if (draws && draws.length > 0) {
+      const drawGroups = new Map<string, CupDrawDayView[]>();
+      for (const draw of draws) {
+        const list = drawGroups.get(draw.date) ?? [];
+        list.push(draw);
+        drawGroups.set(draw.date, list);
+      }
+      const orderedDraws = [...drawGroups.entries()].sort(([left], [right]) =>
+        left.localeCompare(right),
+      );
+      for (const [date, items] of orderedDraws) {
+        const drawGroup: ResultGroup = {
+          key: `draw:${date}`,
+          label: `${t("desktop.calendar.draw")} · ${formatFixtureDate(date, locale)}`,
+          knockout: true,
+          date,
+          round: Math.min(...items.map((draw) => draw.round)),
+          fixtures: [],
+          subgroups: [],
+          draws: items,
+        };
+        const next = result.findIndex((group) => !group.draws && group.date > date);
+        if (next === -1) result.push(drawGroup);
+        else result.splice(next, 0, drawGroup);
+      }
+    }
+
     return result;
-  }, [competition, continental, fixtures, season.competitions, t]);
+  }, [competition, continental, draws, fixtures, focusCurrent, locale, season.competitions, t]);
+
+  const initialIndex = useMemo(() => {
+    if (!focusCurrent || groups.length === 0) return 0;
+    const currentDate = season.currentDate;
+    let chosen = -1;
+    groups.forEach((group, groupIndex) => {
+      const reached =
+        group.date <= currentDate || group.fixtures.some((fixture) => fixture.homeScore !== null);
+      if (reached && group.date <= currentDate) chosen = groupIndex;
+    });
+    if (chosen >= 0) return chosen;
+    let played = -1;
+    groups.forEach((group, groupIndex) => {
+      if (group.fixtures.some((fixture) => fixture.homeScore !== null)) played = groupIndex;
+    });
+    return played >= 0 ? played : 0;
+  }, [focusCurrent, groups, season.currentDate]);
 
   useEffect(() => {
-    setIndex(0);
-  }, [competitionId, fixtures]);
+    setIndex(null);
+  }, [competitionId]);
+
+  useEffect(() => {
+    if (!focusCurrent) setIndex(0);
+  }, [competitionId, fixtures, focusCurrent]);
 
   if (groups.length === 0) {
-    return <p className="empty">{t("desktop.history.noResults")}</p>;
+    return <p className="empty">{emptyMessage ?? t("desktop.history.noResults")}</p>;
   }
 
-  const currentIndex = Math.min(index, groups.length - 1);
+  const currentIndex = Math.min(index ?? initialIndex, groups.length - 1);
   const current = groups[currentIndex]!;
   const knockoutCarousel =
     groups.some((group) => group.knockout) ||
@@ -323,7 +404,7 @@ export function HistoryResultsCarousel({
   const nationOf = (clubId: string) =>
     continental ? season.clubs.find((item) => item.id === clubId)?.nationId : undefined;
 
-  const renderFixture = (fixture: SeasonHistoryFixture, fixtureIndex: number) => (
+  const renderFixture = (fixture: CarouselFixture, fixtureIndex: number) => (
     <li
       key={`${fixture.competitionId}-${fixture.date}-${fixture.homeId}-${fixture.awayId}-${fixtureIndex}`}
       className="history-result-row"
@@ -347,7 +428,9 @@ export function HistoryResultsCarousel({
           />
         </span>
         <span className="history-score">
-          {fixture.homeScore} x {fixture.awayScore}
+          {fixture.homeScore !== null && fixture.awayScore !== null
+            ? `${fixture.homeScore} x ${fixture.awayScore}`
+            : "vs"}
           {fixture.homePens != null && fixture.awayPens != null
             ? ` (${fixture.homePens}–${fixture.awayPens})`
             : ""}
@@ -384,7 +467,7 @@ export function HistoryResultsCarousel({
             knockoutCarousel ? "desktop.history.previousPhase" : "desktop.history.previousRound",
           )}
           disabled={currentIndex === 0}
-          onClick={() => setIndex((value) => Math.max(0, value - 1))}
+          onClick={() => setIndex(Math.max(0, currentIndex - 1))}
         >
           ‹
         </button>
@@ -405,14 +488,27 @@ export function HistoryResultsCarousel({
           )}
           title={t(knockoutCarousel ? "desktop.history.nextPhase" : "desktop.history.nextRound")}
           disabled={currentIndex >= groups.length - 1}
-          onClick={() => setIndex((value) => Math.min(groups.length - 1, value + 1))}
+          onClick={() => setIndex(Math.min(groups.length - 1, currentIndex + 1))}
         >
           ›
         </button>
       </div>
 
+      {current.draws ? (
+        <CupDrawPanel
+          draws={current.draws}
+          {...(onWatchCupDraw ? { onWatch: onWatchCupDraw } : {})}
+        />
+      ) : null}
+
       {current.subgroups.map((subgroup) => (
-        <section key={subgroup.key} className="history-results-subgroup">
+        <section
+          key={subgroup.key}
+          className="history-results-subgroup"
+          data-fixture-group={
+            groupNumberFromCompetitionId(subgroup.fixtures[0]?.competitionId ?? "") ?? undefined
+          }
+        >
           {subgroup.label ? (
             <h4 className="history-results-group-title">{subgroup.label}</h4>
           ) : null}

@@ -46,6 +46,7 @@ pub use campaign::{
     HistoryDirection, ManagedOverview, StandingViewRow, StandingsView, StartCampaignRequest,
     MAX_HISTORY_YEARS,
 };
+pub use carried::keep_carried_dates;
 pub use club_orders::{
     set_club_matchday_squad, set_club_matchday_squad_by_slug, set_club_tactics,
     set_club_tactics_by_slug, ClubOrderError, SetClubMatchdaySquadRequest, SetClubTacticsRequest,
@@ -71,7 +72,9 @@ pub use match_engine::{
     compute_expected_goals, simulate_level1, simulate_match, ExpectedGoals, Level1Params,
     MatchResult, MatchSimulateInput, MatchWinner, SimulateOptions, TeamStrength,
 };
-pub use next_season::{start_next_season, NextSeasonError, NextSeasonSummary};
+pub use next_season::{
+    refresh_super_cups_after_carried, start_next_season, NextSeasonError, NextSeasonSummary,
+};
 pub use pack::{
     overlay_pack_json, schedule_world_competitions, world_from_pack_json, world_from_pack_value,
     PackError, PackJson,
@@ -93,8 +96,8 @@ pub use tactics::{
     TacticalStrengthModifiers,
 };
 pub use universe::{
-    build_nations, list_nation_clubs, overlay_user_packs, NationClubPreview,
-    NationCompetitionPreview, NationLobbyCatalog,
+    build_nations, catalog_nation_codes, list_nation_clubs, nation_code_for_club,
+    overlay_user_packs, NationClubPreview, NationCompetitionPreview, NationLobbyCatalog,
 };
 pub use view::{
     build_season_shell, build_season_view, query_all_visible_fixtures, query_club,

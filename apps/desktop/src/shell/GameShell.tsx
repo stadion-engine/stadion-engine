@@ -702,7 +702,6 @@ export function GameShell({
                 competitionFixtures={competitionFixtures}
                 campaignEnded={campaignEnded}
                 onOpenClub={openClub}
-                onBrowseDate={setBrowseDate}
                 onWatchCupDraw={onWatchCupDraw}
               />
             ) : null}

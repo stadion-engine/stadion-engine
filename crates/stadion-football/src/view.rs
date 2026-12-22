@@ -823,7 +823,7 @@ fn fixture_dto(
         leg: ties.legs.get(&fixture.id.raw()).copied(),
         first_leg_home: first_leg.map(|(home, _)| home),
         first_leg_away: first_leg.map(|(_, away)| away),
-        scheduled_on: calendar_date(world.season_year, fixture.day_index),
+        scheduled_on: crate::carried::fixture_display_date(world, fixture),
     }
 }
 
@@ -1047,7 +1047,7 @@ fn build_season_document(world: &WorldState, detailed: bool) -> SeasonViewDto {
                 || club_is_playable(world, fixture.away))
     }) {
         any_visible = true;
-        let scheduled = calendar_date(world.season_year, fixture.day_index);
+        let scheduled = crate::carried::fixture_display_date(world, fixture);
         let dto = fixture_dto(world, fixture, &cup_legs);
         let entry = day_counts.entry(scheduled.clone()).or_default();
         entry.0 = entry.0.saturating_add(1);
@@ -1222,7 +1222,7 @@ fn cup_draw_days(world: &WorldState) -> Vec<CupDrawDayDto> {
                             .get(fixture.away.index())
                             .map(|club| club.name.clone())
                             .unwrap_or_default(),
-                        scheduled_on: calendar_date(world.season_year, fixture.day_index),
+                        scheduled_on: crate::carried::fixture_display_date(world, fixture),
                     });
                 }
             }
@@ -1427,7 +1427,7 @@ pub fn query_fixtures_on(world: &WorldState, date: &str) -> Vec<FixtureViewDto> 
     world
         .fixtures
         .iter()
-        .filter(|fixture| calendar_date(world.season_year, fixture.day_index) == date)
+        .filter(|fixture| crate::carried::fixture_display_date(world, fixture) == date)
         .filter(|fixture| fixture_is_visible(world, fixture))
         .map(|fixture| fixture_dto(world, fixture, &cup_legs))
         .collect()
@@ -1452,7 +1452,7 @@ pub fn query_fixtures_for_rounds_on(world: &WorldState, date: &str) -> Vec<Fixtu
         if !fixture_is_visible(world, fixture) {
             continue;
         }
-        if calendar_date(world.season_year, fixture.day_index) == date {
+        if crate::carried::fixture_display_date(world, fixture) == date {
             rounds.insert((fixture.competition_id, fixture.round));
         }
     }

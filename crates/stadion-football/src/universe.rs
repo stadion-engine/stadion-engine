@@ -184,6 +184,15 @@ pub struct NationCompetitionPreview {
     pub nation_code: String,
 }
 
+/// Codes of every nation in the built-in catalog, in catalog order.
+pub fn catalog_nation_codes() -> Vec<String> {
+    catalog()
+        .nations
+        .iter()
+        .map(|nation| nation.code.clone())
+        .collect()
+}
+
 /// Nation code of a catalog club, used to give the managed club's nation full depth.
 pub fn nation_code_for_club(club_slug: &str) -> Option<String> {
     catalog().nations.iter().find_map(|nation| {

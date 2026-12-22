@@ -194,7 +194,7 @@ describe("season slices", () => {
         {
           epoch: 1,
           competitionId: "bra",
-          fixturesDate: "2026-08-01",
+          fixturesDate: "league:all",
           clubKey: null,
           marketClubId: null,
           honoursLoaded: false,
@@ -211,7 +211,7 @@ describe("season slices", () => {
     });
   });
 
-  it("refetches only fixtures when the league calendar changes date", () => {
+  it("keeps the full league fixture list when the browsed date changes", () => {
     expect(
       sliceRefetchNeeds(
         {
@@ -224,7 +224,7 @@ describe("season slices", () => {
         {
           epoch: 1,
           competitionId: "bra",
-          fixturesDate: "2026-08-01",
+          fixturesDate: "league:all",
           clubKey: null,
           marketClubId: null,
           honoursLoaded: false,
@@ -233,7 +233,7 @@ describe("season slices", () => {
       ),
     ).toEqual({
       standings: false,
-      fixtures: true,
+      fixtures: false,
       club: false,
       market: false,
       opponent: false,

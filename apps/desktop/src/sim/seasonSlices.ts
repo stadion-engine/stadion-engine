@@ -145,6 +145,17 @@ export function customFixturesKey(query: SeasonSliceQuery): string {
   return `custom:${query.managedClubId ?? query.clubId ?? "all"}`;
 }
 
+/** The league matches carousel needs every fixture of the season. */
+export const LEAGUE_FIXTURES_KEY = "league:all";
+
+export function usesAllFixtures(query: SeasonSliceQuery): boolean {
+  return query.screen === "custom" || query.screen === "league";
+}
+
+export function allFixturesKey(query: SeasonSliceQuery): string {
+  return query.screen === "league" ? LEAGUE_FIXTURES_KEY : customFixturesKey(query);
+}
+
 /** Skip slices that are already on the shell when only the browsed date changed. */
 export function sliceRefetchNeeds(
   query: SeasonSliceQuery,
@@ -162,8 +173,7 @@ export function sliceRefetchNeeds(
       needs.fixtures &&
       Boolean(query.date) &&
       (!sameEpoch ||
-        loaded.fixturesDate !==
-          (query.screen === "custom" ? customFixturesKey(query) : query.date)),
+        loaded.fixturesDate !== (usesAllFixtures(query) ? allFixturesKey(query) : query.date)),
     club:
       needs.club &&
       Boolean(sliceClubKey(query)) &&

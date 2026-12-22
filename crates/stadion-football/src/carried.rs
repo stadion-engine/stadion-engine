@@ -368,6 +368,7 @@ pub fn restore_after_rollover(world: &mut WorldState, snapshot: CarrySnapshot) {
         slug_ids.insert(slug.clone(), id);
     }
 
+    let mut original_played_days: Vec<(String, u32, u32)> = Vec::new();
     let mut used_fixture_ids: HashSet<u32> = world
         .fixtures
         .iter()
@@ -396,6 +397,9 @@ pub fn restore_after_rollover(world: &mut WorldState, snapshot: CarrySnapshot) {
         id_remap.insert(original, fixture.id.raw());
         used_fixture_ids.insert(fixture.id.raw());
         fixture.competition_id = competition_id;
+        if snapshot.shift > 0 && fixture.played && fixture.day_index < snapshot.shift {
+            original_played_days.push((slug.clone(), fixture.id.raw(), fixture.day_index));
+        }
         fixture.day_index = fixture.day_index.saturating_sub(snapshot.shift);
         world.fixtures.push(fixture);
     }
@@ -452,8 +456,223 @@ pub fn restore_after_rollover(world: &mut WorldState, snapshot: CarrySnapshot) {
             .filter(|fixture| !fixture.played && ids.contains(&fixture.competition_id))
             .map(|fixture| (fixture.id.raw(), fixture.day_index))
             .collect();
+        if let Some(previous) = snapshot.previous.iter().find(|old| old.slug == item.slug) {
+            for &(id, day) in &previous.fixture_days {
+                let id = id_remap.get(&id).copied().unwrap_or(id);
+                if is_original_day(day) && !item.fixture_days.iter().any(|(known, _)| *known == id)
+                {
+                    item.fixture_days.push((id, day));
+                }
+            }
+        }
+        for (slug, id, day) in &original_played_days {
+            let root = slug.split("__PHASE__").next().unwrap_or(slug);
+            if root == item.slug && !item.fixture_days.iter().any(|(known, _)| known == id) {
+                item.fixture_days.push((*id, encode_original_day(*day)));
+            }
+        }
     }
     world.carried_competitions = carried;
+}
+
+/// Marks a stored day as the original day of a played fixture from the carried season.
+const ORIGINAL_DAY_FLAG: u32 = 1 << 31;
+
+fn encode_original_day(day: u32) -> u32 {
+    day | ORIGINAL_DAY_FLAG
+}
+
+fn is_original_day(day: u32) -> bool {
+    day & ORIGINAL_DAY_FLAG != 0
+}
+
+fn decode_original_day(day: u32) -> u32 {
+    day & !ORIGINAL_DAY_FLAG
+}
+
+fn carried_for_fixture<'a>(
+    world: &'a WorldState,
+    fixture: &Fixture,
+) -> Option<&'a CarriedCompetition> {
+    let root = root_of_id(world, fixture.competition_id)?;
+    world
+        .carried_competitions
+        .iter()
+        .find(|item| item.slug == root)
+}
+
+/// Calendar date shown for a fixture, restoring dates from before the calendar year changed.
+pub(crate) fn fixture_display_date(world: &WorldState, fixture: &Fixture) -> String {
+    if let Some(carried) = carried_for_fixture(world, fixture) {
+        if fixture.played {
+            if let Some((_, stored)) = carried
+                .fixture_days
+                .iter()
+                .find(|(id, day)| *id == fixture.id.raw() && is_original_day(*day))
+            {
+                return crate::calendar::calendar_date(
+                    carried.season_year,
+                    decode_original_day(*stored),
+                );
+            }
+            if fixture.day_index == 0 && carried.day_shift > 0 {
+                if let Some(day) = reconstructed_day(world, fixture, carried) {
+                    if day < carried.day_shift {
+                        return crate::calendar::calendar_date(carried.season_year, day);
+                    }
+                }
+            }
+        }
+    }
+    if fixture.played && fixture.day_index == 0 {
+        if let Some(previous_year) = finished_previous_edition_year(world, fixture) {
+            if let Some(day) = reconstructed_days(world, previous_year)
+                .get(&fixture.id.raw())
+                .copied()
+            {
+                let shift = days_in_year(previous_year);
+                if day < shift {
+                    return crate::calendar::calendar_date(previous_year, day);
+                }
+            }
+        }
+    }
+    crate::calendar::calendar_date(world.season_year, fixture.day_index)
+}
+
+/// Previous season of a finished competition whose next edition is still postponed.
+fn finished_previous_edition_year(world: &WorldState, fixture: &Fixture) -> Option<u16> {
+    if carried_for_fixture(world, fixture).is_some() {
+        return None;
+    }
+    let root = root_of_id(world, fixture.competition_id)?;
+    world
+        .postponed_editions
+        .iter()
+        .find(|(slug, edition)| *slug == root && *edition == world.season_year)
+        .map(|(_, edition)| edition.saturating_sub(1))
+}
+
+fn reconstructed_day(
+    world: &WorldState,
+    fixture: &Fixture,
+    carried: &CarriedCompetition,
+) -> Option<u32> {
+    reconstructed_days(world, carried.season_year)
+        .get(&fixture.id.raw())
+        .copied()
+}
+
+/// Original day, counted from the carried season, of a played fixture whose day was clamped.
+pub(crate) fn original_archived_day(
+    world: &WorldState,
+    carried: &CarriedCompetition,
+    slug: &str,
+    round: u16,
+    home: stadion_core::ClubId,
+    away: stadion_core::ClubId,
+) -> Option<u32> {
+    let fixture = world.fixtures.iter().find(|item| {
+        item.played
+            && item.day_index == 0
+            && item.round == round
+            && item.home == home
+            && item.away == away
+            && slug_at(world, item.competition_id) == slug
+    })?;
+    if let Some((_, stored)) = carried
+        .fixture_days
+        .iter()
+        .find(|(id, day)| *id == fixture.id.raw() && is_original_day(*day))
+    {
+        return Some(decode_original_day(*stored));
+    }
+    reconstructed_days(world, carried.season_year)
+        .get(&fixture.id.raw())
+        .copied()
+        .filter(|day| *day < carried.day_shift)
+}
+
+/// Date of a carried fixture that was archived after its original day was lost.
+pub(crate) fn archived_carried_date(
+    world: &WorldState,
+    season_year: u16,
+    slug: &str,
+    round: u16,
+    home: stadion_core::ClubId,
+    away: stadion_core::ClubId,
+) -> Option<String> {
+    let root = slug.split("__PHASE__").next().unwrap_or(slug);
+    let carried = world
+        .carried_competitions
+        .iter()
+        .find(|item| item.slug == root && item.season_year == season_year);
+    let postponed_previous = world
+        .postponed_editions
+        .iter()
+        .any(|(slug, edition)| slug == root && edition.saturating_sub(1) == season_year);
+    if carried.is_none() && !postponed_previous {
+        return None;
+    }
+    let fixture = world.fixtures.iter().find(|item| {
+        item.round == round
+            && item.home == home
+            && item.away == away
+            && slug_at(world, item.competition_id) == slug
+    })?;
+    let date = fixture_display_date(world, fixture);
+    if date == crate::calendar::calendar_date(world.season_year, fixture.day_index)
+        && fixture.day_index == 0
+    {
+        return None;
+    }
+    Some(date)
+}
+
+thread_local! {
+    static REBUILT_DAYS: std::cell::RefCell<Option<(u16, u32, usize, HashMap<u32, u32>)>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Rebuild the calendar of the carried season so dates lost at the year change can be shown.
+fn reconstructed_days(world: &WorldState, season_year: u16) -> HashMap<u32, u32> {
+    let cached = REBUILT_DAYS.with(|cache| {
+        cache
+            .borrow()
+            .as_ref()
+            .and_then(|(year, seed, count, days)| {
+                (*year == season_year && *seed == world.seed && *count == world.fixtures.len())
+                    .then(|| days.clone())
+            })
+    });
+    if let Some(days) = cached {
+        return days;
+    }
+
+    let mut copy = world.clone();
+    copy.season_year = season_year;
+    for fixture in &mut copy.fixtures {
+        fixture.played = false;
+    }
+    crate::calendar::assign_fixture_days_with_slugs(
+        &mut copy.fixtures,
+        &copy.competitions,
+        &copy.competition_slugs,
+        season_year,
+        copy.seed,
+        &crate::calendar::ScheduleConstraints::default(),
+    );
+    crate::continental_calendar::apply_continental_calendar(&mut copy);
+    crate::league_phase::fit_multiphase_calendar(&mut copy);
+    let days: HashMap<u32, u32> = copy
+        .fixtures
+        .iter()
+        .map(|fixture| (fixture.id.raw(), fixture.day_index))
+        .collect();
+    REBUILT_DAYS.with(|cache| {
+        *cache.borrow_mut() = Some((season_year, world.seed, world.fixtures.len(), days.clone()));
+    });
+    days
 }
 
 /// Restore carried competitions after the playable season is scheduled again for live draws.
@@ -509,7 +728,10 @@ pub fn keep_carried_dates(world: &mut WorldState) {
             continue;
         };
         if let Some(&day) = saved[index].get(&fixture.id.raw()) {
-            fixture.day_index = day;
+            // Entries marked as original days belong to played fixtures.
+            if !is_original_day(day) {
+                fixture.day_index = day;
+            }
         } else if shifts[index] > 0 && fixture.day_index >= shifts[index] {
             fixture.day_index -= shifts[index];
         }

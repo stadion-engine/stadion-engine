@@ -250,7 +250,10 @@ pub(crate) fn cup_champion(
     ))
 }
 
-pub(crate) fn refresh_super_cups_after_carried(world: &mut WorldState) {
+/// Recalculate national super cup participants from the previous season.
+/// Call this when a saved campaign is loaded so unplayed fixtures show those clubs
+/// before the next day is simulated. The save file on disk is left unchanged.
+pub fn refresh_super_cups_after_carried(world: &mut WorldState) {
     refresh_super_cups(world);
     sync_unplayed_super_cup_fixtures(world);
 }
@@ -282,13 +285,37 @@ fn sync_unplayed_super_cup_fixtures(world: &mut WorldState) {
         .map(|competition| (competition.id, competition.club_ids.clone()))
         .collect();
 
-    for (competition_id, clubs) in super_cups {
-        if world
+    for (competition_id, mut clubs) in super_cups {
+        let played: Vec<_> = world
             .fixtures
             .iter()
-            .any(|fixture| fixture.competition_id == competition_id && fixture.played)
-        {
-            continue;
+            .filter(|fixture| fixture.competition_id == competition_id && fixture.played)
+            .collect();
+        if !played.is_empty() {
+            // A played leg stays as it was. An unplayed return leg must use the same clubs.
+            let mut played_clubs = Vec::new();
+            for fixture in &played {
+                for club in [fixture.home, fixture.away] {
+                    if !played_clubs.contains(&club) {
+                        played_clubs.push(club);
+                    }
+                }
+            }
+            if played_clubs.len() != 2 {
+                continue;
+            }
+            clubs = played_clubs;
+            if let Some(competition) = world
+                .competitions
+                .iter_mut()
+                .find(|competition| competition.id == competition_id)
+            {
+                let same = competition.club_ids.len() == 2
+                    && competition.club_ids.iter().all(|club| clubs.contains(club));
+                if !same {
+                    competition.club_ids = clubs.clone();
+                }
+            }
         }
         for fixture in world
             .fixtures

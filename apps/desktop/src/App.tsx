@@ -107,7 +107,8 @@ import {
   applyFixtures,
   applyMarketBoard,
   applyStandings,
-  customFixturesKey,
+  allFixturesKey,
+  usesAllFixtures,
   sliceClubKey,
   sliceRefetchNeeds,
   type SeasonSliceQuery,
@@ -410,10 +411,10 @@ export function App() {
             .some((competition) => !currentSeason.standingsByCompetitionId[competition.id]);
           if (missingTable) needs.standings = true;
         }
-        if (needs.fixtures && query.screen === "custom") {
+        if (needs.fixtures && usesAllFixtures(query)) {
           const fixtures = await rustQueryAllFixtures();
           if (cancelled) return;
-          const fixturesKey = customFixturesKey(query);
+          const fixturesKey = allFixturesKey(query);
           setSeason((current) =>
             current ? applyFixtures(current, fixtures, fixturesKey) : current,
           );

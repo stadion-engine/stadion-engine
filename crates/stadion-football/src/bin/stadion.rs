@@ -3,6 +3,8 @@
 //! `stadion sim match` prints one score. `stadion sim season` prints every
 //! score and the final tables.
 
+mod save_command;
+
 use stadion_football::{ReportError, ReportMode, ReportRequest};
 use std::time::Instant;
 
@@ -15,6 +17,23 @@ fn main() {
 
 fn run() -> Result<(), ReportError> {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    let words: Vec<&str> = args
+        .iter()
+        .map(String::as_str)
+        .skip_while(|arg| *arg == "--")
+        .collect();
+    if matches!(words.first().copied(), Some("save" | "clubs")) {
+        if words.iter().any(|arg| *arg == "--help" || *arg == "-h") {
+            println!("{}", save_command::save_help());
+            return Ok(());
+        }
+        if words[0] == "clubs" {
+            save_command::run_clubs(&words[1..]);
+        } else {
+            save_command::run_save_create(save_command::parse_save_args(&words[1..]));
+        }
+        return Ok(());
+    }
     let Some((request, output)) = parse_args(&args)? else {
         print_help();
         return Ok(());
@@ -158,7 +177,7 @@ season     joga a temporada e imprime os placares e a tabela final
 }
 
 fn print_help() {
-    println!("{}", help_text());
+    println!("{}\n{}", help_text(), save_command::save_help());
 }
 
 #[cfg(test)]

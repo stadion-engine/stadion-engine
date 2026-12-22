@@ -389,6 +389,33 @@ pub fn history_club(world: &WorldState, club: ClubId) -> HistoryClubDto {
     }
 }
 
+fn history_fixture_date(world: &WorldState, season_year: u16, fixture: &ArchivedFixture) -> String {
+    if season_year == world.season_year {
+        let current = world.fixtures.iter().find(|item| {
+            item.round == fixture.round
+                && item.home == fixture.home
+                && item.away == fixture.away
+                && slug_of(world, item.competition_id) == fixture.slug
+        });
+        if let Some(current) = current {
+            return crate::carried::fixture_display_date(world, current);
+        }
+    }
+    if fixture.day_index == 0 || fixture.day_index == 365 || fixture.day_index == 366 {
+        if let Some(date) = crate::carried::archived_carried_date(
+            world,
+            season_year,
+            &fixture.slug,
+            fixture.round,
+            fixture.home,
+            fixture.away,
+        ) {
+            return date;
+        }
+    }
+    crate::calendar::calendar_date(season_year, fixture.day_index)
+}
+
 fn present(
     world: &WorldState,
     season_year: u16,
@@ -453,7 +480,7 @@ fn present(
                 .or_else(|| competition_name(world, &fixture.slug))
                 .unwrap_or_else(|| fixture.slug.clone()),
             round: fixture.round,
-            date: crate::calendar::calendar_date(season_year, fixture.day_index),
+            date: history_fixture_date(world, season_year, fixture),
             home_id: club_slug(world, fixture.home),
             home_name: club_name(world, fixture.home),
             away_id: club_slug(world, fixture.away),
@@ -557,6 +584,20 @@ pub fn merge_carried_into_archive(world: &mut WorldState) {
         part.fixtures
             .retain(|fixture| slugs.contains(&fixture.slug));
         for fixture in &mut part.fixtures {
+            let collapsed = fixture.day_index == 0 && item.day_shift > 0;
+            if collapsed {
+                if let Some(day) = crate::carried::original_archived_day(
+                    world,
+                    item,
+                    &fixture.slug,
+                    fixture.round,
+                    fixture.home,
+                    fixture.away,
+                ) {
+                    fixture.day_index = day;
+                    continue;
+                }
+            }
             fixture.day_index = fixture.day_index.saturating_add(item.day_shift);
         }
 
