@@ -79,6 +79,7 @@ fn start_next_season_inner(
     for athlete in &mut world.athletes {
         develop_athlete(athlete, &mut rng);
     }
+    crate::progression::renew_retired_athletes(world, &mut rng);
 
     let market_deals = run_transfer_window(world, &mut rng, 24).len();
 
@@ -251,6 +252,75 @@ pub(crate) fn cup_champion(
 
 pub(crate) fn refresh_super_cups_after_carried(world: &mut WorldState) {
     refresh_super_cups(world);
+    sync_unplayed_super_cup_fixtures(world);
+}
+
+/// Put the participants chosen for each national super cup into its unplayed fixtures.
+fn sync_unplayed_super_cup_fixtures(world: &mut WorldState) {
+    let super_cups: Vec<(stadion_core::CompetitionId, Vec<stadion_core::ClubId>)> = world
+        .competitions
+        .iter()
+        .filter(|competition| {
+            competition.format == "super_cup" && !competition.pyramid_id.starts_with("continental:")
+        })
+        .filter(|competition| competition.club_ids.len() == 2)
+        .filter(|competition| {
+            let slug = world
+                .competition_slugs
+                .get(competition.id.index())
+                .map(String::as_str)
+                .unwrap_or("");
+            !world
+                .carried_competitions
+                .iter()
+                .any(|item| item.slug == slug)
+                && !world
+                    .postponed_editions
+                    .iter()
+                    .any(|(postponed, _)| postponed == slug)
+        })
+        .map(|competition| (competition.id, competition.club_ids.clone()))
+        .collect();
+
+    for (competition_id, clubs) in super_cups {
+        if world
+            .fixtures
+            .iter()
+            .any(|fixture| fixture.competition_id == competition_id && fixture.played)
+        {
+            continue;
+        }
+        for fixture in world
+            .fixtures
+            .iter_mut()
+            .filter(|fixture| fixture.competition_id == competition_id && !fixture.played)
+        {
+            let same = (fixture.home == clubs[0] && fixture.away == clubs[1])
+                || (fixture.home == clubs[1] && fixture.away == clubs[0]);
+            if same {
+                continue;
+            }
+            if fixture.away == clubs[0] || fixture.home == clubs[1] {
+                fixture.home = clubs[1];
+                fixture.away = clubs[0];
+            } else {
+                fixture.home = clubs[0];
+                fixture.away = clubs[1];
+            }
+        }
+        if let Some((_, rows)) = world
+            .standings
+            .iter_mut()
+            .find(|(id, _)| *id == competition_id)
+        {
+            let matches = rows.len() == 2 && rows.iter().all(|row| clubs.contains(&row.club_id));
+            if !matches {
+                for (row, club) in rows.iter_mut().zip(clubs.iter()) {
+                    row.club_id = *club;
+                }
+            }
+        }
+    }
 }
 
 fn refresh_super_cups(world: &mut WorldState) {
@@ -284,17 +354,88 @@ fn refresh_super_cups(world: &mut WorldState) {
         let Some(league) = league else {
             continue;
         };
-        let Some(table) = sorted_table(world, league.id) else {
-            continue;
-        };
-        if table.len() < 2 {
+        let super_cup_id = world.competitions[index].id;
+        let super_cup_slug = world
+            .competition_slugs
+            .get(super_cup_id.index())
+            .cloned()
+            .unwrap_or_default();
+        if world
+            .carried_competitions
+            .iter()
+            .any(|item| item.slug == super_cup_slug)
+            || world
+                .fixtures
+                .iter()
+                .any(|fixture| fixture.competition_id == super_cup_id && fixture.played)
+        {
             continue;
         }
-        let champion = table[0].club_id;
-        let runner_up = table[1].club_id;
-        let cup_winner = cup
-            .and_then(|competition| cup_champion(world, competition.id))
-            .unwrap_or(runner_up);
+        let edition_year = world
+            .postponed_editions
+            .iter()
+            .find(|(slug, _)| slug == &super_cup_slug)
+            .map(|(_, year)| *year)
+            .unwrap_or(world.season_year);
+        let league_slug = world
+            .competition_slugs
+            .get(league.id.index())
+            .cloned()
+            .unwrap_or_default();
+
+        let recorded_league = previous_honour(world, league.id, edition_year);
+        let (champion, runner_up) = if let Some((year, champion)) = recorded_league {
+            let podium = crate::season_archive::podium_places(world, year, &league_slug);
+            let runner_up = podium
+                .iter()
+                .copied()
+                .find(|club| *club != champion)
+                .or_else(|| {
+                    if !competition_fixtures_finished(world, league.id) {
+                        return world.competitions[index]
+                            .club_ids
+                            .iter()
+                            .copied()
+                            .find(|club| *club != champion);
+                    }
+                    sorted_table(world, league.id).and_then(|table| {
+                        table
+                            .iter()
+                            .map(|row| row.club_id)
+                            .find(|club| *club != champion)
+                    })
+                });
+            let Some(runner_up) = runner_up else {
+                continue;
+            };
+            (champion, runner_up)
+        } else {
+            if !competition_fixtures_finished(world, league.id) {
+                continue;
+            }
+            let Some(table) = sorted_table(world, league.id) else {
+                continue;
+            };
+            if table.len() < 2 {
+                continue;
+            }
+            (table[0].club_id, table[1].club_id)
+        };
+
+        let cup_winner = match cup {
+            Some(competition) => {
+                if let Some((_, champion)) = previous_honour(world, competition.id, edition_year) {
+                    champion
+                } else if competition_fixtures_finished(world, competition.id) {
+                    cup_champion(world, competition.id).unwrap_or(runner_up)
+                } else if world.competitions[index].club_ids.len() == 2 {
+                    continue;
+                } else {
+                    runner_up
+                }
+            }
+            None => runner_up,
+        };
         let opponent = if cup_winner == champion {
             runner_up
         } else {
@@ -304,6 +445,61 @@ fn refresh_super_cups(world: &mut WorldState) {
             world.competitions[index].club_ids = vec![champion, opponent];
         }
     }
+}
+
+fn previous_honour(
+    world: &WorldState,
+    competition_id: stadion_core::CompetitionId,
+    edition_year: u16,
+) -> Option<(u16, stadion_core::ClubId)> {
+    world
+        .honours
+        .iter()
+        .filter(|honour| {
+            honour.competition_id == competition_id && honour.season_year < edition_year
+        })
+        .max_by_key(|honour| honour.season_year)
+        .map(|honour| (honour.season_year, honour.champion))
+}
+
+fn competition_fixtures_finished(
+    world: &WorldState,
+    competition_id: stadion_core::CompetitionId,
+) -> bool {
+    let slug = world
+        .competition_slugs
+        .get(competition_id.index())
+        .cloned()
+        .unwrap_or_default();
+    if world
+        .carried_competitions
+        .iter()
+        .any(|item| item.slug == slug)
+    {
+        return false;
+    }
+    let ids: Vec<stadion_core::CompetitionId> = world
+        .competitions
+        .iter()
+        .filter(|competition| {
+            let own = world
+                .competition_slugs
+                .get(competition.id.index())
+                .map(String::as_str)
+                .unwrap_or("");
+            competition.id == competition_id
+                || competition.parent_slug == slug
+                || competition.parent_slug.starts_with(&format!("{slug}__"))
+                || own.starts_with(&format!("{slug}__"))
+        })
+        .map(|competition| competition.id)
+        .collect();
+    let fixtures: Vec<_> = world
+        .fixtures
+        .iter()
+        .filter(|fixture| ids.contains(&fixture.competition_id))
+        .collect();
+    !fixtures.is_empty() && fixtures.iter().all(|fixture| fixture.played)
 }
 
 /// Remove group and knockout rows created during the season so the next schedule starts clean.

@@ -10,6 +10,8 @@ pub const MARKET_VALUE_PER_ABILITY: u32 = 4_000;
 pub const MARKET_VALUE_PER_UPSIDE: u32 = 1_500;
 /// Match TS `MIN_SQUAD_FOR_SALE`.
 pub const MIN_SQUAD_FOR_SALE: usize = 14;
+/// Largest squad a club may reach through the automatic transfer window.
+pub const MAX_SQUAD_FOR_PURCHASE: usize = 25;
 
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum MarketError {
@@ -236,22 +238,56 @@ pub fn run_transfer_window(
     max_deals: usize,
 ) -> Vec<MarketEvent> {
     let mut events = Vec::new();
-    let club_ids: Vec<_> = world.clubs.iter().map(|c| c.id).collect();
+    let mut club_ids: Vec<_> = world.clubs.iter().map(|c| c.id).collect();
+    // Vary the buyer order so clubs later in the catalog also get to buy.
+    for index in (1..club_ids.len()).rev() {
+        let other = (rng.next_f64() * (index + 1) as f64).floor() as usize;
+        club_ids.swap(index, other.min(index));
+    }
+
+    let mut athletes_by_nation: std::collections::HashMap<u32, Vec<usize>> =
+        std::collections::HashMap::new();
+    for (index, athlete) in world.athletes.iter().enumerate() {
+        if let Some(club) = world.clubs.get(athlete.club_id.index()) {
+            athletes_by_nation
+                .entry(club.nation_id.raw())
+                .or_default()
+                .push(index);
+        }
+    }
+
+    let mut sizes = vec![0_usize; world.clubs.len()];
+    for athlete in &world.athletes {
+        if let Some(size) = sizes.get_mut(athlete.club_id.index()) {
+            *size += 1;
+        }
+    }
+
     for buyer in club_ids {
         if events.len() >= max_deals {
             break;
         }
+        if sizes.get(buyer.index()).copied().unwrap_or(0) >= MAX_SQUAD_FOR_PURCHASE {
+            continue;
+        }
         let buyer_nation = world.clubs[buyer.index()].nation_id;
         let budget = world.clubs[buyer.index()].balance;
-        let candidates: Vec<_> = world
-            .athletes
-            .iter()
+        let candidates: Vec<_> = athletes_by_nation
+            .get(&buyer_nation.raw())
+            .into_iter()
+            .flatten()
+            .map(|&index| &world.athletes[index])
             .filter(|a| a.club_id != buyer)
             .filter(|a| {
                 world
                     .clubs
                     .get(a.club_id.index())
                     .is_some_and(|c| c.nation_id == buyer_nation)
+            })
+            .filter(|a| {
+                sizes
+                    .get(a.club_id.index())
+                    .is_some_and(|size| size.saturating_sub(1) > MIN_SQUAD_FOR_SALE)
             })
             .filter(|a| i64::from(estimate_market_value(a)) <= budget)
             .map(|a| a.id)
@@ -264,6 +300,12 @@ pub fn run_transfer_window(
         let seller = world.athletes[athlete_id.index()].club_id;
         let fee = estimate_market_value(&world.athletes[athlete_id.index()]);
         if execute_transfer(world, athlete_id, buyer, seller, fee).is_ok() {
+            if let Some(size) = sizes.get_mut(seller.index()) {
+                *size = size.saturating_sub(1);
+            }
+            if let Some(size) = sizes.get_mut(buyer.index()) {
+                *size += 1;
+            }
             push_transfer_event(world, athlete_id, seller, buyer, fee);
             events.push(MarketEvent {
                 kind: "transfer".into(),
@@ -313,6 +355,75 @@ mod tests {
         assert!(ev.fee >= 5_000);
         assert_eq!(world.market_events.len(), 1);
         assert_eq!(world.market_events[0].kind, "transfer");
+    }
+
+    fn many_clubs() -> WorldState {
+        let mut teams = Vec::new();
+        let mut athletes = Vec::new();
+        let mut ids = Vec::new();
+        for club in 0..40 {
+            let id = format!("c{club}");
+            teams.push(json!({
+                "id": id,
+                "name": format!("Club {club}"),
+                "reputation": 5000,
+                "balance": 50_000_000
+            }));
+            ids.push(id.clone());
+            for player in 0..18 {
+                athletes.push(json!({
+                    "id": format!("c{club}_p{player}"),
+                    "teamId": id,
+                    "name": format!("Player {club}-{player}"),
+                    "currentAbility": 10,
+                    "potentialAbility": 12,
+                    "attributes": { "finishing": 10, "shooting": 10, "passing": 10, "tackling": 10, "positioning": 10, "pace": 10, "stamina": 10 }
+                }));
+            }
+        }
+        let pack = json!({
+            "manifest": { "sport": "football", "scope": { "countryCode": "FIC" } },
+            "teams": teams,
+            "athletes": athletes,
+            "competitions": [{
+                "id": "league", "format": "league_round_robin", "legs": 1, "tier": 1,
+                "teamIds": ids
+            }]
+        });
+        world_from_pack_value(pack, 1, 2026).unwrap()
+    }
+
+    fn sizes(world: &WorldState) -> Vec<usize> {
+        let mut counts = vec![0; world.clubs.len()];
+        for athlete in &world.athletes {
+            counts[athlete.club_id.index()] += 1;
+        }
+        counts
+    }
+
+    #[test]
+    fn automatic_window_keeps_sellers_above_the_minimum() {
+        let mut world = many_clubs();
+        for season in 0..80 {
+            run_transfer_window(&mut world, &mut Rng::new(season), 24);
+            for size in sizes(&world) {
+                assert!(size > MIN_SQUAD_FOR_SALE, "seller squad fell to {size}");
+                assert!(size <= MAX_SQUAD_FOR_PURCHASE, "buyer squad grew to {size}");
+            }
+        }
+    }
+
+    #[test]
+    fn automatic_window_lets_clubs_late_in_the_catalog_buy() {
+        let mut buyers = std::collections::HashSet::new();
+        for season in 0..20 {
+            let mut world = many_clubs();
+            for event in run_transfer_window(&mut world, &mut Rng::new(100 + season), 24) {
+                buyers.insert(event.to_club.unwrap());
+            }
+        }
+        assert!(buyers.iter().any(|club| *club >= 24), "buyers: {buyers:?}");
+        assert!(buyers.len() > 24, "buyers: {}", buyers.len());
     }
 
     #[test]

@@ -136,6 +136,18 @@ pub fn maybe_advance_knockouts(world: &mut WorldState) {
     }
     let competitions = crate::daily_cache::competition_positions(world);
     let mut serial = next_fixture_serial(world);
+    // Child competitions that are the knockout play-off of a multi-phase parent.
+    let mut playoff_children: HashSet<String> = HashSet::new();
+    for parent in &world.competitions {
+        let Some(parent_slug) = world.competition_slugs.get(parent.id.index()) else {
+            continue;
+        };
+        for phase in &parent.phases {
+            if phase.format == "playoff_range" {
+                playoff_children.insert(format!("{parent_slug}__PHASE__{}", phase.name));
+            }
+        }
+    }
 
     for competition_id in competition_ids {
         let fixtures = by_competition
@@ -150,6 +162,7 @@ pub fn maybe_advance_knockouts(world: &mut WorldState) {
             &fixtures,
             &competitions,
             &mut serial,
+            &playoff_children,
         );
         if world.fixtures.len() > before {
             for (index, fixture) in world.fixtures.iter().enumerate().skip(before) {
@@ -170,6 +183,7 @@ fn advance_one_cup(
     fixture_indices: &[usize],
     competitions: &HashMap<CompetitionId, usize>,
     serial: &mut u32,
+    playoff_children: &HashSet<String>,
 ) {
     let cup: Vec<&Fixture> = fixture_indices
         .iter()
@@ -226,16 +240,13 @@ fn advance_one_cup(
                 .get(competition_id.index())
                 .map(String::as_str)
                 .unwrap_or("");
-            let playoff = world.competitions.iter().any(|parent| {
-                world
-                    .competition_slugs
-                    .get(parent.id.index())
-                    .is_some_and(|parent_slug| parent_slug == &comp.parent_slug)
-                    && parent.phases.iter().any(|phase| {
-                        phase.format == "playoff_range"
-                            && slug == format!("{}__PHASE__{}", comp.parent_slug, phase.name)
-                    })
-            });
+            let playoff = playoff_children.contains(slug)
+                && world.competitions.iter().any(|parent| {
+                    world
+                        .competition_slugs
+                        .get(parent.id.index())
+                        .is_some_and(|parent_slug| parent_slug == &comp.parent_slug)
+                });
             if playoff
                 && !comp.round_legs.is_empty()
                 && usize::from(max_round) >= comp.round_legs.len()
@@ -304,11 +315,10 @@ fn advance_one_cup(
         .collect();
 
     let not_before = world.day_index;
-    let competitions = world.competitions.clone();
     crate::calendar::schedule_new_cup_fixtures_with_slugs(
         &mut new_fixtures,
         &mut world.fixtures,
-        &competitions,
+        &world.competitions,
         &world.competition_slugs,
         world.season_year,
         world.seed,

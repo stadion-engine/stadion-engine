@@ -641,6 +641,8 @@ pub fn finish_carried_competitions(world: &mut WorldState) {
         }
         let changed = world.competitions.iter().any(|competition| {
             competition.parent_slug.is_empty()
+                && !(competition.format == "super_cup"
+                    && !competition.pyramid_id.starts_with("continental:"))
                 && slug_at(world, competition.id) == slug
                 && competition.club_ids != clubs
         });
@@ -675,7 +677,21 @@ pub(crate) fn schedule_selected(world: &mut WorldState, reschedule: &[String]) {
     }
     remove_competition_data(world, reschedule);
 
+    // Calendar generation does not read the squads or the stored history, so the
+    // copy used for scheduling leaves them out.
+    let athletes = std::mem::take(&mut world.athletes);
+    let athlete_slugs = std::mem::take(&mut world.athlete_slugs);
+    let market_events = std::mem::take(&mut world.market_events);
+    let coefficient_history = std::mem::take(&mut world.coefficient_history);
+    let season_archives = std::mem::take(&mut world.season_archives);
+    let podiums = std::mem::take(&mut world.podiums);
     let mut scheduled = world.clone();
+    world.athletes = athletes;
+    world.athlete_slugs = athlete_slugs;
+    world.market_events = market_events;
+    world.coefficient_history = coefficient_history;
+    world.season_archives = season_archives;
+    world.podiums = podiums;
     crate::pack::schedule_world_competitions(&mut scheduled);
 
     for root in reschedule {

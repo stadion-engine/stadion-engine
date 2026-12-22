@@ -94,23 +94,33 @@ fn nation_continents(world: &WorldState) -> HashMap<NationId, String> {
     map
 }
 
-fn top_league_start(world: &WorldState, nation: NationId) -> Option<u8> {
-    world
-        .competitions
-        .iter()
-        .find(|candidate| {
-            candidate.parent_slug.is_empty()
-                && candidate.nation_id == Some(nation)
-                && candidate.tier == 1
-                && candidate.format != "super_cup"
-                && crate::world::format_is_league(&candidate.format)
-                && !is_continental(candidate)
-                && !candidate.pyramid_id.starts_with("region:")
-        })
-        .map(|league| league.start_month)
+fn is_top_league(candidate: &Competition) -> bool {
+    candidate.parent_slug.is_empty()
+        && candidate.tier == 1
+        && candidate.format != "super_cup"
+        && crate::world::format_is_league(&candidate.format)
+        && !is_continental(candidate)
+        && !candidate.pyramid_id.starts_with("region:")
 }
 
-fn country_start_month(world: &WorldState, competition: &Competition) -> u8 {
+fn top_league_starts(world: &WorldState) -> HashMap<NationId, u8> {
+    let mut starts = HashMap::new();
+    for candidate in &world.competitions {
+        if !is_top_league(candidate) {
+            continue;
+        }
+        if let Some(nation) = candidate.nation_id {
+            starts.entry(nation).or_insert(candidate.start_month);
+        }
+    }
+    starts
+}
+
+fn country_start_month(
+    world: &WorldState,
+    competition: &Competition,
+    starts: &HashMap<NationId, u8>,
+) -> u8 {
     if is_continental(competition) {
         let mut nations = HashSet::new();
         for club in &competition.club_ids {
@@ -130,37 +140,47 @@ fn country_start_month(world: &WorldState, competition: &Competition) -> u8 {
                 }
             }
         }
-        let starts: Vec<u8> = nations
+        let months: Vec<u8> = nations
             .into_iter()
-            .filter_map(|nation| top_league_start(world, nation))
+            .filter_map(|nation| starts.get(&nation).copied())
             .map(|month| if month == 0 { 1 } else { month })
             .collect();
-        if let Some(month) = starts.into_iter().min() {
+        if let Some(month) = months.into_iter().min() {
             return month;
         }
         return competition.start_month;
     }
-    let top = world.competitions.iter().find(|candidate| {
-        candidate.parent_slug.is_empty()
-            && candidate.nation_id == competition.nation_id
-            && candidate.tier == 1
-            && candidate.format != "super_cup"
-            && crate::world::format_is_league(&candidate.format)
-            && !is_continental(candidate)
-            && !candidate.pyramid_id.starts_with("region:")
-    });
-    top.map(|league| league.start_month)
+    let Some(nation) = competition.nation_id else {
+        return world
+            .competitions
+            .iter()
+            .find(|candidate| candidate.nation_id.is_none() && is_top_league(candidate))
+            .map(|league| league.start_month)
+            .unwrap_or(competition.start_month);
+    };
+    starts
+        .get(&nation)
+        .copied()
         .unwrap_or(competition.start_month)
 }
 
-fn opening_reached(world: &WorldState, competition: &Competition, edition_year: u16) -> bool {
+fn opening_reached(
+    world: &WorldState,
+    competition: &Competition,
+    edition_year: u16,
+    starts: &HashMap<NationId, u8>,
+) -> bool {
     if world.season_year > edition_year {
         return true;
     }
     if world.season_year < edition_year {
         return false;
     }
-    world.day_index >= month_start(world.season_year, country_start_month(world, competition))
+    world.day_index
+        >= month_start(
+            world.season_year,
+            country_start_month(world, competition, starts),
+        )
 }
 
 fn carried_roots(world: &WorldState) -> HashSet<String> {
@@ -172,16 +192,16 @@ fn carried_roots(world: &WorldState) -> HashSet<String> {
 }
 
 fn source_unfinished(
-    world: &WorldState,
+    _world: &WorldState,
     competition: &Competition,
     slug: &str,
     carried: &HashSet<String>,
     continents: &HashMap<NationId, String>,
+    sources: &[(String, Competition)],
 ) -> bool {
     if carried.contains(slug) {
         return true;
     }
-    let sources = parents(world);
     if is_continental(competition) {
         let Some(continent) = continent_of(competition) else {
             return false;
@@ -231,16 +251,18 @@ fn source_unfinished(
 pub fn postpone_after_rollover(world: &mut WorldState) {
     let carried = carried_roots(world);
     let continents = nation_continents(world);
+    let starts = top_league_starts(world);
+    let sources = parents(world);
     let edition_year = world.season_year;
     let mut postponed = world.postponed_editions.clone();
-    for (slug, competition) in parents(world) {
-        let later = !opening_reached(world, &competition, edition_year);
-        let waiting = source_unfinished(world, &competition, &slug, &carried, &continents);
-        if !(later || waiting || carried.contains(&slug)) {
+    for (slug, competition) in &sources {
+        let later = !opening_reached(world, competition, edition_year, &starts);
+        let waiting = source_unfinished(world, competition, slug, &carried, &continents, &sources);
+        if !(later || waiting || carried.contains(slug.as_str())) {
             continue;
         }
-        if !postponed.iter().any(|(existing, _)| existing == &slug) {
-            postponed.push((slug, edition_year));
+        if !postponed.iter().any(|(existing, _)| existing == slug) {
+            postponed.push((slug.clone(), edition_year));
         }
     }
     world.postponed_editions = postponed;
@@ -333,6 +355,7 @@ pub fn open_ready_editions(world: &mut WorldState) {
     }
     let carried = carried_roots(world);
     let continents = nation_continents(world);
+    let starts = top_league_starts(world);
     let parents = parents(world);
     let mut ready = Vec::new();
     for (slug, year) in &world.postponed_editions {
@@ -343,10 +366,10 @@ pub fn open_ready_editions(world: &mut WorldState) {
         if carried.contains(slug) {
             continue;
         }
-        if !opening_reached(world, competition, *year) {
+        if !opening_reached(world, competition, *year, &starts) {
             continue;
         }
-        if source_unfinished(world, competition, slug, &carried, &continents) {
+        if source_unfinished(world, competition, slug, &carried, &continents, &parents) {
             continue;
         }
         ready.push(slug.clone());
@@ -359,34 +382,38 @@ pub fn open_ready_editions(world: &mut WorldState) {
     world
         .postponed_editions
         .retain(|(slug, _)| !ready.contains(slug));
+    let unplayed_competitions: HashSet<CompetitionId> = world
+        .fixtures
+        .iter()
+        .filter(|fixture| !fixture.played)
+        .map(|fixture| fixture.competition_id)
+        .collect();
+    let mut roots_with_unplayed: HashSet<String> = HashSet::new();
+    for competition in &world.competitions {
+        if unplayed_competitions.contains(&competition.id) {
+            roots_with_unplayed.insert(root_slug(competition, &slug_at(world, competition.id)));
+        }
+    }
+    let still_postponed: HashSet<&str> = world
+        .postponed_editions
+        .iter()
+        .map(|(slug, _)| slug.as_str())
+        .collect();
+    let ready_set: HashSet<&str> = ready.iter().map(String::as_str).collect();
     let protected: Vec<(CompetitionId, Vec<stadion_core::ClubId>)> = world
         .competitions
         .iter()
         .filter(|competition| competition.parent_slug.is_empty())
         .filter(|competition| {
+            !(competition.format == "super_cup"
+                && !competition.pyramid_id.starts_with("continental:"))
+        })
+        .filter(|competition| {
             let slug = slug_at(world, competition.id);
-            if ready.contains(&slug) {
+            if ready_set.contains(slug.as_str()) || still_postponed.contains(slug.as_str()) {
                 return false;
             }
-            if world
-                .postponed_editions
-                .iter()
-                .any(|(postponed, _)| postponed == &slug)
-            {
-                return false;
-            }
-            let root = slug.clone();
-            let ids: HashSet<CompetitionId> = world
-                .competitions
-                .iter()
-                .filter(|candidate| root_slug(candidate, &slug_at(world, candidate.id)) == root)
-                .map(|candidate| candidate.id)
-                .collect();
-            world
-                .fixtures
-                .iter()
-                .any(|fixture| !fixture.played && ids.contains(&fixture.competition_id))
-                || carried.contains(&slug)
+            roots_with_unplayed.contains(&slug) || carried.contains(&slug)
         })
         .map(|competition| (competition.id, competition.club_ids.clone()))
         .collect();
@@ -515,5 +542,178 @@ mod tests {
             .postponed_editions
             .iter()
             .any(|(slug, _)| slug == "eng_supercopa"));
+    }
+
+    #[test]
+    fn national_super_cups_use_recorded_champions_of_previous_season() {
+        let mut world = crate::campaign::start_campaign(crate::campaign::StartCampaignRequest {
+            seed: 42,
+            season_year: 2027,
+            generate_nation_codes: vec![
+                "BRA".into(),
+                "ARG".into(),
+                "PER".into(),
+                "VEN".into(),
+                "COL".into(),
+            ],
+            playable_nation_slugs: vec!["BRA".into()],
+            continental_codes: vec!["SA".into()],
+            history_years: 1,
+            history_direction: crate::campaign::HistoryDirection::Past,
+            history_reference_nation: Some("BRA".into()),
+            live_cup_draws: true,
+            ..Default::default()
+        })
+        .unwrap();
+
+        for _ in 0..20 {
+            crate::day::advance_days(&mut world, 1);
+        }
+
+        let slug_of = |id: CompetitionId| {
+            world
+                .competition_slugs
+                .get(id.index())
+                .cloned()
+                .unwrap_or_default()
+        };
+        let honour = |slug: &str| {
+            world
+                .honours
+                .iter()
+                .find(|item| item.season_year == 2026 && slug_of(item.competition_id) == slug)
+                .map(|item| item.champion)
+        };
+        let mut checked = 0;
+        for competition in &world.competitions {
+            if competition.format != "super_cup"
+                || competition.pyramid_id.starts_with("continental:")
+            {
+                continue;
+            }
+            let fixtures: Vec<_> = world
+                .fixtures
+                .iter()
+                .filter(|fixture| fixture.competition_id == competition.id)
+                .collect();
+            if fixtures.is_empty() {
+                continue;
+            }
+            let league = world.competitions.iter().find(|other| {
+                other.nation_id == competition.nation_id
+                    && other.parent_slug.is_empty()
+                    && other.tier == 1
+                    && crate::world::format_is_league(&other.format)
+            });
+            let cup = world
+                .competitions
+                .iter()
+                .filter(|other| {
+                    other.nation_id == competition.nation_id
+                        && other.parent_slug.is_empty()
+                        && crate::world::format_is_cup(&other.format)
+                        && other.format != "super_cup"
+                })
+                .max_by_key(|other| other.club_ids.len());
+            let (Some(league), Some(cup)) = (league, cup) else {
+                continue;
+            };
+            let league_slug = slug_of(league.id);
+            let (Some(champion), Some(cup_winner)) =
+                (honour(&league_slug), honour(&slug_of(cup.id)))
+            else {
+                continue;
+            };
+            let opponent = if cup_winner == champion {
+                crate::season_archive::podium_places(&world, 2026, &league_slug)
+                    .into_iter()
+                    .find(|club| *club != champion)
+                    .unwrap_or(cup_winner)
+            } else {
+                cup_winner
+            };
+            let mut expected = vec![champion, opponent];
+            expected.sort_by_key(|club| club.index());
+            let mut actual: Vec<_> = fixtures
+                .iter()
+                .flat_map(|fixture| [fixture.home, fixture.away])
+                .collect();
+            actual.sort_by_key(|club| club.index());
+            actual.dedup();
+            let name = |club: stadion_core::ClubId| {
+                world
+                    .club_slugs
+                    .get(club.index())
+                    .cloned()
+                    .unwrap_or_default()
+            };
+            assert_eq!(
+                actual.iter().copied().map(name).collect::<Vec<_>>(),
+                expected.iter().copied().map(name).collect::<Vec<_>>(),
+                "{}",
+                slug_of(competition.id)
+            );
+            checked += 1;
+        }
+        assert!(checked >= 5, "checked {checked} national super cups");
+    }
+
+    #[test]
+    fn brazil_super_cup_keeps_previous_champions_after_days_advance() {
+        let mut world = crate::campaign::start_campaign(crate::campaign::StartCampaignRequest {
+            seed: 42,
+            season_year: 2027,
+            generate_nation_codes: vec!["BRA".into(), "ENG".into()],
+            playable_nation_slugs: vec!["BRA".into()],
+            continental_codes: vec!["SA".into(), "EU".into()],
+            history_years: 1,
+            history_direction: crate::campaign::HistoryDirection::Past,
+            history_reference_nation: Some("BRA".into()),
+            live_cup_draws: true,
+            ..Default::default()
+        })
+        .unwrap();
+
+        let champion_of = |world: &WorldState, slug: &str| {
+            world
+                .honours
+                .iter()
+                .find(|honour| {
+                    honour.season_year == 2026
+                        && world
+                            .competition_slugs
+                            .get(honour.competition_id.index())
+                            .is_some_and(|item| item == slug)
+                })
+                .map(|honour| {
+                    world
+                        .club_slugs
+                        .get(honour.champion.index())
+                        .cloned()
+                        .unwrap_or_default()
+                })
+                .unwrap_or_else(|| panic!("missing 2026 champion of {slug}"))
+        };
+        let league_champion = champion_of(&world, "bra_serie_a");
+        let cup_champion = champion_of(&world, "bra_copa");
+        let initial = fixtures_of(&world, "bra_supercopa");
+        assert_eq!(initial.len(), 1);
+
+        for _ in 0..18 {
+            crate::day::advance_days(&mut world, 1);
+        }
+
+        let played = fixtures_of(&world, "bra_supercopa");
+        assert_eq!(played.len(), 1, "{played:?}");
+        assert!(played[0].1, "super cup should have been played: {played:?}");
+        let mut teams = played[0].2.clone();
+        teams.sort();
+        let mut expected = vec![league_champion, cup_champion];
+        expected.sort();
+        if expected[0] != expected[1] {
+            assert_eq!(teams, expected, "initial fixture: {initial:?}");
+        } else {
+            assert!(teams.contains(&expected[0]), "{played:?}");
+        }
     }
 }

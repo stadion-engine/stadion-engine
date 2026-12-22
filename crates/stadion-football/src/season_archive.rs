@@ -503,6 +503,27 @@ fn competition_name(world: &WorldState, slug: &str) -> Option<String> {
 /// Add the final tables and results of competitions carried from `season_year` to that archive.
 pub fn merge_carried_into_archive(world: &mut WorldState) {
     let carried = world.carried_competitions.clone();
+    if carried.is_empty() {
+        return;
+    }
+    let captured = capture(world);
+    let mut years: Vec<u16> = Vec::new();
+    for item in &carried {
+        if !years.contains(&item.season_year) {
+            years.push(item.season_year);
+        }
+    }
+    let mut decoded: HashMap<u16, SeasonArchive> = HashMap::new();
+    for year in &years {
+        let archive = world
+            .season_archives
+            .iter()
+            .find(|archive| archive.season_year == *year)
+            .and_then(|blob| zstd::decode_all(blob.compressed.as_slice()).ok())
+            .and_then(|payload| postcard::from_bytes::<SeasonArchive>(&payload).ok())
+            .unwrap_or_default();
+        decoded.insert(*year, archive);
+    }
     for item in &carried {
         let belongs = |id: CompetitionId| {
             crate::carried::carried_season_year(world, id) == Some(item.season_year)
@@ -525,7 +546,7 @@ pub fn merge_carried_into_archive(world: &mut WorldState) {
                         root == item.slug
                     })
         };
-        let mut part = capture(world);
+        let mut part = captured.clone();
         let slugs: std::collections::HashSet<String> = world
             .competitions
             .iter()
@@ -539,35 +560,13 @@ pub fn merge_carried_into_archive(world: &mut WorldState) {
             fixture.day_index = fixture.day_index.saturating_add(item.day_shift);
         }
 
-        let mut archive = world
-            .season_archives
-            .iter()
-            .find(|archive| archive.season_year == item.season_year)
-            .and_then(|blob| zstd::decode_all(blob.compressed.as_slice()).ok())
-            .and_then(|payload| postcard::from_bytes::<SeasonArchive>(&payload).ok())
-            .unwrap_or_default();
+        let archive = decoded.entry(item.season_year).or_default();
         archive.tables.retain(|table| !slugs.contains(&table.slug));
         archive
             .fixtures
             .retain(|fixture| !slugs.contains(&fixture.slug));
         archive.tables.extend(part.tables);
         archive.fixtures.extend(part.fixtures);
-        if let Ok(payload) = postcard::to_allocvec(&archive) {
-            if let Ok(compressed) = zstd::encode_all(payload.as_slice(), 3) {
-                if let Some(blob) = world
-                    .season_archives
-                    .iter_mut()
-                    .find(|archive| archive.season_year == item.season_year)
-                {
-                    blob.compressed = compressed;
-                } else {
-                    world.season_archives.push(SeasonArchiveBlob {
-                        season_year: item.season_year,
-                        compressed,
-                    });
-                }
-            }
-        }
 
         if let Some(competition) = world.competitions.iter().find(|competition| {
             competition.parent_slug.is_empty() && slug_of(world, competition.id) == item.slug
@@ -582,6 +581,27 @@ pub fn merge_carried_into_archive(world: &mut WorldState) {
                     competition_slug: item.slug.clone(),
                     places,
                 });
+            }
+        }
+    }
+    for year in years {
+        let Some(archive) = decoded.get(&year) else {
+            continue;
+        };
+        if let Ok(payload) = postcard::to_allocvec(archive) {
+            if let Ok(compressed) = zstd::encode_all(payload.as_slice(), 3) {
+                if let Some(blob) = world
+                    .season_archives
+                    .iter_mut()
+                    .find(|archive| archive.season_year == year)
+                {
+                    blob.compressed = compressed;
+                } else {
+                    world.season_archives.push(SeasonArchiveBlob {
+                        season_year: year,
+                        compressed,
+                    });
+                }
             }
         }
     }
@@ -610,11 +630,33 @@ pub fn query_season_history(
     else {
         return unavailable();
     };
-    let Ok(payload) = zstd::decode_all(blob.compressed.as_slice()) else {
-        return unavailable();
-    };
-    let Ok(archive) = postcard::from_bytes::<SeasonArchive>(&payload) else {
-        return unavailable();
+    type CachedArchive = (u16, Vec<u8>, std::rc::Rc<SeasonArchive>);
+    thread_local! {
+        static LAST_ARCHIVE: std::cell::RefCell<Option<CachedArchive>> =
+            const { std::cell::RefCell::new(None) };
+    }
+    let cached = LAST_ARCHIVE.with(|cache| {
+        cache
+            .borrow()
+            .as_ref()
+            .and_then(|(year, compressed, archive)| {
+                (*year == season_year && *compressed == blob.compressed).then(|| archive.clone())
+            })
+    });
+    let archive = if let Some(archive) = cached {
+        archive
+    } else {
+        let Ok(payload) = zstd::decode_all(blob.compressed.as_slice()) else {
+            return unavailable();
+        };
+        let Ok(archive) = postcard::from_bytes::<SeasonArchive>(&payload) else {
+            return unavailable();
+        };
+        let archive = std::rc::Rc::new(archive);
+        LAST_ARCHIVE.with(|cache| {
+            *cache.borrow_mut() = Some((season_year, blob.compressed.clone(), archive.clone()));
+        });
+        archive
     };
     present(world, season_year, competition, &archive)
 }

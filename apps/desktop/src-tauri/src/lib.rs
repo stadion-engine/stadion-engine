@@ -1,3 +1,4 @@
+mod campaign_file;
 mod commands;
 
 use stadion_football::WorldState;
@@ -42,6 +43,11 @@ pub fn run() {
             commands::sim_load_campaign,
             commands::sim_encode_save,
             commands::sim_load_campaign_bytes,
+            commands::sim_save_campaign_file,
+            commands::sim_load_campaign_file,
+            commands::sim_list_campaign_files,
+            commands::sim_encode_campaign_file,
+            commands::sim_import_campaign_file,
             commands::sim_get_season_view,
             commands::sim_query_standings,
             commands::sim_query_standings_many,

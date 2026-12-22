@@ -558,12 +558,39 @@ export async function rustLoadCampaign(path: string): Promise<RustManagedOvervie
   return invoke("sim_load_campaign", { path });
 }
 
-export async function rustEncodeSave(): Promise<number[]> {
-  return invoke<number[]>("sim_encode_save");
+export async function rustEncodeSave(): Promise<Uint8Array> {
+  return new Uint8Array(await invoke<ArrayBuffer>("sim_encode_save"));
 }
 
-export async function rustLoadCampaignBytes(bytes: number[]): Promise<RustManagedOverview> {
-  return invoke("sim_load_campaign_bytes", { bytes });
+export async function rustLoadCampaignBytes(bytes: Uint8Array): Promise<RustManagedOverview> {
+  return invoke("sim_load_campaign_bytes", bytes as unknown as Parameters<typeof invoke>[1]);
+}
+
+export async function rustSaveCampaignFile(path: string, metaJson: string): Promise<void> {
+  return invoke("sim_save_campaign_file", { path, metaJson });
+}
+
+export async function rustLoadCampaignFile(
+  path: string,
+): Promise<{ metaJson: string; overview: RustManagedOverview }> {
+  return invoke("sim_load_campaign_file", { path });
+}
+
+export interface CampaignFileMetaEntry {
+  fileName: string;
+  metaJson: string;
+}
+
+export async function rustListCampaignFiles(dir: string): Promise<CampaignFileMetaEntry[]> {
+  return invoke("sim_list_campaign_files", { dir });
+}
+
+export async function rustEncodeCampaignFile(metaJson: string): Promise<Uint8Array> {
+  return new Uint8Array(await invoke<ArrayBuffer>("sim_encode_campaign_file", { metaJson }));
+}
+
+export async function rustImportCampaignFile(bytes: Uint8Array): Promise<RustManagedOverview> {
+  return invoke("sim_import_campaign_file", bytes as unknown as Parameters<typeof invoke>[1]);
 }
 
 export async function rustStartNextSeason() {

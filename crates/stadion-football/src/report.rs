@@ -435,11 +435,6 @@ fn audit(world: &WorldState, filter: Option<&str>) -> Vec<String> {
         audit_competition(world, competition_id, &mut issues);
     }
     audit_squads(world, &mut issues);
-    if issues.len() > 30 {
-        let extra = issues.len() - 30;
-        issues.truncate(30);
-        issues.push(format!("e mais {extra}"));
-    }
     issues
 }
 

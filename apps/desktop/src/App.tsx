@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { DataPack, ValidationIssue } from "@stadion-engine/data";
 import { FOOTBALL_ENGINE_VERSION, type SavePackSnapshot } from "@stadion-engine/football";
 import { type SaveMeta } from "@stadion-engine/kernel";
@@ -35,7 +35,9 @@ import {
   type SavePackStatusEntry,
 } from "./save/packSnapshots";
 import { isCampaignFile, suggestCampaignFileName } from "./save/campaignFile";
-import { SaveFileDialog } from "./save/SaveFileDialog";
+const SaveFileDialog = lazy(() =>
+  import("./save/SaveFileDialog").then((module) => ({ default: module.SaveFileDialog })),
+);
 import {
   campaignDownloadName,
   deleteCampaignFile,
@@ -47,9 +49,16 @@ import {
 } from "./save/rustCampaignSave";
 import { LobbyScreen, type LobbyCampaignMode } from "./screens/LobbyScreen";
 import { SplashScreen, SPLASH_MIN_MS } from "./screens/SplashScreen";
-import { CupDrawCeremony } from "./components/CupDrawCeremony";
-import { DayAdvanceModal } from "./components/DayAdvanceModal";
-import { GameShell } from "./shell/GameShell";
+const loadGameShell = () => import("./shell/GameShell");
+const loadCupDrawCeremony = () => import("./components/CupDrawCeremony");
+const loadDayAdvanceModal = () => import("./components/DayAdvanceModal");
+const GameShell = lazy(() => loadGameShell().then((module) => ({ default: module.GameShell })));
+const CupDrawCeremony = lazy(() =>
+  loadCupDrawCeremony().then((module) => ({ default: module.CupDrawCeremony })),
+);
+const DayAdvanceModal = lazy(() =>
+  loadDayAdvanceModal().then((module) => ({ default: module.DayAdvanceModal })),
+);
 import { applySkinPack, clearPersistedSkin, restorePersistedSkin } from "./skin/applySkin";
 import { pickSkinFolder, skinPackFromFileList } from "./skin/loadSkinFolder";
 import { seasonMetaParams, type AppScreenId, type LobbyStepId } from "./state/types";
@@ -332,6 +341,16 @@ export function App() {
       }
       return query;
     });
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void loadGameShell();
+      void loadCupDrawCeremony();
+      void loadDayAdvanceModal();
+      void import("./save/SaveFileDialog");
+    }, 8000);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -1590,91 +1609,99 @@ export function App() {
 
   return (
     <>
-      <GameShell
-        season={season}
-        busy={busy}
-        error={error}
-        status={status}
-        focusedClubId={focusedClubId}
-        onFocusClub={handleFocusClub}
-        strategyByClubId={strategyByClubId}
-        selectedFixtureId={selectedFixtureId}
-        onSelectFixture={setSelectedFixtureId}
-        onContinue={advanceDay}
-        dayAdvanceOpen={dayAdvance !== null}
-        cupDrawOpen={cupDrawOpen}
-        onWatchCupDraw={() => setCupDrawOpen(true)}
-        playedFixtures={playedFixtures}
-        onStartNextSeason={startNextSeason}
-        onSave={openSaveDialog}
-        onExport={() => void handleExport()}
-        onLobby={returnToLobby}
-        onSetClubTactics={setClubTactics}
-        onSetClubMatchdaySquad={setClubMatchdaySquad}
-        onBuyAthlete={buyAthlete}
-        onSellAthlete={sellAthlete}
-        onPlayableNationsChange={(slugs) => void handleSetPlayableNationsInSave(slugs)}
-        onSliceQuery={reportSliceQuery}
-        onEnsureMatchDayReady={ensureMatchDayReady}
-      />
-      {dayAdvance ? (
-        <DayAdvanceModal
-          date={dayAdvance.date}
-          fixtures={dayAdvance.fixtures}
-          revealedCount={dayAdvance.revealedCount}
-          days={dayAdvance.days}
-          clubs={season.clubs}
-          competitions={season.competitions}
-          draws={clubDrawsOnDate(
-            season,
-            dayAdvance.date,
-            followedClubId(season, focusedClubId),
-          ).map((draw) => draw.competitionName)}
+      <Suspense fallback={null}>
+        <GameShell
+          season={season}
+          busy={busy}
+          error={error}
+          status={status}
+          focusedClubId={focusedClubId}
+          onFocusClub={handleFocusClub}
+          strategyByClubId={strategyByClubId}
+          selectedFixtureId={selectedFixtureId}
+          onSelectFixture={setSelectedFixtureId}
+          onContinue={advanceDay}
+          dayAdvanceOpen={dayAdvance !== null}
+          cupDrawOpen={cupDrawOpen}
+          onWatchCupDraw={() => setCupDrawOpen(true)}
+          playedFixtures={playedFixtures}
+          onStartNextSeason={startNextSeason}
+          onSave={openSaveDialog}
+          onExport={() => void handleExport()}
+          onLobby={returnToLobby}
+          onSetClubTactics={setClubTactics}
+          onSetClubMatchdaySquad={setClubMatchdaySquad}
+          onBuyAthlete={buyAthlete}
+          onSellAthlete={sellAthlete}
+          onPlayableNationsChange={(slugs) => void handleSetPlayableNationsInSave(slugs)}
+          onSliceQuery={reportSliceQuery}
+          onEnsureMatchDayReady={ensureMatchDayReady}
         />
+      </Suspense>
+      {dayAdvance ? (
+        <Suspense fallback={null}>
+          <DayAdvanceModal
+            date={dayAdvance.date}
+            fixtures={dayAdvance.fixtures}
+            revealedCount={dayAdvance.revealedCount}
+            days={dayAdvance.days}
+            clubs={season.clubs}
+            competitions={season.competitions}
+            draws={clubDrawsOnDate(
+              season,
+              dayAdvance.date,
+              followedClubId(season, focusedClubId),
+            ).map((draw) => draw.competitionName)}
+          />
+        </Suspense>
       ) : null}
       {cupDrawOpen && season && !dayAdvance ? (
-        <CupDrawCeremony
-          season={season}
-          draws={
-            pendingClubCupDraws(season, followedClubId(season, focusedClubId)).length > 0
-              ? pendingClubCupDraws(season, followedClubId(season, focusedClubId))
-              : clubDrawsOnDate(season, season.currentDate, followedClubId(season, focusedClubId))
-          }
-          busy={cupDrawBusy}
-          onRunDraw={async () => {
-            setCupDrawBusy(true);
-            try {
-              await rustCompleteCupDraws();
-              const nextSeason = await rustGetSeasonView();
-              applySeasonState(nextSeason);
-            } finally {
-              setCupDrawBusy(false);
+        <Suspense fallback={null}>
+          <CupDrawCeremony
+            season={season}
+            draws={
+              pendingClubCupDraws(season, followedClubId(season, focusedClubId)).length > 0
+                ? pendingClubCupDraws(season, followedClubId(season, focusedClubId))
+                : clubDrawsOnDate(season, season.currentDate, followedClubId(season, focusedClubId))
             }
-          }}
-          onClose={() => {
-            setCupDrawOpen(false);
-            setCupDrawBusy(true);
-            void (async () => {
+            busy={cupDrawBusy}
+            onRunDraw={async () => {
+              setCupDrawBusy(true);
               try {
                 await rustCompleteCupDraws();
-                applySeasonState(await rustGetSeasonView());
-              } catch (err) {
-                setError(err instanceof Error ? err.message : String(err));
+                const nextSeason = await rustGetSeasonView();
+                applySeasonState(nextSeason);
               } finally {
                 setCupDrawBusy(false);
               }
-            })();
-          }}
-        />
+            }}
+            onClose={() => {
+              setCupDrawOpen(false);
+              setCupDrawBusy(true);
+              void (async () => {
+                try {
+                  await rustCompleteCupDraws();
+                  applySeasonState(await rustGetSeasonView());
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : String(err));
+                } finally {
+                  setCupDrawBusy(false);
+                }
+              })();
+            }}
+          />
+        </Suspense>
       ) : null}
       {saveNameOpen ? (
-        <SaveFileDialog
-          fileName={saveNameDraft}
-          busy={busy}
-          onFileNameChange={setSaveNameDraft}
-          onCancel={() => setSaveNameOpen(false)}
-          onConfirm={() => void confirmSave()}
-        />
+        <Suspense fallback={null}>
+          <SaveFileDialog
+            fileName={saveNameDraft}
+            busy={busy}
+            onFileNameChange={setSaveNameDraft}
+            onCancel={() => setSaveNameOpen(false)}
+            onConfirm={() => void confirmSave()}
+          />
+        </Suspense>
       ) : null}
     </>
   );

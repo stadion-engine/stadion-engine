@@ -5,12 +5,44 @@ use crate::world::{Competition, Fixture, WorldState};
 use stadion_core::CompetitionId;
 use std::cell::RefCell;
 
+/// The fixture fields compared by the daily stages, stored without copying the
+/// rest of each fixture.
+type FixtureKey = (
+    u32,
+    u32,
+    u16,
+    u32,
+    u32,
+    u32,
+    bool,
+    u32,
+    u32,
+    Option<u32>,
+    Option<u32>,
+);
+
+fn fixture_key(fixture: &Fixture, ignore_dates: bool) -> FixtureKey {
+    (
+        fixture.id.raw(),
+        fixture.competition_id.raw(),
+        fixture.round,
+        if ignore_dates { 0 } else { fixture.day_index },
+        fixture.home.raw(),
+        fixture.away.raw(),
+        fixture.played,
+        fixture.home_goals,
+        fixture.away_goals,
+        fixture.home_pens,
+        fixture.away_pens,
+    )
+}
+
 #[derive(Clone, PartialEq)]
 struct Snapshot {
     season_year: u16,
     seed: u32,
     live_cup_draws: bool,
-    fixtures: Vec<Fixture>,
+    fixtures: Vec<FixtureKey>,
     competitions: Vec<Competition>,
     competition_slugs: Vec<String>,
     nation_slugs: Vec<String>,
@@ -48,19 +80,7 @@ fn matches_snapshot(
         .fixtures
         .iter()
         .zip(&world.fixtures)
-        .all(|(left, right)| {
-            left.id == right.id
-                && left.competition_id == right.competition_id
-                && left.round == right.round
-                && (ignore_dates || left.day_index == right.day_index)
-                && left.home == right.home
-                && left.away == right.away
-                && left.played == right.played
-                && left.home_goals == right.home_goals
-                && left.away_goals == right.away_goals
-                && left.home_pens == right.home_pens
-                && left.away_pens == right.away_pens
-        });
+        .all(|(left, right)| *left == fixture_key(right, ignore_dates));
     if !fixtures_equal {
         return false;
     }
@@ -80,12 +100,11 @@ fn matches_snapshot(
 }
 
 fn snapshot(world: &WorldState, with_standings: bool, ignore_dates: bool) -> Snapshot {
-    let mut fixtures = world.fixtures.clone();
-    if ignore_dates {
-        for fixture in &mut fixtures {
-            fixture.day_index = 0;
-        }
-    }
+    let fixtures = world
+        .fixtures
+        .iter()
+        .map(|fixture| fixture_key(fixture, ignore_dates))
+        .collect();
     Snapshot {
         season_year: world.season_year,
         seed: world.seed,

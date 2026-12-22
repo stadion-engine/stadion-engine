@@ -233,6 +233,39 @@ fn js_round(value: f64) -> i32 {
     (value + 0.5).floor() as i32
 }
 
+/// Build a youth who replaces a retired athlete, using the same ability scale as new squads.
+pub(crate) fn youth_replacement(athlete: &mut Athlete, reputation: u16, rng: &mut Rng) {
+    let current = {
+        let mean = js_round(42.0 + (f64::from(reputation) / 9500.0) * 120.0);
+        let jitter = js_round((rng.next_f64() - 0.5) * 24.0);
+        (mean + jitter).clamp(38, 180)
+    };
+    let potential_wide = (current + js_round(rng.next_f64() * 24.0)).min(200);
+    let ability = crate::pack::rating_from_wide_ca(current);
+    let potential = crate::pack::rating_from_wide_ca(potential_wide).max(ability);
+    let age = 17 + (rng.next_f64() * 2.0).floor() as u16;
+    let pools = names();
+    let pool = pools.get("english").expect("english name pool");
+    athlete.name = format!("{} {}", pick(&pool.first, rng), pick(&pool.last, rng));
+    athlete.age_days = age.saturating_mul(365);
+    athlete.fatigue = 0;
+    athlete.ability = ability;
+    athlete.potential = potential;
+    let mean_attr = i32::from(ability);
+    let mut attr = || {
+        let jitter = js_round((rng.next_f64() - 0.5) * 4.0);
+        (mean_attr + jitter).clamp(1, 20) as u8
+    };
+    athlete.finishing = attr();
+    athlete.shooting = attr();
+    athlete.passing = attr();
+    athlete.tackling = attr();
+    athlete.positioning = attr();
+    athlete.pace = attr();
+    athlete.stamina = attr();
+    athlete.wage = u32::from(ability) * 100;
+}
+
 fn pick<'a>(items: &'a [String], rng: &mut Rng) -> &'a str {
     if items.is_empty() {
         return "";

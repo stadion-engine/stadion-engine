@@ -1451,6 +1451,25 @@ pub fn fit_multiphase_calendar(world: &mut WorldState) {
         .filter(|comp| comp.pyramid_id.starts_with("continental:"))
         .map(|comp| comp.id)
         .collect();
+    // Number of fixtures of each club on each day. Phase fitting removes the
+    // fixtures of the phase being placed from these counts instead of scanning
+    // every fixture again for each phase.
+    let mut occupancy_counts: std::collections::HashMap<
+        ClubId,
+        std::collections::HashMap<u32, u32>,
+    > = std::collections::HashMap::new();
+    for fixture in &world.fixtures {
+        *occupancy_counts
+            .entry(fixture.home)
+            .or_default()
+            .entry(fixture.day_index)
+            .or_default() += 1;
+        *occupancy_counts
+            .entry(fixture.away)
+            .or_default()
+            .entry(fixture.day_index)
+            .or_default() += 1;
+    }
     let mut continental_days_by_club: std::collections::HashMap<ClubId, Vec<u32>> =
         std::collections::HashMap::new();
     if !continental_ids.is_empty() {
@@ -1593,22 +1612,30 @@ pub fn fit_multiphase_calendar(world: &mut WorldState) {
             .max(slots.len())
             .max(1);
 
-            let phase_indexes: std::collections::HashSet<usize> = indexes.iter().copied().collect();
-            let mut occupied: std::collections::HashMap<ClubId, std::collections::HashSet<u32>> =
-                std::collections::HashMap::new();
-            for (index, fixture) in world.fixtures.iter().enumerate() {
-                if phase_indexes.contains(&index) {
-                    continue;
+            for &index in &indexes {
+                let fixture = &world.fixtures[index];
+                for club in [fixture.home, fixture.away] {
+                    if let Some(count) = occupancy_counts
+                        .get_mut(&club)
+                        .and_then(|days| days.get_mut(&fixture.day_index))
+                    {
+                        *count = count.saturating_sub(1);
+                    }
                 }
-                occupied
-                    .entry(fixture.home)
-                    .or_default()
-                    .insert(fixture.day_index);
-                occupied
-                    .entry(fixture.away)
-                    .or_default()
-                    .insert(fixture.day_index);
             }
+            let mut occupied: std::collections::HashMap<ClubId, std::collections::HashSet<u32>> =
+                occupancy_counts
+                    .iter()
+                    .map(|(club, days)| {
+                        (
+                            *club,
+                            days.iter()
+                                .filter(|(_, count)| **count > 0)
+                                .map(|(day, _)| *day)
+                                .collect(),
+                        )
+                    })
+                    .collect();
 
             // Days available for the matchdays of this phase.
             let allowed_day = |day: u32| -> bool {
@@ -1865,6 +1892,18 @@ pub fn fit_multiphase_calendar(world: &mut WorldState) {
                 phase_latest = phase_latest.max(latest);
             }
             previous_phase_end = Some(phase_latest);
+            // The fixtures of this phase were removed from the counts above.
+            // Put them back on the days they have now.
+            for &index in &indexes {
+                let fixture = &world.fixtures[index];
+                for club in [fixture.home, fixture.away] {
+                    *occupancy_counts
+                        .entry(club)
+                        .or_default()
+                        .entry(fixture.day_index)
+                        .or_default() += 1;
+                }
+            }
         }
     }
 }

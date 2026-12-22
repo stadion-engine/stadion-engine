@@ -595,6 +595,7 @@ fn run_daily_stages(world: &mut WorldState) {
         crate::carried::finish_carried_competitions(world);
     }
     crate::postponed::open_ready_editions(world);
+    crate::next_season::refresh_super_cups_after_carried(world);
 }
 
 /// Advance `n` days. Fixtures of the same day can be simulated in parallel with rayon.

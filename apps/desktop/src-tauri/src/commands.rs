@@ -16,7 +16,7 @@ use stadion_football::{
     SetClubTacticsRequest, StandingsView, StartCampaignRequest,
 };
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use tauri::{Emitter, Manager, State};
 
 /// Event carrying the month and year reached while history seasons are simulated.
@@ -137,16 +137,32 @@ pub fn sim_buy_athlete(
 }
 
 #[tauri::command]
-pub fn sim_start_next_season(state: State<'_, AppSim>) -> Result<NextSeasonSummary, String> {
-    let mut guard = state.world.lock().map_err(|e| e.to_string())?;
-    let world = guard
-        .as_mut()
-        .ok_or_else(|| "no active campaign".to_string())?;
-    start_next_season(world).map_err(|e| e.to_string())
+pub async fn sim_start_next_season(
+    app: tauri::AppHandle,
+) -> Result<NextSeasonSummary, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppSim>();
+        let mut guard = state.world.lock().map_err(|e| e.to_string())?;
+        let world = guard
+            .as_mut()
+            .ok_or_else(|| "no active campaign".to_string())?;
+        start_next_season(world).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
-pub fn sim_save_campaign(state: State<'_, AppSim>, path: String) -> Result<(), String> {
+pub async fn sim_save_campaign(app: tauri::AppHandle, path: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppSim>();
+        save_campaign(&state, path)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+fn save_campaign(state: &AppSim, path: String) -> Result<(), String> {
     let guard = state.world.lock().map_err(|e| e.to_string())?;
     let world = guard
         .as_ref()
@@ -160,12 +176,21 @@ pub fn sim_save_campaign(state: State<'_, AppSim>, path: String) -> Result<(), S
 }
 
 #[tauri::command]
-pub fn sim_load_campaign(
-    state: State<'_, AppSim>,
+pub async fn sim_load_campaign(
+    app: tauri::AppHandle,
     path: String,
 ) -> Result<ManagedOverview, String> {
-    let bytes = fs::read(path).map_err(|e| e.to_string())?;
-    let mut world = decode_save(&bytes).map_err(|e| e.to_string())?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppSim>();
+        let bytes = fs::read(path).map_err(|e| e.to_string())?;
+        install_world(&state, &bytes)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+fn install_world(state: &AppSim, bytes: &[u8]) -> Result<ManagedOverview, String> {
+    let mut world = decode_save(bytes).map_err(|e| e.to_string())?;
     stadion_football::prepare_pending_cup_draws(&mut world);
     let overview = managed_overview(&world);
     *state.world.lock().map_err(|e| e.to_string())? = Some(world);
@@ -173,7 +198,44 @@ pub fn sim_load_campaign(
 }
 
 #[tauri::command]
-pub fn sim_encode_save(state: State<'_, AppSim>) -> Result<Vec<u8>, String> {
+pub async fn sim_encode_save(app: tauri::AppHandle) -> Result<tauri::ipc::Response, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppSim>();
+        let guard = state.world.lock().map_err(|e| e.to_string())?;
+        let world = guard
+            .as_ref()
+            .ok_or_else(|| "no active campaign".to_string())?;
+        encode_save(world)
+            .map(tauri::ipc::Response::new)
+            .map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn sim_load_campaign_bytes(
+    app: tauri::AppHandle,
+    request: tauri::ipc::Request<'_>,
+) -> Result<ManagedOverview, String> {
+    let bytes = raw_body(&request)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppSim>();
+        install_world(&state, &bytes)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+fn raw_body(request: &tauri::ipc::Request<'_>) -> Result<Vec<u8>, String> {
+    match request.body() {
+        tauri::ipc::InvokeBody::Raw(bytes) => Ok(bytes.clone()),
+        tauri::ipc::InvokeBody::Json(value) => serde_json::from_value::<Vec<u8>>(value.clone())
+            .map_err(|_| "expected campaign bytes".to_string()),
+    }
+}
+
+fn encode_current(state: &AppSim) -> Result<Vec<u8>, String> {
     let guard = state.world.lock().map_err(|e| e.to_string())?;
     let world = guard
         .as_ref()
@@ -181,16 +243,118 @@ pub fn sim_encode_save(state: State<'_, AppSim>) -> Result<Vec<u8>, String> {
     encode_save(world).map_err(|e| e.to_string())
 }
 
+/// Write the campaign container, including its lobby header, directly to disk.
 #[tauri::command]
-pub fn sim_load_campaign_bytes(
-    state: State<'_, AppSim>,
-    bytes: Vec<u8>,
+pub async fn sim_save_campaign_file(
+    app: tauri::AppHandle,
+    path: String,
+    meta_json: String,
+) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppSim>();
+        let world = encode_current(&state)?;
+        let bytes = crate::campaign_file::encode(&meta_json, &world);
+        let path = PathBuf::from(path);
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+        fs::write(&path, bytes).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LoadedCampaignFile {
+    pub meta_json: String,
+    pub overview: ManagedOverview,
+}
+
+/// Read a campaign container from disk and load its world.
+#[tauri::command]
+pub async fn sim_load_campaign_file(
+    app: tauri::AppHandle,
+    path: String,
+) -> Result<LoadedCampaignFile, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppSim>();
+        let bytes = fs::read(path).map_err(|e| e.to_string())?;
+        let (meta_json, world) = crate::campaign_file::split(&bytes)?;
+        if !crate::campaign_file::is_rust_binary_save(world) {
+            return Err("Legacy TypeScript saves are no longer supported".into());
+        }
+        let overview = install_world(&state, world)?;
+        Ok(LoadedCampaignFile {
+            meta_json,
+            overview,
+        })
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CampaignFileMeta {
+    pub file_name: String,
+    pub meta_json: String,
+}
+
+/// List the lobby headers of the campaign files in a folder.
+#[tauri::command]
+pub async fn sim_list_campaign_files(dir: String) -> Result<Vec<CampaignFileMeta>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        crate::campaign_file::list_meta(Path::new(&dir))
+            .into_iter()
+            .map(|(file_name, meta_json)| CampaignFileMeta {
+                file_name,
+                meta_json,
+            })
+            .collect()
+    })
+    .await
+    .map_err(|e| e.to_string())
+}
+
+/// Campaign container for export, returned as raw bytes.
+#[tauri::command]
+pub async fn sim_encode_campaign_file(
+    app: tauri::AppHandle,
+    meta_json: String,
+) -> Result<tauri::ipc::Response, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppSim>();
+        let world = encode_current(&state)?;
+        Ok(tauri::ipc::Response::new(crate::campaign_file::encode(
+            &meta_json, &world,
+        )))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Load an imported campaign file sent as raw bytes.
+#[tauri::command]
+pub async fn sim_import_campaign_file(
+    app: tauri::AppHandle,
+    request: tauri::ipc::Request<'_>,
 ) -> Result<ManagedOverview, String> {
-    let mut world = decode_save(&bytes).map_err(|e| e.to_string())?;
-    stadion_football::prepare_pending_cup_draws(&mut world);
-    let overview = managed_overview(&world);
-    *state.world.lock().map_err(|e| e.to_string())? = Some(world);
-    Ok(overview)
+    let bytes = raw_body(&request)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppSim>();
+        let world = if bytes.len() >= 10 && &bytes[..4] == b"STDM" {
+            crate::campaign_file::split(&bytes)?.1.to_vec()
+        } else {
+            bytes
+        };
+        if !crate::campaign_file::is_rust_binary_save(&world) {
+            return Err("Legacy TypeScript saves are no longer supported".into());
+        }
+        install_world(&state, &world)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
