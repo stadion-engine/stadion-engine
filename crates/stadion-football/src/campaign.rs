@@ -17,6 +17,19 @@ pub enum CampaignError {
     Pack(#[from] PackError),
     #[error(transparent)]
     Intern(#[from] stadion_core::InternError),
+    #[error("{0}")]
+    History(String),
+}
+
+/// How many seasons a new save may auto-play before the player takes over.
+pub const MAX_HISTORY_YEARS: u16 = 40;
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum HistoryDirection {
+    Past,
+    #[default]
+    Future,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -40,6 +53,29 @@ pub struct StartCampaignRequest {
     /// When true, cup draws shuffle with OS entropy. Reports turn this off.
     #[serde(default = "default_live_cup_draws")]
     pub live_cup_draws: bool,
+    /// Full seasons to auto-play before the player enters. `0` starts immediately.
+    #[serde(default)]
+    pub history_years: u16,
+    /// Past starts earlier and lands on `season_year`. Future starts on `season_year`.
+    #[serde(default)]
+    pub history_direction: HistoryDirection,
+}
+
+impl Default for StartCampaignRequest {
+    fn default() -> Self {
+        Self {
+            seed: 1,
+            season_year: 2026,
+            merged_pack: None,
+            managed_club_slug: None,
+            playable_nation_slugs: Vec::new(),
+            generate_nation_codes: Vec::new(),
+            user_packs: Vec::new(),
+            live_cup_draws: true,
+            history_years: 0,
+            history_direction: HistoryDirection::Future,
+        }
+    }
 }
 
 fn default_live_cup_draws() -> bool {
@@ -96,23 +132,33 @@ fn stub_pack() -> serde_json::Value {
 }
 
 pub fn start_campaign(req: StartCampaignRequest) -> Result<WorldState, CampaignError> {
+    let history_years = req.history_years.min(MAX_HISTORY_YEARS);
+    let play_year = req.season_year.max(1);
+    let (build_year, simulate_years) = match (history_years, req.history_direction) {
+        (0, _) => (play_year, 0),
+        (years, HistoryDirection::Past) => {
+            let start = play_year.saturating_sub(years).max(1);
+            (start, play_year.saturating_sub(start))
+        }
+        (years, HistoryDirection::Future) => (play_year, years),
+    };
+
     let mut world = if !req.generate_nation_codes.is_empty() {
-        match crate::universe::build_nations(req.seed, req.season_year, &req.generate_nation_codes)
-        {
+        match crate::universe::build_nations(req.seed, build_year, &req.generate_nation_codes) {
             Ok(world) => world,
             Err(crate::pack::PackError::NoTeams | crate::pack::PackError::NoCompetitions)
                 if !req.user_packs.is_empty() =>
             {
-                WorldState::empty(req.seed, req.season_year)
+                WorldState::empty(req.seed, build_year)
             }
             Err(error) => return Err(error.into()),
         }
     } else if let Some(pack) = req.merged_pack.clone() {
-        world_from_pack_value(pack, req.seed, req.season_year)?
+        world_from_pack_value(pack, req.seed, build_year)?
     } else if req.user_packs.is_empty() {
-        world_from_pack_value(stub_pack(), req.seed, req.season_year)?
+        world_from_pack_value(stub_pack(), req.seed, build_year)?
     } else {
-        WorldState::empty(req.seed, req.season_year)
+        WorldState::empty(req.seed, build_year)
     };
     if !req.user_packs.is_empty() {
         crate::universe::overlay_user_packs(&mut world, req.user_packs)?;
@@ -146,6 +192,11 @@ pub fn start_campaign(req: StartCampaignRequest) -> Result<WorldState, CampaignE
 
     // Schedule after playable nations are known so we don't build the full-world calendar.
     schedule_world_competitions(&mut world);
+
+    if simulate_years > 0 {
+        crate::history::simulate_opening_history(&mut world, simulate_years, req.live_cup_draws)
+            .map_err(|error| CampaignError::History(error.to_string()))?;
+    }
 
     Ok(world)
 }
@@ -257,6 +308,7 @@ mod tests {
             generate_nation_codes: vec![],
             user_packs: vec![],
             live_cup_draws: false,
+            ..Default::default()
         })
         .unwrap();
         assert!(!world.playable_nation_ids.is_empty());
@@ -279,6 +331,7 @@ mod tests {
             generate_nation_codes: vec![],
             user_packs: vec![],
             live_cup_draws: false,
+            ..Default::default()
         })
         .unwrap();
         let overview = managed_overview(&world);
@@ -297,6 +350,7 @@ mod tests {
             generate_nation_codes: vec![],
             user_packs: vec![],
             live_cup_draws: false,
+            ..Default::default()
         })
         .unwrap();
         let next = set_playable_nations_by_slug(&mut world, &["ARG".into()]).unwrap();
@@ -315,6 +369,7 @@ mod tests {
             generate_nation_codes: vec![],
             user_packs: vec![],
             live_cup_draws: false,
+            ..Default::default()
         })
         .unwrap();
         let first_day = world
@@ -340,6 +395,7 @@ mod tests {
             generate_nation_codes: vec!["BRA".into()],
             user_packs: vec![],
             live_cup_draws: false,
+            ..Default::default()
         })
         .unwrap();
         assert!(world.clubs.len() > 20);
@@ -453,6 +509,7 @@ mod tests {
             generate_nation_codes: vec![],
             user_packs: vec![],
             live_cup_draws: false,
+            ..Default::default()
         })
         .unwrap();
         let opening = world.fixtures.len();

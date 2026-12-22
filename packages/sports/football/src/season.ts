@@ -786,7 +786,11 @@ function buildStandingsMap(
 
 /** Progress phases while assembling a new campaign season. */
 export type CampaignInitProgressPhase =
-  "building_universe" | "transfer_window" | "building_schedule" | "finalizing";
+  | "building_universe"
+  | "transfer_window"
+  | "building_schedule"
+  | "simulating_history"
+  | "finalizing";
 
 export interface CampaignInitProgressEvent {
   phase: CampaignInitProgressPhase;

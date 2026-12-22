@@ -13,6 +13,7 @@ mod club_orders;
 mod cup_draw;
 mod cup_schedule;
 mod day;
+mod history;
 mod knockout;
 mod league_phase;
 mod market;
@@ -33,8 +34,8 @@ pub use calendar::{
 };
 pub use campaign::{
     advance_days, managed_overview, set_playable_nations_by_slug, standings_view, start_campaign,
-    start_campaign_stub, AdvanceSummary, CampaignError, ManagedOverview, StandingViewRow,
-    StandingsView, StartCampaignRequest,
+    start_campaign_stub, AdvanceSummary, CampaignError, HistoryDirection, ManagedOverview,
+    StandingViewRow, StandingsView, StartCampaignRequest, MAX_HISTORY_YEARS,
 };
 pub use club_orders::{
     set_club_matchday_squad, set_club_matchday_squad_by_slug, set_club_tactics,
@@ -42,6 +43,7 @@ pub use club_orders::{
 };
 pub use cup_schedule::complete_due_cup_draws;
 pub use day::advance_days_with_parallelism;
+pub use history::{query_honours, record_decided_honours, simulate_opening_history, HonourViewDto};
 pub use knockout::maybe_advance_knockouts;
 pub use league_phase::maybe_advance_league_phases;
 pub use market::{
@@ -83,6 +85,6 @@ pub use view::{
     StandingViewDto,
 };
 pub use world::{
-    Athlete, Club, Competition, CupDrawRules, Fixture, MarketEventRecord, PreferredLineupSlot,
-    StandingRow, WorldState, SAVE_MAGIC, SAVE_SCHEMA_VERSION,
+    Athlete, Club, Competition, CupDrawRules, Fixture, HonourRecord, MarketEventRecord,
+    PreferredLineupSlot, StandingRow, WorldState, SAVE_MAGIC, SAVE_SCHEMA_VERSION,
 };

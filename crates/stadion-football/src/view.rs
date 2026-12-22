@@ -1514,6 +1514,7 @@ mod tests {
             generate_nation_codes: vec![],
             user_packs: vec![],
             live_cup_draws: false,
+            ..Default::default()
         })
         .unwrap();
         let view = build_season_view(&world);
@@ -1534,6 +1535,7 @@ mod tests {
             generate_nation_codes: vec![],
             user_packs: vec![],
             live_cup_draws: false,
+            ..Default::default()
         })
         .unwrap();
         let before = build_season_view(&world);
@@ -1579,6 +1581,7 @@ mod tests {
             generate_nation_codes: vec![],
             user_packs: vec![],
             live_cup_draws: false,
+            ..Default::default()
         })
         .unwrap();
         let view = build_season_view(&world);
@@ -1621,6 +1624,7 @@ mod tests {
             generate_nation_codes: vec![],
             user_packs: vec![],
             live_cup_draws: false,
+            ..Default::default()
         })
         .unwrap();
         let view = build_season_view(&world);
@@ -1676,6 +1680,7 @@ mod tests {
             generate_nation_codes: vec![],
             user_packs: vec![],
             live_cup_draws: false,
+            ..Default::default()
         })
         .unwrap();
         let first_ids: Vec<u32> = world
@@ -1729,6 +1734,7 @@ mod tests {
             generate_nation_codes: vec![],
             user_packs: vec![],
             live_cup_draws: false,
+            ..Default::default()
         })
         .unwrap();
         let shell = build_season_shell(&world);
@@ -1773,6 +1779,7 @@ mod tests {
             generate_nation_codes: vec![],
             user_packs: vec![],
             live_cup_draws: false,
+            ..Default::default()
         })
         .unwrap();
         let mut manager = start_campaign(StartCampaignRequest {
@@ -1784,6 +1791,7 @@ mod tests {
             generate_nation_codes: vec![],
             user_packs: vec![],
             live_cup_draws: false,
+            ..Default::default()
         })
         .unwrap();
 
@@ -1861,6 +1869,7 @@ mod tests {
             generate_nation_codes: vec![],
             user_packs: vec![],
             live_cup_draws: false,
+            ..Default::default()
         })
         .unwrap();
         let shell = build_season_shell(&world);
@@ -1916,6 +1925,7 @@ mod tests {
             generate_nation_codes: vec!["BRA".into()],
             user_packs: vec![],
             live_cup_draws: false,
+            ..Default::default()
         })
         .unwrap();
         let copa_id = world
@@ -1971,6 +1981,7 @@ mod tests {
             generate_nation_codes: vec!["BRA".into()],
             user_packs: vec![],
             live_cup_draws: true,
+            ..Default::default()
         })
         .unwrap();
         let mut pending = pending;

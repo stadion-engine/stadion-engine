@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import type { BuiltinGameScreenId } from "../state/types";
+import type { BuiltinGameScreenId, LeagueSubId } from "../state/types";
 import type {
   ClubView,
   FixtureView,
@@ -14,6 +14,8 @@ export interface SeasonSliceQuery {
   clubId: string | null;
   date: string;
   managedClubId: string | null;
+  /** League sub-tab; honours load only on the competition history tab. */
+  leagueSub?: LeagueSubId | null;
 }
 
 export interface SliceNeeds {
@@ -22,25 +24,75 @@ export interface SliceNeeds {
   club: boolean;
   market: boolean;
   opponent: boolean;
+  honours: boolean;
 }
 
 /** Which slices the open screen actually renders. */
 export function sliceNeeds(query: SeasonSliceQuery): SliceNeeds {
   switch (query.screen) {
     case "league":
-      return { standings: true, fixtures: true, club: false, market: false, opponent: false };
+      return {
+        standings: true,
+        fixtures: true,
+        club: false,
+        market: false,
+        opponent: false,
+        honours: query.leagueSub === "history",
+      };
     case "club":
-      return { standings: false, fixtures: false, club: true, market: false, opponent: false };
+      return {
+        standings: false,
+        fixtures: false,
+        club: true,
+        market: false,
+        opponent: false,
+        honours: false,
+      };
     case "market":
-      return { standings: false, fixtures: false, club: false, market: true, opponent: false };
+      return {
+        standings: false,
+        fixtures: false,
+        club: false,
+        market: true,
+        opponent: false,
+        honours: false,
+      };
     case "match":
-      return { standings: false, fixtures: true, club: true, market: false, opponent: true };
+      return {
+        standings: false,
+        fixtures: true,
+        club: true,
+        market: false,
+        opponent: true,
+        honours: false,
+      };
     case "inbox":
-      return { standings: true, fixtures: true, club: false, market: false, opponent: false };
+      return {
+        standings: true,
+        fixtures: true,
+        club: false,
+        market: false,
+        opponent: false,
+        honours: false,
+      };
     case "custom":
-      return { standings: true, fixtures: true, club: true, market: false, opponent: false };
+      return {
+        standings: true,
+        fixtures: true,
+        club: true,
+        market: false,
+        opponent: false,
+        honours: false,
+      };
     default:
-      return { standings: false, fixtures: false, club: false, market: false, opponent: false };
+      return {
+        standings: false,
+        fixtures: false,
+        club: false,
+        market: false,
+        opponent: false,
+        honours: false,
+      };
   }
 }
 
@@ -79,6 +131,7 @@ export interface SliceLoadedState {
   fixturesDate: string | null;
   clubKey: string | null;
   marketClubId: string | null;
+  honoursLoaded: boolean;
 }
 
 export function sliceClubKey(query: SeasonSliceQuery): string | null {
@@ -120,6 +173,7 @@ export function sliceRefetchNeeds(
       Boolean(query.managedClubId ?? query.clubId) &&
       (!sameEpoch || loaded.marketClubId !== (query.managedClubId ?? query.clubId)),
     opponent: needs.opponent,
+    honours: needs.honours && (!sameEpoch || !loaded.honoursLoaded),
   };
 }
 

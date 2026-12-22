@@ -8,11 +8,11 @@ use stadion_football::{
     advance_days, build_season_shell, buy_athlete, complete_due_cup_draws, decode_save,
     encode_save, list_nation_clubs, managed_overview, query_all_visible_fixtures, query_club,
     query_competition_standings, query_fixtures_for_rounds_on, query_fixtures_on,
-    query_market_board, sell_athlete, set_club_matchday_squad_by_slug, set_club_tactics_by_slug,
-    set_playable_nations_by_slug, standings_view, start_campaign, start_next_season,
-    AdvanceSummary, ClubViewDto, ManagedOverview, MarketBoardDto, MarketEvent, NationLobbyCatalog,
-    NextSeasonSummary, SeasonViewDto, SetClubMatchdaySquadRequest, SetClubTacticsRequest,
-    StandingsView, StartCampaignRequest,
+    query_honours, query_market_board, sell_athlete, set_club_matchday_squad_by_slug,
+    set_club_tactics_by_slug, set_playable_nations_by_slug, standings_view, start_campaign,
+    start_next_season, AdvanceSummary, ClubViewDto, HonourViewDto, ManagedOverview, MarketBoardDto,
+    MarketEvent, NationLobbyCatalog, NextSeasonSummary, SeasonViewDto, SetClubMatchdaySquadRequest,
+    SetClubTacticsRequest, StandingsView, StartCampaignRequest,
 };
 use std::fs;
 use std::path::PathBuf;
@@ -231,6 +231,15 @@ pub fn sim_query_fixtures_round(
         .as_ref()
         .ok_or_else(|| "no active campaign".to_string())?;
     Ok(query_fixtures_for_rounds_on(world, &date))
+}
+
+#[tauri::command]
+pub fn sim_query_honours(state: State<'_, AppSim>) -> Result<Vec<HonourViewDto>, String> {
+    let guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_ref()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    Ok(query_honours(world))
 }
 
 #[tauri::command]

@@ -70,6 +70,9 @@
     "customizeSelected": "Selecionado",
     "customizeBuiltinCount": "Packs do jogo: {{count}}",
     "customizeCustomCount": "Seus packs: {{count}}",
+    "customizeCountries": "Países",
+    "customizeOtherPacks": "Outros packs",
+    "customizeContinentCount": "{{count}}",
 
     "customizeSearch": "Buscar pack…",
     "customizeNoResults": "Nenhum pack corresponde à busca.",
@@ -125,9 +128,11 @@
     "startProgress": {
       "title": "Preparando a campanha",
       "hint": "Montando o universo, mercado de verão e calendário da temporada.",
+      "hintHistory": "Montando o universo e simulando as temporadas que formam esta história.",
       "buildingUniverse": "Construindo o universo e os clubes…",
       "transferWindow": "Rodando a janela de transferências…",
       "buildingSchedule": "Gerando o calendário de jogos…",
+      "simulatingHistory": "Simulando as temporadas da história…",
       "finalizing": "Finalizando a temporada inicial…"
     },
 
@@ -184,7 +189,27 @@
       "playableNationsHomeOnly": "Só o seu",
       "playableNationsFootnote": "Inclua mais países para ver ligas e mercado deles.",
       "playableNationLocked": "Fixado ao país do seu clube",
-      "playableNationsRequired": "Selecione ao menos um país jogável antes de iniciar."
+      "playableNationsRequired": "Selecione ao menos um país jogável antes de iniciar.",
+      "playableNationsContinentCount": "{{selected}}/{{total}}",
+      "playableNationsIncludeContinent": "Incluir continente",
+      "playableNationsExcludeContinent": "Remover continente",
+      "playableNationsOtherContinent": "Outros / sem continente",
+      "continent": {
+        "SA": "América do Sul",
+        "EU": "Europa",
+        "NA": "América do Norte, Central e Caribe",
+        "AS": "Ásia",
+        "AF": "África",
+        "OC": "Oceania"
+      },
+      "historyOffsetLabel": "Entrar na história",
+      "historyOffsetNow": "Começar agora",
+      "historyOffsetPast": "Simular o passado",
+      "historyOffsetFuture": "Simular o futuro",
+      "historyOffsetYears": "Anos",
+      "historyOffsetHintNow": "A campanha abre em 2026, sem temporadas anteriores.",
+      "historyOffsetHintPast": "O mundo joga {{years}} temporadas antes de 2026. Você entra em 2026 com os campeões já definidos.",
+      "historyOffsetHintFuture": "O mundo joga {{years}} temporadas a partir de 2026. Você entra em {{year}} com essa história já jogada."
     },
     "worldBuilder": {
       "title": "Montagem do Mundo",
@@ -303,6 +328,14 @@
         "borderless": "Tela cheia em janela",
         "windowed": "Janela",
         "desktopOnly": "Disponível apenas no app desktop."
+      },
+      "monitor": {
+        "label": "Monitor",
+        "primary": "Principal",
+        "named": "{{name}} · {{width}}×{{height}}",
+        "unnamed": "Monitor {{index}} · {{width}}×{{height}}",
+        "missing": "Monitor salvo indisponível",
+        "desktopOnly": "Disponível apenas no app desktop."
       }
     },
     "help": {
@@ -407,6 +440,7 @@
       "club": "Clube",
       "match": "Central de jogos",
       "market": "Mercado",
+      "history": "Histórico",
       "inbox": "Caixa de entrada"
     },
     "home": {
@@ -431,6 +465,7 @@
       "title": "Competições",
       "table": "Tabela",
       "matches": "Jogos",
+      "history": "Histórico",
       "rules": "Regras",
       "fixtures": "Jogos",
       "results": "Resultados",
@@ -442,6 +477,19 @@
       "competition": "Competição",
       "prevCompetition": "Competição anterior",
       "nextCompetition": "Próxima competição",
+      "scopeWorld": "Mundo",
+      "scopeContinent": "Continente",
+      "scopeCountry": "País",
+      "scopeOther": "Outras",
+      "scopePicker": "Estrutura de ligas",
+      "selectScopePrompt": "Escolha Mundo, um continente ou um país.",
+      "pickContinent": "Escolher continente",
+      "pickCountry": "Escolher país",
+      "otherContinent": "Outros / sem continente",
+      "structure": "Estrutura",
+      "structureLeagues": "Ligas",
+      "structureCups": "Copas",
+      "structureRegion": "Regional · {{region}}",
       "prevGroup": "Grupo anterior",
       "nextGroup": "Próximo grupo",
       "kindLeague": "Liga",
@@ -528,6 +576,10 @@
       "tactics": "Táticas",
       "finances": "Finanças",
       "selectClub": "Selecione um clube.",
+      "scopePicker": "País e divisão",
+      "selectScopePrompt": "Escolha um continente para ver os países.",
+      "divisions": "Divisões",
+      "pickDivision": "Escolher divisão",
       "tacticsReadonly": "Somente leitura — táticas valem no início da campanha.",
       "tacticsEditable": "Formação, tática e XI valem para os próximos jogos deste clube.",
       "preset": "Abordagem",
@@ -676,6 +728,15 @@
       "otherResults": "Outros resultados",
       "noOtherResults": "Nenhum outro resultado nesta rodada.",
       "close": "Fechar"
+    },
+    "history": {
+      "title": "Histórico",
+      "meta": "Campeões desta competição, temporada a temporada.",
+      "empty": "Nenhum campeão ainda. A lista aparece quando um torneio termina.",
+      "allCompetitions": "Todos os torneios",
+      "season": "Temporada",
+      "champion": "Campeão",
+      "competition": "Torneio"
     },
     "market": {
       "title": "Mercado",
@@ -922,7 +983,9 @@
       "packUnchanged": "Inalterado",
       "packUpdated": "Atualizado",
       "packRemoved": "Pack removido do disco",
-      "snapshotPlayableHint": "A campanha continua totalmente jogável usando o snapshot salvo."
+      "snapshotPlayableHint": "A campanha continua totalmente jogável usando o snapshot salvo.",
+      "countries": "Países: {{names}}",
+      "moreCountries": "+{{count}}"
     }
   }
 }

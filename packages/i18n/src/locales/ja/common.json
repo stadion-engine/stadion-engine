@@ -70,6 +70,9 @@
     "customizeSelected": "選択中",
     "customizeBuiltinCount": "ゲームのパック: {{count}}",
     "customizeCustomCount": "あなたのパック: {{count}}",
+    "customizeCountries": "国",
+    "customizeOtherPacks": "その他のパック",
+    "customizeContinentCount": "{{count}}",
 
     "validateDataPack": "データパックを検証",
     "validatingDataPack": "データパックを検証中...",
@@ -118,9 +121,11 @@
     "startProgress": {
       "title": "キャンペーンを準備中",
       "hint": "世界・夏の移籍市場・シーズン日程を構築しています。",
+      "hintHistory": "世界を構築し、この物語を形作るシーズンをシミュレートしています。",
       "buildingUniverse": "世界とクラブを構築中…",
       "transferWindow": "移籍市場を処理中…",
       "buildingSchedule": "試合日程を生成中…",
+      "simulatingHistory": "歴史となるシーズンをシミュレート中…",
       "finalizing": "開幕シーズンを仕上げ中…"
     },
 
@@ -177,7 +182,27 @@
       "playableNationsHomeOnly": "自国のみ",
       "playableNationsFootnote": "他国を追加すると、そのリーグと移籍市場も使えます。",
       "playableNationLocked": "管理クラブの国に固定",
-      "playableNationsRequired": "開始前にプレイ可能国を1つ以上選んでください。"
+      "playableNationsRequired": "開始前にプレイ可能国を1つ以上選んでください。",
+      "playableNationsContinentCount": "{{selected}}/{{total}}",
+      "playableNationsIncludeContinent": "大陸を含める",
+      "playableNationsExcludeContinent": "大陸を外す",
+      "playableNationsOtherContinent": "その他／大陸なし",
+      "continent": {
+        "SA": "南アメリカ",
+        "EU": "ヨーロッパ",
+        "NA": "北アメリカ・中央アメリカ・カリブ",
+        "AS": "アジア",
+        "AF": "アフリカ",
+        "OC": "オセアニア"
+      },
+      "historyOffsetLabel": "物語に入る",
+      "historyOffsetNow": "今すぐ開始",
+      "historyOffsetPast": "過去をシミュレート",
+      "historyOffsetFuture": "未来をシミュレート",
+      "historyOffsetYears": "年数",
+      "historyOffsetHintNow": "キャンペーンは2026年に始まり、それ以前のシーズンはありません。",
+      "historyOffsetHintPast": "世界は2026年より前に{{years}}シーズンを消化します。優勝クラブが決まった状態で2026年に入ります。",
+      "historyOffsetHintFuture": "世界は2026年から{{years}}シーズンを消化します。その歴史が終わった{{year}}年に入ります。"
     },
     "worldBuilder": {
       "title": "ワールド構築",
@@ -296,6 +321,14 @@
         "borderless": "ボーダレスウィンドウ",
         "windowed": "ウィンドウ",
         "desktopOnly": "デスクトップアプリでのみ利用できます。"
+      },
+      "monitor": {
+        "label": "モニター",
+        "primary": "メイン",
+        "named": "{{name}} · {{width}}×{{height}}",
+        "unnamed": "モニター {{index}} · {{width}}×{{height}}",
+        "missing": "保存したモニターは利用できません",
+        "desktopOnly": "デスクトップアプリでのみ利用できます。"
       }
     },
     "help": {
@@ -400,6 +433,7 @@
       "club": "クラブ",
       "match": "試合センター",
       "market": "移籍市場",
+      "history": "歴史",
       "inbox": "受信箱"
     },
     "home": {
@@ -424,6 +458,7 @@
       "title": "大会",
       "table": "順位表",
       "matches": "試合",
+      "history": "歴史",
       "rules": "規則",
       "fixtures": "試合日程",
       "results": "結果",
@@ -435,6 +470,19 @@
       "competition": "大会",
       "prevCompetition": "前の大会",
       "nextCompetition": "次の大会",
+      "scopeWorld": "世界",
+      "scopeContinent": "大陸",
+      "scopeCountry": "国",
+      "scopeOther": "その他",
+      "scopePicker": "リーグ構成",
+      "selectScopePrompt": "世界、大陸、または国を選んでください。",
+      "pickContinent": "大陸を選ぶ",
+      "pickCountry": "国を選ぶ",
+      "otherContinent": "その他 / 大陸なし",
+      "structure": "構成",
+      "structureLeagues": "リーグ",
+      "structureCups": "カップ",
+      "structureRegion": "地域 · {{region}}",
       "prevGroup": "前のグループ",
       "nextGroup": "次のグループ",
       "kindLeague": "リーグ",
@@ -521,6 +569,10 @@
       "tactics": "戦術",
       "finances": "財政",
       "selectClub": "クラブを選択してください。",
+      "scopePicker": "国とディビジョン",
+      "selectScopePrompt": "大陸を選んで国を表示します。",
+      "divisions": "ディビジョン",
+      "pickDivision": "ディビジョンを選ぶ",
       "tacticsReadonly": "オブザーバーは閲覧のみ — 戦術はキャンペーン開始時にのみ適用されます。",
       "tacticsEditable": "フォーメーション・戦術・スタメンはこのクラブの今後の試合に適用されます。",
       "preset": "戦術プリセット",
@@ -669,6 +721,15 @@
       "otherResults": "その他の結果",
       "noOtherResults": "この試合日の他の結果はありません。",
       "close": "閉じる"
+    },
+    "history": {
+      "title": "歴史",
+      "meta": "この大会の優勝クラブをシーズン順に表示します。",
+      "empty": "まだ優勝クラブはいません。大会が終わると一覧に入ります。",
+      "allCompetitions": "すべての大会",
+      "season": "シーズン",
+      "champion": "優勝",
+      "competition": "大会"
     },
     "market": {
       "title": "移籍市場",
@@ -915,7 +976,9 @@
       "packUnchanged": "変更なし",
       "packUpdated": "更新あり",
       "packRemoved": "ディスクから削除済",
-      "snapshotPlayableHint": "保存時のスナップショットを使ってそのままプレイできます。"
+      "snapshotPlayableHint": "保存時のスナップショットを使ってそのままプレイできます。",
+      "countries": "国: {{names}}",
+      "moreCountries": "+{{count}}"
     }
   }
 }

@@ -13,6 +13,7 @@ import { customScreensForCampaign, type DefaultScreenNames } from "../customScre
 import type { ScreenTemplateId } from "../customScreens/types";
 import { useCustomScreens } from "../customScreens/useCustomScreens";
 import { useLocale } from "../i18n/LocaleProvider";
+import { defaultLeagueCompetitionId } from "../league/competitionScope";
 import { deriveInbox } from "../news/deriveInbox";
 import { rustQueryFixtures } from "../sim/rustSimBridge";
 import type { SeasonSliceQuery } from "../sim/seasonSlices";
@@ -24,7 +25,7 @@ import { MarketScreen } from "../screens/MarketScreen";
 import { MatchCenterScreen } from "../screens/MatchCenterScreen";
 import type { BuiltinGameScreenId, ClubSubId, GameScreenId, LeagueSubId } from "../state/types";
 import type { WidgetRenderContext } from "../widgets/registry";
-import { pendingCupDraws } from "../sim/cupDraw";
+import { followedClubId, pendingClubCupDraws } from "../sim/cupDraw";
 import type { FixtureView, LineupSlotView, SeasonView } from "../worker/messages";
 import {
   autoContinueDelayMs,
@@ -199,7 +200,8 @@ export function GameShell({
   const campaignEnded = season.phase === "ended";
   const canStartNextSeason = campaignEnded && season.competitions.length > 0;
   const matchDay = useMemo(() => isMatchDay(season), [season]);
-  const drawDay = useMemo(() => pendingCupDraws(season).length > 0, [season]);
+  const clubId = followedClubId(season, focusedClubId);
+  const drawDay = useMemo(() => pendingClubCupDraws(season, clubId).length > 0, [season, clubId]);
   const inbox = useMemo(() => deriveInbox(season, t), [season, t, locale]);
   const canGoBack = nav.index > 0;
   const canGoForward = nav.index < nav.stack.length - 1;
@@ -207,9 +209,7 @@ export function GameShell({
   const activeCompetitionId =
     selectedCompetitionId && season.competitions.some((c) => c.id === selectedCompetitionId)
       ? selectedCompetitionId
-      : (season.competitions.find((c) => c.kind === "roundRobin")?.id ??
-        season.competitions[0]?.id ??
-        null);
+      : defaultLeagueCompetitionId(season);
 
   const focusedClub = useMemo(
     () => season.clubs.find((club) => club.id === focusedClubId) ?? null,
@@ -231,12 +231,14 @@ export function GameShell({
       clubId: focusedClubId,
       date,
       managedClubId: season.managedClubId ?? null,
+      leagueSub: screen === "league" ? leagueSub : null,
     });
   }, [
     activeCompetitionId,
     browseDate,
     focusedClubId,
     gameScreen,
+    leagueSub,
     onSliceQuery,
     season.currentDate,
     season.lastPlayedDate,
@@ -501,6 +503,9 @@ export function GameShell({
         case "lobby":
           if (!busy) onLobby();
           return;
+        case "nav.history":
+          navigateTo({ screen: "league", customScreenId: null, leagueSub: "history" }, "push");
+          return;
         default: {
           const screen = NAV_BY_COMMAND[id];
           if (screen) setScreen(screen);
@@ -522,6 +527,7 @@ export function GameShell({
       onSave,
       onWatchCupDraw,
       openMatchDayPrep,
+      navigateTo,
       setScreen,
     ],
   );

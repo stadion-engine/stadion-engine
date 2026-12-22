@@ -1,12 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useEffect, useMemo, useState } from "react";
 import type { ValidationIssue } from "@stadion-engine/data";
-import {
-  ATLAS_COUNTRIES,
-  CONTINENT_DEFS,
-  defaultWorldSelectionPaths,
-  type ContinentCode,
-} from "@stadion-engine/default-world";
+import { CONTINENT_DEFS, defaultWorldSelectionPaths } from "@stadion-engine/default-world";
 import type { ResolveProgressEvent } from "@stadion-engine/pack-resolver";
 import { useLocale } from "../i18n/LocaleProvider";
 import type { UserDataPackEntry } from "../userData/listDataPacks";
@@ -14,7 +9,9 @@ import { LobbyWizardShell } from "./LobbyWizardShell";
 import { PackChip, PackFlag, PackNationCard } from "./PackEntryCards";
 import { PackOriginBadge } from "./PackOriginBadge";
 import {
+  groupCountryPacksByContinent,
   isUserPackEntry,
+  OTHER_PACK_CONTINENT,
   packEntryDisplayName,
   partitionPackEntriesByOrigin,
 } from "./packEntryUtils";
@@ -28,27 +25,6 @@ import {
 export type WorldBuilderLayer = "universe" | "international" | "nations" | "regional";
 
 const LAYERS: readonly WorldBuilderLayer[] = ["universe", "international", "nations", "regional"];
-
-const ATLAS_BY_CODE = new Map(ATLAS_COUNTRIES.map((c) => [c.code, c]));
-const OTHER_CONTINENT = "OTHER" as const;
-type NationContinentKey = ContinentCode | typeof OTHER_CONTINENT;
-
-function continentKeyForCountry(entry: UserDataPackEntry): NationContinentKey {
-  const fromScope = entry.scope?.continentCode;
-  if (
-    fromScope === "SA" ||
-    fromScope === "EU" ||
-    fromScope === "NA" ||
-    fromScope === "AS" ||
-    fromScope === "AF" ||
-    fromScope === "OC"
-  ) {
-    return fromScope;
-  }
-  const code = entry.scope?.code ?? entry.scope?.countryCode;
-  const atlas = code ? ATLAS_BY_CODE.get(code) : undefined;
-  return atlas?.continent ?? OTHER_CONTINENT;
-}
 
 export interface WorldBuilderStepProps {
   entries: readonly UserDataPackEntry[];
@@ -154,38 +130,13 @@ export function WorldBuilderStep({
     });
   }, [countryEntries, nationQuery]);
 
-  const countriesByContinent = useMemo(() => {
-    const groups = new Map<NationContinentKey, UserDataPackEntry[]>();
-    for (const entry of filteredCountries) {
-      const key = continentKeyForCountry(entry);
-      const list = groups.get(key) ?? [];
-      list.push(entry);
-      groups.set(key, list);
-    }
-    for (const list of groups.values()) {
-      list.sort((a, b) =>
-        packEntryDisplayName(a).localeCompare(packEntryDisplayName(b), undefined, {
-          sensitivity: "base",
-        }),
-      );
-    }
-    return groups;
-  }, [filteredCountries]);
-
   const continentSections = useMemo(() => {
-    const sections: { key: NationContinentKey; name: string; countries: UserDataPackEntry[] }[] =
-      [];
-    for (const cont of CONTINENT_DEFS) {
-      const countries = countriesByContinent.get(cont.code);
-      if (!countries || countries.length === 0) continue;
-      sections.push({ key: cont.code, name: cont.name, countries });
-    }
-    const other = countriesByContinent.get(OTHER_CONTINENT);
-    if (other && other.length > 0) {
-      sections.push({ key: OTHER_CONTINENT, name: "", countries: other });
-    }
-    return sections;
-  }, [countriesByContinent]);
+    const grouped = groupCountryPacksByContinent(filteredCountries);
+    return grouped.map((section) => ({
+      ...section,
+      name: CONTINENT_DEFS.find((continent) => continent.code === section.key)?.name ?? "",
+    }));
+  }, [filteredCountries]);
 
   const regionCountrySections = useMemo(() => {
     const countries =
@@ -567,7 +518,7 @@ export function WorldBuilderStep({
                     ).length;
                     const allSelected = selectedInSection === section.countries.length;
                     const title =
-                      section.key === OTHER_CONTINENT
+                      section.key === OTHER_PACK_CONTINENT
                         ? t("desktop.worldBuilder.layer.nations.otherContinent")
                         : section.name;
                     return (

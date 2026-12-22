@@ -7,6 +7,13 @@ import { ReputationStars } from "../components/ReputationStars";
 import { Select } from "../components/Select";
 import { useLocale } from "../i18n/LocaleProvider";
 import { clubDivisionById } from "../league/clubDivision";
+import { LeagueScopePicker } from "../league/LeagueScopeBrowser";
+import {
+  competitionBelongsToScope,
+  competitionsForScope,
+  scopeForCompetition,
+  type LeagueScope,
+} from "../league/competitionScope";
 import { competitionFieldSizes } from "../fixtures/cupPhaseLabel";
 import { competitionIdentity } from "../league/competitionIdentity";
 import type { LeagueSubId } from "../state/types";
@@ -20,6 +27,7 @@ import { fixturesReadyForDate } from "../fixtures/fixturesReady";
 import { provisionalKnockoutDates } from "../fixtures/estimateKnockoutPhaseDates";
 import { matchDaysForCompetition } from "../fixtures/matchDaysForCompetition";
 import { CupDrawPanel } from "../components/CupDrawPanel";
+import { HistoryScreen } from "./HistoryScreen";
 import { LeagueRulesPanel } from "./LeagueRulesPanel";
 import { MatchDateRail } from "../widgets/MatchDateRail";
 import { getCompetitionGroupEntries } from "../widgets/catalog/GroupSelector";
@@ -44,6 +52,7 @@ interface LeagueScreenProps {
 const ALL_SUB_KEYS: { id: LeagueSubId; key: string }[] = [
   { id: "table", key: "desktop.league.table" },
   { id: "matches", key: "desktop.league.matches" },
+  { id: "history", key: "desktop.league.history" },
   { id: "rules", key: "desktop.league.rules" },
 ];
 
@@ -164,17 +173,21 @@ export function LeagueScreen({
     () => (activeCompetition ? competitionIdentity(activeCompetition) : null),
     [activeCompetition],
   );
+  const scopedCompetitions = useMemo(() => {
+    if (!activeCompetition) return season.competitions;
+    return competitionsForScope(season.competitions, scopeForCompetition(activeCompetition));
+  }, [activeCompetition, season.competitions]);
+  const [viewScope, setViewScope] = useState<LeagueScope | null>(null);
+  const resolvedViewScope = useMemo(() => {
+    if (!activeCompetition) return null;
+    if (viewScope && competitionBelongsToScope(activeCompetition, viewScope)) return viewScope;
+    return scopeForCompetition(activeCompetition);
+  }, [activeCompetition, viewScope]);
+  const competitionIndex = activeCompetition
+    ? scopedCompetitions.findIndex((competition) => competition.id === activeCompetition.id)
+    : -1;
   const divisionByClubId = useMemo(() => clubDivisionById(season), [season]);
   const showDivisionBadges = activeCompetition?.kind === "knockout";
-  const competitionIndex = activeCompetition
-    ? season.competitions.findIndex((competition) => competition.id === activeCompetition.id)
-    : -1;
-
-  function stepCompetition(delta: number) {
-    if (season.competitions.length < 2 || competitionIndex < 0) return;
-    const next = season.competitions[competitionIndex + delta];
-    if (next) onSelectCompetition(next.id);
-  }
   const themeStyle = identity
     ? ({
         "--league-primary": identity.primary,
@@ -323,6 +336,13 @@ export function LeagueScreen({
     >
       {activeCompetition && identity ? (
         <header className="league-hero">
+          <LeagueScopePicker
+            season={season}
+            activeCompetition={activeCompetition}
+            viewScope={resolvedViewScope ?? scopeForCompetition(activeCompetition)}
+            onSelectScope={setViewScope}
+            onSelectCompetition={onSelectCompetition}
+          />
           <div className="league-hero-top">
             <div className="league-hero-main">
               <CompetitionMark
@@ -365,8 +385,8 @@ export function LeagueScreen({
                 </button>
               ))}
             </div>
-            {season.competitions.length > 1 ? (
-              <div className="competition-picker league-hero-picker">
+            {scopedCompetitions.length > 1 ? (
+              <div className="league-hero-picker">
                 <span className="league-hero-picker-label muted">
                   {t("desktop.league.competition")}
                 </span>
@@ -380,7 +400,10 @@ export function LeagueScreen({
                       type="button"
                       className="league-competition-step-btn"
                       disabled={competitionIndex <= 0}
-                      onClick={() => stepCompetition(-1)}
+                      onClick={() => {
+                        const previous = scopedCompetitions[competitionIndex - 1];
+                        if (previous) onSelectCompetition(previous.id);
+                      }}
                       title={t("desktop.league.prevCompetition")}
                       aria-label={t("desktop.league.prevCompetition")}
                     >
@@ -390,9 +413,12 @@ export function LeagueScreen({
                       type="button"
                       className="league-competition-step-btn"
                       disabled={
-                        competitionIndex < 0 || competitionIndex >= season.competitions.length - 1
+                        competitionIndex < 0 || competitionIndex >= scopedCompetitions.length - 1
                       }
-                      onClick={() => stepCompetition(1)}
+                      onClick={() => {
+                        const next = scopedCompetitions[competitionIndex + 1];
+                        if (next) onSelectCompetition(next.id);
+                      }}
                       title={t("desktop.league.nextCompetition")}
                       aria-label={t("desktop.league.nextCompetition")}
                     >
@@ -403,12 +429,12 @@ export function LeagueScreen({
                     id="league-competition"
                     className="league-competition-select"
                     value={activeCompetition.id}
-                    onChange={onSelectCompetition}
-                    aria-label={t("desktop.league.competition")}
-                    options={season.competitions.map((competition) => ({
+                    options={scopedCompetitions.map((competition) => ({
                       value: competition.id,
                       label: competition.name,
                     }))}
+                    onChange={onSelectCompetition}
+                    aria-label={t("desktop.league.competition")}
                   />
                 </div>
               </div>
@@ -440,7 +466,7 @@ export function LeagueScreen({
       )}
 
       <div className="view-body" key={`${sub}-${activeCompetition?.id ?? "all"}`}>
-        {sub !== "rules" && hasGroupStage && groupEntries.length > 1 ? (
+        {sub !== "rules" && sub !== "history" && hasGroupStage && groupEntries.length > 1 ? (
           <div className="group-stage-toolbar">
             <div className="group-stage-filter">
               <span className="group-stage-toolbar-label muted">
@@ -694,6 +720,14 @@ export function LeagueScreen({
 
         {sub === "rules" && activeCompetition ? (
           <LeagueRulesPanel competition={activeCompetition} />
+        ) : null}
+
+        {sub === "history" ? (
+          <HistoryScreen
+            season={season}
+            competitionId={activeCompetition?.id ?? null}
+            onOpenClub={onOpenClub}
+          />
         ) : null}
 
         {sub === "matches" ? (

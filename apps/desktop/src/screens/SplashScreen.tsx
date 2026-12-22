@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useEffect, useMemo, useState } from "react";
+import { BrandWallpaper } from "../components/BrandWallpaper";
 import { useLocale } from "../i18n/LocaleProvider";
 
 /** Minimum time on splash so humorous lines can cycle. */
@@ -47,21 +48,25 @@ export function SplashScreen({ bootReady, onFinished }: SplashScreenProps) {
 
   return (
     <div className="app app-splash" aria-busy="true" aria-live="polite">
+      <div className="splash-bar" aria-hidden="true">
+        <span className="splash-bar-fill" />
+      </div>
+      <BrandWallpaper className="splash-wallpaper" />
       <div className="splash-stage">
         <img
           className="splash-mark"
-          src="/brand/logo-vertical.png"
+          src="/brand/logo-horizontal.png"
           alt=""
-          width={280}
-          height={280}
+          width={560}
+          height={146}
         />
         <h1 className="visually-hidden">{t("desktop.brand")}</h1>
-        <p key={lineKey} className="splash-status splash-status-swap">
+        <p
+          key={lineKey}
+          className={`splash-status splash-status-swap${lineKey === 0 ? " splash-status-first" : ""}`}
+        >
           {status}
         </p>
-        <div className="splash-bar" aria-hidden="true">
-          <span className="splash-bar-fill" />
-        </div>
       </div>
     </div>
   );

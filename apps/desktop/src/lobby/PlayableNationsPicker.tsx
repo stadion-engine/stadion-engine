@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { useMemo } from "react";
 import { useLocale } from "../i18n/LocaleProvider";
 import type { ClubCrestView } from "../worker/messages";
-import type { PlayableNationOption } from "./playableNations";
+import {
+  groupPlayableNationsByContinent,
+  OTHER_PLAYABLE_CONTINENT,
+  type PlayableNationOption,
+} from "./playableNations";
 
 export interface PlayableNationsPickerProps {
   options: readonly PlayableNationOption[];
@@ -45,18 +50,22 @@ export function PlayableNationsPicker({
   onChange,
 }: PlayableNationsPickerProps) {
   const { t } = useLocale();
+  const sections = useMemo(() => groupPlayableNationsByContinent(options), [options]);
   if (options.length <= 1) return null;
 
   const selectedCount = options.filter((n) => selectedSlugs.includes(n.slug)).length;
   const unlocked = options.filter((n) => n.slug !== lockedSlug);
 
+  function withLocked(next: string[]): string[] {
+    if (lockedSlug && !next.includes(lockedSlug)) next.unshift(lockedSlug);
+    return next;
+  }
+
   function toggle(slug: string) {
     if (busy || (lockedSlug !== null && slug === lockedSlug)) return;
     const selected = selectedSlugs.includes(slug);
     const next = selected ? selectedSlugs.filter((s) => s !== slug) : [...selectedSlugs, slug];
-    // Locked home nation is always kept.
-    if (lockedSlug && !next.includes(lockedSlug)) next.unshift(lockedSlug);
-    onChange([...next]);
+    onChange(withLocked([...next]));
   }
 
   function selectAll() {
@@ -67,6 +76,20 @@ export function PlayableNationsPicker({
   function selectHomeOnly() {
     if (busy || !lockedSlug) return;
     onChange([lockedSlug]);
+  }
+
+  function includeContinent(nations: readonly PlayableNationOption[]) {
+    if (busy) return;
+    const next = new Set(selectedSlugs);
+    for (const nation of nations) next.add(nation.slug);
+    onChange(withLocked([...next]));
+  }
+
+  function excludeContinent(nations: readonly PlayableNationOption[]) {
+    if (busy) return;
+    const drop = new Set(nations.map((nation) => nation.slug));
+    const next = selectedSlugs.filter((slug) => !drop.has(slug) || slug === lockedSlug);
+    onChange(withLocked([...next]));
   }
 
   return (
@@ -111,38 +134,92 @@ export function PlayableNationsPicker({
         </div>
       </header>
 
-      <ul className="playable-nations-grid">
-        {options.map((nation) => {
-          const locked = lockedSlug !== null && lockedSlug === nation.slug;
-          const selected = locked || selectedSlugs.includes(nation.slug);
+      <div className="playable-nations-groups">
+        {sections.map((section) => {
+          const selectedInSection = section.nations.filter(
+            (nation) =>
+              selectedSlugs.includes(nation.slug) ||
+              (lockedSlug !== null && lockedSlug === nation.slug),
+          ).length;
+          const allSelected = selectedInSection === section.nations.length;
+          const unlockedSelected = section.nations.filter(
+            (nation) =>
+              selectedSlugs.includes(nation.slug) &&
+              !(lockedSlug !== null && lockedSlug === nation.slug),
+          ).length;
+          const title =
+            section.key === OTHER_PLAYABLE_CONTINENT
+              ? t("desktop.wizard.playableNationsOtherContinent")
+              : t(`desktop.wizard.continent.${section.key}`);
           return (
-            <li key={nation.slug}>
-              <button
-                type="button"
-                disabled={busy || locked}
-                aria-pressed={selected}
-                aria-disabled={locked || undefined}
-                title={
-                  locked ? t("desktop.wizard.playableNationLocked") : (nation.code ?? nation.slug)
-                }
-                className={`playable-nation-card${selected ? " is-selected" : ""}${locked ? " is-locked" : ""}`}
-                onClick={() => toggle(nation.slug)}
-              >
-                <NationFlag flag={nation.flag} code={nation.code ?? nation.slug} />
-                <span className="playable-nation-card-body">
-                  <span className="playable-nation-card-name">{nation.name}</span>
-                  {nation.code ? (
-                    <span className="playable-nation-card-code">{nation.code}</span>
-                  ) : null}
-                </span>
-                <span className="playable-nation-card-state" aria-hidden="true">
-                  {locked ? "◆" : selected ? "✓" : ""}
-                </span>
-              </button>
-            </li>
+            <section key={section.key} className="playable-nations-continent">
+              <header className="playable-nations-continent-header">
+                <div className="playable-nations-continent-title">
+                  <h4>{title}</h4>
+                  <span className="muted">
+                    {t("desktop.wizard.playableNationsContinentCount", {
+                      selected: selectedInSection,
+                      total: section.nations.length,
+                    })}
+                  </span>
+                </div>
+                <div className="playable-nations-picker-bulk" role="group">
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-compact"
+                    disabled={busy || allSelected}
+                    onClick={() => includeContinent(section.nations)}
+                  >
+                    {t("desktop.wizard.playableNationsIncludeContinent")}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-compact"
+                    disabled={busy || unlockedSelected === 0}
+                    onClick={() => excludeContinent(section.nations)}
+                  >
+                    {t("desktop.wizard.playableNationsExcludeContinent")}
+                  </button>
+                </div>
+              </header>
+              <ul className="playable-nations-grid">
+                {section.nations.map((nation) => {
+                  const locked = lockedSlug !== null && lockedSlug === nation.slug;
+                  const selected = locked || selectedSlugs.includes(nation.slug);
+                  return (
+                    <li key={nation.slug}>
+                      <button
+                        type="button"
+                        disabled={busy || locked}
+                        aria-pressed={selected}
+                        aria-disabled={locked || undefined}
+                        title={
+                          locked
+                            ? t("desktop.wizard.playableNationLocked")
+                            : (nation.code ?? nation.slug)
+                        }
+                        className={`playable-nation-card${selected ? " is-selected" : ""}${locked ? " is-locked" : ""}`}
+                        onClick={() => toggle(nation.slug)}
+                      >
+                        <NationFlag flag={nation.flag} code={nation.code ?? nation.slug} />
+                        <span className="playable-nation-card-body">
+                          <span className="playable-nation-card-name">{nation.name}</span>
+                          {nation.code ? (
+                            <span className="playable-nation-card-code">{nation.code}</span>
+                          ) : null}
+                        </span>
+                        <span className="playable-nation-card-state" aria-hidden="true">
+                          {locked ? "◆" : selected ? "✓" : ""}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
           );
         })}
-      </ul>
+      </div>
 
       {unlocked.length > 0 && selectedCount === 1 && lockedSlug ? (
         <p className="playable-nations-picker-footnote muted">

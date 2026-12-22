@@ -116,4 +116,62 @@ describe("daysToAdvance", () => {
       ),
     ).toBe(2);
   });
+
+  it("skips a cup draw the managed club is not in", () => {
+    expect(
+      daysToAdvance(
+        season({
+          managedClubId: "bra_sao_paulo",
+          competitions: [],
+          fixtureDays: [],
+          drawDays: [
+            {
+              date: "2026-04-14",
+              competitionId: "arg_copa",
+              competitionName: "Copa Argentina",
+              round: 1,
+              done: false,
+              ties: [],
+              pots: [
+                {
+                  index: 1,
+                  clubs: [{ id: "arg_boca", name: "Boca", regionId: "BA", reputation: 8000 }],
+                },
+              ],
+            },
+          ],
+        }),
+      ),
+    ).toBe(7);
+  });
+
+  it("skips a cup draw the focused observer club is not in", () => {
+    expect(
+      daysToAdvance(
+        season({
+          competitions: [],
+          fixtureDays: [],
+          drawDays: [
+            {
+              date: "2026-04-14",
+              competitionId: "bra_copa",
+              competitionName: "Copa do Brasil",
+              round: 1,
+              done: false,
+              ties: [],
+              pots: [
+                {
+                  index: 1,
+                  clubs: [
+                    { id: "bra_sao_paulo", name: "São Paulo", regionId: "SP", reputation: 8000 },
+                  ],
+                },
+              ],
+            },
+          ],
+        }),
+        "arg_buenos_aires",
+      ),
+    ).toBe(7);
+  });
 });

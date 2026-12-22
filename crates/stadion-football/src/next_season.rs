@@ -20,7 +20,7 @@ pub struct NextSeasonSummary {
     pub market_deals: usize,
 }
 
-fn season_ended(world: &WorldState) -> bool {
+pub(crate) fn season_ended(world: &WorldState) -> bool {
     !world.fixtures.is_empty()
         && world.fixtures.iter().all(|f| f.played)
         && world.cup_draws.iter().all(|slot| slot.done)
@@ -31,6 +31,8 @@ pub fn start_next_season(world: &mut WorldState) -> Result<NextSeasonSummary, Ne
     if !season_ended(world) {
         return Err(NextSeasonError::SeasonNotEnded);
     }
+
+    crate::history::record_decided_honours(world);
 
     world.season_year = world.season_year.saturating_add(1);
     world.day_index = 0;
@@ -143,7 +145,7 @@ fn apply_promotion_relegation(world: &mut WorldState) {
     }
 }
 
-fn cup_champion(
+pub(crate) fn cup_champion(
     world: &WorldState,
     competition_id: stadion_core::CompetitionId,
 ) -> Option<stadion_core::ClubId> {

@@ -69,7 +69,34 @@ describe("season slices", () => {
         date: "2026-08-01",
         managedClubId: null,
       }),
-    ).toEqual({ standings: true, fixtures: true, club: false, market: false, opponent: false });
+    ).toEqual({
+      standings: true,
+      fixtures: true,
+      club: false,
+      market: false,
+      opponent: false,
+      honours: false,
+    });
+  });
+
+  it("asks the competition history tab for the honour roll", () => {
+    expect(
+      sliceNeeds({
+        screen: "league",
+        competitionId: "bra",
+        clubId: null,
+        date: "2026-08-01",
+        managedClubId: null,
+        leagueSub: "history",
+      }),
+    ).toEqual({
+      standings: true,
+      fixtures: true,
+      club: false,
+      market: false,
+      opponent: false,
+      honours: true,
+    });
   });
 
   it("asks the club screen only for that squad", () => {
@@ -143,7 +170,45 @@ describe("season slices", () => {
         date: "2026-08-01",
         managedClubId: "a",
       }),
-    ).toEqual({ standings: true, fixtures: true, club: true, market: false, opponent: false });
+    ).toEqual({
+      standings: true,
+      fixtures: true,
+      club: true,
+      market: false,
+      opponent: false,
+      honours: false,
+    });
+  });
+
+  it("loads honours when the league history tab opens", () => {
+    expect(
+      sliceRefetchNeeds(
+        {
+          screen: "league",
+          competitionId: "bra",
+          clubId: null,
+          date: "2026-08-01",
+          managedClubId: null,
+          leagueSub: "history",
+        },
+        {
+          epoch: 1,
+          competitionId: "bra",
+          fixturesDate: "2026-08-01",
+          clubKey: null,
+          marketClubId: null,
+          honoursLoaded: false,
+        },
+        1,
+      ),
+    ).toEqual({
+      standings: false,
+      fixtures: false,
+      club: false,
+      market: false,
+      opponent: false,
+      honours: true,
+    });
   });
 
   it("refetches only fixtures when the league calendar changes date", () => {
@@ -162,6 +227,7 @@ describe("season slices", () => {
           fixturesDate: "2026-08-01",
           clubKey: null,
           marketClubId: null,
+          honoursLoaded: false,
         },
         1,
       ),
@@ -171,6 +237,7 @@ describe("season slices", () => {
       club: false,
       market: false,
       opponent: false,
+      honours: false,
     });
   });
 });

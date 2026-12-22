@@ -1,15 +1,26 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import {
   ATLAS_COUNTRIES,
+  CONTINENT_DEFS,
   flagAssetForCode,
   isBuiltinDefaultWorldPath,
   regionFlagSpec,
   renderFlagSvg,
+  type ContinentCode,
 } from "@stadion-engine/default-world";
 import type { ClubCrestView } from "../worker/messages";
 import type { UserDataPackEntry } from "../userData/listDataPacks";
 
 const ATLAS_BY_CODE = new Map(ATLAS_COUNTRIES.map((c) => [c.code, c]));
+const CONTINENT_CODES = new Set<string>(CONTINENT_DEFS.map((continent) => continent.code));
+
+export const OTHER_PACK_CONTINENT = "OTHER" as const;
+export type PackContinentKey = ContinentCode | typeof OTHER_PACK_CONTINENT;
+
+export interface CountryPackContinentSection {
+  key: PackContinentKey;
+  countries: UserDataPackEntry[];
+}
 
 function toFlagView(
   asset: { kind: string; markup?: string; src?: string } | null | undefined,
@@ -86,4 +97,66 @@ export function filterPackEntries(
       `${entry.name} ${entry.shortName ?? ""} ${entry.id} ${entry.type ?? ""} ${entry.scope?.code ?? ""}`.toLowerCase();
     return hay.includes(q);
   });
+}
+
+function asContinentCode(raw: string | undefined): ContinentCode | undefined {
+  const code = raw?.trim().toUpperCase();
+  if (!code || !CONTINENT_CODES.has(code)) return undefined;
+  return code as ContinentCode;
+}
+
+/** Continent for a country pack: scope first, then the default-world atlas. */
+export function continentKeyForCountryPack(entry: UserDataPackEntry): PackContinentKey {
+  const fromScope = asContinentCode(entry.scope?.continentCode);
+  if (fromScope) return fromScope;
+  const code = entry.scope?.code ?? entry.scope?.countryCode;
+  const atlas = code ? ATLAS_BY_CODE.get(code) : undefined;
+  return atlas?.continent ?? OTHER_PACK_CONTINENT;
+}
+
+function sortPackEntriesByName(entries: readonly UserDataPackEntry[]): UserDataPackEntry[] {
+  return [...entries].sort((a, b) =>
+    packEntryDisplayName(a).localeCompare(packEntryDisplayName(b), undefined, {
+      sensitivity: "base",
+    }),
+  );
+}
+
+/** Country packs in continent order, with unknown geography last. */
+export function groupCountryPacksByContinent(
+  entries: readonly UserDataPackEntry[],
+): CountryPackContinentSection[] {
+  const groups = new Map<PackContinentKey, UserDataPackEntry[]>();
+  for (const entry of entries) {
+    const key = continentKeyForCountryPack(entry);
+    const list = groups.get(key) ?? [];
+    list.push(entry);
+    groups.set(key, list);
+  }
+  const sections: CountryPackContinentSection[] = [];
+  for (const continent of CONTINENT_DEFS) {
+    const countries = groups.get(continent.code);
+    if (countries && countries.length > 0) {
+      sections.push({ key: continent.code, countries: sortPackEntriesByName(countries) });
+    }
+  }
+  const other = groups.get(OTHER_PACK_CONTINENT);
+  if (other && other.length > 0) {
+    sections.push({ key: OTHER_PACK_CONTINENT, countries: sortPackEntriesByName(other) });
+  }
+  return sections;
+}
+
+/** Split an origin list into country packs and every other pack type. */
+export function partitionCountryPacks(entries: readonly UserDataPackEntry[]): {
+  countries: UserDataPackEntry[];
+  others: UserDataPackEntry[];
+} {
+  const countries: UserDataPackEntry[] = [];
+  const others: UserDataPackEntry[] = [];
+  for (const entry of entries) {
+    if (entry.type === "country") countries.push(entry);
+    else others.push(entry);
+  }
+  return { countries, others: sortPackEntriesByName(others) };
 }

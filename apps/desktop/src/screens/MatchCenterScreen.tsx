@@ -42,14 +42,15 @@ import {
 } from "../fixtures/roundWindow";
 import { useLocale } from "../i18n/LocaleProvider";
 import { competitionFieldSizes } from "../fixtures/cupPhaseLabel";
+import { competitionsRelevantToClub } from "../league/clubCompetitions";
 import { clubDivisionById } from "../league/clubDivision";
+import { clubDrawsOnDate, drawInvolvesManagedClub, followedClubId } from "../sim/cupDraw";
 import { rustQueryFixturesRound } from "../sim/rustSimBridge";
 import { formatFixtureDate } from "../state/types";
 import { MatchDateRail } from "../widgets/MatchDateRail";
 import { FixtureGrid } from "../widgets/FixtureGrid";
 import type {
   ClubView,
-  CompetitionView,
   FixtureView,
   LineupSlotView,
   SeasonView,
@@ -157,14 +158,12 @@ export function MatchCenterScreen({
 
   const divisionByClubId = useMemo(() => clubDivisionById(season), [season]);
 
-  /** Competitions the managed club is entered in (includes cup byes with no fixture yet). */
-  const clubCompetitions = useMemo((): CompetitionView[] => {
-    if (!managedClubId) return season.competitions;
-    const listed = season.competitions.filter((competition) =>
-      competition.participantIds.includes(managedClubId),
-    );
-    return listed.length > 0 ? listed : season.competitions;
-  }, [managedClubId, season.competitions]);
+  const clubId = followedClubId(season, managedClubId ?? focusedClub?.id);
+  /** Competitions the followed club is entered in (includes cup byes with no fixture yet). */
+  const clubCompetitions = useMemo(
+    () => competitionsRelevantToClub(season, clubId),
+    [season, clubId],
+  );
 
   const clubCompetitionIds = useMemo(
     () => new Set(clubCompetitions.map((competition) => competition.id)),
@@ -182,16 +181,10 @@ export function MatchCenterScreen({
       matchDays,
       currentDate: season.currentDate,
       drawDates: (season.drawDays ?? [])
-        .filter((draw) =>
-          clubCompetitions.some(
-            (competition) =>
-              draw.competitionId === competition.id ||
-              draw.competitionId.startsWith(`${competition.id}__`),
-          ),
-        )
+        .filter((draw) => drawInvolvesManagedClub(season, draw, clubId))
         .map((draw) => draw.date),
     });
-  }, [clubCompetitions, season.currentDate, season.drawDays, season.fixtureDays, season.fixtures]);
+  }, [clubCompetitions, clubId, season]);
 
   const focusDate =
     resolveLastPlayedCalendarDate(calendarDays, season.lastPlayedDate, season.currentDate) ??
@@ -864,10 +857,9 @@ export function MatchCenterScreen({
                 >
                   {fixturesPending ? (
                     <p className="empty">{t("desktop.fixtureGrid.loading")}</p>
-                  ) : filtered.length === 0 &&
-                    (season.drawDays ?? []).some((draw) => draw.date === day) ? (
+                  ) : filtered.length === 0 && clubDrawsOnDate(season, day, clubId).length > 0 ? (
                     <CupDrawPanel
-                      draws={(season.drawDays ?? []).filter((draw) => draw.date === day)}
+                      draws={clubDrawsOnDate(season, day, clubId)}
                       onWatch={onWatchCupDraw}
                     />
                   ) : filtered.length === 0 ? (

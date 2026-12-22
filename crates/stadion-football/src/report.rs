@@ -80,6 +80,7 @@ fn simulate(request: &ReportRequest) -> Result<WorldState, ReportError> {
         generate_nation_codes: vec![nation.clone()],
         user_packs: Vec::new(),
         live_cup_draws: false,
+        ..Default::default()
     }) {
         Ok(world) => world,
         Err(CampaignError::Pack(
