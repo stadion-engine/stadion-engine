@@ -6,6 +6,7 @@ import { buildClubs } from "../data/club-helper.js";
 import type { ClubSeedDef } from "../types.js";
 import { braUfCodeForRegionName } from "./admin1.js";
 import { nationalTierForIndex, type TierDensitySpec } from "./tiers.js";
+import { reputationFromPopulation } from "./city-reputation.js";
 
 export interface WorldCityRegion {
   id: string;
@@ -130,10 +131,7 @@ export function buildWorldCityClubs(
     countryCode.toLowerCase(),
     cities.map((city, idx) => {
       const tier = nationalTierForIndex(idx, density);
-      const reputation = Math.min(
-        8200,
-        Math.max(3200, Math.round(2400 + city.populacao / 1800) - idx * 8),
-      );
+      const reputation = reputationFromPopulation(city.populacao, idx);
       return [city.nome, city.nome, tier, reputation, city.regiao?.nome ?? countryCode] as const;
     }),
   );

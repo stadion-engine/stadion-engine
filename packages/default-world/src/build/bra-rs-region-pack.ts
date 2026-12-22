@@ -280,7 +280,7 @@ export function buildBraRsRegionPack(opts: {
     competitions.push(
       leagueCompetition({
         id: div1Id,
-        name: geo.name,
+        name: `Divisão Regional · ${geo.name.replace(/^Gaúcho /, "")}`,
         shortName: geo.shortName,
         code: geo.sigla,
         teamIds: geoTeamIds,
@@ -326,7 +326,7 @@ export function buildBraRsRegionPack(opts: {
     competitions.push(
       leagueCompetition({
         id: div1Id,
-        name: sub.name,
+        name: `Divisão Regional · ${sub.name.replace(/^Gaúcho /, "")}`,
         shortName: sub.shortName,
         code: sub.sigla,
         teamIds: wingTeamIds,
@@ -385,7 +385,7 @@ export function buildBraRsRegionPack(opts: {
     competitions.push(
       leagueCompetition({
         id: div1Id,
-        name: leaf.name,
+        name: `Divisão Regional · ${leaf.name.replace(/^Gaúcho /, "")}`,
         shortName: leaf.shortName,
         code: leaf.sigla,
         teamIds: leafTeamIds,
@@ -472,7 +472,7 @@ export function buildBraRsRegionPack(opts: {
       competitions.push(
         leagueCompetition({
           id: div1Id,
-          name: def.name,
+          name: `Divisão Regional · ${def.name.replace(/^Gaúcho /, "")}`,
           shortName: def.shortName,
           code: def.sigla,
           teamIds: cellTeamIds,

@@ -124,34 +124,34 @@ describe("Brazil population coefficient", () => {
     }
   });
 
-  it("uses curated SA division titles", () => {
+  it("uses generic division titles", () => {
     const arg = buildCountryPack("ARG", 1);
     expect(arg.competitions.filter((c) => !c.isCup).map((c) => c.shortName)).toEqual([
-      "Primera",
-      "Nacional",
-      "Primera B",
-      "Primera C",
+      "Divisão 1",
+      "Divisão 2",
+      "Divisão 3",
+      "Divisão 4",
     ]);
 
     const col = buildCountryPack("COL", 1);
     expect(col.competitions.filter((c) => !c.isCup).map((c) => c.shortName)).toEqual([
-      "Primera A",
-      "Primera B",
-      "Primera C",
-      "Primera D",
+      "Divisão 1",
+      "Divisão 2",
+      "Divisão 3",
+      "Divisão 4",
     ]);
 
     const per = buildCountryPack("PER", 1);
     expect(per.competitions.filter((c) => !c.isCup).map((c) => c.shortName)).toEqual([
-      "Liga 1",
-      "Liga 2",
-      "Liga 3",
+      "Divisão 1",
+      "Divisão 2",
+      "Divisão 3",
     ]);
   });
 
   it("ranks SA city-clubs by population (not alphabetical seeds)", () => {
     const arg = buildCountryPack("ARG", 1);
-    const primera = arg.competitions.find((c) => c.shortName === "Primera")!;
+    const primera = arg.competitions.find((c) => c.shortName === "Divisão 1")!;
     expect(primera.teamIds.slice(0, 5)).toEqual([
       "arg_buenos_aires",
       "arg_cordoba",
@@ -162,7 +162,7 @@ describe("Brazil population coefficient", () => {
     expect(primera.teamIds[0]).not.toBe("arg_28_de_noviembre");
 
     const col = buildCountryPack("COL", 1);
-    const primeraA = col.competitions.find((c) => c.shortName === "Primera A")!;
+    const primeraA = col.competitions.find((c) => c.shortName === "Divisão 1")!;
     expect(primeraA.teamIds.slice(0, 3)).toEqual(["col_bogota", "col_cali", "col_medellin"]);
   });
 

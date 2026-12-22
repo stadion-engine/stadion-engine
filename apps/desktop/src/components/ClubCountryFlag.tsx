@@ -26,7 +26,14 @@ export function ClubCountryFlag({ code }: { code?: string | null }) {
   }
   return (
     <span className="club-country-flag" title={name}>
-      <img src={currentFlagSrc(src)} alt={name} draggable={false} loading="lazy" decoding="async" />
+      <img
+        src={currentFlagSrc(src)}
+        alt={name}
+        title={name}
+        draggable={false}
+        loading="lazy"
+        decoding="async"
+      />
     </span>
   );
 }

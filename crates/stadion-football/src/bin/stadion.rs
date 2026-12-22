@@ -71,7 +71,7 @@ fn parse_args(args: &[String]) -> Result<Option<(ReportRequest, Option<String>)>
     };
 
     let mut seed = 42_u32;
-    let mut year = 2026_u16;
+    let mut year = 2027_u16;
     let mut nation = "BRA".to_owned();
     let mut club = None;
     let mut competition = None;
@@ -93,7 +93,7 @@ fn parse_args(args: &[String]) -> Result<Option<(ReportRequest, Option<String>)>
         }
         match flag {
             "--seed" => seed = value.parse().unwrap_or(42),
-            "--year" => year = value.parse().unwrap_or(2026),
+            "--year" => year = value.parse().unwrap_or(2027),
             "--nation" => nation = value.to_owned(),
             "--club" => club = Some(value.to_owned()),
             "--competition" => competition = Some(value.to_owned()),
@@ -145,9 +145,11 @@ fn help_text() -> &'static str {
 stadion — simula o motor Rust do desktop, com seed fixa
 
 Uso:
-  stadion sim match  [--seed 42] [--nation BRA] [--year 2026] [--club SLUG] [--competition SLUG] [--markdown] [--out ARQUIVO]
-  stadion sim season [--seed 42] [--nation BRA] [--year 2026] [--competition SLUG] [--seasons N] [--markdown] [--out ARQUIVO]
+  stadion sim match  [--seed 42] [--nation BRA] [--year 2027] [--club SLUG] [--competition SLUG] [--markdown] [--out ARQUIVO]
+  stadion sim season [--seed 42] [--nation BRA] [--year 2027] [--competition SLUG] [--seasons N] [--markdown] [--out ARQUIVO]
+  stadion start
 
+start      abre o aplicativo em modo de desenvolvimento
 match      joga o primeiro jogo e imprime o placar
 season     joga a temporada e imprime os placares e a tabela final
 --seasons  repete N temporadas (20, 50, 100) e lista inconsistências
@@ -230,6 +232,6 @@ mod tests {
         .unwrap();
         assert!(request.markdown);
         assert_eq!(output.as_deref(), Some("temporada.md"));
-        assert_eq!(default_markdown_path(&request), "stadion-BRB-2026.md");
+        assert_eq!(default_markdown_path(&request), "stadion-BRB-2027.md");
     }
 }

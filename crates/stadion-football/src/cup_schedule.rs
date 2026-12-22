@@ -108,7 +108,7 @@ pub fn prepare_pending_cup_draws(world: &mut WorldState) {
         .filter(|fixture| {
             competitions.iter().any(|competition| {
                 competition.id == fixture.competition_id
-                    && competition.format.contains("round_robin")
+                    && crate::world::format_is_league(&competition.format)
             })
         })
         .map(|fixture| (fixture.id.raw(), fixture.day_index))
@@ -126,32 +126,46 @@ pub fn prepare_pending_cup_draws(world: &mut WorldState) {
     world.fixtures.extend(new_fixtures);
     // Keep the league calendar that was already planned. Restore a moved league
     // match when doing so does not put either club on the same day as another match.
+    let mut position_by_id: HashMap<u32, usize> = HashMap::with_capacity(world.fixtures.len());
+    let mut occupancy: HashMap<(u32, ClubId), u32> = HashMap::new();
+    for (index, fixture) in world.fixtures.iter().enumerate() {
+        position_by_id.entry(fixture.id.raw()).or_insert(index);
+        *occupancy
+            .entry((fixture.day_index, fixture.home))
+            .or_default() += 1;
+        if fixture.away != fixture.home {
+            *occupancy
+                .entry((fixture.day_index, fixture.away))
+                .or_default() += 1;
+        }
+    }
     for (id, day) in league_days {
-        let Some(index) = world
-            .fixtures
-            .iter()
-            .position(|fixture| fixture.id.raw() == id)
-        else {
+        let Some(&index) = position_by_id.get(&id) else {
             continue;
         };
-        if world.fixtures[index].day_index == day || world.fixtures[index].played {
+        let previous = world.fixtures[index].day_index;
+        if previous == day || world.fixtures[index].played {
             continue;
         }
         let home = world.fixtures[index].home;
         let away = world.fixtures[index].away;
-        let conflict = world.fixtures.iter().enumerate().any(|(other, fixture)| {
-            other != index
-                && fixture.day_index == day
-                && (fixture.home == home
-                    || fixture.away == home
-                    || fixture.home == away
-                    || fixture.away == away)
-        });
+        let busy = |club: ClubId| occupancy.get(&(day, club)).copied().unwrap_or(0) > 0;
+        let conflict = busy(home) || busy(away);
         if !conflict {
             world.fixtures[index].day_index = day;
+            for club in [home, away] {
+                if club == away && away == home {
+                    continue;
+                }
+                if let Some(count) = occupancy.get_mut(&(previous, club)) {
+                    *count = count.saturating_sub(1);
+                }
+                *occupancy.entry((day, club)).or_default() += 1;
+            }
         }
     }
     crate::continental_calendar::apply_continental_calendar(world);
+    crate::league_phase::fit_multiphase_calendar(world);
 }
 
 /// Fixtures of a draw that has been prepared but not yet revealed.
@@ -373,6 +387,7 @@ fn run_due_cup_draws_except(world: &mut WorldState, keep_club: Option<ClubId>) {
     );
     world.fixtures.extend(new_fixtures);
     crate::continental_calendar::apply_continental_calendar(world);
+    crate::league_phase::fit_multiphase_calendar(world);
 }
 
 pub fn competition_uses_calendar_draws(comp: &Competition) -> bool {

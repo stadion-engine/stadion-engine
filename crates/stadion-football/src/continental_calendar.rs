@@ -95,13 +95,23 @@ fn last_weekday_of_month(season_year: u16, comp: &Competition, month: u32, weekd
 }
 
 fn spread_wednesdays(season_year: u16, start: u32, end: u32, count: usize) -> Vec<u32> {
+    spread_on_weekday(season_year, start, end, count, 3)
+}
+
+fn spread_on_weekday(
+    season_year: u16,
+    start: u32,
+    end: u32,
+    count: usize,
+    weekday: u8,
+) -> Vec<u32> {
     if count == 0 {
         return Vec::new();
     }
-    let first = first_weekday_on_or_after(season_year, start, 3);
+    let first = first_weekday_on_or_after(season_year, start, weekday);
     let last = {
         let mut day = end;
-        while day > first && weekday_of(season_year, day) != 3 {
+        while day > first && weekday_of(season_year, day) != weekday {
             day -= 1;
         }
         day.max(first)
@@ -174,24 +184,54 @@ fn knockout_round_count(teams: usize) -> usize {
     rounds.max(1)
 }
 
+fn parent_slug_is_lower_europe(world: &WorldState, parent: &Competition) -> bool {
+    matches!(
+        slug_of(world, parent.id),
+        "eu_club_cup" | "eu_continental_trophy"
+    )
+}
+
 fn build_plan(world: &WorldState, parent: &Competition) -> Option<ContinentalPlan> {
     let continent = continent_of(parent)?.to_string();
     let season_year = world.season_year;
     let cross = crosses_year(parent);
 
-    let group_phase = parent.phases.iter().find(|phase| phase.format == "groups");
+    let group_phase = parent.phases.iter().find(|phase| {
+        matches!(
+            phase.format.as_str(),
+            "groups" | "league_phase" | "regional_leagues"
+        )
+    });
     let has_groups = group_phase.is_some();
+    let league_phase = group_phase
+        .is_some_and(|phase| phase.format == "league_phase" || phase.format == "regional_leagues");
     let group_rounds = if let Some(phase) = group_phase {
-        let teams = usize::from(phase.teams_per_group.max(2));
-        let legs = if parent.legs > 1 { 2 } else { 1 };
-        (teams - 1) * legs
+        if league_phase {
+            usize::from(phase.knockout_rounds.max(1))
+        } else {
+            let teams = usize::from(phase.teams_per_group.max(2));
+            let legs = if parent.legs > 1 { 2 } else { 1 };
+            (teams - 1) * legs
+        }
     } else {
         0
     };
 
-    let (group_start_month, group_end_month) = if cross { (9, 12) } else { (3, 6) };
+    let (group_start_month, group_end_month) = if league_phase {
+        (9, 1)
+    } else if cross {
+        (9, 12)
+    } else {
+        (3, 6)
+    };
+    // The lower European competitions play on Thursday, apart from the main competition.
+    let weekday = if parent_slug_is_lower_europe(world, parent) {
+        4
+    } else {
+        3
+    };
     let groups = if has_groups {
-        spread_wednesdays(
+        spread_on_weekday(
             season_year,
             month_day(season_year, parent, group_start_month, 1),
             month_day(
@@ -204,6 +244,7 @@ fn build_plan(world: &WorldState, parent: &Competition) -> Option<ContinentalPla
                 ),
             ),
             group_rounds,
+            weekday,
         )
     } else {
         Vec::new()
@@ -222,13 +263,16 @@ fn build_plan(world: &WorldState, parent: &Competition) -> Option<ContinentalPla
     };
 
     let knockout_phase = parent.phases.iter().find(|phase| {
-        phase.format == "knockout"
-            && (!has_groups || phase.order > group_phase.map(|p| p.order).unwrap_or(0))
+        matches!(
+            phase.format.as_str(),
+            "knockout" | "merge_knockout" | "seeded_knockout"
+        ) && (!has_groups || phase.order > group_phase.map(|p| p.order).unwrap_or(0))
     });
     let knockout_teams = if has_groups {
         group_phase
             .map(|phase| {
                 usize::from(phase.group_count) * usize::from(phase.advance_per_group.max(1))
+                    + usize::from(phase.best_runners_up)
             })
             .unwrap_or(parent.club_ids.len())
     } else {
@@ -271,11 +315,12 @@ fn build_plan(world: &WorldState, parent: &Competition) -> Option<ContinentalPla
         let before_final = matchdays.saturating_sub(1);
         if before_final > 0 {
             let end = final_day.saturating_sub(21);
-            slots.extend(spread_wednesdays(
+            slots.extend(spread_on_weekday(
                 season_year,
                 knockout_start,
                 end.max(knockout_start),
                 before_final,
+                weekday,
             ));
         }
         slots.push(final_day);
@@ -291,23 +336,70 @@ fn build_plan(world: &WorldState, parent: &Competition) -> Option<ContinentalPla
     })
 }
 
+/// Continental final day and reserved dates for each nation code.
+pub(crate) fn continental_limits_by_nation(
+    world: &WorldState,
+) -> HashMap<String, (u32, HashSet<u32>)> {
+    let mut limits: HashMap<String, (u32, HashSet<u32>)> = HashMap::new();
+    let plans = plans(world);
+    let mut by_continent: HashMap<String, (u32, HashSet<u32>)> = HashMap::new();
+    for plan in &plans {
+        let entry = by_continent
+            .entry(plan.continent.clone())
+            .or_insert((0, HashSet::new()));
+        entry.0 = entry.0.max(plan.final_day);
+        entry.1.extend(plan.preliminary.iter().copied());
+        entry.1.extend(plan.groups.iter().copied());
+        entry.1.extend(plan.knockout.iter().copied());
+        entry.1.insert(plan.final_day);
+    }
+    for (continent, value) in by_continent {
+        for code in definition_countries(&continent) {
+            limits.insert((*code).to_string(), value.clone());
+        }
+    }
+    limits
+}
+
 fn plans(world: &WorldState) -> Vec<ContinentalPlan> {
     world
         .competitions
         .iter()
-        .filter(|comp| comp.parent_slug.is_empty() && is_continental(comp))
+        .filter(|comp| {
+            comp.parent_slug.is_empty() && is_continental(comp) && comp.format != "super_cup"
+        })
         .filter_map(|comp| build_plan(world, comp))
         .collect()
 }
 
-fn fixture_leg(fixtures: &[Fixture], fixture: &Fixture) -> u8 {
-    let second = fixtures.iter().any(|other| {
-        other.competition_id == fixture.competition_id
-            && other.round == fixture.round
-            && other.home == fixture.away
-            && other.away == fixture.home
-            && other.id.raw() < fixture.id.raw()
-    });
+/// Fixtures keyed by competition, round and ordered clubs, with the smallest id first.
+type LegIndex = HashMap<(u32, u16, u32, u32), u32>;
+
+fn leg_index(fixtures: &[Fixture]) -> LegIndex {
+    let mut index = LegIndex::new();
+    for fixture in fixtures {
+        let key = (
+            fixture.competition_id.raw(),
+            fixture.round,
+            fixture.home.raw(),
+            fixture.away.raw(),
+        );
+        index
+            .entry(key)
+            .and_modify(|id| *id = (*id).min(fixture.id.raw()))
+            .or_insert(fixture.id.raw());
+    }
+    index
+}
+
+fn fixture_leg(legs: &LegIndex, fixture: &Fixture) -> u8 {
+    let reverse = (
+        fixture.competition_id.raw(),
+        fixture.round,
+        fixture.away.raw(),
+        fixture.home.raw(),
+    );
+    let second = legs.get(&reverse).is_some_and(|&id| id < fixture.id.raw());
     if second {
         2
     } else {
@@ -315,37 +407,55 @@ fn fixture_leg(fixtures: &[Fixture], fixture: &Fixture) -> u8 {
     }
 }
 
+fn contains_ignore_ascii_case(haystack: &str, needle: &str) -> bool {
+    if !haystack.is_ascii() {
+        return haystack.to_lowercase().contains(needle);
+    }
+    haystack
+        .as_bytes()
+        .windows(needle.len())
+        .any(|window| window.eq_ignore_ascii_case(needle.as_bytes()))
+}
+
 fn continental_target(
     world: &WorldState,
     plan: &ContinentalPlan,
     fixture: &Fixture,
-    fixtures: &[Fixture],
+    legs: &LegIndex,
+    competitions: &HashMap<CompetitionId, usize>,
 ) -> Option<u32> {
     let slug = slug_of(world, fixture.competition_id);
     let parent_slug = slug_of(world, plan.parent);
     if base_slug(slug) != parent_slug {
         return None;
     }
-    let comp = world
-        .competitions
-        .iter()
-        .find(|comp| comp.id == fixture.competition_id)?;
-    if slug.contains("__GROUP__") || (slug == parent_slug && comp.format.contains("round_robin")) {
+    let comp = competitions
+        .get(&fixture.competition_id)
+        .and_then(|&position| world.competitions.get(position))?;
+    let league_phase = slug == parent_slug
+        && comp
+            .phases
+            .iter()
+            .any(|phase| phase.format == "league_phase");
+    if slug.contains("__GROUP__")
+        || league_phase
+        || (slug == parent_slug && crate::world::format_is_league(&comp.format))
+    {
         return plan
             .groups
             .get(usize::from(fixture.round.saturating_sub(1)))
             .copied();
     }
-    if slug.to_lowercase().contains("prelim") {
-        let leg = fixture_leg(fixtures, fixture);
+    if contains_ignore_ascii_case(slug, "prelim") {
+        let leg = fixture_leg(legs, fixture);
         let index = usize::from(fixture.round.saturating_sub(1)) * 2 + usize::from(leg - 1);
         return plan.preliminary.get(index).copied();
     }
-    if comp.format.contains("knockout") || slug.contains("Knockout") {
-        let parent = world
-            .competitions
-            .iter()
-            .find(|comp| comp.id == plan.parent)?;
+    if comp.format.contains("knockout") || (slug.contains("Knockout") || slug.contains("Mata-mata"))
+    {
+        let parent = competitions
+            .get(&plan.parent)
+            .and_then(|&position| world.competitions.get(position))?;
         let has_groups = parent.phases.iter().any(|phase| phase.format == "groups");
         let teams = if has_groups {
             parent
@@ -354,6 +464,7 @@ fn continental_target(
                 .find(|phase| phase.format == "groups")
                 .map(|phase| {
                     usize::from(phase.group_count) * usize::from(phase.advance_per_group.max(1))
+                        + usize::from(phase.best_runners_up)
                 })
                 .unwrap_or(8)
         } else {
@@ -379,7 +490,7 @@ fn continental_target(
         if fixture.round as usize >= rounds {
             return Some(plan.final_day);
         }
-        if two_legged && fixture_leg(fixtures, fixture) == 2 {
+        if two_legged && fixture_leg(legs, fixture) == 2 {
             index += 1;
         }
         return plan.knockout.get(index).copied();
@@ -392,34 +503,59 @@ fn nation_code(world: &WorldState, nation: usize) -> Option<&str> {
 }
 
 fn top_division(comp: &Competition) -> bool {
-    comp.parent_slug.is_empty()
-        && comp.nation_id.is_some()
+    comp.nation_id.is_some()
         && comp.tier >= 1
         && comp.tier <= 2
-        && comp.format.contains("round_robin")
+        && crate::world::format_is_league(&comp.format)
         && !crate::depth::is_regional_pyramid(&comp.pyramid_id)
         && !is_continental(comp)
+}
+
+/// Multi-phase national leagues and their phase rows have their dates set by the phase calendar.
+fn multiphase_national(world: &WorldState, comp: &Competition) -> bool {
+    if comp.pyramid_id.starts_with("continental:") {
+        return false;
+    }
+    if comp.parent_slug.is_empty() {
+        return comp.phases.len() > 1 && crate::world::format_is_league(&comp.format);
+    }
+    world.competitions.iter().any(|parent| {
+        parent.parent_slug.is_empty()
+            && parent.phases.len() > 1
+            && crate::world::format_is_league(&parent.format)
+            && world
+                .competition_slugs
+                .get(parent.id.index())
+                .is_some_and(|slug| slug == &comp.parent_slug)
+    })
 }
 
 fn national_cup(comp: &Competition) -> bool {
     comp.parent_slug.is_empty()
         && comp.nation_id.is_some()
-        && comp.format.contains("knockout")
+        && crate::world::format_is_cup(&comp.format)
         && comp.format != "super_cup"
         && !crate::depth::is_regional_pyramid(&comp.pyramid_id)
         && !is_continental(comp)
 }
 
-fn club_busy(fixtures: &[Fixture], club: ClubId, day: u32, ignore: usize) -> bool {
-    fixtures.iter().enumerate().any(|(index, fixture)| {
-        index != ignore
-            && (fixture.home == club || fixture.away == club)
-            && fixture.day_index.abs_diff(day) <= 2
+fn club_busy(
+    fixtures: &[Fixture],
+    by_club: &HashMap<ClubId, Vec<usize>>,
+    club: ClubId,
+    day: u32,
+    ignore: usize,
+) -> bool {
+    by_club.get(&club).is_some_and(|indices| {
+        indices
+            .iter()
+            .any(|&index| index != ignore && fixtures[index].day_index.abs_diff(day) <= 2)
     })
 }
 
 fn move_off_reserved(
     fixtures: &mut [Fixture],
+    by_club: &HashMap<ClubId, Vec<usize>>,
     index: usize,
     reserved: &HashSet<u32>,
     season_year: u16,
@@ -441,7 +577,9 @@ fn move_off_reserved(
         if reserved.contains(&day) {
             continue;
         }
-        if club_busy(fixtures, home, day, index) || club_busy(fixtures, away, day, index) {
+        if club_busy(fixtures, by_club, home, day, index)
+            || club_busy(fixtures, by_club, away, day, index)
+        {
             continue;
         }
         fixtures[index].day_index = day;
@@ -455,26 +593,58 @@ fn cup_round_count(teams: usize) -> u16 {
 
 /// Place continental fixtures on their reserved dates and keep national calendars clear of them.
 pub fn apply_continental_calendar(world: &mut WorldState) {
+    crate::daily_cache::run_if_changed(
+        world,
+        crate::daily_cache::Stage::Calendar,
+        apply_continental_calendar_now,
+    );
+}
+
+fn apply_continental_calendar_now(world: &mut WorldState) {
     let plans = plans(world);
     if plans.is_empty() {
         return;
     }
     let season_year = world.season_year;
-    let all_fixtures = world.fixtures.clone();
+    let pair_legs = leg_index(&world.fixtures);
+    let competition_positions = crate::daily_cache::competition_positions(world);
+    let mut by_club: HashMap<ClubId, Vec<usize>> = HashMap::new();
+    let mut by_competition: HashMap<CompetitionId, Vec<usize>> = HashMap::new();
+    for (index, fixture) in world.fixtures.iter().enumerate() {
+        by_club.entry(fixture.home).or_default().push(index);
+        if fixture.away != fixture.home {
+            by_club.entry(fixture.away).or_default().push(index);
+        }
+        by_competition
+            .entry(fixture.competition_id)
+            .or_default()
+            .push(index);
+    }
 
     for plan in &plans {
-        for index in 0..world.fixtures.len() {
-            if world.fixtures[index].played {
-                continue;
-            }
-            if let Some(day) =
-                continental_target(world, plan, &world.fixtures[index], &all_fixtures)
-            {
-                world.fixtures[index].day_index = day;
+        let parent_slug = slug_of(world, plan.parent);
+        let matching: Vec<CompetitionId> = by_competition
+            .keys()
+            .copied()
+            .filter(|&competition_id| base_slug(slug_of(world, competition_id)) == parent_slug)
+            .collect();
+        for competition_id in matching {
+            for &index in &by_competition[&competition_id] {
+                if world.fixtures[index].played {
+                    continue;
+                }
+                if let Some(day) = continental_target(
+                    world,
+                    plan,
+                    &world.fixtures[index],
+                    &pair_legs,
+                    &competition_positions,
+                ) {
+                    world.fixtures[index].day_index = day;
+                }
             }
         }
     }
-
     let mut reserved_by_continent: HashMap<String, HashSet<u32>> = HashMap::new();
     let mut final_by_continent: HashMap<String, u32> = HashMap::new();
     for plan in &plans {
@@ -488,19 +658,21 @@ pub fn apply_continental_calendar(world: &mut WorldState) {
         final_by_continent.insert(plan.continent.clone(), plan.final_day);
     }
 
-    let competitions = world.competitions.clone();
+    let competitions = &world.competitions;
+    let competition_of = |id: CompetitionId| {
+        competition_positions
+            .get(&id)
+            .and_then(|&position| competitions.get(position))
+    };
     let mut league_moves = Vec::new();
     for (index, fixture) in world.fixtures.iter().enumerate() {
         if fixture.played {
             continue;
         }
-        let Some(comp) = competitions
-            .iter()
-            .find(|comp| comp.id == fixture.competition_id)
-        else {
+        let Some(comp) = competition_of(fixture.competition_id) else {
             continue;
         };
-        if !top_division(comp) {
+        if !top_division(comp) || multiphase_national(world, comp) {
             continue;
         }
         let Some(nation) = comp.nation_id.and_then(|id| nation_code(world, id.index())) else {
@@ -519,16 +691,12 @@ pub fn apply_continental_calendar(world: &mut WorldState) {
         }
     }
     for (index, reserved) in league_moves {
-        move_off_reserved(&mut world.fixtures, index, &reserved, season_year);
+        move_off_reserved(&mut world.fixtures, &by_club, index, &reserved, season_year);
     }
-
     // Continental participants need rest around their continental match.
     let mut continental_by_club: HashMap<ClubId, Vec<u32>> = HashMap::new();
     for fixture in &world.fixtures {
-        let continental = competitions
-            .iter()
-            .find(|comp| comp.id == fixture.competition_id)
-            .is_some_and(is_continental);
+        let continental = competition_of(fixture.competition_id).is_some_and(is_continental);
         if continental {
             continental_by_club
                 .entry(fixture.home)
@@ -545,13 +713,13 @@ pub fn apply_continental_calendar(world: &mut WorldState) {
         if fixture.played {
             continue;
         }
-        let Some(comp) = competitions
-            .iter()
-            .find(|comp| comp.id == fixture.competition_id)
-        else {
+        let Some(comp) = competition_of(fixture.competition_id) else {
             continue;
         };
-        if is_continental(comp) || (!top_division(comp) && !national_cup(comp)) {
+        if is_continental(comp)
+            || multiphase_national(world, comp)
+            || (!top_division(comp) && !national_cup(comp))
+        {
             continue;
         }
         let too_close = [fixture.home, fixture.away].iter().any(|club| {
@@ -560,24 +728,30 @@ pub fn apply_continental_calendar(world: &mut WorldState) {
                 .is_some_and(|days| days.iter().any(|day| day.abs_diff(fixture.day_index) <= 2))
         });
         if too_close {
-            let reserved = reserved_by_continent
-                .values()
-                .flat_map(|days| days.iter().copied())
-                .collect();
-            rest_moves.push((index, reserved));
+            rest_moves.push(index);
         }
     }
-    for (index, reserved) in rest_moves {
-        move_off_reserved(&mut world.fixtures, index, &reserved, season_year);
+    let all_reserved: HashSet<u32> = reserved_by_continent
+        .values()
+        .flat_map(|days| days.iter().copied())
+        .collect();
+    for index in rest_moves {
+        move_off_reserved(
+            &mut world.fixtures,
+            &by_club,
+            index,
+            &all_reserved,
+            season_year,
+        );
     }
-
     // National divisions finish one week before the continental final,
     // on the division's preferred weekday.
     let mut division_ids = Vec::new();
-    for comp in &competitions {
+    for comp in competitions {
         if comp.parent_slug.is_empty()
+            && comp.phases.len() <= 1
             && comp.nation_id.is_some()
-            && comp.format.contains("round_robin")
+            && crate::world::format_is_league(&comp.format)
             && !crate::depth::is_regional_pyramid(&comp.pyramid_id)
             && !is_continental(comp)
         {
@@ -619,10 +793,11 @@ pub fn apply_continental_calendar(world: &mut WorldState) {
         };
         let mut rounds: std::collections::BTreeMap<u16, Vec<usize>> =
             std::collections::BTreeMap::new();
-        for (index, fixture) in world.fixtures.iter().enumerate() {
-            if fixture.competition_id == competition_id {
-                rounds.entry(fixture.round).or_default().push(index);
-            }
+        for &index in by_competition.get(&competition_id).into_iter().flatten() {
+            rounds
+                .entry(world.fixtures[index].round)
+                .or_default()
+                .push(index);
         }
         if rounds.len() < 2 {
             continue;
@@ -695,24 +870,25 @@ pub fn apply_continental_calendar(world: &mut WorldState) {
             if let Some(reserved) = reserved {
                 for &index in indexes {
                     if reserved.contains(&world.fixtures[index].day_index) {
-                        move_off_reserved(&mut world.fixtures, index, reserved, season_year);
+                        move_off_reserved(
+                            &mut world.fixtures,
+                            &by_club,
+                            index,
+                            reserved,
+                            season_year,
+                        );
                     }
                 }
             }
         }
     }
-
     // National cup finals: Sunday, one week after the continental final.
-    let snapshot = world.fixtures.clone();
     for index in 0..world.fixtures.len() {
         if world.fixtures[index].played {
             continue;
         }
         let fixture = world.fixtures[index].clone();
-        let Some(comp) = competitions
-            .iter()
-            .find(|comp| comp.id == fixture.competition_id)
-        else {
+        let Some(comp) = competition_of(fixture.competition_id) else {
             continue;
         };
         if !national_cup(comp) {
@@ -733,7 +909,7 @@ pub fn apply_continental_calendar(world: &mut WorldState) {
             continue;
         };
         let legs = comp.knockout_legs_for(fixture.round, 2);
-        if legs > 1 && fixture_leg(&snapshot, &fixture) == 1 {
+        if legs > 1 && fixture_leg(&pair_legs, &fixture) == 1 {
             continue;
         }
         let sunday = first_weekday_on_or_after(season_year, final_day + 7, 0);

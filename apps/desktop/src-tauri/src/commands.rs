@@ -10,14 +10,17 @@ use stadion_football::{
     query_all_visible_fixtures, query_club, query_competition_standings,
     query_fixtures_for_rounds_on, query_fixtures_on, query_honours, query_market_board,
     sell_athlete, set_club_matchday_squad_by_slug, set_club_tactics_by_slug,
-    set_playable_nations_by_slug, standings_view, start_campaign, start_next_season,
+    set_playable_nations_by_slug, standings_view, start_campaign_with_progress, start_next_season,
     AdvanceSummary, ClubViewDto, HonourViewDto, ManagedOverview, MarketBoardDto, MarketEvent,
     NationLobbyCatalog, NextSeasonSummary, SeasonViewDto, SetClubMatchdaySquadRequest,
     SetClubTacticsRequest, StandingsView, StartCampaignRequest,
 };
 use std::fs;
 use std::path::PathBuf;
-use tauri::{Manager, State};
+use tauri::{Emitter, Manager, State};
+
+/// Event carrying the month and year reached while history seasons are simulated.
+pub const CAMPAIGN_HISTORY_PROGRESS_EVENT: &str = "campaign-history-progress";
 
 #[derive(Debug, Serialize)]
 pub struct EngineInfo {
@@ -40,13 +43,18 @@ pub fn sim_list_nation_clubs(nation_codes: Vec<String>) -> NationLobbyCatalog {
 
 #[tauri::command]
 pub async fn sim_start_campaign(
+    app: tauri::AppHandle,
     state: State<'_, AppSim>,
     request: StartCampaignRequest,
 ) -> Result<ManagedOverview, String> {
-    let world = tauri::async_runtime::spawn_blocking(move || start_campaign(request))
-        .await
-        .map_err(|e| e.to_string())?
-        .map_err(|e| e.to_string())?;
+    let world = tauri::async_runtime::spawn_blocking(move || {
+        start_campaign_with_progress(request, &mut |progress| {
+            let _ = app.emit(CAMPAIGN_HISTORY_PROGRESS_EVENT, progress);
+        })
+    })
+    .await
+    .map_err(|e| e.to_string())?
+    .map_err(|e| e.to_string())?;
     let overview = managed_overview(&world);
     *state.world.lock().map_err(|e| e.to_string())? = Some(world);
     Ok(overview)
@@ -279,6 +287,34 @@ pub async fn sim_query_fixtures_round(
         .as_ref()
         .ok_or_else(|| "no active campaign".to_string())?;
     Ok(query_fixtures_for_rounds_on(world, &date))
+}
+
+#[tauri::command]
+pub async fn sim_query_coefficient_ranking(
+    state: State<'_, AppSim>,
+) -> Result<stadion_football::CoefficientRankingView, String> {
+    let guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_ref()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    Ok(stadion_football::query_coefficient_ranking(world))
+}
+
+#[tauri::command]
+pub async fn sim_query_season_history(
+    state: State<'_, AppSim>,
+    season_year: u16,
+    competition_id: String,
+) -> Result<stadion_football::SeasonHistoryDto, String> {
+    let guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_ref()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    Ok(stadion_football::query_season_history(
+        world,
+        season_year,
+        &competition_id,
+    ))
 }
 
 #[tauri::command]

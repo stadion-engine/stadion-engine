@@ -336,6 +336,30 @@ export interface SeasonView {
   drawDays?: CupDrawDayView[];
   /** Champions recorded so far, newest season first. */
   honours?: HonourView[];
+  /** South American club and nation coefficient rankings. */
+  coefficientRanking?: CoefficientRankingView;
+}
+
+export interface NationCoefficientView {
+  rank: number;
+  nation: string;
+  nationName: string;
+  coefficient: number;
+  mainSlots: number;
+  secondarySlots: number;
+}
+
+export interface ClubCoefficientView {
+  rank: number;
+  clubId: string;
+  clubName: string;
+  nation: string;
+  coefficient: number;
+}
+
+export interface CoefficientRankingView {
+  nations: NationCoefficientView[];
+  clubs: ClubCoefficientView[];
 }
 
 export interface HonourView {
@@ -344,6 +368,50 @@ export interface HonourView {
   competitionName: string;
   championId: string;
   championName: string;
+  /** Places 2, 3 and 4, when the season kept them. */
+  podium?: { clubId: string; name: string }[];
+}
+
+export interface SeasonHistoryStanding {
+  position: number;
+  clubId: string;
+  name: string;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  scoreFor: number;
+  scoreAgainst: number;
+  points: number;
+}
+
+export interface SeasonHistoryTable {
+  competitionId: string;
+  name: string;
+  rows: SeasonHistoryStanding[];
+}
+
+export interface SeasonHistoryFixture {
+  competitionId: string;
+  competitionName: string;
+  round: number;
+  date: string;
+  homeId: string;
+  homeName: string;
+  awayId: string;
+  awayName: string;
+  homeScore: number;
+  awayScore: number;
+  homePens?: number | null;
+  awayPens?: number | null;
+}
+
+export interface SeasonHistoryView {
+  seasonYear: number;
+  competitionId: string;
+  available: boolean;
+  tables: SeasonHistoryTable[];
+  fixtures: SeasonHistoryFixture[];
 }
 
 export interface CupDrawTieView {

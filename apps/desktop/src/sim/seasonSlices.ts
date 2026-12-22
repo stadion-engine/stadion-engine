@@ -37,7 +37,7 @@ export function sliceNeeds(query: SeasonSliceQuery): SliceNeeds {
         club: false,
         market: false,
         opponent: false,
-        honours: query.leagueSub === "history",
+        honours: true,
       };
     case "club":
       return {

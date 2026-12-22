@@ -9,11 +9,14 @@
 
 mod calendar;
 mod campaign;
+mod carried;
 mod club_orders;
+mod coefficient;
 mod continental;
 mod continental_calendar;
 mod cup_draw;
 mod cup_schedule;
+mod daily_cache;
 mod day;
 mod depth;
 mod history;
@@ -23,9 +26,11 @@ mod market;
 mod match_engine;
 mod next_season;
 mod pack;
+mod postponed;
 mod progression;
 mod report;
 mod save;
+mod season_archive;
 mod strength;
 mod tactics;
 mod universe;
@@ -37,18 +42,25 @@ pub use calendar::{
 };
 pub use campaign::{
     advance_days, managed_overview, set_playable_nations_by_slug, standings_view, start_campaign,
-    start_campaign_stub, AdvanceSummary, CampaignError, HistoryDirection, ManagedOverview,
-    StandingViewRow, StandingsView, StartCampaignRequest, MAX_HISTORY_YEARS,
+    start_campaign_stub, start_campaign_with_progress, AdvanceSummary, CampaignError,
+    HistoryDirection, ManagedOverview, StandingViewRow, StandingsView, StartCampaignRequest,
+    MAX_HISTORY_YEARS,
 };
 pub use club_orders::{
     set_club_matchday_squad, set_club_matchday_squad_by_slug, set_club_tactics,
     set_club_tactics_by_slug, ClubOrderError, SetClubMatchdaySquadRequest, SetClubTacticsRequest,
 };
+pub use coefficient::{
+    query_coefficient_ranking, ClubCoefficientView, CoefficientRankingView, NationCoefficientView,
+};
 pub use cup_schedule::{
     complete_background_cup_draws, complete_due_cup_draws, prepare_pending_cup_draws,
 };
 pub use day::advance_days_with_parallelism;
-pub use history::{query_honours, record_decided_honours, simulate_opening_history, HonourViewDto};
+pub use history::{
+    query_honours, record_decided_honours, simulate_opening_history,
+    simulate_opening_history_with_progress, HistoryProgress, HonourViewDto,
+};
 pub use knockout::maybe_advance_knockouts;
 pub use league_phase::maybe_advance_league_phases;
 pub use market::{
@@ -69,6 +81,7 @@ pub use progression::{
 };
 pub use report::{run_report, ReportError, ReportMode, ReportRequest, SimulationReport};
 pub use save::{decode_save, encode_save, SaveError};
+pub use season_archive::{query_season_history, SeasonHistoryDto};
 pub use strength::{
     apply_club_context, apply_club_context_weighted, apply_tactics_to_strength,
     compute_team_strength, compute_team_strength_weighted, dampen_toward_neutral, division_factor,

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-export const CAMPAIGN_BASE_YEAR = 2026;
+export const CAMPAIGN_BASE_YEAR = 2027;
 export const MAX_HISTORY_YEARS = 40;
 export const DEFAULT_HISTORY_YEARS = 5;
 

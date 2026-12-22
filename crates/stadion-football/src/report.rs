@@ -135,6 +135,10 @@ fn advance_full_season(world: &mut WorldState) {
             .map(|fixture| fixture.day_index)
             .min()
         else {
+            if crate::postponed::has_postponed_editions(world) && world.day_index < 366 {
+                advance_days(world, 1);
+                continue;
+            }
             return;
         };
         let played_before = world
@@ -178,7 +182,16 @@ fn run_many(request: &ReportRequest, seasons: u32) -> Result<SimulationReport, R
     let mut world = simulate(request)?;
     let filter = request.competition_slug.as_deref();
     let mut baseline = fixture_counts(&world);
-    let mut comp_count = world.competitions.len();
+    // Phase competitions are created during the season and removed when the next
+    // season opens, so only the competitions defined by the packs are compared.
+    let base_competitions = |world: &crate::world::WorldState| {
+        world
+            .competitions
+            .iter()
+            .filter(|competition| competition.parent_slug.is_empty())
+            .count()
+    };
+    let mut comp_count = base_competitions(&world);
     let mut notes = vec![note_for(&world, filter, Vec::new())];
     let mut pending = Vec::new();
 
@@ -204,12 +217,12 @@ fn run_many(request: &ReportRequest, seasons: u32) -> Result<SimulationReport, R
                 .push(format!("não abriu {opened}: {error}"));
             break;
         }
-        if world.competitions.len() != comp_count {
+        if base_competitions(&world) != comp_count {
             pending.push(format!(
                 "competições passaram de {comp_count} para {} ao abrir {opened}",
-                world.competitions.len()
+                base_competitions(&world)
             ));
-            comp_count = world.competitions.len();
+            comp_count = base_competitions(&world);
         }
         advance_full_season(&mut world);
         let mut issues = std::mem::take(&mut pending);
@@ -443,11 +456,51 @@ fn audit_competition(world: &WorldState, competition_id: CompetitionId, issues: 
         return;
     }
 
+    let competition = world
+        .competitions
+        .iter()
+        .find(|competition| competition.id == competition_id);
+    let slug = world
+        .competition_slugs
+        .get(competition_id.index())
+        .map(String::as_str)
+        .unwrap_or("");
+    let mut counted: std::collections::HashSet<CompetitionId> = std::collections::HashSet::new();
+    counted.insert(competition_id);
+    if let Some(competition) = competition {
+        if competition.parent_slug.is_empty() && competition.phases.len() > 1 {
+            // The parent table of a multi-phase league accumulates its league phases.
+            let prefix = format!("{slug}__PHASE__");
+            for (index, child_slug) in world.competition_slugs.iter().enumerate() {
+                if !child_slug.starts_with(&prefix) {
+                    continue;
+                }
+                if let Some(child) = world.competitions.get(index) {
+                    if !crate::world::format_is_cup(&child.format) {
+                        counted.insert(child.id);
+                    }
+                }
+            }
+        } else if !competition.parent_slug.is_empty()
+            && (slug.contains("__PHASE__Split__GROUP__")
+                || slug.contains("__PHASE__Fase Dividida__GROUP__"))
+        {
+            // Split groups carry the points of the regular season.
+            if let Some(parent) = world
+                .competition_slugs
+                .iter()
+                .position(|item| item == &competition.parent_slug)
+            {
+                counted.insert(CompetitionId::from_raw(parent as u32));
+            }
+        }
+    }
+
     let mut totals: Vec<(ClubId, u16, u32, u32)> = Vec::new();
     for fixture in world
         .fixtures
         .iter()
-        .filter(|fixture| fixture.played && fixture.competition_id == competition_id)
+        .filter(|fixture| fixture.played && counted.contains(&fixture.competition_id))
     {
         add_fixture_total(
             &mut totals,
@@ -1271,7 +1324,7 @@ mod tests {
         let report = run_report(&brb(ReportMode::Match)).unwrap();
         assert!(report.text.contains("seed 42 · BRB · 2026"));
         assert!(report.text.contains("Jogo"));
-        assert!(report.text.contains("Barbados First Division"));
+        assert!(report.text.contains("Divisão 1 · Barbados"));
         assert_eq!(report.text.matches(" x ").count(), 1);
         assert_eq!(report.inconsistencies, 0);
     }
@@ -1292,10 +1345,10 @@ mod tests {
         assert!(first.contains("Resumo"));
         assert!(first.contains("Títulos"));
         assert!(!first.starts_with("# Stadion"));
-        assert!(first.contains("Barbados First Division\n  campeão"));
+        assert!(first.contains("Divisão 1 · Barbados\n  campeão"));
         assert!(!first.contains("promovidos"));
         assert!(!first.contains("rebaixados"));
-        assert!(first.contains("# Barbados First Division"));
+        assert!(first.contains("# Divisão 1 · Barbados"));
         assert!(first.matches(" x ").count() >= 42);
     }
 
@@ -1304,7 +1357,7 @@ mod tests {
         let mut request = brb(ReportMode::Season);
         request.competition_slug = Some("brb_div_1".into());
         let report = run_report(&request).unwrap();
-        assert!(report.text.contains("Barbados First Division"));
+        assert!(report.text.contains("Divisão 1 · Barbados"));
         assert!(!report.text.contains("Barbados National Cup"));
         assert!(report
             .text

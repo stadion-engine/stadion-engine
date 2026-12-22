@@ -326,7 +326,7 @@ fn shuffle(entrants: &mut [Entrant], rng: &mut Rng) {
 pub(crate) fn club_divisions(world: &WorldState) -> HashMap<ClubId, u8> {
     let mut map = HashMap::new();
     for comp in &world.competitions {
-        if !(comp.format == "league_round_robin" || comp.format.contains("round_robin")) {
+        if !crate::world::format_is_league(&comp.format) {
             continue;
         }
         if comp.tier == 0 {
@@ -523,7 +523,9 @@ mod tests {
 
     fn cup_is_top(world: &WorldState, club: ClubId) -> bool {
         world.competitions.iter().any(|comp| {
-            comp.format.contains("round_robin") && comp.tier == 1 && comp.club_ids.contains(&club)
+            crate::world::format_is_league(&comp.format)
+                && comp.tier == 1
+                && comp.club_ids.contains(&club)
         })
     }
 

@@ -50,6 +50,8 @@ pub fn run() {
             commands::sim_query_all_fixtures,
             commands::sim_query_fixtures_round,
             commands::sim_query_honours,
+            commands::sim_query_season_history,
+            commands::sim_query_coefficient_ranking,
             commands::sim_query_market,
         ])
         .run(tauri::generate_context!())

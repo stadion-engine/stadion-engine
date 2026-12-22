@@ -14,8 +14,10 @@ import type {
   ClubCrestView,
   ClubGraphicsView,
   ClubView,
+  CoefficientRankingView,
   FixtureView,
   HonourView,
+  SeasonHistoryView,
   SeasonView,
   SquadPlayerView,
   StandingView,
@@ -55,6 +57,8 @@ export interface RustStartCampaignRequest {
   history_direction?: "past" | "future";
   /** Continental club competitions built from the loaded national leagues. */
   continental_codes?: string[];
+  /** Nation whose season start ends the history simulation and opens the playable season. */
+  history_reference_nation?: string | null;
 }
 
 async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
@@ -271,6 +275,33 @@ export async function rustListNationClubs(nationCodes: string[]): Promise<{
   return invoke("sim_list_nation_clubs", { nationCodes });
 }
 
+export interface HistoryProgressEvent {
+  date: string;
+  month: number;
+  year: number;
+  seasonYear: number;
+  seasonIndex: number;
+  seasonCount: number;
+  fraction: number;
+}
+
+/** Listen to the month reached while the opening history is simulated. */
+export async function listenHistoryProgress(
+  onProgress: (progress: HistoryProgressEvent) => void,
+): Promise<() => void> {
+  if (typeof window === "undefined" || !("__TAURI_INTERNALS__" in window)) {
+    return () => {};
+  }
+  try {
+    const { listen } = await import("@tauri-apps/api/event");
+    return await listen<HistoryProgressEvent>("campaign-history-progress", (event) => {
+      onProgress(event.payload);
+    });
+  } catch {
+    return () => {};
+  }
+}
+
 export async function rustStartCampaign(
   request: RustStartCampaignRequest,
   options?: {
@@ -470,6 +501,17 @@ export async function rustQueryAllFixtures(): Promise<FixtureView[]> {
 
 export async function rustQueryHonours(): Promise<HonourView[]> {
   return invoke("sim_query_honours");
+}
+
+export async function rustQuerySeasonHistory(
+  seasonYear: number,
+  competitionId: string,
+): Promise<SeasonHistoryView> {
+  return invoke("sim_query_season_history", { seasonYear, competitionId });
+}
+
+export async function rustQueryCoefficientRanking(): Promise<CoefficientRankingView> {
+  return invoke("sim_query_coefficient_ranking");
 }
 
 export async function rustQueryFixturesRound(date: string): Promise<FixtureView[]> {

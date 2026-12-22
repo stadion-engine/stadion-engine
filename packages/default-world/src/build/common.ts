@@ -93,7 +93,7 @@ export function generateAthletesForTeams(
       const currentAbility = Math.max(38, Math.min(180, meanCa + caJitter));
       const potentialAbility = Math.min(200, currentAbility + Math.round(rng.next() * 24));
       const age = 17 + Math.floor(rng.next() * 18);
-      const birthYear = 2026 - age;
+      const birthYear = 2027 - age;
       const month = 1 + Math.floor(rng.next() * 12);
       const day = 1 + Math.floor(rng.next() * 28);
       const mean = Math.round(currentAbility / 2);
@@ -107,7 +107,7 @@ export function generateAthletesForTeams(
         currentAbility,
         potentialAbility,
         wage: Math.max(450, Math.round(currentAbility * currentAbility * 3.2)),
-        contractExpires: `${2026 + 1 + Math.floor(rng.next() * 4)}-06-30`,
+        contractExpires: `${2027 + 1 + Math.floor(rng.next() * 4)}-06-30`,
         ...(nationalityCountryId ? { nationalityCountryId } : {}),
         attributes: {
           finishing: Math.max(1, Math.min(20, mean + attrJitter())),
@@ -280,7 +280,7 @@ export function leagueCompetition(opts: {
       phases: [
         {
           type: "regular_season",
-          name: "Regular Season",
+          name: "Fase Regular",
           order: 1,
           format: "round_robin",
           matchesPerTeam: Math.max(2, (opts.teamIds.length - 1) * (opts.legs ?? 2)),
@@ -334,7 +334,7 @@ export function cupCompetition(opts: {
       phases: [
         {
           type: "knockout",
-          name: "Knockout",
+          name: "Mata-mata",
           order: 1,
           format: "knockout",
           knockoutRounds: knockoutRoundsFor(opts.teamIds.length, twoLegged),
@@ -370,7 +370,11 @@ export function superCupCompetition(opts: {
   pyramidId: string;
   countryId?: string;
   territoryId?: string;
+  startMonth?: number;
+  startDay?: number;
 }): DataPackCompetition {
+  const startMonth = opts.startMonth ?? 1;
+  const startDay = opts.startDay ?? 15;
   return {
     id: opts.id,
     name: opts.name,
@@ -383,9 +387,9 @@ export function superCupCompetition(opts: {
     isCup: true,
     calendar: {
       type: opts.calendarType,
-      startMonth: 1,
-      endMonth: 1,
-      startDate: "01-15",
+      startMonth,
+      endMonth: startMonth,
+      startDate: `${String(startMonth).padStart(2, "0")}-${String(startDay).padStart(2, "0")}`,
       startWeekday: "sunday",
       preferredWeekday: "sunday",
       weekdaySpread: 0,

@@ -20,19 +20,17 @@ function ClubRow({
   club,
   active,
   busy,
-  campaignMode,
   onSelect,
 }: {
   club: LobbyClubOption;
   active: boolean;
   busy: boolean;
-  campaignMode: "manager" | "observer";
   onSelect: (clubId: string) => void;
 }) {
   return (
     <button
       type="button"
-      disabled={busy || campaignMode !== "manager"}
+      disabled={busy}
       title={club.name}
       className={`miller-item miller-item-club${active ? " active" : ""}`}
       onClick={() => onSelect(club.id)}
@@ -90,7 +88,6 @@ export function VirtualClubList({
               club={club}
               active={campaignMode === "manager" && selectedClubId === club.id}
               busy={busy}
-              campaignMode={campaignMode}
               onSelect={onSelect}
             />
           </li>
@@ -111,7 +108,6 @@ export function VirtualClubList({
                 club={club}
                 active={campaignMode === "manager" && selectedClubId === club.id}
                 busy={busy}
-                campaignMode={campaignMode}
                 onSelect={onSelect}
               />
             </li>

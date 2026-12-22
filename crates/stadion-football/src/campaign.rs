@@ -62,13 +62,16 @@ pub struct StartCampaignRequest {
     /// Continental club competitions to create from the loaded national leagues (`SA`, `EU`, ...).
     #[serde(default)]
     pub continental_codes: Vec<String>,
+    /// Nation whose season start ends the history simulation and opens the playable season.
+    #[serde(default)]
+    pub history_reference_nation: Option<String>,
 }
 
 impl Default for StartCampaignRequest {
     fn default() -> Self {
         Self {
             seed: 1,
-            season_year: 2026,
+            season_year: 2027,
             merged_pack: None,
             managed_club_slug: None,
             playable_nation_slugs: Vec::new(),
@@ -78,6 +81,7 @@ impl Default for StartCampaignRequest {
             history_years: 0,
             history_direction: HistoryDirection::Future,
             continental_codes: Vec::new(),
+            history_reference_nation: None,
         }
     }
 }
@@ -136,6 +140,14 @@ fn stub_pack() -> serde_json::Value {
 }
 
 pub fn start_campaign(req: StartCampaignRequest) -> Result<WorldState, CampaignError> {
+    start_campaign_with_progress(req, &mut |_| {})
+}
+
+/// Start a campaign and report the calendar position while history seasons are simulated.
+pub fn start_campaign_with_progress(
+    req: StartCampaignRequest,
+    progress: &mut dyn FnMut(crate::history::HistoryProgress),
+) -> Result<WorldState, CampaignError> {
     let history_years = req.history_years.min(MAX_HISTORY_YEARS);
     let play_year = req.season_year.max(1);
     let (build_year, simulate_years) = match (history_years, req.history_direction) {
@@ -200,7 +212,7 @@ pub fn start_campaign(req: StartCampaignRequest) -> Result<WorldState, CampaignE
         }
     }
 
-    if let Some(slug) = req.managed_club_slug {
+    if let Some(slug) = req.managed_club_slug.clone() {
         let idx = world
             .club_slugs
             .iter()
@@ -217,8 +229,26 @@ pub fn start_campaign(req: StartCampaignRequest) -> Result<WorldState, CampaignE
     schedule_world_competitions(&mut world);
 
     if simulate_years > 0 {
-        crate::history::simulate_opening_history(&mut world, simulate_years, req.live_cup_draws)
-            .map_err(|error| CampaignError::History(error.to_string()))?;
+        let reference = req
+            .history_reference_nation
+            .as_deref()
+            .map(str::trim)
+            .filter(|code| !code.is_empty())
+            .map(str::to_owned)
+            .or_else(|| {
+                req.managed_club_slug
+                    .as_deref()
+                    .and_then(crate::universe::nation_code_for_club)
+            })
+            .or_else(|| req.playable_nation_slugs.first().cloned());
+        crate::history::simulate_opening_history_for_nation(
+            &mut world,
+            simulate_years,
+            req.live_cup_draws,
+            reference.as_deref(),
+            progress,
+        )
+        .map_err(|error| CampaignError::History(error.to_string()))?;
     }
 
     Ok(world)

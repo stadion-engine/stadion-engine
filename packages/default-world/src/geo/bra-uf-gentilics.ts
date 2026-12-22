@@ -59,30 +59,17 @@ export function regionCompetitionTitles(
   div: (serie: "A" | "B" | "C" | "D" | "E") => { name: string; shortName: string };
   cup: { name: string; shortName: string };
 } {
-  if (countryCode === "BRA") {
-    const g = braUfGentilic(regionCode);
-    if (g) {
-      return {
-        div: (serie) => ({
-          name: `Campeonato ${g.masc} Série ${serie}`,
-          shortName: `${g.masc} ${serie}`,
-        }),
-        cup: {
-          name: `Copa ${g.fem}`,
-          shortName: `Copa ${g.fem}`,
-        },
-      };
-    }
-  }
-
+  void countryCode;
+  void regionCode;
+  const tierOf = (serie: "A" | "B" | "C" | "D" | "E") => serie.charCodeAt(0) - 64;
   return {
     div: (serie) => ({
-      name: `${regionName} Série ${serie}`,
-      shortName: `${regionShortName} ${serie}`,
+      name: `Divisão Regional ${tierOf(serie)} · ${regionName}`,
+      shortName: `Regional ${tierOf(serie)} · ${regionShortName}`,
     }),
     cup: {
-      name: `Copa ${regionName}`,
-      shortName: `Copa ${regionShortName}`,
+      name: `Copa Regional · ${regionName}`,
+      shortName: `Copa Regional · ${regionShortName}`,
     },
   };
 }

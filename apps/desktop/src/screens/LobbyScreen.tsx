@@ -54,6 +54,8 @@ export interface LobbyScreenProps {
   managedClubId: string | null;
   historyDirection: HistoryOffsetDirection;
   historyYears: number;
+  seasonStartNation?: string | null;
+  onSeasonStartNationChange?: (slug: string | null) => void;
   playableNationOptions: readonly PlayableNationOption[];
   playableNationSlugs: readonly string[];
   lockedPlayableNationSlug: string | null;
@@ -75,7 +77,7 @@ export interface LobbyScreenProps {
   onRandomizeSeed: () => void;
   onTeamsChange: (value: number) => void;
   onCampaignModeChange: (mode: LobbyCampaignMode) => void;
-  onManagedClubChange: (id: string) => void;
+  onManagedClubChange: (id: string | null) => void;
   onHistoryDirectionChange: (direction: HistoryOffsetDirection) => void;
   onHistoryYearsChange: (years: number) => void;
   onPlayableNationsChange: (slugs: string[]) => void;
@@ -119,6 +121,8 @@ export function LobbyScreen({
   managedClubId,
   historyDirection,
   historyYears,
+  seasonStartNation = null,
+  onSeasonStartNationChange,
   playableNationOptions,
   playableNationSlugs,
   lockedPlayableNationSlug,
@@ -400,6 +404,7 @@ export function LobbyScreen({
             selectedSlugs={playableNationSlugs}
             lockedSlug={lockedPlayableNationSlug}
             managedClubLabel={managedClubLabel}
+            observer={campaignMode === "observer"}
             busy={busy || startingCampaign}
             historyDirection={historyDirection}
             historyYears={historyYears}
@@ -408,6 +413,8 @@ export function LobbyScreen({
             onHistoryYearsChange={onHistoryYearsChange}
             onBack={onBackFromPlayableNations}
             onConfirmStart={onConfirmClubStart}
+            seasonStartNation={seasonStartNation}
+            onSeasonStartNationChange={onSeasonStartNationChange}
           />
           {error ? <p className="status error wb-status-banner">{error}</p> : null}
           {status ? <p className="status status-ok wb-status-banner">{status}</p> : null}

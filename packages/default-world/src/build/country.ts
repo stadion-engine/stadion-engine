@@ -44,6 +44,14 @@ import {
   superCupCompetition,
   teamRowsFromClubs,
 } from "./common.js";
+import {
+  competitionFormatName,
+  genericCupName,
+  genericDivisionName,
+  genericSuperCupName,
+  phasesForFormat,
+  seasonProfileFor,
+} from "./season-formats.js";
 
 const NATIONAL_TIERS: readonly NationalDivisionTier[] = [1, 2, 3, 4, 5, 6];
 
@@ -323,6 +331,7 @@ export function buildCountryPack(countryCode: string, seed = 1): DataPack {
   if (countryCode === "BRA") {
     applyBrazilSeasonCalendar(competitions, country.calendarType, pyramidId);
   }
+  applyNationSeasonProfile(competitions, country, pyramidId);
 
   const ranking = byTier[1].map((c) => c.slug);
   const athletes = generateAthletesForTeams(
@@ -377,6 +386,111 @@ export function buildCountryPack(countryCode: string, seed = 1): DataPack {
     competitions,
     graphics: graphicsForTeamsWithRegionFlags(teams),
   };
+}
+
+function applyNationSeasonProfile(
+  competitions: DataPackCompetition[],
+  country: CountryPackDef,
+  pyramidId: string,
+): void {
+  const countryCode = country.code;
+  const label = country.shortName || country.name;
+  const profile = seasonProfileFor(countryCode, country.continent);
+
+  for (const competition of competitions) {
+    if (competition.format === "super_cup") continue;
+    if (competition.calendar) {
+      competition.calendar = {
+        ...competition.calendar,
+        type: profile.calendarType,
+        ...(countryCode === "BRA"
+          ? {}
+          : {
+              startMonth:
+                competition.format === "pure_knockout" ? profile.startMonth : profile.startMonth,
+              endMonth: profile.endMonth,
+              preferredWeekday: profile.calendarType === "european" ? "saturday" : "sunday",
+            }),
+      };
+    }
+    const division = /_(?:div_|serie_)([a-f1-6])$/.exec(competition.id);
+    if (division && competition.format !== "pure_knockout") {
+      const letter = division[1]!;
+      const tier = /[1-6]/.test(letter) ? Number(letter) : letter.charCodeAt(0) - 96;
+      competition.name = genericDivisionName(label, tier);
+      competition.shortName = `Divisão ${tier}`;
+    } else if (competition.format === "pure_knockout") {
+      competition.name = genericCupName(label);
+      competition.shortName = "Copa Nacional";
+    }
+  }
+
+  const top = competitions.find(
+    (competition) =>
+      competition.tier === 1 &&
+      competition.format !== "pure_knockout" &&
+      competition.format !== "super_cup" &&
+      !competition.isCup,
+  );
+  if (top?.calendar) {
+    top.format = competitionFormatName(profile.format);
+    top.calendar.phases = phasesForFormat(profile.format, top.teamIds.length, top.legs ?? 2);
+    if (top.calendar.phases.length > 1) {
+      // Several phases share one season window, so each round robin is played once.
+      top.legs = 1;
+    }
+  }
+
+  if (countryCode === "BRA") {
+    const serieC = competitions.find((competition) => competition.id === "bra_serie_c");
+    if (serieC?.calendar) {
+      serieC.format = "group_knockout";
+      serieC.calendar.phases = phasesForFormat("quadrangular_stage", serieC.teamIds.length, 1);
+      serieC.legs = 1;
+    }
+    const serieD = competitions.find((competition) => competition.id === "bra_serie_d");
+    if (serieD?.calendar) {
+      serieD.format = "group_knockout";
+      serieD.calendar.phases = phasesForFormat("groups_knockout", serieD.teamIds.length, 1);
+      serieD.legs = 1;
+    }
+  }
+
+  const existingSuperCup = competitions.find((competition) => competition.format === "super_cup");
+  if (existingSuperCup) {
+    existingSuperCup.name = genericSuperCupName(label);
+    existingSuperCup.shortName = "Supercopa";
+    return;
+  }
+
+  const openers = (top?.teamIds ?? []).slice(0, 2);
+  if (openers.length < 2) return;
+  const superCupId = `${countryCode.toLowerCase()}_supercopa`;
+  for (const competition of competitions) {
+    if (!competition.calendar || competition.format === "super_cup") continue;
+    if (competition.id === top?.id || competition.format === "pure_knockout") {
+      competition.calendar = {
+        ...competition.calendar,
+        startAfter: superCupId,
+        startOffsetDays: 7,
+      };
+    }
+  }
+  competitions.unshift(
+    superCupCompetition({
+      id: superCupId,
+      name: genericSuperCupName(label),
+      shortName: "Supercopa",
+      code: "SCN",
+      teamIds: openers,
+      calendarType: profile.calendarType,
+      pyramidId,
+      countryId: countryCode,
+      territoryId: countryCode,
+      startMonth: countryCode === "BRA" ? 1 : profile.startMonth,
+      startDay: countryCode === "BRA" ? 15 : 1,
+    }),
+  );
 }
 
 function applyBrazilSeasonCalendar(

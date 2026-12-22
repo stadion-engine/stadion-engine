@@ -28,11 +28,47 @@ pub(crate) fn season_ended(world: &WorldState) -> bool {
 
 /// Start the next season after all fixtures are played.
 pub fn start_next_season(world: &mut WorldState) -> Result<NextSeasonSummary, NextSeasonError> {
-    if !season_ended(world) {
+    start_next_season_inner(world, false)
+}
+
+/// Open the next season while competitions that are still running stay unfinished.
+pub(crate) fn start_next_season_with_carry(
+    world: &mut WorldState,
+) -> Result<NextSeasonSummary, NextSeasonError> {
+    let snapshot = crate::carried::snapshot_unfinished(world);
+    if snapshot.is_empty() {
+        return start_next_season_inner(world, false);
+    }
+    crate::carried::mark_carried_before_rollover(world, &snapshot);
+    let summary = start_next_season_inner(world, true)?;
+    crate::carried::restore_after_rollover(world, snapshot);
+    crate::postponed::postpone_after_rollover(world);
+    Ok(summary)
+}
+
+fn start_next_season_inner(
+    world: &mut WorldState,
+    allow_carried: bool,
+) -> Result<NextSeasonSummary, NextSeasonError> {
+    let ended = if allow_carried {
+        !world.fixtures.is_empty()
+            && world.fixtures.iter().all(|fixture| {
+                fixture.played || crate::carried::is_carried_id(world, fixture.competition_id)
+            })
+            && world
+                .cup_draws
+                .iter()
+                .all(|slot| slot.done || crate::carried::is_carried_id(world, slot.competition_id))
+    } else {
+        season_ended(world)
+    };
+    if !ended {
         return Err(NextSeasonError::SeasonNotEnded);
     }
 
     crate::history::record_decided_honours(world);
+    crate::coefficient::record_season_coefficients(world);
+    crate::season_archive::archive_finished_season(world);
 
     world.season_year = world.season_year.saturating_add(1);
     world.day_index = 0;
@@ -49,6 +85,7 @@ pub fn start_next_season(world: &mut WorldState) -> Result<NextSeasonSummary, Ne
     crate::continental::refresh_continental_qualifiers(world);
     apply_promotion_relegation(world);
     refresh_super_cups(world);
+    crate::continental::refresh_continental_super_cups(world);
     drop_phase_children(world);
 
     // Reset standings shells, then schedule only in-scope (playable) competitions.
@@ -72,6 +109,9 @@ pub fn start_next_season(world: &mut WorldState) -> Result<NextSeasonSummary, Ne
     }
     world.standings = standings;
     crate::pack::schedule_world_competitions(world);
+    if !allow_carried {
+        crate::postponed::postpone_after_rollover(world);
+    }
 
     Ok(NextSeasonSummary {
         season_year: world.season_year,
@@ -109,7 +149,15 @@ pub fn division_outcomes(world: &WorldState) -> Vec<DivisionOutcome> {
         if rows.iter().all(|row| row.played == 0) {
             continue;
         }
-        let champion = &rows[0];
+        let final_order = crate::league_phase::multiphase_final_order(world, competition);
+        let champion_id = final_order
+            .as_ref()
+            .and_then(|order| order.first().copied())
+            .unwrap_or(rows[0].club_id);
+        let champion = rows
+            .iter()
+            .find(|row| row.club_id == champion_id)
+            .unwrap_or(&rows[0]);
         let promoted = exchanges
             .iter()
             .find(|movement| movement.lower == index)
@@ -122,7 +170,7 @@ pub fn division_outcomes(world: &WorldState) -> Vec<DivisionOutcome> {
             .unwrap_or_default();
         outcomes.push(DivisionOutcome {
             competition_id: competition.id,
-            champion: champion.club_id,
+            champion: champion_id,
             champion_points: champion.points,
             promoted,
             relegated,
@@ -133,6 +181,32 @@ pub fn division_outcomes(world: &WorldState) -> Vec<DivisionOutcome> {
 
 fn apply_promotion_relegation(world: &mut WorldState) {
     let leagues = league_indexes(world);
+    for movement in planned_exchanges(world, &leagues) {
+        move_clubs(
+            &mut world.competitions[movement.upper].club_ids,
+            &movement.relegated,
+            &movement.promoted,
+        );
+        move_clubs(
+            &mut world.competitions[movement.lower].club_ids,
+            &movement.promoted,
+            &movement.relegated,
+        );
+    }
+}
+
+/// Apply promotion and relegation only inside the given pyramids.
+pub(crate) fn apply_promotion_for_pyramids(
+    world: &mut WorldState,
+    pyramids: &std::collections::HashSet<String>,
+) {
+    if pyramids.is_empty() {
+        return;
+    }
+    let leagues: Vec<usize> = league_indexes(world)
+        .into_iter()
+        .filter(|&index| pyramids.contains(&pyramid_key(&world.competitions[index])))
+        .collect();
     for movement in planned_exchanges(world, &leagues) {
         move_clubs(
             &mut world.competitions[movement.upper].club_ids,
@@ -175,12 +249,18 @@ pub(crate) fn cup_champion(
     ))
 }
 
+pub(crate) fn refresh_super_cups_after_carried(world: &mut WorldState) {
+    refresh_super_cups(world);
+}
+
 fn refresh_super_cups(world: &mut WorldState) {
     let indexes: Vec<usize> = world
         .competitions
         .iter()
         .enumerate()
-        .filter(|(_, competition)| competition.format == "super_cup")
+        .filter(|(_, competition)| {
+            competition.format == "super_cup" && !competition.pyramid_id.starts_with("continental:")
+        })
         .map(|(index, _)| index)
         .collect();
     for index in indexes {
@@ -189,7 +269,7 @@ fn refresh_super_cups(world: &mut WorldState) {
             competition.nation_id == nation_id
                 && competition.parent_slug.is_empty()
                 && competition.tier == 1
-                && competition.format.contains("round_robin")
+                && crate::world::format_is_league(&competition.format)
         });
         let cup = world
             .competitions
@@ -197,7 +277,8 @@ fn refresh_super_cups(world: &mut WorldState) {
             .filter(|competition| {
                 competition.nation_id == nation_id
                     && competition.parent_slug.is_empty()
-                    && competition.format.contains("knockout")
+                    && crate::world::format_is_cup(&competition.format)
+                    && competition.format != "super_cup"
             })
             .max_by_key(|competition| competition.club_ids.len());
         let Some(league) = league else {
@@ -333,7 +414,7 @@ fn planned_exchanges(world: &WorldState, leagues: &[usize]) -> Vec<Exchange> {
 
 fn is_league(format: &str) -> bool {
     let format = format.to_ascii_lowercase();
-    format.contains("round_robin") || format == "league"
+    crate::world::format_is_league(&format)
 }
 
 fn pyramid_key(competition: &crate::world::Competition) -> String {
@@ -386,11 +467,19 @@ fn table_edge(
     if rows.len() < slots.saturating_mul(2) {
         return None;
     }
+    let final_order = world
+        .competitions
+        .iter()
+        .find(|competition| competition.id == competition_id)
+        .and_then(|competition| crate::league_phase::multiphase_final_order(world, competition));
+    let order: Vec<stadion_core::ClubId> = final_order
+        .filter(|order| order.len() == rows.len())
+        .unwrap_or_else(|| rows.iter().map(|row| row.club_id).collect());
     let picked = if top {
-        rows.iter().take(slots).map(|row| row.club_id).collect()
+        order.iter().take(slots).copied().collect()
     } else {
-        let start = rows.len() - slots;
-        rows.iter().skip(start).map(|row| row.club_id).collect()
+        let start = order.len() - slots;
+        order.iter().skip(start).copied().collect()
     };
     Some(picked)
 }

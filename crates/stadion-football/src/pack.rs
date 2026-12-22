@@ -10,7 +10,7 @@ use stadion_core::{generate_round_robin, IdInterner, InternError};
 use thiserror::Error;
 
 fn format_is_round_robin(format: &str) -> bool {
-    format == "league_round_robin" || format.contains("round_robin")
+    crate::world::format_is_league(format)
 }
 
 fn format_is_knockout(format: &str) -> bool {
@@ -977,7 +977,7 @@ fn apply_graphics(world: &mut WorldState, graphics: &[PackGraphicsJson]) {
 }
 
 fn competition_should_schedule(world: &WorldState, comp: &Competition) -> bool {
-    crate::depth::competition_visible(world, comp)
+    !crate::depth::super_cup_skipped(world, comp) && crate::depth::competition_visible(world, comp)
 }
 
 /// Generate fixtures for loaded competitions, including view-only top divisions
@@ -1049,6 +1049,31 @@ pub fn schedule_world_competitions(world: &mut WorldState) {
         }
         serial = serial.wrapping_add(50_000);
     }
+    for competition in &world.competitions {
+        if competition.parent_slug.is_empty()
+            && competition
+                .phases
+                .iter()
+                .any(|phase| phase.order == 1 && phase.format == "league_phase")
+            && !world.standings.iter().any(|(id, _)| *id == competition.id)
+        {
+            let rows = competition
+                .club_ids
+                .iter()
+                .map(|&club_id| StandingRow {
+                    club_id,
+                    played: 0,
+                    won: 0,
+                    drawn: 0,
+                    lost: 0,
+                    goals_for: 0,
+                    goals_against: 0,
+                    points: 0,
+                })
+                .collect();
+            world.standings.push((competition.id, rows));
+        }
+    }
     for (slug, comp, rows) in children {
         if let Some(rows) = rows {
             world.standings.push((comp.id, rows));
@@ -1087,6 +1112,7 @@ pub fn schedule_world_competitions(world: &mut WorldState) {
     crate::cup_schedule::maybe_run_due_cup_draws(world);
     crate::cup_schedule::prepare_pending_cup_draws(world);
     crate::continental_calendar::apply_continental_calendar(world);
+    crate::league_phase::fit_multiphase_calendar(world);
 }
 
 pub fn world_from_pack_value(

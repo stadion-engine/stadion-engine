@@ -262,7 +262,29 @@ export type CompetitionPhaseType =
   | "single_match_final"; // Final played as single match
 
 /** Format for matches within a phase. */
-export type PhaseMatchFormat = "round_robin" | "groups" | "knockout" | "single_match";
+export type PhaseMatchFormat =
+  | "round_robin"
+  | "groups"
+  | "knockout"
+  | "single_match"
+  /** Split groups ordered by the previous table: championship group, then relegation group. */
+  | "split_groups"
+  /** Round robin with every club of the competition, used by the second short tournament. */
+  | "all_clubs"
+  /** Groups with every club of the competition. */
+  | "all_groups"
+  /** One league table in which each club plays a limited number of opponents. */
+  | "league_phase"
+  /** Knockout among a range of places from the previous table. */
+  | "playoff_range"
+  /** Knockout that joins winners of the previous phase with clubs that had a bye. */
+  | "merge_knockout"
+  /** Two regional league tables with a limited number of matches per club. */
+  | "regional_leagues"
+  /** Opening knockout round played only by clubs without a bye. */
+  | "preliminary_knockout"
+  /** Knockout that adds seeded clubs to the winners of the preliminary round. */
+  | "seeded_knockout";
 
 /** Knockout draw and tie rules. Omitted fields use the engine defaults. */
 export interface CupDrawConfig {

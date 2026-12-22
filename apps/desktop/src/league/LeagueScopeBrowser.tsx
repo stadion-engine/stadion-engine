@@ -27,6 +27,8 @@ export interface LeagueScopeBrowserProps {
   viewScope: LeagueScope;
   onSelectScope: (scope: LeagueScope) => void;
   onSelectCompetition: (id: string) => void;
+  /** Opens the continent page when the user chooses a continent itself. */
+  onOpenContinent?: (continent: LeagueContinentKey) => void;
 }
 
 type RootKey = "world" | "other" | LeagueContinentKey;
@@ -154,6 +156,7 @@ export function LeagueScopePicker({
   viewScope,
   onSelectScope,
   onSelectCompetition,
+  onOpenContinent,
 }: LeagueScopeBrowserProps) {
   const { t } = useLocale();
   const catalog = useMemo(() => buildLeagueScopeCatalog(season), [season]);
@@ -268,6 +271,11 @@ export function LeagueScopePicker({
     const scope = scopeFromRoot(root);
     setBrowse({ root, countryCode: null });
     onSelectScope(scope);
+    if (scope.kind === "continent" && onOpenContinent) {
+      onOpenContinent(scope.continent);
+      setOpen(false);
+      return;
+    }
     ensureCompetitionForScope(season, catalog, scope, activeCompetition, onSelectCompetition);
   }
 

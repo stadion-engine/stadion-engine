@@ -9,6 +9,7 @@ import { randomCampaignSeed } from "./dev/randomCampaignSeed";
 import { useLocale } from "./i18n/LocaleProvider";
 import { clubOptionsFromDataPack, clubOptionsFromGenerated } from "./lobby/clubOptions";
 import {
+  CAMPAIGN_BASE_YEAR,
   DEFAULT_HISTORY_YEARS,
   historyStartPayload,
   simulatesHistory,
@@ -81,9 +82,11 @@ import {
   rustQueryClub,
   rustQueryFixtures,
   rustQueryHonours,
+  rustQueryCoefficientRanking,
   rustQueryMarket,
   rustQueryStandings,
   rustQueryStandingsMany,
+  listenHistoryProgress,
   rustStartCampaign,
   rustStartNextSeason,
   withFullClubGraphics,
@@ -201,6 +204,7 @@ export function App() {
   const [campaignMode, setCampaignMode] = useState<LobbyCampaignMode>("manager");
   const [managedClubId, setManagedClubId] = useState<string | null>(null);
   const [historyDirection, setHistoryDirection] = useState<HistoryOffsetDirection>("now");
+  const [observerSeasonNation, setObserverSeasonNation] = useState<string | null>(null);
   const [historyYears, setHistoryYears] = useState(DEFAULT_HISTORY_YEARS);
   const [playableNationSlugs, setPlayableNationSlugs] = useState<string[]>([]);
   const [userData, setUserData] = useState<UserDataFolderInfo | null>(null);
@@ -477,8 +481,9 @@ export function App() {
         }
         if (needs.honours) {
           const honours = await rustQueryHonours();
+          const coefficientRanking = await rustQueryCoefficientRanking();
           if (cancelled) return;
-          setSeason((current) => (current ? { ...current, honours } : current));
+          setSeason((current) => (current ? { ...current, honours, coefficientRanking } : current));
           sliceLoadedRef.current = {
             ...sliceLoadedRef.current,
             honoursLoaded: true,
@@ -846,6 +851,24 @@ export function App() {
     setError(null);
     setStatus(null);
     void (async () => {
+      const historyProgress: { current: Partial<CampaignInitProgressEvent> | null } = {
+        current: null,
+      };
+      const unlistenHistory = await listenHistoryProgress((progress) => {
+        historyProgress.current = {
+          historyMonth: progress.month,
+          historyYear: progress.year,
+          historySeasonYear: progress.seasonYear,
+          historySeason: progress.seasonIndex,
+          historySeasonCount: progress.seasonCount,
+          historyFraction: progress.fraction,
+        };
+        setStartProgress((current) =>
+          current?.phase === "simulating_history"
+            ? { ...current, ...historyProgress.current }
+            : current,
+        );
+      });
       try {
         await presentCampaignStart(
           (event) => setStartProgress(event),
@@ -864,17 +887,26 @@ export function App() {
             activeSaveIdRef.current = null;
             await rustStartCampaign({
               seed: nextSeed,
-              season_year: 2026,
+              season_year: CAMPAIGN_BASE_YEAR,
               generate_nation_codes: campaignNationCodes.length > 0 ? campaignNationCodes : nations,
               ...(campaignUserPacks.length > 0 ? { user_packs: campaignUserPacks } : {}),
               playable_nation_slugs: nations,
               continental_codes: campaignContinentalCodes,
+              history_reference_nation:
+                campaignMode === "observer"
+                  ? observerSeasonNation && nations.includes(observerSeasonNation)
+                    ? observerSeasonNation
+                    : nations.length === 1
+                      ? nations[0]
+                      : null
+                  : (lockedPlayableNationSlug ?? nations[0] ?? null),
               ...historyStartPayload(historyDirection, historyYears),
             });
             await applyRustSeason({ resetSelection: true });
           },
           undefined,
           simulateHistory,
+          { historyProgress: () => historyProgress.current },
         );
         setStartingCampaign(false);
         setStartProgress(null);
@@ -885,6 +917,7 @@ export function App() {
         setStartProgress(null);
         setError(err instanceof Error ? err.message : String(err));
       } finally {
+        unlistenHistory();
         setBusy(false);
         pendingEnterGame.current = false;
       }
@@ -909,6 +942,24 @@ export function App() {
     setError(null);
     setStatus(null);
     void (async () => {
+      const historyProgress: { current: Partial<CampaignInitProgressEvent> | null } = {
+        current: null,
+      };
+      const unlistenHistory = await listenHistoryProgress((progress) => {
+        historyProgress.current = {
+          historyMonth: progress.month,
+          historyYear: progress.year,
+          historySeasonYear: progress.seasonYear,
+          historySeason: progress.seasonIndex,
+          historySeasonCount: progress.seasonCount,
+          historyFraction: progress.fraction,
+        };
+        setStartProgress((current) =>
+          current?.phase === "simulating_history"
+            ? { ...current, ...historyProgress.current }
+            : current,
+        );
+      });
       try {
         await presentCampaignStart(
           (event) => setStartProgress(event),
@@ -927,7 +978,7 @@ export function App() {
             activeSaveIdRef.current = null;
             await rustStartCampaign({
               seed,
-              season_year: 2026,
+              season_year: CAMPAIGN_BASE_YEAR,
               generate_nation_codes: campaignNationCodes.length > 0 ? campaignNationCodes : nations,
               continental_codes: campaignContinentalCodes,
               ...(campaignUserPacks.length > 0 ? { user_packs: campaignUserPacks } : {}),
@@ -935,12 +986,21 @@ export function App() {
                 ? { managed_club_slug: managedClubId }
                 : {}),
               playable_nation_slugs: nations,
+              history_reference_nation:
+                campaignMode === "observer"
+                  ? observerSeasonNation && nations.includes(observerSeasonNation)
+                    ? observerSeasonNation
+                    : nations.length === 1
+                      ? nations[0]
+                      : null
+                  : (lockedPlayableNationSlug ?? nations[0] ?? null),
               ...historyStartPayload(historyDirection, historyYears),
             });
             await applyRustSeason({ resetSelection: true });
           },
           undefined,
           simulateHistory,
+          { historyProgress: () => historyProgress.current },
         );
         setStartingCampaign(false);
         setStartProgress(null);
@@ -951,6 +1011,7 @@ export function App() {
         setStartProgress(null);
         setError(err instanceof Error ? err.message : String(err));
       } finally {
+        unlistenHistory();
         setBusy(false);
         pendingEnterGame.current = false;
       }
@@ -1441,6 +1502,8 @@ export function App() {
         managedClubId={managedClubId}
         historyDirection={historyDirection}
         historyYears={historyYears}
+        seasonStartNation={observerSeasonNation}
+        onSeasonStartNationChange={setObserverSeasonNation}
         playableNationOptions={playableNationOptions}
         playableNationSlugs={playableNationSlugs}
         lockedPlayableNationSlug={lockedPlayableNationSlug}
@@ -1489,7 +1552,13 @@ export function App() {
         onStartNewCampaign={startNewCampaignFromMenu}
         onStartDevCampaign={startNewCampaignKeepingDevSeed}
         onStartObserver={startObserverCampaign}
-        onConfirmClubStart={startCampaign}
+        onConfirmClubStart={() => {
+          if (playableNationSlugs.length === 0 && playableNationOptions.length > 1) {
+            setError(t("desktop.wizard.playableNationsRequired"));
+            return;
+          }
+          startCampaign();
+        }}
         onOpenUserDataFolder={() => void openUserDataFolder("dataPacks")}
         onRefreshUserDataPacks={() => void refreshUserDataPacks()}
         onPickDataPack={() => void handlePickDataPack()}

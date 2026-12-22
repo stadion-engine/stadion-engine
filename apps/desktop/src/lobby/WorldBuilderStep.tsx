@@ -346,15 +346,17 @@ export function WorldBuilderStep({
           </>
         }
         footer={
-          <>
-            <button
-              className="btn btn-secondary"
-              type="button"
-              disabled={busy}
-              onClick={goPrevLayer}
-            >
-              {layerIndex === 0 ? t("desktop.back") : t("desktop.worldBuilder.prevLayer")}
-            </button>
+          <div className="lobby-wizard-actions lobby-wizard-actions--end wb-footer-actions">
+            {layerIndex > 0 ? (
+              <button
+                className="btn btn-secondary"
+                type="button"
+                disabled={busy}
+                onClick={goPrevLayer}
+              >
+                {t("desktop.worldBuilder.prevLayer")}
+              </button>
+            ) : null}
             <button
               className="btn"
               type="button"
@@ -376,7 +378,7 @@ export function WorldBuilderStep({
                 t("desktop.worldBuilder.nextLayer")
               )}
             </button>
-          </>
+          </div>
         }
       >
         <div className="wb-body">

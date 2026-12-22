@@ -14,13 +14,25 @@ while [[ -L "$source" ]]; do
 done
 
 root="$(cd "$(dirname "$source")/.." && pwd)"
+
+# `stadion start` opens the desktop app in development mode, like `pnpm dev`.
+if [[ "${1:-}" == "start" ]]; then
+  shift
+  if ! command -v pnpm >/dev/null 2>&1; then
+    echo "stadion start: pnpm não encontrado no PATH" >&2
+    exit 1
+  fi
+  cd "$root"
+  exec pnpm dev "$@"
+fi
+
 bin="$root/target/release/stadion"
 
 needs_build=0
 if [[ ! -x "$bin" ]]; then
   needs_build=1
-elif find "$root/crates/stadion-core/src" "$root/crates/stadion-football/src" \
-  -name '*.rs' -newer "$bin" -print -quit | grep -q .; then
+elif find "$root/crates/stadion-core/src" "$root/crates/stadion-football/src" "$root/crates/stadion-football/data" \
+  \( -name '*.rs' -o -name '*.json' \) -newer "$bin" -print -quit | grep -q .; then
   needs_build=1
 fi
 

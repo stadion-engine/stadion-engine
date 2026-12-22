@@ -75,7 +75,7 @@ describe("season slices", () => {
       club: false,
       market: false,
       opponent: false,
-      honours: false,
+      honours: true,
     });
   });
 
@@ -237,7 +237,7 @@ describe("season slices", () => {
       club: false,
       market: false,
       opponent: false,
-      honours: false,
+      honours: true,
     });
   });
 });

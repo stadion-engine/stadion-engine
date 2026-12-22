@@ -796,6 +796,17 @@ export interface CampaignInitProgressEvent {
   phase: CampaignInitProgressPhase;
   current: number;
   total: number;
+  /** Month reached by the history simulation, 1–12. */
+  historyMonth?: number;
+  /** Year reached by the history simulation. */
+  historyYear?: number;
+  /** Year in which the simulated history season begins. */
+  historySeasonYear?: number;
+  /** Season being simulated within the history, starting at 1. */
+  historySeason?: number;
+  historySeasonCount?: number;
+  /** Completed share of the history simulation, from 0 to 1. */
+  historyFraction?: number;
 }
 
 const CAMPAIGN_INIT_TOTAL_STEPS = 4;
@@ -896,7 +907,7 @@ export function createFootballCampaign(
   },
 ): FootballCampaign {
   const teams = options.teams ?? 20;
-  const seasonYear = options.seasonYear ?? 2026;
+  const seasonYear = options.seasonYear ?? 2027;
   reportCampaignInitProgress(options.onProgress, "building_universe", 1);
   const rng = createRng(options.seed);
   const universe = generateFootballUniverse(rng, { teamCount: teams, seasonYear });
@@ -925,7 +936,7 @@ export function createFootballCampaignFromDataPack(
 ): FootballCampaign {
   reportCampaignInitProgress(options.onProgress, "building_universe", 1);
   const universe = footballUniverseFromDataPack(pack, {
-    seasonYear: options.seasonYear ?? 2026,
+    seasonYear: options.seasonYear ?? 2027,
   });
   applyStrategyOverrides(universe, options.strategyByClubId);
   const seasonSeed = (options.seed + 17) >>> 0;
@@ -1573,7 +1584,7 @@ export function runFootballSeasons(options: {
 }): MultiSeasonReport {
   const started = Date.now();
   const teams = options.teams ?? 20;
-  const seasonYear = options.seasonYear ?? 2026;
+  const seasonYear = options.seasonYear ?? 2027;
   const rng = createRng(options.seed);
   const universe = generateFootballUniverse(rng, { teamCount: teams, seasonYear });
 

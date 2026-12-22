@@ -202,6 +202,7 @@ export function FixtureGrid({
       !hasGroup &&
       phaseName !== "Temporada Regular" &&
       phaseName !== "Regular Season" &&
+      phaseName !== "Fase Regular" &&
       phaseName !== "Primeira Fase"
     ) {
       return `${phaseName} · ${roundText}`;

@@ -1100,7 +1100,9 @@ fn build_season_document(world: &WorldState, detailed: bool) -> SeasonViewDto {
         next_unplayed
     };
     let pending_draws = world.cup_draws.iter().any(|slot| !slot.done);
-    let phase = if !any_visible || (!any_unplayed && !pending_draws) {
+    let phase = if crate::postponed::has_postponed_editions(world) {
+        "playing"
+    } else if !any_visible || (!any_unplayed && !pending_draws) {
         "ended"
     } else {
         "playing"
@@ -1979,7 +1981,7 @@ mod tests {
         assert_eq!(serie_b.rules.promotion_slots, 4);
         assert_eq!(
             serie_b.rules.promotion_to.as_deref(),
-            Some("Campeonato Brasileiro Série A")
+            Some("Divisão 1 · Brasil")
         );
         let pending = start_campaign(StartCampaignRequest {
             seed: 42,

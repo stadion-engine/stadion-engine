@@ -67,7 +67,21 @@ const PHASE_TYPES: CompetitionPhaseType[] = [
   "single_match_final",
 ];
 
-const PHASE_FORMATS: PhaseMatchFormat[] = ["round_robin", "groups", "knockout", "single_match"];
+const PHASE_FORMATS: PhaseMatchFormat[] = [
+  "round_robin",
+  "groups",
+  "knockout",
+  "single_match",
+  "split_groups",
+  "all_clubs",
+  "all_groups",
+  "league_phase",
+  "playoff_range",
+  "merge_knockout",
+  "regional_leagues",
+  "preliminary_knockout",
+  "seeded_knockout",
+];
 
 const CALENDAR_TYPES: CalendarType[] = [
   "european",

@@ -35,13 +35,32 @@ pub fn view_only_catalog_competition(format: &str, tier: u8, pyramid_id: &str) -
     if is_regional_pyramid(pyramid_id) {
         return false;
     }
-    if format.contains("round_robin") {
+    if crate::world::format_is_league(format) {
         return tier <= 1;
     }
     true
 }
 
+/// The first season has no previous champions, so its super cups are not played.
+pub fn is_first_season(world: &WorldState) -> bool {
+    !world
+        .honours
+        .iter()
+        .any(|row| row.season_year < world.season_year)
+        && !world
+            .season_archives
+            .iter()
+            .any(|archive| archive.season_year < world.season_year)
+}
+
+pub fn super_cup_skipped(world: &WorldState, comp: &Competition) -> bool {
+    comp.format == "super_cup" && is_first_season(world)
+}
+
 pub fn competition_visible(world: &WorldState, comp: &Competition) -> bool {
+    if super_cup_skipped(world, comp) {
+        return false;
+    }
     if is_continental_pyramid(&comp.pyramid_id) {
         return true;
     }

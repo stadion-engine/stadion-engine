@@ -7,7 +7,14 @@ use stadion_core::{AthleteId, ClubId, CompetitionId, FixtureId, NationId};
 /// File magic for postcard+zstd saves (`STAD` little-endian intent).
 pub const SAVE_MAGIC: [u8; 4] = *b"STAD";
 /// Bump when `WorldState` layout changes incompatibly.
-pub const SAVE_SCHEMA_VERSION: u16 = 13;
+pub const SAVE_SCHEMA_VERSION: u16 = 17;
+/// Schema 16 stores competitions carried across the season change, before next editions
+/// could wait for the season start of their own country.
+pub const SAVE_SCHEMA_VERSION_WITH_CARRIED: u16 = 16;
+/// Schema 15 stores finished seasons, before competitions could continue across the new year.
+pub const SAVE_SCHEMA_VERSION_WITH_ARCHIVE: u16 = 15;
+/// Previous schema, still readable. It has no archive of earlier seasons.
+pub const SAVE_SCHEMA_VERSION_WITHOUT_ARCHIVE: u16 = 14;
 
 /// Pack crest / palette kept on the club so the season view does not invent one.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -28,7 +35,7 @@ pub struct ClubBranding {
 }
 
 /// One calendar phase of a multi-stage competition (groups, league, knockout).
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct CompetitionPhase {
     pub name: String,
     pub order: u16,
@@ -102,7 +109,7 @@ pub struct Club {
 }
 
 /// Knockout draw and tie rules. Datapacks override the defaults per cup.
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct CupDrawRules {
     /// Shuffle entrants with OS entropy before pairing.
     #[serde(default = "default_true")]
@@ -138,7 +145,7 @@ impl Default for CupDrawRules {
 }
 
 /// A cup draw placed on the calendar. Pairings are created on `day_index`.
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct CupDrawSlot {
     pub competition_id: CompetitionId,
     pub round: u16,
@@ -162,7 +169,7 @@ fn default_avoid_until() -> u16 {
     32
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Competition {
     pub id: CompetitionId,
     pub nation_id: Option<NationId>,
@@ -308,7 +315,7 @@ fn default_max_matches_per_week() -> u16 {
 
 /// Resolved kickoff rules for one competition.
 pub fn default_calendar_rules(format: &str) -> (u8, u8, u16) {
-    if format.contains("knockout") || format == "super_cup" {
+    if format_is_cup(format) {
         (3, 2, 24)
     } else {
         (6, 2, 12)
@@ -316,10 +323,25 @@ pub fn default_calendar_rules(format: &str) -> (u8, u8, u16) {
 }
 
 pub fn format_is_cup(format: &str) -> bool {
-    format.contains("knockout") || format == "super_cup"
+    // `group_knockout` is a league that ends with knockout phases. Those phases
+    // live on child competitions, so the parent itself is not a cup.
+    format != "group_knockout" && (format.contains("knockout") || format == "super_cup")
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+/// Domestic league formats, including split tables, short tournaments, playoffs and groups.
+pub fn format_is_league(format: &str) -> bool {
+    format.contains("round_robin")
+        || matches!(
+            format,
+            "league"
+                | "league_split"
+                | "apertura_clausura"
+                | "league_with_playoffs"
+                | "group_knockout"
+        )
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Fixture {
     pub id: FixtureId,
     pub competition_id: CompetitionId,
@@ -338,7 +360,7 @@ pub struct Fixture {
     pub away_pens: Option<u32>,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct StandingRow {
     pub club_id: ClubId,
     pub played: u16,
@@ -396,6 +418,41 @@ pub struct WorldState {
     /// Champions recorded when each competition is decided.
     #[serde(default)]
     pub honours: Vec<HonourRecord>,
+    /// Weighted match points used by the South American club and nation coefficients.
+    #[serde(default)]
+    pub coefficient_history: Vec<crate::coefficient::CoefficientRecord>,
+    /// Finished seasons, each compressed separately so only a requested season is expanded.
+    #[serde(default)]
+    pub season_archives: Vec<crate::season_archive::SeasonArchiveBlob>,
+    /// Top four places of each competition, used by the history list.
+    #[serde(default)]
+    pub podiums: Vec<crate::season_archive::PodiumRecord>,
+    /// Competitions from the previous season that were still running when the
+    /// playable season of the reference nation began. They continue on their
+    /// original dates and open their next edition after they finish.
+    #[serde(default)]
+    pub carried_competitions: Vec<CarriedCompetition>,
+    /// Next editions that wait for the season start of their country, or for
+    /// competitions that decide their champions and qualified clubs.
+    /// Each entry stores the competition slug and the season year of that edition.
+    #[serde(default)]
+    pub postponed_editions: Vec<(String, u16)>,
+}
+
+/// A competition kept from the previous season across the season change.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CarriedCompetition {
+    /// Slug of the parent competition.
+    pub slug: String,
+    /// Season in which this edition began.
+    pub season_year: u16,
+    /// Days subtracted from the original day indexes when the season year changed.
+    pub day_shift: u32,
+    /// Fixtures that were still unplayed when the competition was carried over.
+    pub pending_fixture_ids: Vec<u32>,
+    /// Original day of each unplayed fixture, kept so later calendar fitting leaves it in place.
+    #[serde(default)]
+    pub fixture_days: Vec<(u32, u32)>,
 }
 
 impl WorldState {
@@ -419,6 +476,11 @@ impl WorldState {
             live_cup_draws: true,
             cup_draws: Vec::new(),
             honours: Vec::new(),
+            coefficient_history: Vec::new(),
+            season_archives: Vec::new(),
+            podiums: Vec::new(),
+            carried_competitions: Vec::new(),
+            postponed_editions: Vec::new(),
         }
     }
 
@@ -471,7 +533,7 @@ impl WorldState {
     pub fn club_division(&self, club: ClubId) -> Option<u8> {
         let mut best: Option<u8> = None;
         for comp in &self.competitions {
-            if !(comp.format == "league_round_robin" || comp.format.contains("round_robin")) {
+            if !format_is_league(&comp.format) {
                 continue;
             }
             if comp.tier == 0 || !comp.club_ids.contains(&club) {
