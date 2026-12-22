@@ -2,6 +2,7 @@
 import { ClubCountryFlag, countryNameForCode } from "../components/ClubCountryFlag";
 import { ClubNameCell } from "../components/ClubNameCell";
 import { useLocale } from "../i18n/LocaleProvider";
+import { dateLocaleTag } from "../i18n/dateLocaleTag";
 import type { SeasonView } from "../worker/messages";
 
 export type RankingView = "nations" | "clubs";
@@ -23,7 +24,7 @@ export function ContinentalRankingScreen({
 }: ContinentalRankingScreenProps) {
   const { t, locale } = useLocale();
   const ranking = season.coefficientRanking;
-  const number = new Intl.NumberFormat(locale, {
+  const number = new Intl.NumberFormat(dateLocaleTag(locale), {
     minimumFractionDigits: 3,
     maximumFractionDigits: 3,
   });

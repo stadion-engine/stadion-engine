@@ -11,6 +11,20 @@ export function dateLocaleTag(locale: string): string {
       return "pt-BR";
     case "ja":
       return "ja-JP";
+    case "ar":
+      return "ar";
+    case "zh-Hans":
+      return "zh-CN";
+    case "ko":
+      return "ko-KR";
+    case "it":
+      return "it-IT";
+    case "de":
+      return "de-DE";
+    case "fr":
+      return "fr-FR";
+    case "es":
+      return "es-ES";
     default:
       return "en-US";
   }

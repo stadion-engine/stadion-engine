@@ -2,6 +2,7 @@
 import { useRef } from "react";
 import type { CampaignInitProgressEvent, CampaignInitProgressPhase } from "../worker/messages";
 import { useLocale } from "../i18n/LocaleProvider";
+import { dateLocaleTag } from "../i18n/dateLocaleTag";
 
 const PREPARATION_PHASES: readonly CampaignInitProgressPhase[] = [
   "building_universe",
@@ -107,17 +108,18 @@ export function CampaignStartProgressModal({
     Math.round(((preparationDone + 0.45) / PREPARATION_PHASES.length) * 100),
   );
 
+  const dateTag = dateLocaleTag(locale);
   const simulatedMonth =
     showingSimulation &&
     progress?.historyMonth !== undefined &&
     progress.historyMonth >= 1 &&
     progress.historyMonth <= 12
-      ? new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(
+      ? new Intl.DateTimeFormat(dateTag, { month: "long", timeZone: "UTC" }).format(
           new Date(Date.UTC(progress.historyYear ?? 2027, progress.historyMonth - 1, 1)),
         )
       : null;
   const simulatedMonthLabel = simulatedMonth
-    ? simulatedMonth.charAt(0).toLocaleUpperCase(locale) + simulatedMonth.slice(1)
+    ? simulatedMonth.charAt(0).toLocaleUpperCase(dateTag) + simulatedMonth.slice(1)
     : null;
 
   const title = showingPreparation
