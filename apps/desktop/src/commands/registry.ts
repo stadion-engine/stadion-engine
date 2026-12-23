@@ -9,7 +9,6 @@ export type CommandId =
   | "nav.inbox"
   | "nav.league"
   | "nav.club"
-  | "nav.match"
   | "nav.market"
   | "nav.history"
   | "lobby";
@@ -30,7 +29,6 @@ export const COMMAND_DEFS: readonly CommandDef[] = [
   { id: "nav.inbox", labelKey: "desktop.nav.inbox" },
   { id: "nav.league", labelKey: "desktop.nav.league" },
   { id: "nav.club", labelKey: "desktop.nav.club" },
-  { id: "nav.match", labelKey: "desktop.nav.match" },
   { id: "nav.market", labelKey: "desktop.nav.market" },
   { id: "nav.history", labelKey: "desktop.nav.history" },
   { id: "lobby", labelKey: "desktop.lobby" },

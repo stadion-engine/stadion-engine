@@ -24,7 +24,6 @@ const NAV_KEY: Record<BuiltinGameScreenId, string> = {
   inbox: "desktop.nav.inbox",
   league: "desktop.nav.league",
   club: "desktop.nav.club",
-  match: "desktop.nav.match",
   market: "desktop.nav.market",
 };
 

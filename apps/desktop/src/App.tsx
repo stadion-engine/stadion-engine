@@ -194,7 +194,6 @@ export function App() {
   seasonRef.current = season;
   const [focusedClubId, setFocusedClubId] = useState<string | null>(null);
   const [strategyByClubId, setStrategyByClubId] = useState<Record<string, string>>({});
-  const [selectedFixtureId, setSelectedFixtureId] = useState<string | null>(null);
   const [saves, setSaves] = useState<SaveMeta[]>([]);
   const [dataPack, setDataPack] = useState<DataPack | null>(null);
   const [resolvedPacks, setResolvedPacks] = useState<ResolvedPacksResult | null>(null);
@@ -291,16 +290,6 @@ export function App() {
     }
     setStrategyByClubId(nextStrategies);
 
-    const focusRound = nextSeason.lastPlayedRound;
-    const focusFixture =
-      nextSeason.fixtures.find(
-        (fixture) => fixture.round === focusRound && fixture.homeScore !== null,
-      ) ??
-      nextSeason.fixtures.find(
-        (fixture) => nextSeason.phase === "playing" && fixture.round === nextSeason.nextRound,
-      ) ??
-      nextSeason.fixtures.find((fixture) => fixture.homeScore !== null);
-
     const managed = nextSeason.managedClubId;
     if (managed) {
       setManagedClubId(managed);
@@ -311,7 +300,6 @@ export function App() {
     if (options?.resetSelection) {
       const firstClub = nextSeason.clubs[0];
       setFocusedClubId(managed ?? firstClub?.id ?? null);
-      setSelectedFixtureId(focusFixture?.id ?? null);
       return;
     }
 
@@ -319,7 +307,6 @@ export function App() {
       if (current && nextSeason.clubs.some((club) => club.id === current)) return current;
       return managed ?? nextSeason.clubs[0]?.id ?? null;
     });
-    setSelectedFixtureId(focusFixture?.id ?? null);
   }
 
   async function applyRustSeason(options?: { resetSelection?: boolean }) {
@@ -399,7 +386,7 @@ export function App() {
           const club = clubId ? currentSeason.clubs.find((item) => item.id === clubId) : null;
           if (
             clubId &&
-            (query.screen === "club" || query.screen === "match" || query.screen === "custom") &&
+            (query.screen === "club" || query.screen === "custom") &&
             (!club || club.squad.length === 0)
           ) {
             needs.club = true;
@@ -1619,8 +1606,6 @@ export function App() {
           focusedClubId={focusedClubId}
           onFocusClub={handleFocusClub}
           strategyByClubId={strategyByClubId}
-          selectedFixtureId={selectedFixtureId}
-          onSelectFixture={setSelectedFixtureId}
           onContinue={advanceDay}
           dayAdvanceOpen={dayAdvance !== null}
           cupDrawOpen={cupDrawOpen}

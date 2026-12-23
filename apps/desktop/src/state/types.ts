@@ -20,7 +20,7 @@ export type LobbyStepId =
  * Stable built-in in-game navigation ids (manager-ready).
  * Future manager screens can extend this union without renaming.
  */
-export type BuiltinGameScreenId = "inbox" | "league" | "club" | "match" | "market";
+export type BuiltinGameScreenId = "inbox" | "league" | "club" | "market";
 
 /** In-game screen id, including user-built custom widget screens. */
 export type GameScreenId = BuiltinGameScreenId | "custom";
@@ -33,7 +33,6 @@ export const GAME_NAV_IDS: readonly BuiltinGameScreenId[] = [
   "inbox",
   "league",
   "club",
-  "match",
   "market",
 ] as const;
 

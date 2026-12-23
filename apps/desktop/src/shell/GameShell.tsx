@@ -38,7 +38,6 @@ const loadClubScreen = () => import("../screens/ClubScreen");
 const loadCustomScreen = () => import("../screens/CustomScreenScreen");
 const loadLeagueScreen = () => import("../screens/LeagueScreen");
 const loadMarketScreen = () => import("../screens/MarketScreen");
-const loadMatchCenterScreen = () => import("../screens/MatchCenterScreen");
 const ClubScreen = lazy(() => loadClubScreen().then((module) => ({ default: module.ClubScreen })));
 const CustomScreenScreen = lazy(() =>
   loadCustomScreen().then((module) => ({ default: module.CustomScreenScreen })),
@@ -48,9 +47,6 @@ const LeagueScreen = lazy(() =>
 );
 const MarketScreen = lazy(() =>
   loadMarketScreen().then((module) => ({ default: module.MarketScreen })),
-);
-const MatchCenterScreen = lazy(() =>
-  loadMatchCenterScreen().then((module) => ({ default: module.MatchCenterScreen })),
 );
 import type { BuiltinGameScreenId, ClubSubId, GameScreenId, LeagueSubId } from "../state/types";
 import type { WidgetRenderContext } from "../widgets/registry";
@@ -80,8 +76,6 @@ export interface GameShellProps {
   focusedClubId: string | null;
   onFocusClub: (id: string) => void;
   strategyByClubId: Record<string, string>;
-  selectedFixtureId: string | null;
-  onSelectFixture: (id: string) => void;
   /** Temporal advance — one calendar day (also plays today's fixtures). */
   onContinue: () => void;
   /** True while the day-advance loading modal is covering the shell. */
@@ -125,7 +119,6 @@ const NAV_BY_COMMAND: Partial<Record<CommandId, BuiltinGameScreenId>> = {
   "nav.inbox": "inbox",
   "nav.league": "league",
   "nav.club": "club",
-  "nav.match": "match",
   "nav.market": "market",
 };
 
@@ -155,8 +148,6 @@ export function GameShell({
   focusedClubId,
   onFocusClub,
   strategyByClubId,
-  selectedFixtureId,
-  onSelectFixture,
   onContinue,
   dayAdvanceOpen = false,
   cupDrawOpen = false,
@@ -192,15 +183,8 @@ export function GameShell({
     [customScreens.screens, season.managedClubId],
   );
   const [gameScreen, setGameScreen] = useState<GameScreenId>("inbox");
-  const [browseDate, setBrowseDate] = useState<string | null>(null);
-  const [browseDateAnchor, setBrowseDateAnchor] = useState(season.currentDate);
   const [autoContinue, setAutoContinue] = useState(false);
   const [autoContinueSeconds, setAutoContinueSeconds] = useState(readStoredAutoContinueSeconds);
-
-  if (season.currentDate !== browseDateAnchor) {
-    setBrowseDateAnchor(season.currentDate);
-    setBrowseDate(null);
-  }
   const [activeCustomScreenId, setActiveCustomScreenId] = useState<string | null>(null);
   const [newlyCreatedScreenId, setNewlyCreatedScreenId] = useState<string | null>(null);
   const [createScreenOpen, setCreateScreenOpen] = useState(false);
@@ -251,7 +235,6 @@ export function GameShell({
       void loadCustomScreen();
       void loadLeagueScreen();
       void loadMarketScreen();
-      void loadMatchCenterScreen();
       void import("../commands/CommandPalette");
       void import("../customScreens/CreateScreenModal");
     }, 3000);
@@ -262,11 +245,7 @@ export function GameShell({
     if (!onSliceQuery) return;
     const screen = gameScreen === "custom" ? "custom" : gameScreen;
     const date =
-      (screen === "league" || screen === "match" || screen === "custom") && browseDate
-        ? browseDate
-        : screen === "inbox"
-          ? (season.lastPlayedDate ?? season.currentDate)
-          : season.currentDate;
+      screen === "inbox" ? (season.lastPlayedDate ?? season.currentDate) : season.currentDate;
     onSliceQuery({
       screen,
       competitionId: activeCompetitionId,
@@ -277,7 +256,6 @@ export function GameShell({
     });
   }, [
     activeCompetitionId,
-    browseDate,
     focusedClubId,
     gameScreen,
     leagueSub,
@@ -297,25 +275,6 @@ export function GameShell({
       isFixtureOfCompetition(fixture.competitionId, activeCompetitionId),
     );
   }, [season.fixtures, activeCompetitionId]);
-
-  const nextFixtures = useMemo(() => {
-    if (season.phase !== "playing") return [];
-    // Prefer today's unplayed card only — do not expand to the whole nextRound
-    // (that pinned "round 2" when currentDate was stuck on day 0).
-    const today = season.fixtures.filter(
-      (fixture) => fixture.homeScore === null && fixture.scheduledOn === season.currentDate,
-    );
-    if (today.length > 0) return today;
-    return season.fixtures
-      .filter(
-        (fixture) =>
-          fixture.homeScore === null &&
-          fixture.scheduledOn !== undefined &&
-          fixture.scheduledOn >= season.currentDate,
-      )
-      .sort((a, b) => (a.scheduledOn ?? "").localeCompare(b.scheduledOn ?? "") || a.round - b.round)
-      .slice(0, Math.max(season.teams / 2, 1));
-  }, [season]);
 
   const currentLocation = useCallback((): NavLocation => {
     return {
@@ -719,25 +678,6 @@ export function GameShell({
                 onSetTactics={onSetClubTactics}
                 onSetMatchdaySquad={onSetClubMatchdaySquad}
                 busy={busy}
-              />
-            ) : null}
-
-            {gameScreen === "match" ? (
-              <MatchCenterScreen
-                season={season}
-                nextFixtures={nextFixtures}
-                selectedFixtureId={selectedFixtureId}
-                onSelectFixture={onSelectFixture}
-                strategyByClubId={strategyByClubId}
-                managedClubId={season.managedClubId}
-                focusedClub={focusedClub}
-                busy={busy}
-                onSetTactics={onSetClubTactics}
-                onSetMatchdaySquad={onSetClubMatchdaySquad}
-                strategyId={strategyId}
-                onOpenClub={openClub}
-                onBrowseDate={setBrowseDate}
-                onWatchCupDraw={onWatchCupDraw}
               />
             ) : null}
 

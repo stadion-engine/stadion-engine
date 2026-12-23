@@ -15,8 +15,6 @@ struct ContinentalDef {
     legs: u8,
     start_month: u8,
     end_month: u8,
-    /// Secondary continental competition of the same continent.
-    secondary: bool,
     /// 1 is the main competition; 2 and 3 are the lower continental levels.
     level: u8,
 }
@@ -37,7 +35,6 @@ const DEFS: &[ContinentalDef] = &[
         legs: 2,
         start_month: 3,
         end_month: 11,
-        secondary: false,
         level: 1,
     },
     ContinentalDef {
@@ -55,7 +52,6 @@ const DEFS: &[ContinentalDef] = &[
         legs: 2,
         start_month: 3,
         end_month: 11,
-        secondary: true,
         level: 2,
     },
     ContinentalDef {
@@ -78,7 +74,6 @@ const DEFS: &[ContinentalDef] = &[
         legs: 1,
         start_month: 9,
         end_month: 5,
-        secondary: false,
         level: 1,
     },
     ContinentalDef {
@@ -100,7 +95,6 @@ const DEFS: &[ContinentalDef] = &[
         legs: 1,
         start_month: 9,
         end_month: 5,
-        secondary: true,
         level: 2,
     },
     ContinentalDef {
@@ -122,7 +116,6 @@ const DEFS: &[ContinentalDef] = &[
         legs: 1,
         start_month: 9,
         end_month: 5,
-        secondary: true,
         level: 3,
     },
     ContinentalDef {
@@ -141,7 +134,6 @@ const DEFS: &[ContinentalDef] = &[
         legs: 2,
         start_month: 2,
         end_month: 5,
-        secondary: false,
         level: 1,
     },
     ContinentalDef {
@@ -162,7 +154,6 @@ const DEFS: &[ContinentalDef] = &[
         legs: 1,
         start_month: 9,
         end_month: 5,
-        secondary: false,
         level: 1,
     },
     ContinentalDef {
@@ -183,7 +174,6 @@ const DEFS: &[ContinentalDef] = &[
         legs: 2,
         start_month: 9,
         end_month: 5,
-        secondary: true,
         level: 2,
     },
     ContinentalDef {
@@ -204,7 +194,6 @@ const DEFS: &[ContinentalDef] = &[
         legs: 1,
         start_month: 9,
         end_month: 5,
-        secondary: true,
         level: 3,
     },
     ContinentalDef {
@@ -225,7 +214,6 @@ const DEFS: &[ContinentalDef] = &[
         legs: 2,
         start_month: 9,
         end_month: 5,
-        secondary: false,
         level: 1,
     },
     ContinentalDef {
@@ -247,7 +235,6 @@ const DEFS: &[ContinentalDef] = &[
         legs: 2,
         start_month: 9,
         end_month: 5,
-        secondary: true,
         level: 2,
     },
     ContinentalDef {
@@ -267,7 +254,6 @@ const DEFS: &[ContinentalDef] = &[
         legs: 1,
         start_month: 4,
         end_month: 5,
-        secondary: false,
         level: 1,
     },
 ];
@@ -1036,9 +1022,10 @@ pub(crate) fn higher_levels_ready(
             }
             due.iter()
                 .any(|(due_slug, due_year, _)| due_slug == higher.id && *due_year == edition_year)
-                || world.defined_editions.iter().any(|(defined, year)| {
-                    defined == higher.id && *year == edition_year
-                })
+                || world
+                    .defined_editions
+                    .iter()
+                    .any(|(defined, year)| defined == higher.id && *year == edition_year)
         })
 }
 
@@ -1229,9 +1216,10 @@ mod tests {
             .iter()
             .any(|slug| slug == "sa_continental_cup__PHASE__Prelim__sa_t1_pre_po"));
         for _ in 0..120 {
-            let opened = world.competition_slugs.iter().any(|slug| {
-                slug.starts_with("sa_continental_cup__PHASE__Fase de Grupos__GROUP__")
-            });
+            let opened = world
+                .competition_slugs
+                .iter()
+                .any(|slug| slug.starts_with("sa_continental_cup__PHASE__Fase de Grupos__GROUP__"));
             if opened {
                 break;
             }
@@ -1411,9 +1399,10 @@ mod tests {
             .iter()
             .any(|row| row.competition_id == "sa_continental_cup" && row.season_year == 2026));
         for _ in 0..120 {
-            let opened = world.competition_slugs.iter().any(|slug| {
-                slug.starts_with("sa_continental_cup__PHASE__Fase de Grupos__GROUP__")
-            });
+            let opened = world
+                .competition_slugs
+                .iter()
+                .any(|slug| slug.starts_with("sa_continental_cup__PHASE__Fase de Grupos__GROUP__"));
             if opened {
                 break;
             }

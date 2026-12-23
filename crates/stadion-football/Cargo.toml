@@ -6,6 +6,8 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 rust-version.workspace = true
+# `save_command` is a module of the `stadion` binary, not a second executable.
+autobins = false
 
 [[bin]]
 name = "stadion"

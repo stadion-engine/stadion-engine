@@ -50,10 +50,8 @@ pub struct RoundConservationSpec {
 
 /// Validates team conservation and even parity before ties are scheduled.
 pub fn verify_round_conservation(spec: &RoundConservationSpec) -> Result<(), &'static str> {
-    let incoming = spec.direct_entrants
-        + spec.from_winners
-        + spec.from_drops
-        + spec.from_subregionals;
+    let incoming =
+        spec.direct_entrants + spec.from_winners + spec.from_drops + spec.from_subregionals;
     if incoming != spec.expected_entrants {
         return Err("incoming club count does not match expected_entrants");
     }
@@ -271,6 +269,12 @@ fn knockout_format(format: &str) -> bool {
 
 /// Every loaded knockout round conserves clubs and keeps an even field.
 pub fn validate_loaded_flows() -> Result<(), String> {
+    let countries = country_count();
+    if countries != 199 {
+        return Err(format!(
+            "access list covers {countries} countries, expected 199"
+        ));
+    }
     for continent in ["EU", "SA", "NA", "AS", "AF", "OC"] {
         let rounds = rounds_of(continent);
         let by_id: HashMap<String, FlowRound> = rounds
@@ -487,14 +491,16 @@ fn opening_main() -> bool {
 
 fn main_phase_started(world: &WorldState, parent_slug: &str) -> bool {
     let group = format!("{parent_slug}__PHASE__");
-    world.competition_slugs.iter().any(|slug| {
-        slug.starts_with(&group) && !slug.contains("Prelim")
-    }) || world.fixtures.iter().any(|fixture| {
-        world
-            .competition_slugs
-            .get(fixture.competition_id.index())
-            .is_some_and(|slug| slug == parent_slug)
-    }) && parent_is_league_phase(world, parent_slug)
+    world
+        .competition_slugs
+        .iter()
+        .any(|slug| slug.starts_with(&group) && !slug.contains("Prelim"))
+        || world.fixtures.iter().any(|fixture| {
+            world
+                .competition_slugs
+                .get(fixture.competition_id.index())
+                .is_some_and(|slug| slug == parent_slug)
+        }) && parent_is_league_phase(world, parent_slug)
 }
 
 fn parent_is_league_phase(world: &WorldState, parent_slug: &str) -> bool {
@@ -529,7 +535,10 @@ fn slug_of(world: &WorldState, id: CompetitionId) -> &str {
 }
 
 fn parent_competition<'a>(world: &'a WorldState, slug: &str) -> Option<&'a Competition> {
-    let index = world.competition_slugs.iter().position(|item| item == slug)?;
+    let index = world
+        .competition_slugs
+        .iter()
+        .position(|item| item == slug)?;
     world
         .competitions
         .iter()
@@ -588,9 +597,8 @@ fn ranked_clubs(world: &WorldState, league: &Competition, use_table: bool) -> Ve
                 let mut rows: Vec<&StandingRow> = rows.iter().collect();
                 rows.sort_by(|left, right| {
                     right.points.cmp(&left.points).then_with(|| {
-                        (i32::from(right.goals_for) - i32::from(right.goals_against)).cmp(
-                            &(i32::from(left.goals_for) - i32::from(left.goals_against)),
-                        )
+                        (i32::from(right.goals_for) - i32::from(right.goals_against))
+                            .cmp(&(i32::from(left.goals_for) - i32::from(left.goals_against)))
                     })
                 });
                 return rows.into_iter().map(|row| row.club_id).collect();
@@ -954,7 +962,11 @@ fn clubs_for_round(
         return Vec::new();
     };
     let entry = entry_round_of(&round.id);
-    let zone = round.id.rsplit("__").nth(0).filter(|zone| *zone == "west" || *zone == "east");
+    let zone = round
+        .id
+        .rsplit("__")
+        .nth(0)
+        .filter(|zone| *zone == "west" || *zone == "east");
     let rows = crate::coefficients::access_rows_for(world, continent, edition_year);
     let fields = nation_fields(world, continent, edition_year, use_table);
     let table = match per_rank().continents.get(continent) {
@@ -987,7 +999,10 @@ fn clubs_for_round(
             nation.rank
         };
         let found = if continent == "AS" {
-            table.zones.get(zone_name).and_then(|rows| find_row(rows, rank))
+            table
+                .zones
+                .get(zone_name)
+                .and_then(|rows| find_row(rows, rank))
         } else {
             find_row(&table.rows, rank)
         };
@@ -1236,7 +1251,11 @@ pub fn opening_plan(
                 let scheduled = generate_round_robin(group_id, &group, 1);
                 fixtures.extend(scheduled);
                 children.push(PhaseChild {
-                    slug: format!("{}__GROUP__{}", prelim_slug(parent_slug, &round.id), index + 1),
+                    slug: format!(
+                        "{}__GROUP__{}",
+                        prelim_slug(parent_slug, &round.id),
+                        index + 1
+                    ),
                     competition: {
                         let mut child = child_competition(
                             world,
@@ -1397,7 +1416,12 @@ fn winners_of(world: &WorldState, continent: &str, round_id: &str) -> Option<Vec
         if groups.is_empty() || groups.iter().any(|comp| !fixtures_played(world, comp.id)) {
             return None;
         }
-        return Some(groups.iter().filter_map(|comp| group_winner(world, comp)).collect());
+        return Some(
+            groups
+                .iter()
+                .filter_map(|comp| group_winner(world, comp))
+                .collect(),
+        );
     }
     let child = round_child(world, &round.competition_id, round_id)?;
     if !fixtures_played(world, child.id) {
@@ -1465,7 +1489,11 @@ fn spawn_round(world: &mut WorldState, continent: &str, round: &FlowRound, clubs
     let _ = continent;
 }
 
-fn materialize(world: &mut WorldState, competition_id: CompetitionId, scheduled: Vec<ScheduledFixture>) {
+fn materialize(
+    world: &mut WorldState,
+    competition_id: CompetitionId,
+    scheduled: Vec<ScheduledFixture>,
+) {
     if scheduled.is_empty() {
         return;
     }
@@ -1526,10 +1554,18 @@ fn assemble_round(world: &WorldState, continent: &str, round: &FlowRound) -> Opt
         Vec::new()
     };
     for source in &round.from_winners {
-        clubs.extend(winners_of(world, continent, &qualify_round_id(source, &round.id))?);
+        clubs.extend(winners_of(
+            world,
+            continent,
+            &qualify_round_id(source, &round.id),
+        )?);
     }
     for source in &round.from_drops {
-        clubs.extend(losers_of(world, continent, &qualify_round_id(source, &round.id))?);
+        clubs.extend(losers_of(
+            world,
+            continent,
+            &qualify_round_id(source, &round.id),
+        )?);
     }
     let mut unique = Vec::new();
     for club in clubs {
@@ -1602,10 +1638,15 @@ fn preliminaries_stalled(world: &WorldState, continent: &str, parent: &str) -> b
             continue;
         }
         // A source round that never produced a tie cannot feed this one.
-        let sources_missing = round.from_winners.iter().chain(round.from_drops.iter()).any(|source| {
-            let id = qualify_round_id(source, &round.id);
-            winners_of(world, continent, &id).is_none() && losers_of(world, continent, &id).is_none()
-        });
+        let sources_missing = round
+            .from_winners
+            .iter()
+            .chain(round.from_drops.iter())
+            .any(|source| {
+                let id = qualify_round_id(source, &round.id);
+                winners_of(world, continent, &id).is_none()
+                    && losers_of(world, continent, &id).is_none()
+            });
         if !sources_missing {
             return false;
         }
@@ -1746,7 +1787,9 @@ fn fill_to_target(world: &WorldState, parent: &str, field: &mut Vec<ClubId>, tar
     let mut order: Vec<&NationField> = fields.iter().collect();
     order.sort_by_key(|nation| {
         rows.iter()
-            .position(|row| engine_code(&row.nation).eq_ignore_ascii_case(engine_code(&nation.nation)))
+            .position(|row| {
+                engine_code(&row.nation).eq_ignore_ascii_case(engine_code(&nation.nation))
+            })
             .unwrap_or(usize::MAX)
     });
     for nation in &order {
@@ -1762,7 +1805,8 @@ fn fill_to_target(world: &WorldState, parent: &str, field: &mut Vec<ClubId>, tar
         let mut taken = field
             .iter()
             .filter(|club| {
-                engine_code(&nation_of(world, **club)).eq_ignore_ascii_case(engine_code(&nation.nation))
+                engine_code(&nation_of(world, **club))
+                    .eq_ignore_ascii_case(engine_code(&nation.nation))
             })
             .count();
         for club in &nation.clubs {
@@ -1866,9 +1910,8 @@ pub fn maybe_advance_preliminaries(world: &mut WorldState) {
             // A lower level opens only after the higher main field is closed,
             // so a club that dropped is not left in both fields.
             let level = crate::continental::continental_level(&parent);
-            let higher_ready = (1..level).all(|higher| {
-                main_phase_started(world, competition_of_level(continent, higher))
-            });
+            let higher_ready = (1..level)
+                .all(|higher| main_phase_started(world, competition_of_level(continent, higher)));
             if !higher_ready {
                 continue;
             }
@@ -1915,10 +1958,7 @@ fn leap(year: u16) -> bool {
 fn spaced(days: &[u32], count: usize) -> Vec<u32> {
     let mut picked = Vec::new();
     for &day in days {
-        if picked
-            .last()
-            .is_none_or(|previous| day >= previous + 7)
-        {
+        if picked.last().is_none_or(|previous| day >= previous + 7) {
             picked.push(day);
         }
         if picked.len() == count {
@@ -2015,10 +2055,26 @@ fn fixture_leg(world: &WorldState, fixture: &Fixture) -> u8 {
 
 pub fn country_count() -> usize {
     let data = per_rank();
-    let eu = data.continents.get("EU").map(|item| item.rows.len()).unwrap_or(0);
-    let sa = data.continents.get("SA").map(|item| item.rows.len()).unwrap_or(0);
-    let africa = data.continents.get("AF").map(|item| item.rows.len()).unwrap_or(0);
-    let oceania = data.continents.get("OC").map(|item| item.rows.len()).unwrap_or(0);
+    let eu = data
+        .continents
+        .get("EU")
+        .map(|item| item.rows.len())
+        .unwrap_or(0);
+    let sa = data
+        .continents
+        .get("SA")
+        .map(|item| item.rows.len())
+        .unwrap_or(0);
+    let africa = data
+        .continents
+        .get("AF")
+        .map(|item| item.rows.len())
+        .unwrap_or(0);
+    let oceania = data
+        .continents
+        .get("OC")
+        .map(|item| item.rows.len())
+        .unwrap_or(0);
     let asia = data
         .continents
         .get("AS")
@@ -2030,9 +2086,7 @@ pub fn country_count() -> usize {
     let north = data
         .continents
         .get("NA")
-        .map(|item| {
-            item.sub_regions.values().map(Vec::len).sum::<usize>()
-        })
+        .map(|item| item.sub_regions.values().map(Vec::len).sum::<usize>())
         .unwrap_or(0);
     eu + sa + africa + oceania + asia + north
 }

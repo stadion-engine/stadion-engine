@@ -57,15 +57,6 @@ export function sliceNeeds(query: SeasonSliceQuery): SliceNeeds {
         opponent: false,
         honours: false,
       };
-    case "match":
-      return {
-        standings: false,
-        fixtures: true,
-        club: true,
-        market: false,
-        opponent: true,
-        honours: false,
-      };
     case "inbox":
       return {
         standings: true,
@@ -135,9 +126,7 @@ export interface SliceLoadedState {
 }
 
 export function sliceClubKey(query: SeasonSliceQuery): string | null {
-  return query.screen === "match" || query.screen === "custom"
-    ? (query.managedClubId ?? query.clubId)
-    : query.clubId;
+  return query.screen === "custom" ? (query.managedClubId ?? query.clubId) : query.clubId;
 }
 
 /** Custom dashboards keep a season-wide fixture list instead of one match day. */
