@@ -41,7 +41,7 @@ Os packs descobertos são renderizados em **árvore recursiva guiada por `scope.
 
 1. **Atlas (Existência não-jogável):** checkboxes simples (ex.: "Atlas Global").
 2. **Mundo (`world`):** torneios mundiais ou seleções; se o pack tiver `standalone: true`, oferece atalho **"Jogar apenas este torneio"** que desmarca os demais automaticamente.
-3. **Continentes (`continental`):** exibe o continente e aninha abaixo os módulos `country` ligados ou pertencentes àquela confederação.
+3. **Continentes (`continental`):** exibe o continente e aninha abaixo os módulos `country` ligados ou pertencentes àquele continente.
 4. **Países (`country`):** exibe o país e aninha abaixo seus módulos `region` (estados/províncias), indicando quais estão carregados vs. ausentes.
 5. **Regiões (`region`) → Locais (`local`) → Custom (`custom`):** árvore recursiva contínua — por exemplo, dentro de um estado (`BR-SP`) podem aparecer ligas municipais (`BR-SP-CAMPINAS`). Qualquer módulo de qualquer nível também pode ser jogado de forma isolada, sem precisar selecionar o nível pai.
 

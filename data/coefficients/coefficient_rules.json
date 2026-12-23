@@ -1,0 +1,881 @@
+{
+  "schemaVersion": 2,
+  "unit": "milli_points_u32",
+  "unitScale": 1000,
+  "roundingMode": "floor_truncate",
+  "note": "Todos os valores numéricos usam inteiros em milésimos (1,000 = 1000) para evitar erro de ponto flutuante e garantir truncamento exato. Nomenclatura estritamente geográfica sem marcas registradas.",
+  "continents": {
+    "EU": {
+      "continentId": "EU",
+      "name": "Europa",
+      "expectedCountries": 55,
+      "continentalRolloverDate": "06-20",
+      "defaultCycleType": "cross_year",
+      "countryRanking": {
+        "formulaType": "divided_average_sum",
+        "windowYears": 5,
+        "lagYears": 1,
+        "seasonWeightsMilli": [1000, 1000, 1000, 1000, 1000],
+        "useDivisor": true,
+        "withdrawnClubCountsInDivisor": true,
+        "tieBreakers": [
+          "most_recent_season_in_window",
+          "walk_back_previous_seasons",
+          "country_code_asc"
+        ]
+      },
+      "clubSportRanking": {
+        "enabled": true,
+        "windowYears": 5,
+        "lagYears": 0,
+        "seasonWeightsMilli": [1000, 1000, 1000, 1000, 1000],
+        "countryFloorPercent": 20,
+        "scoreKnockoutPlayoffMatches": false,
+        "useForSeedingAndRebalance": true,
+        "tieBreakers": [
+          "most_recent_season",
+          "walk_back_previous_seasons",
+          "country_sport_coeff",
+          "club_id_asc"
+        ]
+      },
+      "clubPrizeRanking": {
+        "enabled": true,
+        "windowYears": 10,
+        "lagYears": 0,
+        "affectsQualificationOrSeeding": false,
+        "purpose": "distribuicao_financeira_continental"
+      },
+      "matchPointsMilli": {
+        "qualifying": {
+          "win": 1000,
+          "draw": 500,
+          "loss": 0
+        },
+        "mainAndKnockout": {
+          "win": 2000,
+          "draw": 1000,
+          "loss": 0
+        },
+        "singleLegExceptionQualifying": {
+          "win": 1500,
+          "draw": 1000,
+          "loss": 500
+        },
+        "singleLegExceptionMain": {
+          "win": 3000,
+          "draw": 2000,
+          "loss": 1000
+        },
+        "penaltiesAwardPoints": false
+      },
+      "competitions": [
+        {
+          "id": "eu_continental_cup",
+          "label": "Copa Continental da Europa (nível 1)",
+          "tier": 1,
+          "countryWeightMilli": 1000,
+          "phaseFormat": "league_phase_36",
+          "roundsInPhase": 8,
+          "leaguePhasePositionBonusMilli": [
+            12000, 11750, 11500, 11250, 11000, 10750, 10500, 10250, 10000, 9750, 9500, 9250, 9000,
+            8750, 8500, 8250, 8000, 7750, 7500, 7250, 7000, 6750, 6500, 6250, 6000, 6000, 6000,
+            6000, 6000, 6000, 6000, 6000, 6000, 6000, 6000, 6000
+          ],
+          "knockoutRoundBonusMilli": {
+            "r16": 1500,
+            "qf": 1500,
+            "sf": 1500,
+            "final": 1500
+          },
+          "clubOnlyGuaranteedFloorMilli": 0,
+          "clubOnlyQualifyingEliminationMilli": {}
+        },
+        {
+          "id": "eu_club_cup",
+          "label": "Copa de Clubes da Europa (nível 2)",
+          "tier": 2,
+          "countryWeightMilli": 1000,
+          "phaseFormat": "league_phase_36",
+          "roundsInPhase": 8,
+          "leaguePhasePositionBonusMilli": [
+            6000, 5750, 5500, 5250, 5000, 4750, 4500, 4250, 4000, 3750, 3500, 3250, 3000, 2750,
+            2500, 2250, 2000, 1750, 1500, 1250, 1000, 750, 500, 250, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0
+          ],
+          "knockoutRoundBonusMilli": {
+            "r16": 1000,
+            "qf": 1000,
+            "sf": 1000,
+            "final": 1000
+          },
+          "clubOnlyGuaranteedFloorMilli": 3000,
+          "clubOnlyQualifyingEliminationMilli": {}
+        },
+        {
+          "id": "eu_continental_trophy",
+          "label": "Troféu Continental da Europa (nível 3)",
+          "tier": 3,
+          "countryWeightMilli": 1000,
+          "phaseFormat": "league_phase_36",
+          "roundsInPhase": 6,
+          "leaguePhasePositionBonusMilli": [
+            4000, 3750, 3500, 3250, 3000, 2750, 2500, 2250, 2000, 1875, 1750, 1625, 1500, 1375,
+            1250, 1125, 1000, 875, 750, 625, 500, 375, 250, 125, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+          ],
+          "knockoutRoundBonusMilli": {
+            "r16": 500,
+            "qf": 500,
+            "sf": 500,
+            "final": 500
+          },
+          "clubOnlyGuaranteedFloorMilli": 2500,
+          "clubOnlyQualifyingEliminationMilli": {
+            "qr1": 1000,
+            "qr2": 1500,
+            "qr3": 2000,
+            "po": 2500
+          }
+        }
+      ],
+      "extraSpots": {
+        "seasonPerformanceSpots": {
+          "count": 2,
+          "lookbackLagYears": 0,
+          "targetCompetitionId": "eu_continental_cup",
+          "targetEntryRound": "league_phase",
+          "eligibleRule": "next_highest_domestic_league_club_not_in_t1_direct",
+          "titleHoldersCanOccupySpot": false
+        },
+        "titleHolders": [
+          {
+            "sourceCompetitionId": "eu_continental_cup",
+            "targetCompetitionId": "eu_continental_cup",
+            "targetEntryRound": "league_phase",
+            "rebalancePool": "champions_path_highest_club_coeff"
+          },
+          {
+            "sourceCompetitionId": "eu_club_cup",
+            "targetCompetitionId": "eu_continental_cup",
+            "targetEntryRound": "league_phase",
+            "rebalancePool": "league_path_highest_club_coeff"
+          },
+          {
+            "sourceCompetitionId": "eu_continental_trophy",
+            "targetCompetitionId": "eu_club_cup",
+            "targetEntryRound": "league_phase",
+            "rebalancePool": "next_cup_or_league_slot"
+          }
+        ],
+        "maxClubsPerCountryInTier1": null
+      },
+      "notes": "Equivale de forma aproximada ao sistema europeu moderno de 3 níveis com defasagem de 1 temporada na lista de acesso e 2 vagas extras pelo desempenho do ano imediatamente anterior. Todos os nomes são genéricos."
+    },
+    "SA": {
+      "continentId": "SA",
+      "name": "América do Sul",
+      "expectedCountries": 12,
+      "continentalRolloverDate": "01-05",
+      "defaultCycleType": "calendar_year",
+      "countryRanking": {
+        "formulaType": "divided_average_sum",
+        "windowYears": 5,
+        "lagYears": 1,
+        "seasonWeightsMilli": [1000, 1000, 1000, 1000, 1000],
+        "useDivisor": true,
+        "withdrawnClubCountsInDivisor": true,
+        "tieBreakers": [
+          "most_recent_season_in_window",
+          "walk_back_previous_seasons",
+          "country_code_asc"
+        ]
+      },
+      "clubSportRanking": {
+        "enabled": true,
+        "windowYears": 10,
+        "lagYears": 0,
+        "seasonWeightsMilli": [1000, 900, 800, 700, 600, 500, 400, 300, 200, 100],
+        "countryFloorPercent": 10,
+        "scoreKnockoutPlayoffMatches": true,
+        "useForSeedingAndRebalance": true,
+        "tieBreakers": [
+          "most_recent_season",
+          "walk_back_previous_seasons",
+          "country_sport_coeff",
+          "club_id_asc"
+        ]
+      },
+      "clubPrizeRanking": {
+        "enabled": false,
+        "windowYears": 10,
+        "lagYears": 0,
+        "affectsQualificationOrSeeding": false,
+        "purpose": "desativado_por_padrao"
+      },
+      "matchPointsMilli": {
+        "qualifying": {
+          "win": 1000,
+          "draw": 500,
+          "loss": 0
+        },
+        "mainAndKnockout": {
+          "win": 2000,
+          "draw": 1000,
+          "loss": 0
+        },
+        "singleLegExceptionQualifying": {
+          "win": 1500,
+          "draw": 1000,
+          "loss": 500
+        },
+        "singleLegExceptionMain": {
+          "win": 3000,
+          "draw": 2000,
+          "loss": 1000
+        },
+        "penaltiesAwardPoints": false
+      },
+      "competitions": [
+        {
+          "id": "sa_continental_cup",
+          "label": "Copa Continental da América do Sul (nível 1)",
+          "tier": 1,
+          "countryWeightMilli": 1000,
+          "phaseFormat": "group_stage_32",
+          "roundsInPhase": 6,
+          "stageBonusMilli": {
+            "group_entry": 4000,
+            "r16": 1500,
+            "qf": 1500,
+            "sf": 1500,
+            "final": 1500,
+            "champion": 2000
+          },
+          "knockoutRoundBonusMilli": {
+            "r16": 1500,
+            "qf": 1500,
+            "sf": 1500,
+            "final": 1500
+          },
+          "clubOnlyGuaranteedFloorMilli": 0,
+          "clubOnlyQualifyingEliminationMilli": {}
+        },
+        {
+          "id": "sa_club_cup",
+          "label": "Copa de Clubes da América do Sul (nível 2)",
+          "tier": 2,
+          "countryWeightMilli": 800,
+          "phaseFormat": "group_stage_32",
+          "roundsInPhase": 6,
+          "stageBonusMilli": {
+            "group_entry": 1000,
+            "ko_playoff": 500,
+            "r16": 750,
+            "qf": 1000,
+            "sf": 1000,
+            "final": 1000,
+            "champion": 1000
+          },
+          "knockoutRoundBonusMilli": {
+            "r16": 750,
+            "qf": 1000,
+            "sf": 1000,
+            "final": 1000
+          },
+          "clubOnlyGuaranteedFloorMilli": 0,
+          "clubOnlyQualifyingEliminationMilli": {}
+        }
+      ],
+      "extraSpots": {
+        "seasonPerformanceSpots": {
+          "count": 0,
+          "lookbackLagYears": 0,
+          "targetCompetitionId": "sa_continental_cup",
+          "targetEntryRound": "group_stage",
+          "eligibleRule": "disabled",
+          "titleHoldersCanOccupySpot": false
+        },
+        "titleHolders": [
+          {
+            "sourceCompetitionId": "sa_continental_cup",
+            "targetCompetitionId": "sa_continental_cup",
+            "targetEntryRound": "group_stage",
+            "rebalancePool": "domestic_league_cascade"
+          },
+          {
+            "sourceCompetitionId": "sa_club_cup",
+            "targetCompetitionId": "sa_continental_cup",
+            "targetEntryRound": "group_stage",
+            "rebalancePool": "domestic_league_cascade"
+          }
+        ],
+        "transferRules": [
+          {
+            "fromCompetitionId": "sa_continental_cup",
+            "fromOutcome": "group_third_place",
+            "toCompetitionId": "sa_club_cup",
+            "toEntryRound": "ko_playoff",
+            "countsTwiceInCountryDivisor": false
+          }
+        ],
+        "maxClubsPerCountryInTier1": null
+      },
+      "notes": "Inclui GUY e SUR pela regra geográfica (total 12 países). O ranking de clubes usa janela de 10 anos com decaimento linear para refletir tradição na definição de potes; o ranking de países é dinâmico em 5 anos para permitir que vagas mudem ao longo do save."
+    },
+    "AS": {
+      "continentId": "AS",
+      "name": "Ásia",
+      "expectedCountries": 44,
+      "continentalRolloverDate": "06-25",
+      "defaultCycleType": "cross_year",
+      "geographicZones": ["west", "east"],
+      "accessListMode": "per_zone_ranking",
+      "countryRanking": {
+        "formulaType": "weighted_divided_average_sum",
+        "windowYears": 8,
+        "lagYears": 1,
+        "seasonWeightsMilli": [1000, 900, 800, 700, 600, 500, 400, 300],
+        "useDivisor": true,
+        "withdrawnClubCountsInDivisor": true,
+        "tieBreakers": [
+          "most_recent_season_in_window",
+          "walk_back_previous_seasons",
+          "country_code_asc"
+        ]
+      },
+      "clubSportRanking": {
+        "enabled": true,
+        "windowYears": 5,
+        "lagYears": 0,
+        "seasonWeightsMilli": [1000, 900, 800, 700, 600],
+        "countryFloorPercent": 15,
+        "scoreKnockoutPlayoffMatches": true,
+        "useForSeedingAndRebalance": true,
+        "tieBreakers": ["most_recent_season", "country_sport_coeff", "club_id_asc"]
+      },
+      "clubPrizeRanking": {
+        "enabled": false,
+        "windowYears": 8,
+        "lagYears": 0,
+        "affectsQualificationOrSeeding": false,
+        "purpose": "desativado_por_padrao"
+      },
+      "matchPointsMilli": {
+        "qualifying": {
+          "win": 1500,
+          "draw": 500,
+          "loss": 0
+        },
+        "mainAndKnockout": {
+          "win": 3000,
+          "draw": 1000,
+          "loss": 0
+        },
+        "singleLegExceptionQualifying": {
+          "win": 1500,
+          "draw": 500,
+          "loss": 0
+        },
+        "singleLegExceptionMain": {
+          "win": 3000,
+          "draw": 1000,
+          "loss": 0
+        },
+        "penaltiesAwardPoints": false
+      },
+      "competitions": [
+        {
+          "id": "as_continental_cup",
+          "label": "Copa Continental da Ásia (nível 1)",
+          "tier": 1,
+          "countryWeightMilli": 1000,
+          "phaseFormat": "league_phase_zonal_24",
+          "roundsInPhase": 8,
+          "stageBonusMilli": {
+            "group_entry": 3000,
+            "r16": 3000,
+            "qf": 1500,
+            "sf": 1500,
+            "final": 1500,
+            "champion": 2000
+          },
+          "knockoutRoundBonusMilli": {
+            "r16": 3000,
+            "qf": 1500,
+            "sf": 1500,
+            "final": 1500
+          },
+          "clubOnlyGuaranteedFloorMilli": 0,
+          "clubOnlyQualifyingEliminationMilli": {}
+        },
+        {
+          "id": "as_club_cup",
+          "label": "Copa de Clubes da Ásia (nível 2)",
+          "tier": 2,
+          "countryWeightMilli": 667,
+          "phaseFormat": "group_stage_zonal_32",
+          "roundsInPhase": 6,
+          "stageBonusMilli": {
+            "group_entry": 2000,
+            "r16": 2000,
+            "qf": 1000,
+            "sf": 1000,
+            "final": 1000,
+            "champion": 1500
+          },
+          "knockoutRoundBonusMilli": {
+            "r16": 2000,
+            "qf": 1000,
+            "sf": 1000,
+            "final": 1000
+          },
+          "clubOnlyGuaranteedFloorMilli": 0,
+          "clubOnlyQualifyingEliminationMilli": {}
+        },
+        {
+          "id": "as_continental_trophy",
+          "label": "Troféu Continental da Ásia (nível 3)",
+          "tier": 3,
+          "countryWeightMilli": 333,
+          "phaseFormat": "group_stage_zonal_centralized",
+          "roundsInPhase": 3,
+          "stageBonusMilli": {
+            "group_entry": 1000,
+            "qf": 1000,
+            "sf": 500,
+            "final": 500,
+            "champion": 1000
+          },
+          "knockoutRoundBonusMilli": {
+            "qf": 1000,
+            "sf": 500,
+            "final": 500
+          },
+          "clubOnlyGuaranteedFloorMilli": 0,
+          "clubOnlyQualifyingEliminationMilli": {}
+        }
+      ],
+      "extraSpots": {
+        "seasonPerformanceSpots": {
+          "count": 0,
+          "lookbackLagYears": 0,
+          "targetCompetitionId": "as_continental_cup",
+          "targetEntryRound": "league_phase",
+          "eligibleRule": "disabled",
+          "titleHoldersCanOccupySpot": false
+        },
+        "titleHolders": [
+          {
+            "sourceCompetitionId": "as_continental_cup",
+            "targetCompetitionId": "as_continental_cup",
+            "targetEntryRound": "league_phase",
+            "rebalancePool": "same_zone_next_league_slot"
+          },
+          {
+            "sourceCompetitionId": "as_club_cup",
+            "targetCompetitionId": "as_continental_cup",
+            "targetEntryRound": "playoff",
+            "rebalancePool": "same_zone_next_league_slot"
+          }
+        ],
+        "maxClubsPerCountryInTier1": 4
+      },
+      "notes": "Janela de 8 anos com pesos decrescentes [1.0..0.3], pesos por competição (~1.0 / 0.667 / 0.333) e lista de acesso apurada separadamente nas zonas Oeste e Leste. Inclui KAZ (zona Oeste) e exclui AUS (que está em OC)."
+    },
+    "AF": {
+      "continentId": "AF",
+      "name": "África",
+      "expectedCountries": 46,
+      "continentalRolloverDate": "06-28",
+      "defaultCycleType": "cross_year",
+      "countryRanking": {
+        "formulaType": "weighted_cumulative_stage_points",
+        "windowYears": 5,
+        "lagYears": 1,
+        "seasonWeightsMilli": [5000, 4000, 3000, 2000, 1000],
+        "useDivisor": false,
+        "withdrawnClubCountsInDivisor": false,
+        "tieBreakers": [
+          "most_recent_season_in_window",
+          "tier1_points_sum_in_window",
+          "country_code_asc"
+        ]
+      },
+      "clubSportRanking": {
+        "enabled": true,
+        "windowYears": 5,
+        "lagYears": 0,
+        "seasonWeightsMilli": [5000, 4000, 3000, 2000, 1000],
+        "countryFloorPercent": 0,
+        "scoreKnockoutPlayoffMatches": false,
+        "useForSeedingAndRebalance": true,
+        "tieBreakers": ["most_recent_season", "tier1_points", "club_id_asc"]
+      },
+      "clubPrizeRanking": {
+        "enabled": false,
+        "windowYears": 5,
+        "lagYears": 0,
+        "affectsQualificationOrSeeding": false,
+        "purpose": "desativado_por_padrao"
+      },
+      "matchPointsMilli": {
+        "qualifying": {
+          "win": 0,
+          "draw": 0,
+          "loss": 0
+        },
+        "mainAndKnockout": {
+          "win": 0,
+          "draw": 0,
+          "loss": 0
+        },
+        "singleLegExceptionQualifying": {
+          "win": 0,
+          "draw": 0,
+          "loss": 0
+        },
+        "singleLegExceptionMain": {
+          "win": 0,
+          "draw": 0,
+          "loss": 0
+        },
+        "penaltiesAwardPoints": false,
+        "note": "Pontuação baseada na fase máxima alcançada (não acumulativa dentro da mesma competição), multiplicada pelo peso do ano [5, 4, 3, 2, 1]."
+      },
+      "competitions": [
+        {
+          "id": "af_continental_cup",
+          "label": "Copa Continental da África (nível 1)",
+          "tier": 1,
+          "countryWeightMilli": 1000,
+          "phaseFormat": "group_stage_16",
+          "roundsInPhase": 6,
+          "scoreMode": "highest_stage_reached",
+          "highestStagePointsMilli": {
+            "group_4th": 1000,
+            "group_3rd": 2000,
+            "qf": 3000,
+            "sf": 4000,
+            "runner_up": 5000,
+            "champion": 6000
+          },
+          "clubOnlyGuaranteedFloorMilli": 0,
+          "clubOnlyQualifyingEliminationMilli": {}
+        },
+        {
+          "id": "af_club_cup",
+          "label": "Copa de Clubes da África (nível 2)",
+          "tier": 2,
+          "countryWeightMilli": 1000,
+          "phaseFormat": "group_stage_16",
+          "roundsInPhase": 6,
+          "scoreMode": "highest_stage_reached",
+          "highestStagePointsMilli": {
+            "group_4th": 500,
+            "group_3rd": 1000,
+            "qf": 2000,
+            "sf": 3000,
+            "runner_up": 4000,
+            "champion": 5000
+          },
+          "clubOnlyGuaranteedFloorMilli": 0,
+          "clubOnlyQualifyingEliminationMilli": {}
+        }
+      ],
+      "extraSpots": {
+        "seasonPerformanceSpots": {
+          "count": 0,
+          "lookbackLagYears": 0,
+          "targetCompetitionId": "af_continental_cup",
+          "targetEntryRound": "preliminary_1",
+          "eligibleRule": "disabled",
+          "titleHoldersCanOccupySpot": false
+        },
+        "titleHolders": [
+          {
+            "sourceCompetitionId": "af_continental_cup",
+            "targetCompetitionId": "af_continental_cup",
+            "targetEntryRound": "preliminary_2",
+            "rebalancePool": "domestic_league_cascade"
+          },
+          {
+            "sourceCompetitionId": "af_club_cup",
+            "targetCompetitionId": "af_club_cup",
+            "targetEntryRound": "preliminary_2",
+            "rebalancePool": "domestic_league_cascade"
+          }
+        ],
+        "maxClubsPerCountryInTier1": 3
+      },
+      "notes": "Espelha fielmente a pontuação africana por fase máxima alcançada (1..6 pts no nível 1, 0.5..5 pts no nível 2) multiplicada pelo peso anual [5, 4, 3, 2, 1], sem divisor. Os 12 primeiros colocados recebem 2+2 vagas; do 13º ao 46º, 1+1."
+    },
+    "NA": {
+      "continentId": "NA",
+      "name": "América do Norte, Central e Caribe",
+      "expectedCountries": 31,
+      "continentalRolloverDate": "06-16",
+      "defaultCycleType": "cross_year",
+      "geographicZones": ["north", "central", "caribbean"],
+      "accessListMode": "subregional_hybrid",
+      "countryRanking": {
+        "formulaType": "weighted_divided_average_sum",
+        "windowYears": 5,
+        "lagYears": 1,
+        "seasonWeightsMilli": [1000, 1000, 1000, 1000, 1000],
+        "useDivisor": true,
+        "withdrawnClubCountsInDivisor": true,
+        "tieBreakers": [
+          "most_recent_season_in_window",
+          "walk_back_previous_seasons",
+          "country_code_asc"
+        ]
+      },
+      "clubSportRanking": {
+        "enabled": true,
+        "windowYears": 5,
+        "lagYears": 0,
+        "seasonWeightsMilli": [1000, 900, 800, 700, 600],
+        "countryFloorPercent": 15,
+        "scoreKnockoutPlayoffMatches": true,
+        "useForSeedingAndRebalance": true,
+        "tieBreakers": ["most_recent_season", "country_sport_coeff", "club_id_asc"]
+      },
+      "clubPrizeRanking": {
+        "enabled": false,
+        "windowYears": 5,
+        "lagYears": 0,
+        "affectsQualificationOrSeeding": false,
+        "purpose": "desativado_por_padrao"
+      },
+      "matchPointsMilli": {
+        "qualifying": {
+          "win": 1000,
+          "draw": 500,
+          "loss": 0
+        },
+        "mainAndKnockout": {
+          "win": 2000,
+          "draw": 1000,
+          "loss": 0
+        },
+        "singleLegExceptionQualifying": {
+          "win": 1500,
+          "draw": 1000,
+          "loss": 500
+        },
+        "singleLegExceptionMain": {
+          "win": 3000,
+          "draw": 2000,
+          "loss": 1000
+        },
+        "penaltiesAwardPoints": false
+      },
+      "competitions": [
+        {
+          "id": "na_continental_cup",
+          "label": "Copa Continental da América do Norte (nível 1)",
+          "tier": 1,
+          "countryWeightMilli": 1000,
+          "phaseFormat": "pure_knockout_27",
+          "roundsInPhase": 5,
+          "stageBonusMilli": {
+            "r1": 500,
+            "r16": 1000,
+            "qf": 1500,
+            "sf": 2000,
+            "final": 2500,
+            "champion": 1500
+          },
+          "knockoutRoundBonusMilli": {
+            "r16": 1000,
+            "qf": 1500,
+            "sf": 2000,
+            "final": 2500
+          },
+          "clubOnlyGuaranteedFloorMilli": 0,
+          "clubOnlyQualifyingEliminationMilli": {}
+        },
+        {
+          "id": "na_subreg_north_cup",
+          "label": "Copa Sub-regional do Norte",
+          "tier": 2,
+          "subRegion": "north",
+          "countryWeightMilli": 600,
+          "phaseFormat": "group_knockout",
+          "roundsInPhase": 6,
+          "stageBonusMilli": {
+            "qf": 500,
+            "sf": 750,
+            "final": 1000,
+            "champion": 1000
+          },
+          "clubOnlyGuaranteedFloorMilli": 0,
+          "clubOnlyQualifyingEliminationMilli": {}
+        },
+        {
+          "id": "na_subreg_central_cup",
+          "label": "Copa Sub-regional Central",
+          "tier": 2,
+          "subRegion": "central",
+          "countryWeightMilli": 600,
+          "phaseFormat": "group_knockout",
+          "roundsInPhase": 6,
+          "stageBonusMilli": {
+            "qf": 500,
+            "sf": 750,
+            "final": 1000,
+            "champion": 1000
+          },
+          "clubOnlyGuaranteedFloorMilli": 0,
+          "clubOnlyQualifyingEliminationMilli": {}
+        },
+        {
+          "id": "na_subreg_caribbean_cup",
+          "label": "Copa Sub-regional do Caribe",
+          "tier": 2,
+          "subRegion": "caribbean",
+          "countryWeightMilli": 600,
+          "phaseFormat": "group_knockout",
+          "roundsInPhase": 6,
+          "stageBonusMilli": {
+            "sf": 750,
+            "final": 1000,
+            "champion": 1000
+          },
+          "clubOnlyGuaranteedFloorMilli": 0,
+          "clubOnlyQualifyingEliminationMilli": {}
+        },
+        {
+          "id": "na_subreg_caribbean_shield",
+          "label": "Escudo Sub-regional do Caribe",
+          "tier": 3,
+          "subRegion": "caribbean",
+          "countryWeightMilli": 300,
+          "phaseFormat": "group_knockout",
+          "roundsInPhase": 4,
+          "stageBonusMilli": {
+            "final": 500,
+            "champion": 500
+          },
+          "clubOnlyGuaranteedFloorMilli": 0,
+          "clubOnlyQualifyingEliminationMilli": {}
+        }
+      ],
+      "extraSpots": {
+        "seasonPerformanceSpots": {
+          "count": 0,
+          "lookbackLagYears": 0,
+          "targetCompetitionId": "na_continental_cup",
+          "targetEntryRound": "r1",
+          "eligibleRule": "disabled",
+          "titleHoldersCanOccupySpot": false
+        },
+        "titleHolders": [
+          {
+            "sourceCompetitionId": "na_continental_cup",
+            "targetCompetitionId": "na_continental_cup",
+            "targetEntryRound": "r16",
+            "rebalancePool": "domestic_league_cascade"
+          }
+        ],
+        "maxClubsPerCountryInTier1": null
+      },
+      "notes": "Modelo híbrido fiel à árvore sub-regional: 27 clubes na Copa Continental (5 direto nas oitavas + 22 na 1ª rodada -> 11 avançam -> 16 nas oitavas). Exclui GUY e SUR (pertencentes a SA)."
+    },
+    "OC": {
+      "continentId": "OC",
+      "name": "Oceania",
+      "expectedCountries": 11,
+      "continentalRolloverDate": "01-10",
+      "defaultCycleType": "calendar_year",
+      "countryRanking": {
+        "formulaType": "divided_average_sum",
+        "windowYears": 4,
+        "lagYears": 1,
+        "seasonWeightsMilli": [1000, 1000, 1000, 1000],
+        "useDivisor": true,
+        "withdrawnClubCountsInDivisor": true,
+        "tieBreakers": [
+          "most_recent_season_in_window",
+          "walk_back_previous_seasons",
+          "country_code_asc"
+        ]
+      },
+      "clubSportRanking": {
+        "enabled": true,
+        "windowYears": 4,
+        "lagYears": 0,
+        "seasonWeightsMilli": [1000, 900, 800, 700],
+        "countryFloorPercent": 10,
+        "scoreKnockoutPlayoffMatches": false,
+        "useForSeedingAndRebalance": true,
+        "tieBreakers": ["most_recent_season", "country_sport_coeff", "club_id_asc"]
+      },
+      "clubPrizeRanking": {
+        "enabled": false,
+        "windowYears": 4,
+        "lagYears": 0,
+        "affectsQualificationOrSeeding": false,
+        "purpose": "desativado_por_padrao"
+      },
+      "matchPointsMilli": {
+        "qualifying": {
+          "win": 1000,
+          "draw": 500,
+          "loss": 0
+        },
+        "mainAndKnockout": {
+          "win": 2000,
+          "draw": 1000,
+          "loss": 0
+        },
+        "singleLegExceptionQualifying": {
+          "win": 1500,
+          "draw": 1000,
+          "loss": 500
+        },
+        "singleLegExceptionMain": {
+          "win": 3000,
+          "draw": 2000,
+          "loss": 1000
+        },
+        "penaltiesAwardPoints": false
+      },
+      "competitions": [
+        {
+          "id": "oc_continental_cup",
+          "label": "Copa Continental da Oceania (nível 1)",
+          "tier": 1,
+          "countryWeightMilli": 1000,
+          "phaseFormat": "group_stage_8",
+          "roundsInPhase": 3,
+          "stageBonusMilli": {
+            "group_entry": 500,
+            "sf": 1000,
+            "final": 1500,
+            "champion": 1000
+          },
+          "knockoutRoundBonusMilli": {
+            "sf": 1000,
+            "final": 1500
+          },
+          "clubOnlyGuaranteedFloorMilli": 0,
+          "clubOnlyQualifyingEliminationMilli": {}
+        }
+      ],
+      "extraSpots": {
+        "seasonPerformanceSpots": {
+          "count": 0,
+          "lookbackLagYears": 0,
+          "targetCompetitionId": "oc_continental_cup",
+          "targetEntryRound": "group_stage",
+          "eligibleRule": "disabled",
+          "titleHoldersCanOccupySpot": false
+        },
+        "titleHolders": [],
+        "maxClubsPerCountryInTier1": 2
+      },
+      "notes": "Inclui AUS pela regra geográfica do Stadion Engine (total 11 países). Ciclo de 4 temporadas em média simples; 8 clubes na fase de grupos (6 diretos + 2 vindos da preliminar entre 7 países)."
+    }
+  }
+}

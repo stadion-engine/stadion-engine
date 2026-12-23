@@ -336,7 +336,7 @@ export interface SeasonView {
   drawDays?: CupDrawDayView[];
   /** Champions recorded so far, newest season first. */
   honours?: HonourView[];
-  /** South American club and nation coefficient rankings. */
+  /** Club and nation coefficient rankings of each continent in the save. */
   coefficientRanking?: CoefficientRankingView;
 }
 
@@ -347,6 +347,16 @@ export interface NationCoefficientView {
   coefficient: number;
   mainSlots: number;
   secondarySlots: number;
+  tertiarySlots?: number;
+}
+
+export interface ContinentRankingView {
+  continent: string;
+  nations: NationCoefficientView[];
+  clubs: ClubCoefficientView[];
+  mainCompetitionName?: string;
+  secondaryCompetitionName?: string;
+  tertiaryCompetitionName?: string;
 }
 
 export interface ClubCoefficientView {
@@ -358,6 +368,7 @@ export interface ClubCoefficientView {
 }
 
 export interface CoefficientRankingView {
+  continents: ContinentRankingView[];
   nations: NationCoefficientView[];
   clubs: ClubCoefficientView[];
 }

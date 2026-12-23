@@ -1577,7 +1577,7 @@ mod tests {
             "athletes": [],
             "competitions": [{
                 "id": "bra_copa",
-                "name": "Copa do Brasil",
+                "name": "Copa Nacional do Brasil",
                 "format": "pure_knockout",
                 "legs": 1,
                 "teamIds": ["a", "b", "c", "d"]
@@ -1620,7 +1620,7 @@ mod tests {
             "athletes": [],
             "competitions": [{
                 "id": "bra_copa",
-                "name": "Copa do Brasil",
+                "name": "Copa Nacional do Brasil",
                 "format": "pure_knockout",
                 "legs": 2,
                 "teamIds": ["a", "b", "c", "d"]
@@ -1676,7 +1676,7 @@ mod tests {
             "athletes": [],
             "competitions": [{
                 "id": "bra_copa",
-                "name": "Copa do Brasil",
+                "name": "Copa Nacional do Brasil",
                 "format": "pure_knockout",
                 "legs": 2,
                 "teamIds": ["a", "b", "c", "d"]

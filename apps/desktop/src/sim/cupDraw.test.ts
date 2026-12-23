@@ -27,7 +27,7 @@ describe("pendingCupDraws", () => {
           {
             date: "2026-01-04",
             competitionId: "bra_copa",
-            competitionName: "Taça Brasil",
+            competitionName: "Copa Nacional do Brasil",
             round: 1,
             done: false,
             ties: [],
@@ -35,7 +35,7 @@ describe("pendingCupDraws", () => {
           {
             date: "2026-01-10",
             competitionId: "bra_copa",
-            competitionName: "Taça Brasil",
+            competitionName: "Copa Nacional do Brasil",
             round: 2,
             done: false,
             ties: [],
@@ -52,7 +52,7 @@ describe("club cup draws", () => {
   const clubDraw = {
     date: "2026-01-04",
     competitionId: "bra_copa",
-    competitionName: "Taça Brasil",
+    competitionName: "Copa Nacional do Brasil",
     round: 1,
     done: false,
     ties: [],
@@ -73,7 +73,7 @@ describe("club cup draws", () => {
     pots: [
       {
         index: 1,
-        clubs: [{ id: "arg_boca", name: "Boca", regionId: "BA", reputation: 8000 }],
+        clubs: [{ id: "arg_clube_sul", name: "Clube Sul", regionId: "BA", reputation: 8000 }],
       },
     ],
   };
@@ -100,12 +100,12 @@ describe("club cup draws", () => {
       competitions: [],
       drawDays: [clubDraw, otherDraw],
     });
-    expect(followedClubId(current, "arg_boca")).toBe("arg_boca");
-    expect(pendingClubCupDraws(current, "arg_boca").map((draw) => draw.competitionId)).toEqual([
-      "arg_copa",
-    ]);
+    expect(followedClubId(current, "arg_clube_sul")).toBe("arg_clube_sul");
+    expect(pendingClubCupDraws(current, "arg_clube_sul").map((draw) => draw.competitionId)).toEqual(
+      ["arg_copa"],
+    );
     expect(
-      pendingBackgroundCupDraws(current, "arg_boca").map((draw) => draw.competitionId),
+      pendingBackgroundCupDraws(current, "arg_clube_sul").map((draw) => draw.competitionId),
     ).toEqual(["bra_copa"]);
   });
 });

@@ -729,7 +729,7 @@ export function buildSeasonSchedule(
     const baseRound = 1;
 
     if (isPureKnockoutCalendarCompetition(competition) && competition.calendar) {
-      // Pure knockout cup with calendar phases (e.g. Copa do Brasil, Supercopa, sample_cup):
+      // Pure knockout cup with calendar phases (e.g. a national cup, a super cup, sample_cup):
       // generate ONLY the opening knockout step upfront; later phases are paired and dated
       // dynamically after actual winners are decided (merging any staggered top-seed entrants).
       const steps = flattenCupKnockoutSteps(competition);

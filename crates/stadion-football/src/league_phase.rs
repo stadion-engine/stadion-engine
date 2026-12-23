@@ -440,6 +440,9 @@ pub fn schedule_opening_phase(
     next_id: &mut u32,
     seed: u32,
 ) -> OpeningPlan {
+    if crate::preliminary::defers_main_phase(world, parent_slug) {
+        return crate::preliminary::opening_plan(world, parent, parent_slug, next_id);
+    }
     let phases = sorted_phases(parent);
     let Some(first) = phases.first() else {
         return OpeningPlan {
@@ -504,8 +507,8 @@ pub fn schedule_opening_phase(
         let opening_clubs = if first.format == "preliminary_knockout" {
             let mut ranked = parent.club_ids.clone();
             ranked.sort_by(|left, right| {
-                club_reputation(world, *right)
-                    .cmp(&club_reputation(world, *left))
+                crate::coefficients::club_sport_milli(world, *right)
+                    .cmp(&crate::coefficients::club_sport_milli(world, *left))
                     .then(left.raw().cmp(&right.raw()))
             });
             // Five seeded clubs skip the first round; the other 22 play it.
@@ -831,6 +834,7 @@ fn materialize_fixtures(
         })
         .collect();
     let competitions = world.competitions.clone();
+    let calendar_years = crate::definition::cup_calendar_years(world);
     crate::calendar::schedule_new_cup_fixtures_with_slugs(
         &mut new_fixtures,
         &mut world.fixtures,
@@ -840,6 +844,7 @@ fn materialize_fixtures(
         world.seed,
         world.day_index,
         &ScheduleConstraints::default(),
+        &calendar_years,
     );
     world.fixtures.extend(new_fixtures);
 }
@@ -993,6 +998,72 @@ fn spawn_next_phase(
     materialize_fixtures(world, id, fixtures, None);
 }
 
+/// Open the main phase of a continental competition after its preliminaries.
+pub fn open_prepared_phase(world: &mut WorldState, parent_slug: &str) {
+    let Some(parent) = world
+        .competitions
+        .iter()
+        .find(|comp| {
+            comp.parent_slug.is_empty()
+                && world
+                    .competition_slugs
+                    .get(comp.id.index())
+                    .is_some_and(|slug| slug == parent_slug)
+        })
+        .cloned()
+    else {
+        return;
+    };
+    let mut next_id = world.competitions.len() as u32;
+    let plan = schedule_opening_phase(world, &parent, parent_slug, &mut next_id, world.seed);
+    if parent
+        .phases
+        .iter()
+        .any(|phase| phase.order == 1 && (phase.format == "league_phase" || phase.format == "regional_leagues"))
+    {
+        let rows: Vec<StandingRow> = parent
+            .club_ids
+            .iter()
+            .map(|&club_id| StandingRow {
+                club_id,
+                played: 0,
+                won: 0,
+                drawn: 0,
+                lost: 0,
+                goals_for: 0,
+                goals_against: 0,
+                points: 0,
+            })
+            .collect();
+        if let Some((_, existing)) = world.standings.iter_mut().find(|(id, _)| *id == parent.id) {
+            *existing = rows;
+        } else {
+            world.standings.push((parent.id, rows));
+        }
+    }
+    for child in plan.children {
+        if let Some(rows) = child.standings {
+            world.standings.push((child.competition.id, rows));
+        }
+        world.competition_slugs.push(child.slug);
+        world.competitions.push(child.competition);
+    }
+    let mut by_competition: Vec<(CompetitionId, Vec<ScheduledFixture>)> = Vec::new();
+    for fixture in plan.fixtures {
+        if let Some((_, fixtures)) = by_competition
+            .iter_mut()
+            .find(|(id, _)| *id == fixture.competition_id)
+        {
+            fixtures.push(fixture);
+        } else {
+            by_competition.push((fixture.competition_id, vec![fixture]));
+        }
+    }
+    for (competition_id, fixtures) in by_competition {
+        materialize_fixtures(world, competition_id, fixtures, None);
+    }
+}
+
 /// When the current phase of a multi-stage competition is finished, schedule the next one.
 pub fn maybe_advance_league_phases(world: &mut WorldState) {
     let parents: Vec<CompetitionId> = world
@@ -1077,6 +1148,23 @@ pub fn maybe_advance_league_phases(world: &mut WorldState) {
                 // Places 9 through 24 of the league phase play the knockout play-off.
                 let ordered = table_order(world, parent_id);
                 entrants = ordered.into_iter().skip(8).take(16).collect();
+                // A short field has nobody in places 9–24. The knockout then starts
+                // from the clubs that finished the league phase, so the edition ends.
+                if entrants.len() < 2 {
+                    if let Some(knockout) = phases.get(current_index + 2) {
+                        if knockout.format == "merge_knockout"
+                            && !phase_started(world, parent_id, &parent_slug, knockout, false)
+                        {
+                            let mut merged: Vec<ClubId> =
+                                table_order(world, parent_id).into_iter().take(8).collect();
+                            if merged.len() < 2 {
+                                merged = table_order(world, parent_id);
+                            }
+                            spawn_next_phase(world, &parent, &parent_slug, knockout, merged);
+                        }
+                    }
+                    continue;
+                }
             }
             "seeded_knockout" => {
                 let winners = entrants;
@@ -1406,10 +1494,42 @@ pub fn multiphase_final_order(world: &WorldState, parent: &Competition) -> Optio
     Some(order)
 }
 
+fn calendar_bit(bits: &[u64], day: u32) -> bool {
+    bits.get(day as usize / 64)
+        .is_some_and(|word| word & (1_u64 << (day % 64)) != 0)
+}
+
+fn set_calendar_bit(bits: &mut Vec<u64>, day: u32, value: bool) {
+    let word = day as usize / 64;
+    if bits.len() <= word {
+        bits.resize(word + 1, 0);
+    }
+    let mask = 1_u64 << (day % 64);
+    if value {
+        bits[word] |= mask;
+    } else {
+        bits[word] &= !mask;
+    }
+}
+
+fn calendar_bit_near(bits: &[u64], day: u32) -> bool {
+    (day.saturating_sub(2)..=day.saturating_add(2)).any(|nearby| calendar_bit(bits, nearby))
+}
+
+fn club_calendar_bits(bits: &[Vec<u64>], club: ClubId) -> &[u64] {
+    bits.get(club.index()).map(Vec::as_slice).unwrap_or(&[])
+}
+
 /// Keep every phase of a domestic multi-phase league inside that league's season window.
 /// The window is divided among the phases in proportion to the matchdays each one needs.
 /// Every matchday of a phase is placed on one allowed weekday inside its part of the window.
 pub fn fit_multiphase_calendar(world: &mut WorldState) {
+    let defined_dates = crate::definition::snapshot_defined_dates(world);
+    fit_multiphase_calendar_now(world);
+    crate::definition::restore_defined_dates(world, &defined_dates);
+}
+
+fn fit_multiphase_calendar_now(world: &mut WorldState) {
     let parents: Vec<(CompetitionId, String, Competition)> = world
         .competitions
         .iter()
@@ -1470,22 +1590,41 @@ pub fn fit_multiphase_calendar(world: &mut WorldState) {
             .entry(fixture.day_index)
             .or_default() += 1;
     }
-    let mut continental_days_by_club: std::collections::HashMap<ClubId, Vec<u32>> =
-        std::collections::HashMap::new();
-    if !continental_ids.is_empty() {
-        for fixture in &world.fixtures {
-            if continental_ids.contains(&fixture.competition_id) {
-                continental_days_by_club
-                    .entry(fixture.home)
-                    .or_default()
-                    .push(fixture.day_index);
-                continental_days_by_club
-                    .entry(fixture.away)
-                    .or_default()
-                    .push(fixture.day_index);
+    // Days used by continental fixtures, collected once for every league that reserves them.
+    let mut continental_fixture_days: std::collections::HashSet<u32> =
+        std::collections::HashSet::new();
+    let club_count = world
+        .fixtures
+        .iter()
+        .flat_map(|fixture| [fixture.home.index(), fixture.away.index()])
+        .max()
+        .map_or(world.clubs.len(), |index| world.clubs.len().max(index + 1));
+    // One bit per day of each club, so a conflict within two days is a few bit tests.
+    let mut occupancy_bits: Vec<Vec<u64>> = vec![Vec::new(); club_count];
+    for (club, days) in &occupancy_counts {
+        if let Some(bits) = occupancy_bits.get_mut(club.index()) {
+            for (&day, &count) in days {
+                if count > 0 {
+                    set_calendar_bit(bits, day, true);
+                }
             }
         }
     }
+    let mut continental_bits: Vec<Vec<u64>> = vec![Vec::new(); club_count];
+    if !continental_ids.is_empty() {
+        for fixture in &world.fixtures {
+            if continental_ids.contains(&fixture.competition_id) {
+                continental_fixture_days.insert(fixture.day_index);
+                for club in [fixture.home, fixture.away] {
+                    if let Some(bits) = continental_bits.get_mut(club.index()) {
+                        set_calendar_bit(bits, fixture.day_index, true);
+                    }
+                }
+            }
+        }
+    }
+    let mut placed_bits: Vec<Vec<u64>> = vec![Vec::new(); club_count];
+    let mut placed_clubs: Vec<usize> = Vec::new();
 
     for (parent_id, parent_slug, parent) in parents {
         let phases = sorted_phases(&parent);
@@ -1502,25 +1641,24 @@ pub fn fit_multiphase_calendar(world: &mut WorldState) {
         let limits = nation
             .as_ref()
             .and_then(|code| continental_limits.get(code));
-        if let Some((final_day, _)) = limits {
-            // National divisions finish one week before the continental final.
+        if let Some(final_day) = limits.and_then(|limits| limits.final_near(window_end)) {
+            // A division finishes one week before the continental final when that final
+            // is played near its natural end. Any other division keeps its own window.
             window_end = window_end.min(final_day.saturating_sub(7));
         }
         if window_end <= window_start || phases.len() < 2 {
             continue;
         }
         let mut reserved: std::collections::HashSet<u32> = if parent.tier <= 2 {
-            limits.map(|(_, days)| days.clone()).unwrap_or_default()
+            limits
+                .map(|limits| limits.reserved.clone())
+                .unwrap_or_default()
         } else {
             std::collections::HashSet::new()
         };
         if parent.tier <= 2 && limits.is_some() {
             // The dates actually used by continental fixtures are reserved as well.
-            for fixture in world.fixtures.iter() {
-                if continental_ids.contains(&fixture.competition_id) {
-                    reserved.insert(fixture.day_index);
-                }
-            }
+            reserved.extend(continental_fixture_days.iter().copied());
         }
 
         let preferred = if matches!(parent.preferred_weekday, 2 | 3) || parent.preferred_weekday > 6
@@ -1620,22 +1758,19 @@ pub fn fit_multiphase_calendar(world: &mut WorldState) {
                         .and_then(|days| days.get_mut(&fixture.day_index))
                     {
                         *count = count.saturating_sub(1);
+                        if *count == 0 {
+                            if let Some(bits) = occupancy_bits.get_mut(club.index()) {
+                                set_calendar_bit(bits, fixture.day_index, false);
+                            }
+                        }
                     }
                 }
             }
-            let mut occupied: std::collections::HashMap<ClubId, std::collections::HashSet<u32>> =
-                occupancy_counts
-                    .iter()
-                    .map(|(club, days)| {
-                        (
-                            *club,
-                            days.iter()
-                                .filter(|(_, count)| **count > 0)
-                                .map(|(day, _)| *day)
-                                .collect(),
-                        )
-                    })
-                    .collect();
+            // Days occupied by fixtures placed while this phase is fitted.
+            for &club in &placed_clubs {
+                placed_bits[club].fill(0);
+            }
+            placed_clubs.clear();
 
             // Days available for the matchdays of this phase.
             let allowed_day = |day: u32| -> bool {
@@ -1660,14 +1795,14 @@ pub fn fit_multiphase_calendar(world: &mut WorldState) {
                     phase_latest = phase_latest.max(latest);
                     for &index in slot {
                         let fixture = &world.fixtures[index];
-                        occupied
-                            .entry(fixture.home)
-                            .or_default()
-                            .insert(fixture.day_index);
-                        occupied
-                            .entry(fixture.away)
-                            .or_default()
-                            .insert(fixture.day_index);
+                        for club in [fixture.home, fixture.away] {
+                            if let Some(bits) = placed_bits.get_mut(club.index()) {
+                                if bits.iter().all(|word| *word == 0) {
+                                    placed_clubs.push(club.index());
+                                }
+                                set_calendar_bit(bits, fixture.day_index, true);
+                            }
+                        }
                     }
                     continue;
                 }
@@ -1736,15 +1871,16 @@ pub fn fit_multiphase_calendar(world: &mut WorldState) {
                         .filter(|&&index| {
                             let fixture = &world.fixtures[index];
                             [fixture.home, fixture.away].iter().any(|club| {
-                                occupied.get(club).is_some_and(|days| {
-                                    (day.saturating_sub(2)..=day.saturating_add(2))
-                                        .any(|nearby| days.contains(&nearby))
-                                }) || (parent.tier <= 2
-                                    && continental_days_by_club.get(club).is_some_and(|days| {
-                                        days.iter().any(|continental_day| {
-                                            continental_day.abs_diff(day) <= 2
-                                        })
-                                    }))
+                                calendar_bit_near(club_calendar_bits(&occupancy_bits, *club), day)
+                                    || calendar_bit_near(
+                                        club_calendar_bits(&placed_bits, *club),
+                                        day,
+                                    )
+                                    || (parent.tier <= 2
+                                        && calendar_bit_near(
+                                            club_calendar_bits(&continental_bits, *club),
+                                            day,
+                                        ))
                             })
                         })
                         .count()
@@ -1879,14 +2015,14 @@ pub fn fit_multiphase_calendar(world: &mut WorldState) {
                     .unwrap_or(chosen);
                 for &index in slot {
                     let fixture = &world.fixtures[index];
-                    occupied
-                        .entry(fixture.home)
-                        .or_default()
-                        .insert(fixture.day_index);
-                    occupied
-                        .entry(fixture.away)
-                        .or_default()
-                        .insert(fixture.day_index);
+                    for club in [fixture.home, fixture.away] {
+                        if let Some(bits) = placed_bits.get_mut(club.index()) {
+                            if bits.iter().all(|word| *word == 0) {
+                                placed_clubs.push(club.index());
+                            }
+                            set_calendar_bit(bits, fixture.day_index, true);
+                        }
+                    }
                 }
                 previous_slot_day = Some(latest);
                 phase_latest = phase_latest.max(latest);
@@ -1902,6 +2038,9 @@ pub fn fit_multiphase_calendar(world: &mut WorldState) {
                         .or_default()
                         .entry(fixture.day_index)
                         .or_default() += 1;
+                    if let Some(bits) = occupancy_bits.get_mut(club.index()) {
+                        set_calendar_bit(bits, fixture.day_index, true);
+                    }
                 }
             }
         }

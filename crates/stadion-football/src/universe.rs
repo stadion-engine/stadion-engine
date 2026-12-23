@@ -114,6 +114,8 @@ struct CatalogCompetition {
     friday_overflow_max: u8,
     #[serde(default, rename = "lastRoundSameDay")]
     last_round_same_day: bool,
+    #[serde(default, rename = "definitionDate")]
+    definition_date: Option<String>,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -190,6 +192,26 @@ pub fn catalog_nation_codes() -> Vec<String> {
         .nations
         .iter()
         .map(|nation| nation.code.clone())
+        .collect()
+}
+
+/// Code of every catalog nation and whether its top division crosses the year.
+pub(crate) fn catalog_season_cycles() -> Vec<(String, bool)> {
+    catalog()
+        .nations
+        .iter()
+        .map(|nation| {
+            let top = nation.competitions.iter().find(|competition| {
+                competition.tier == 1
+                    && competition.format != "super_cup"
+                    && crate::world::format_is_league(&competition.format)
+                    && !crate::depth::is_regional_pyramid(&competition.pyramid_id)
+            });
+            (
+                nation.code.clone(),
+                top.is_some_and(|competition| competition.end_month < competition.start_month),
+            )
+        })
         .collect()
 }
 
@@ -687,6 +709,20 @@ fn add_nation(
             friday_overflow_max: comp.friday_overflow_max.min(3),
             last_round_same_day: comp.last_round_same_day,
         });
+        if let Some(date) = comp.definition_date.as_deref() {
+            let valid = date
+                .split_once('-')
+                .and_then(|(month, day)| Some((month.parse::<u8>().ok()?, day.parse::<u8>().ok()?)))
+                .is_some_and(|(month, day)| (1..=12).contains(&month) && (1..=31).contains(&day));
+            if valid {
+                world
+                    .definition_dates
+                    .retain(|(known, _)| known != &comp.id);
+                world
+                    .definition_dates
+                    .push((comp.id.clone(), date.to_string()));
+            }
+        }
         if round_robin {
             world.standings.push((
                 id,
@@ -1209,7 +1245,7 @@ mod tests {
                 other => panic!("unexpected Taça round {other} on {date}"),
             }
         }
-        assert!(saw_final, "Taça Brasil final was not scheduled");
+        assert!(saw_final, "national cup final was not scheduled");
 
         let cup_days: Vec<u32> = world
             .fixtures

@@ -20,29 +20,72 @@ pub struct NextSeasonSummary {
     pub market_deals: usize,
 }
 
+fn belongs_to_defined_ahead(world: &WorldState, competition_id: stadion_core::CompetitionId) -> bool {
+    if world.defined_editions.is_empty() {
+        return false;
+    }
+    world
+        .competitions
+        .iter()
+        .find(|competition| competition.id == competition_id)
+        .is_some_and(|competition| {
+            let slug = world
+                .competition_slugs
+                .get(competition.id.index())
+                .map(String::as_str)
+                .unwrap_or("");
+            let root = if competition.parent_slug.is_empty() {
+                slug
+            } else {
+                competition
+                    .parent_slug
+                    .split("__PHASE__")
+                    .next()
+                    .unwrap_or(&competition.parent_slug)
+            };
+            crate::definition::is_defined_ahead(world, root)
+        })
+}
+
 pub(crate) fn season_ended(world: &WorldState) -> bool {
     !world.fixtures.is_empty()
-        && world.fixtures.iter().all(|f| f.played)
-        && world.cup_draws.iter().all(|slot| slot.done)
+        && world
+            .fixtures
+            .iter()
+            .all(|f| f.played || belongs_to_defined_ahead(world, f.competition_id))
+        && world
+            .cup_draws
+            .iter()
+            .all(|slot| slot.done || belongs_to_defined_ahead(world, slot.competition_id))
 }
 
 /// Start the next season after all fixtures are played.
 pub fn start_next_season(world: &mut WorldState) -> Result<NextSeasonSummary, NextSeasonError> {
-    start_next_season_inner(world, false)
+    let defined = crate::definition::snapshot_defined(world);
+    let summary = start_next_season_inner(world, false)?;
+    crate::definition::restore_defined(world, defined, true);
+    crate::definition::define_due_editions(world);
+    Ok(summary)
 }
 
 /// Open the next season while competitions that are still running stay unfinished.
 pub(crate) fn start_next_season_with_carry(
     world: &mut WorldState,
 ) -> Result<NextSeasonSummary, NextSeasonError> {
+    let defined = crate::definition::snapshot_defined(world);
     let snapshot = crate::carried::snapshot_unfinished(world);
     if snapshot.is_empty() {
-        return start_next_season_inner(world, false);
+        let summary = start_next_season_inner(world, false)?;
+        crate::definition::restore_defined(world, defined, true);
+        crate::definition::define_due_editions(world);
+        return Ok(summary);
     }
     crate::carried::mark_carried_before_rollover(world, &snapshot);
     let summary = start_next_season_inner(world, true)?;
     crate::carried::restore_after_rollover(world, snapshot);
     crate::postponed::postpone_after_rollover(world);
+    crate::definition::restore_defined(world, defined, true);
+    crate::definition::define_due_editions(world);
     Ok(summary)
 }
 
@@ -53,12 +96,18 @@ fn start_next_season_inner(
     let ended = if allow_carried {
         !world.fixtures.is_empty()
             && world.fixtures.iter().all(|fixture| {
-                fixture.played || crate::carried::is_carried_id(world, fixture.competition_id)
+                fixture.played
+                    || crate::carried::is_carried_id(world, fixture.competition_id)
+                    || belongs_to_defined_ahead(world, fixture.competition_id)
             })
             && world
                 .cup_draws
                 .iter()
-                .all(|slot| slot.done || crate::carried::is_carried_id(world, slot.competition_id))
+                .all(|slot| {
+                    slot.done
+                        || crate::carried::is_carried_id(world, slot.competition_id)
+                        || belongs_to_defined_ahead(world, slot.competition_id)
+                })
     } else {
         season_ended(world)
     };
@@ -67,7 +116,7 @@ fn start_next_season_inner(
     }
 
     crate::history::record_decided_honours(world);
-    crate::coefficient::record_season_coefficients(world);
+    crate::coefficients::record_season_coefficients(world);
     crate::season_archive::archive_finished_season(world);
 
     world.season_year = world.season_year.saturating_add(1);
@@ -84,7 +133,21 @@ fn start_next_season_inner(
     let market_deals = run_transfer_window(world, &mut rng, 24).len();
 
     crate::continental::refresh_continental_qualifiers(world);
-    apply_promotion_relegation(world);
+    let defined_pyramids = crate::definition::pyramids_defined_ahead(world);
+    if defined_pyramids.is_empty() {
+        apply_promotion_relegation(world);
+    } else {
+        let remaining: std::collections::HashSet<String> = world
+            .competitions
+            .iter()
+            .filter(|competition| {
+                competition.parent_slug.is_empty() && is_league(&competition.format)
+            })
+            .map(pyramid_key)
+            .filter(|pyramid| !defined_pyramids.contains(pyramid))
+            .collect();
+        apply_promotion_for_pyramids(world, &remaining);
+    }
     refresh_super_cups(world);
     crate::continental::refresh_continental_super_cups(world);
     drop_phase_children(world);
@@ -254,12 +317,146 @@ pub(crate) fn cup_champion(
 /// Call this when a saved campaign is loaded so unplayed fixtures show those clubs
 /// before the next day is simulated. The save file on disk is left unchanged.
 pub fn refresh_super_cups_after_carried(world: &mut WorldState) {
+    if super_cup_state_unchanged(world) {
+        return;
+    }
     refresh_super_cups(world);
+    sync_unplayed_super_cup_fixtures(world);
+    remember_super_cup_state(world);
+}
+
+// Fingerprint of the state left by the previous super cup refresh on this thread.
+//
+// The refresh reads these fields and writes participants into the super cups,
+// their fixtures, and their standings. When the fingerprint is still equal to
+// the one recorded after the previous refresh, running it again cannot change
+// anything, so repeated calls on the same day are skipped. Two independent
+// 64-bit hashes are kept instead of a copy of the state.
+thread_local! {
+    static SUPER_CUP_STATE: std::cell::Cell<Option<(u64, u64)>> = const { std::cell::Cell::new(None) };
+}
+
+fn super_cup_fingerprint(world: &WorldState) -> (u64, u64) {
+    use std::hash::{Hash, Hasher};
+
+    let hash = |seed: u64| {
+        let mut hasher = std::collections::hash_map::DefaultHasher::new();
+        seed.hash(&mut hasher);
+        world.season_year.hash(&mut hasher);
+        world.fixtures.len().hash(&mut hasher);
+        for fixture in &world.fixtures {
+            (
+                fixture.id.raw(),
+                fixture.competition_id.raw(),
+                fixture.round,
+                fixture.home.raw(),
+                fixture.away.raw(),
+                fixture.played,
+                fixture.home_goals,
+                fixture.away_goals,
+                fixture.home_pens,
+                fixture.away_pens,
+            )
+                .hash(&mut hasher);
+        }
+        world.competitions.len().hash(&mut hasher);
+        for competition in &world.competitions {
+            competition.id.raw().hash(&mut hasher);
+            competition
+                .nation_id
+                .map(|nation| nation.raw())
+                .hash(&mut hasher);
+            competition.tier.hash(&mut hasher);
+            competition.format.hash(&mut hasher);
+            competition.parent_slug.hash(&mut hasher);
+            competition.pyramid_id.hash(&mut hasher);
+            competition.phases.len().hash(&mut hasher);
+            for phase in &competition.phases {
+                phase.name.hash(&mut hasher);
+                phase.order.hash(&mut hasher);
+                phase.format.hash(&mut hasher);
+            }
+            competition.legs.hash(&mut hasher);
+            competition.club_ids.len().hash(&mut hasher);
+            for club in &competition.club_ids {
+                club.raw().hash(&mut hasher);
+            }
+        }
+        world.competition_slugs.hash(&mut hasher);
+        world.standings.len().hash(&mut hasher);
+        for (competition, rows) in &world.standings {
+            competition.raw().hash(&mut hasher);
+            rows.len().hash(&mut hasher);
+            for row in rows {
+                (
+                    row.club_id.raw(),
+                    row.played,
+                    row.won,
+                    row.drawn,
+                    row.lost,
+                    row.goals_for,
+                    row.goals_against,
+                    row.points,
+                )
+                    .hash(&mut hasher);
+            }
+        }
+        for honour in &world.honours {
+            (
+                honour.competition_id.raw(),
+                honour.season_year,
+                honour.champion.raw(),
+            )
+                .hash(&mut hasher);
+        }
+        world.honours.len().hash(&mut hasher);
+        for podium in &world.podiums {
+            podium.season_year.hash(&mut hasher);
+            podium.competition_slug.hash(&mut hasher);
+            for club in &podium.places {
+                club.raw().hash(&mut hasher);
+            }
+        }
+        world.podiums.len().hash(&mut hasher);
+        for carried in &world.carried_competitions {
+            carried.slug.hash(&mut hasher);
+            carried.season_year.hash(&mut hasher);
+        }
+        world.carried_competitions.len().hash(&mut hasher);
+        world.postponed_editions.hash(&mut hasher);
+        hasher.finish()
+    };
+    (hash(0x9E37_79B9_7F4A_7C15), hash(0xC2B2_AE3D_27D4_EB4F))
+}
+
+fn super_cup_state_unchanged(world: &WorldState) -> bool {
+    let current = super_cup_fingerprint(world);
+    SUPER_CUP_STATE.with(|state| state.get() == Some(current))
+}
+
+fn remember_super_cup_state(world: &WorldState) {
+    let current = super_cup_fingerprint(world);
+    SUPER_CUP_STATE.with(|state| state.set(Some(current)));
+}
+
+/// Put the participants chosen for each national super cup into its unplayed fixtures.
+pub(crate) fn sync_defined_super_cups(world: &mut WorldState) {
     sync_unplayed_super_cup_fixtures(world);
 }
 
 /// Put the participants chosen for each national super cup into its unplayed fixtures.
 fn sync_unplayed_super_cup_fixtures(world: &mut WorldState) {
+    let by_competition = crate::fixture_index::with_fixture_index(world, |index| {
+        world
+            .competitions
+            .iter()
+            .filter(|competition| {
+                competition.format == "super_cup"
+                    && !competition.pyramid_id.starts_with("continental:")
+            })
+            .map(|competition| (competition.id, index.competition(competition.id).to_vec()))
+            .collect::<std::collections::HashMap<_, _>>()
+    });
     let super_cups: Vec<(stadion_core::CompetitionId, Vec<stadion_core::ClubId>)> = world
         .competitions
         .iter()
@@ -286,10 +483,14 @@ fn sync_unplayed_super_cup_fixtures(world: &mut WorldState) {
         .collect();
 
     for (competition_id, mut clubs) in super_cups {
-        let played: Vec<_> = world
-            .fixtures
+        let positions = by_competition
+            .get(&competition_id)
+            .map(Vec::as_slice)
+            .unwrap_or(&[]);
+        let played: Vec<_> = positions
             .iter()
-            .filter(|fixture| fixture.competition_id == competition_id && fixture.played)
+            .map(|&position| &world.fixtures[position])
+            .filter(|fixture| fixture.played)
             .collect();
         if !played.is_empty() {
             // A played leg stays as it was. An unplayed return leg must use the same clubs.
@@ -317,11 +518,11 @@ fn sync_unplayed_super_cup_fixtures(world: &mut WorldState) {
                 }
             }
         }
-        for fixture in world
-            .fixtures
-            .iter_mut()
-            .filter(|fixture| fixture.competition_id == competition_id && !fixture.played)
-        {
+        for &position in positions {
+            let fixture = &mut world.fixtures[position];
+            if fixture.played {
+                continue;
+            }
             let same = (fixture.home == clubs[0] && fixture.away == clubs[1])
                 || (fixture.home == clubs[1] && fixture.away == clubs[0]);
             if same {
@@ -351,6 +552,19 @@ fn sync_unplayed_super_cup_fixtures(world: &mut WorldState) {
 }
 
 fn refresh_super_cups(world: &mut WorldState) {
+    let by_competition = crate::fixture_index::with_fixture_index(world, |index| {
+        world
+            .competitions
+            .iter()
+            .map(|competition| (competition.id, index.competition(competition.id).to_vec()))
+            .collect::<std::collections::HashMap<_, _>>()
+    });
+    let fixtures_of = |competition_id: stadion_core::CompetitionId| -> &[usize] {
+        by_competition
+            .get(&competition_id)
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
+    };
     let indexes: Vec<usize> = world
         .competitions
         .iter()
@@ -391,16 +605,16 @@ fn refresh_super_cups(world: &mut WorldState) {
             .carried_competitions
             .iter()
             .any(|item| item.slug == super_cup_slug)
-            || world
-                .fixtures
+            || fixtures_of(super_cup_id)
                 .iter()
-                .any(|fixture| fixture.competition_id == super_cup_id && fixture.played)
+                .any(|&position| world.fixtures[position].played)
         {
             continue;
         }
         let edition_year = world
-            .postponed_editions
+            .defined_editions
             .iter()
+            .chain(world.postponed_editions.iter())
             .find(|(slug, _)| slug == &super_cup_slug)
             .map(|(_, year)| *year)
             .unwrap_or(world.season_year);
@@ -418,7 +632,7 @@ fn refresh_super_cups(world: &mut WorldState) {
                 .copied()
                 .find(|club| *club != champion)
                 .or_else(|| {
-                    if !competition_fixtures_finished(world, league.id) {
+                    if !indexed_competition_fixtures_finished(world, league.id, &by_competition) {
                         return world.competitions[index]
                             .club_ids
                             .iter()
@@ -437,7 +651,7 @@ fn refresh_super_cups(world: &mut WorldState) {
             };
             (champion, runner_up)
         } else {
-            if !competition_fixtures_finished(world, league.id) {
+            if !indexed_competition_fixtures_finished(world, league.id, &by_competition) {
                 continue;
             }
             let Some(table) = sorted_table(world, league.id) else {
@@ -453,8 +667,13 @@ fn refresh_super_cups(world: &mut WorldState) {
             Some(competition) => {
                 if let Some((_, champion)) = previous_honour(world, competition.id, edition_year) {
                     champion
-                } else if competition_fixtures_finished(world, competition.id) {
-                    cup_champion(world, competition.id).unwrap_or(runner_up)
+                } else if indexed_competition_fixtures_finished(
+                    world,
+                    competition.id,
+                    &by_competition,
+                ) {
+                    indexed_super_cup_champion(world, competition.id, &by_competition)
+                        .unwrap_or(runner_up)
                 } else if world.competitions[index].club_ids.len() == 2 {
                     continue;
                 } else {
@@ -489,15 +708,18 @@ fn previous_honour(
         .map(|honour| (honour.season_year, honour.champion))
 }
 
-fn competition_fixtures_finished(
+/// Checks whether every fixture of a competition and its phases has been played,
+/// reading fixture positions grouped by competition.
+fn indexed_competition_fixtures_finished(
     world: &WorldState,
     competition_id: stadion_core::CompetitionId,
+    by_competition: &std::collections::HashMap<stadion_core::CompetitionId, Vec<usize>>,
 ) -> bool {
     let slug = world
         .competition_slugs
         .get(competition_id.index())
-        .cloned()
-        .unwrap_or_default();
+        .map(String::as_str)
+        .unwrap_or("");
     if world
         .carried_competitions
         .iter()
@@ -505,28 +727,62 @@ fn competition_fixtures_finished(
     {
         return false;
     }
-    let ids: Vec<stadion_core::CompetitionId> = world
-        .competitions
-        .iter()
-        .filter(|competition| {
-            let own = world
-                .competition_slugs
-                .get(competition.id.index())
-                .map(String::as_str)
-                .unwrap_or("");
-            competition.id == competition_id
-                || competition.parent_slug == slug
-                || competition.parent_slug.starts_with(&format!("{slug}__"))
-                || own.starts_with(&format!("{slug}__"))
-        })
-        .map(|competition| competition.id)
+    let prefix = format!("{slug}__");
+    let mut any = false;
+    for competition in &world.competitions {
+        let own = world
+            .competition_slugs
+            .get(competition.id.index())
+            .map(String::as_str)
+            .unwrap_or("");
+        let related = competition.id == competition_id
+            || competition.parent_slug == slug
+            || competition.parent_slug.starts_with(&prefix)
+            || own.starts_with(&prefix);
+        if !related {
+            continue;
+        }
+        if let Some(positions) = by_competition.get(&competition.id) {
+            for &position in positions {
+                any = true;
+                if !world.fixtures[position].played {
+                    return false;
+                }
+            }
+        }
+    }
+    any
+}
+
+/// Same result as [`cup_champion`], reading fixture positions grouped by competition.
+fn indexed_super_cup_champion(
+    world: &WorldState,
+    competition_id: stadion_core::CompetitionId,
+    by_competition: &std::collections::HashMap<stadion_core::CompetitionId, Vec<usize>>,
+) -> Option<stadion_core::ClubId> {
+    let fixtures: Vec<&crate::world::Fixture> = by_competition
+        .get(&competition_id)
+        .into_iter()
+        .flatten()
+        .map(|&position| &world.fixtures[position])
         .collect();
-    let fixtures: Vec<_> = world
-        .fixtures
+    let last_round = fixtures.iter().map(|fixture| fixture.round).max()?;
+    let round_fixtures: Vec<&crate::world::Fixture> = fixtures
         .iter()
-        .filter(|fixture| ids.contains(&fixture.competition_id))
+        .copied()
+        .filter(|fixture| fixture.round == last_round)
         .collect();
-    !fixtures.is_empty() && fixtures.iter().all(|fixture| fixture.played)
+    if round_fixtures.is_empty() || round_fixtures.iter().any(|fixture| !fixture.played) {
+        return None;
+    }
+    let first = round_fixtures[0];
+    let indices: Vec<usize> = (0..round_fixtures.len()).collect();
+    Some(crate::knockout::tie_winner(
+        &round_fixtures,
+        first.home,
+        first.away,
+        &indices,
+    ))
 }
 
 /// Remove group and knockout rows created during the season so the next schedule starts clean.

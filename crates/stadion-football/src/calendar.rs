@@ -45,6 +45,38 @@ fn is_leap(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
+/// Days from 1 January of `season_year` to 1 January of `calendar_year`.
+fn days_from_season_year(season_year: u16, calendar_year: u16) -> i64 {
+    let length = |year: u16| -> i64 {
+        if year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) {
+            366
+        } else {
+            365
+        }
+    };
+    if calendar_year >= season_year {
+        (season_year..calendar_year).map(length).sum()
+    } else {
+        -(calendar_year..season_year).map(length).sum::<i64>()
+    }
+}
+
+/// Move a day counted from `calendar_year` into the frame of `season_year`.
+fn day_in_season_frame(day: u32, season_year: u16, calendar_year: u16) -> u32 {
+    (i64::from(day) + days_from_season_year(season_year, calendar_year)).max(0) as u32
+}
+
+fn calendar_year_of(
+    calendar_years: &HashMap<CompetitionId, u16>,
+    competition_id: CompetitionId,
+    season_year: u16,
+) -> u16 {
+    calendar_years
+        .get(&competition_id)
+        .copied()
+        .unwrap_or(season_year)
+}
+
 fn days_in_month(year: i32, month: u32) -> u32 {
     match month {
         1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
@@ -1702,6 +1734,7 @@ fn repair_league_days_for_new_cups(
     slugs: &[String],
     season_year: u16,
     constraints: &ScheduleConstraints,
+    calendar_years: &HashMap<CompetitionId, u16>,
 ) {
     let by_club = fixtures_by_club(existing);
     let mut by_round: HashMap<(CompetitionId, u16), Vec<usize>> = HashMap::new();
@@ -1724,6 +1757,7 @@ fn repair_league_days_for_new_cups(
             slugs,
             season_year,
             constraints,
+            calendar_years,
             &by_club,
             &cup_competitions,
             &by_round,
@@ -1739,6 +1773,7 @@ fn repair_league_days_for_new_cups_once(
     slugs: &[String],
     season_year: u16,
     constraints: &ScheduleConstraints,
+    calendar_years: &HashMap<CompetitionId, u16>,
     by_club: &HashMap<ClubId, Vec<usize>>,
     cup_competitions: &HashSet<CompetitionId>,
     by_round: &HashMap<(CompetitionId, u16), Vec<usize>>,
@@ -1749,15 +1784,20 @@ fn repair_league_days_for_new_cups_once(
         };
         let (weekday, spread, _) = competition_rules(Some(competition), true);
         let anchor = if uses_date_anchors(competition) {
-            cup_slot_day(
-                competition,
-                competitions,
-                slugs,
+            let slot_year = calendar_year_of(calendar_years, fixture.competition_id, season_year);
+            day_in_season_frame(
+                cup_slot_day(
+                    competition,
+                    competitions,
+                    slugs,
+                    slot_year,
+                    fixture.round,
+                    cup_leg_of(new_fixtures, fixture),
+                )
+                .0,
                 season_year,
-                fixture.round,
-                cup_leg_of(new_fixtures, fixture),
+                slot_year,
             )
-            .0
         } else {
             fixture.day_index
         };
@@ -1832,10 +1872,12 @@ pub fn schedule_new_cup_fixtures(
         seed,
         not_before,
         constraints,
+        &HashMap::new(),
     );
 }
 
 /// Same as [`schedule_new_cup_fixtures`], honouring pinned cup dates when slugs are known.
+/// `calendar_years` dates an edition defined ahead with the calendar of its own year.
 #[allow(clippy::too_many_arguments)]
 pub fn schedule_new_cup_fixtures_with_slugs(
     new_fixtures: &mut [Fixture],
@@ -1846,6 +1888,7 @@ pub fn schedule_new_cup_fixtures_with_slugs(
     seed: u32,
     not_before: u32,
     constraints: &ScheduleConstraints,
+    calendar_years: &HashMap<CompetitionId, u16>,
 ) {
     schedule_new_cup_fixtures_batch(
         new_fixtures,
@@ -1859,6 +1902,7 @@ pub fn schedule_new_cup_fixtures_with_slugs(
         None,
         false,
         true,
+        calendar_years,
     );
 }
 
@@ -1874,6 +1918,7 @@ pub fn schedule_drawn_cup_fixtures(
     seed: u32,
     earliest_by_fixture: &HashMap<u32, u32>,
     constraints: &ScheduleConstraints,
+    calendar_years: &HashMap<CompetitionId, u16>,
 ) {
     schedule_new_cup_fixtures_batch(
         new_fixtures,
@@ -1887,6 +1932,7 @@ pub fn schedule_drawn_cup_fixtures(
         Some(earliest_by_fixture),
         true,
         true,
+        calendar_years,
     );
 }
 
@@ -1903,6 +1949,7 @@ fn schedule_new_cup_fixtures_batch(
     earliest_by_fixture: Option<&HashMap<u32, u32>>,
     group_by_competition: bool,
     repair_leagues: bool,
+    calendar_years: &HashMap<CompetitionId, u16>,
 ) {
     if new_fixtures.is_empty() {
         return;
@@ -1916,6 +1963,7 @@ fn schedule_new_cup_fixtures_batch(
             slugs,
             season_year,
             constraints,
+            calendar_years,
         );
     }
 
@@ -1964,12 +2012,21 @@ fn schedule_new_cup_fixtures_batch(
         let key = (fixture.competition_id, fixture.round, leg);
         let competition = competition_by_id(competitions, fixture.competition_id);
         let (mut weekday, spread, week_cap) = competition_rules(competition, true);
-        let window_start = competition
-            .map(|row| resolved_season_window(row, competitions, slugs, season_year).0)
-            .unwrap_or(0);
-        let pinned_slot = competition
-            .filter(|row| uses_date_anchors(row))
-            .map(|row| cup_slot_day(row, competitions, slugs, season_year, fixture.round, leg));
+        let slot_year = calendar_year_of(calendar_years, fixture.competition_id, season_year);
+        let window = competition.map(|row| {
+            let (start, end) = resolved_season_window(row, competitions, slugs, slot_year);
+            (
+                day_in_season_frame(start, season_year, slot_year),
+                day_in_season_frame(end, season_year, slot_year),
+            )
+        });
+        let window_start = window.map(|item| item.0).unwrap_or(0);
+        let window_end = window.map(|item| item.1);
+        let pinned_slot = competition.filter(|row| uses_date_anchors(row)).map(|row| {
+            let (day, weekday) =
+                cup_slot_day(row, competitions, slugs, slot_year, fixture.round, leg);
+            (day_in_season_frame(day, season_year, slot_year), weekday)
+        });
         if let Some((_, slot_weekday)) = pinned_slot {
             weekday = slot_weekday;
         }
@@ -1993,6 +2050,10 @@ fn schedule_new_cup_fixtures_batch(
             }
         }
 
+        let last_matchday = competition.is_some_and(|row| {
+            let (index, total) = cup_matchday_index(row, fixture.round, leg);
+            index + 1 >= total
+        });
         let mut anchor = if let Some(&day) = slot_day.get(&key) {
             day
         } else if let Some((slot, _)) = pinned_slot {
@@ -2044,6 +2105,20 @@ fn schedule_new_cup_fixtures_batch(
             slot_day.insert(key, day);
             day
         };
+        // The cup ends inside its own window. The first Sunday after a window that
+        // closes on 31 December would otherwise fall on 3 January of the next year.
+        if let Some(end) = window_end {
+            if last_matchday {
+                let last = last_weekday_on_or_before(season_year, end, weekday).max(window_start);
+                if anchor > end || weekday_of(season_year, anchor) != weekday {
+                    anchor = last;
+                }
+                anchor = anchor.min(end).max(earliest.min(end));
+            } else if anchor > end {
+                anchor = last_weekday_on_or_before(season_year, end, weekday).max(window_start);
+            }
+            slot_day.insert(key, anchor);
+        }
 
         let cup_spread = if pinned_slot.is_some()
             && competition.is_some_and(|row| {
@@ -2068,7 +2143,7 @@ fn schedule_new_cup_fixtures_batch(
                 scheduled: &mut scheduled,
                 competition_days: &mut competition_days,
                 constraints,
-                max_day: None,
+                max_day: window_end,
             },
         );
         slot_day.insert(key, anchor);

@@ -203,6 +203,44 @@ struct PhaseCalendarState {
     draws: Vec<(u32, u16, u32, bool)>,
 }
 
+/// Compare the stored state with the current world without building another copy.
+fn phase_calendar_matches(previous: &PhaseCalendarState, world: &WorldState) -> bool {
+    previous.season_year == world.season_year
+        && previous.fixtures.len() == world.fixtures.len()
+        && previous
+            .fixtures
+            .iter()
+            .zip(&world.fixtures)
+            .all(|(left, fixture)| {
+                *left
+                    == (
+                        fixture.id.raw(),
+                        fixture.competition_id.raw(),
+                        fixture.round,
+                        fixture.day_index,
+                        fixture.home.raw(),
+                        fixture.away.raw(),
+                    )
+            })
+        && previous.competitions == world.competitions
+        && previous.competition_slugs == world.competition_slugs
+        && previous.nation_slugs == world.nation_slugs
+        && previous.draws.len() == world.cup_draws.len()
+        && previous
+            .draws
+            .iter()
+            .zip(&world.cup_draws)
+            .all(|(left, slot)| {
+                *left
+                    == (
+                        slot.competition_id.raw(),
+                        slot.round,
+                        slot.day_index,
+                        slot.done,
+                    )
+            })
+}
+
 fn phase_calendar_state(world: &WorldState) -> PhaseCalendarState {
     PhaseCalendarState {
         season_year: world.season_year,
@@ -250,7 +288,7 @@ pub fn run_phase_calendar_if_changed(world: &mut WorldState, step: impl FnOnce(&
     let unchanged = PHASE_CALENDAR_OUTPUT.with(|seen| {
         seen.borrow()
             .as_ref()
-            .is_some_and(|previous| *previous == phase_calendar_state(world))
+            .is_some_and(|previous| phase_calendar_matches(previous, world))
     });
     if unchanged {
         return;

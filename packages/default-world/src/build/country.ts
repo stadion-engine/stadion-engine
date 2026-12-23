@@ -102,7 +102,7 @@ function withBraUfCodes(clubs: readonly ClubSeedDef[]): ClubSeedDef[] {
 
 /**
  * Fill missing national slots by round-robin across admin-1 regions so lower
- * divisions (e.g. BRA Série E/F) are not stacked with a single UF.
+ * divisions (e.g. BRA divisions 5/6) are not stacked with a single UF.
  */
 function collectPadCities(
   country: CountryPackDef,
@@ -561,7 +561,7 @@ function applyBrazilSeasonCalendar(
     competitions.unshift(
       superCupCompetition({
         id: "bra_supercopa",
-        name: "Supercopa do Brasil",
+        name: "Supercopa Nacional do Brasil",
         shortName: "Supercopa",
         code: "SCB",
         teamIds: openers,

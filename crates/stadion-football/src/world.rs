@@ -7,7 +7,9 @@ use stadion_core::{AthleteId, ClubId, CompetitionId, FixtureId, NationId};
 /// File magic for postcard+zstd saves (`STAD` little-endian intent).
 pub const SAVE_MAGIC: [u8; 4] = *b"STAD";
 /// Bump when `WorldState` layout changes incompatibly.
-pub const SAVE_SCHEMA_VERSION: u16 = 17;
+pub const SAVE_SCHEMA_VERSION: u16 = 18;
+/// Schema 17 stores postponed editions, before definition dates and editions defined ahead of the season change.
+pub const SAVE_SCHEMA_VERSION_WITH_POSTPONED: u16 = 17;
 /// Schema 16 stores competitions carried across the season change, before next editions
 /// could wait for the season start of their own country.
 pub const SAVE_SCHEMA_VERSION_WITH_CARRIED: u16 = 16;
@@ -418,9 +420,12 @@ pub struct WorldState {
     /// Champions recorded when each competition is decided.
     #[serde(default)]
     pub honours: Vec<HonourRecord>,
-    /// Weighted match points used by the South American club and nation coefficients.
+    /// Weighted match points used by the continental club and nation coefficients.
     #[serde(default)]
-    pub coefficient_history: Vec<crate::coefficient::CoefficientRecord>,
+    pub coefficient_history: Vec<crate::coefficients::CoefficientRecord>,
+    /// Continental editions already added to the coefficient history.
+    #[serde(default)]
+    pub coefficient_recorded: Vec<(u16, String)>,
     /// Finished seasons, each compressed separately so only a requested season is expanded.
     #[serde(default)]
     pub season_archives: Vec<crate::season_archive::SeasonArchiveBlob>,
@@ -437,6 +442,20 @@ pub struct WorldState {
     /// Each entry stores the competition slug and the season year of that edition.
     #[serde(default)]
     pub postponed_editions: Vec<(String, u16)>,
+    /// Definition dates configured by the datapack, as competition slug and `MM-DD`.
+    /// Competitions without an entry use the definition date of their nation or continent.
+    #[serde(default)]
+    pub definition_dates: Vec<(String, String)>,
+    /// Next editions already defined on their definition date, before the season change.
+    /// Each entry stores the competition slug and the season year of that edition.
+    #[serde(default)]
+    pub defined_editions: Vec<(String, u16)>,
+    /// Access lists frozen for each continent and target season.
+    #[serde(default)]
+    pub coefficient_access: Vec<crate::coefficients::AccessSnapshot>,
+    /// Continental rollovers already applied, as continent code and calendar year.
+    #[serde(default)]
+    pub coefficient_rollovers: Vec<(String, u16)>,
 }
 
 /// A competition kept from the previous season across the season change.
@@ -477,10 +496,15 @@ impl WorldState {
             cup_draws: Vec::new(),
             honours: Vec::new(),
             coefficient_history: Vec::new(),
+            coefficient_recorded: Vec::new(),
             season_archives: Vec::new(),
             podiums: Vec::new(),
             carried_competitions: Vec::new(),
             postponed_editions: Vec::new(),
+            definition_dates: Vec::new(),
+            defined_editions: Vec::new(),
+            coefficient_access: Vec::new(),
+            coefficient_rollovers: Vec::new(),
         }
     }
 

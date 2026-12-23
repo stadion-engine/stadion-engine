@@ -243,7 +243,7 @@ export interface ContinentalQualification {
   preliminarySpots?: number;
   /** Whether eliminated teams drop to secondary competition. */
   dropToSecondary?: boolean;
-  /** Secondary competition ID (e.g., "sudamericana" for Libertadores losers). */
+  /** Secondary competition ID (e.g., a lower continental cup for clubs that drop out of the main one). */
   secondaryCompetitionId?: string;
 }
 

@@ -259,7 +259,7 @@ export const ASIA_COUNTRIES: readonly CountryPackDef[] = [
     cupEndMonth: 5,
     div1: {
       id: "irn_div_1",
-      name: "League-e Bartar-e Iran",
+      name: "Iran First Division",
       shortName: "Iran Div. 1",
       code: "IR1",
     },
@@ -337,7 +337,7 @@ export const ASIA_COUNTRIES: readonly CountryPackDef[] = [
     cupEndMonth: 3,
     div1: {
       id: "ind_div_1",
-      name: "Bharatiya National League",
+      name: "India First Division",
       shortName: "India Div. 1",
       code: "IN1",
     },
@@ -370,7 +370,7 @@ export const ASIA_COUNTRIES: readonly CountryPackDef[] = [
     endMonth: 5,
     cupStartMonth: 9,
     cupEndMonth: 5,
-    div1: { id: "tha_div_1", name: "Thai Premier League", shortName: "Thai Div. 1", code: "TH1" },
+    div1: { id: "tha_div_1", name: "Thai First Division", shortName: "Thai Div. 1", code: "TH1" },
     cup: { id: "tha_cup", name: "Thai National Cup", shortName: "Thai Cup", code: "CTH" },
     continentalSlots: 1,
     clubs: buildClubs("tha", [

@@ -240,6 +240,9 @@ fn advance_one_cup(
                 .get(competition_id.index())
                 .map(String::as_str)
                 .unwrap_or("");
+            if slug.contains("__PHASE__Prelim__") {
+                return;
+            }
             let playoff = playoff_children.contains(slug)
                 && world.competitions.iter().any(|parent| {
                     world
@@ -315,6 +318,7 @@ fn advance_one_cup(
         .collect();
 
     let not_before = world.day_index;
+    let calendar_years = crate::definition::cup_calendar_years(world);
     crate::calendar::schedule_new_cup_fixtures_with_slugs(
         &mut new_fixtures,
         &mut world.fixtures,
@@ -324,6 +328,7 @@ fn advance_one_cup(
         world.seed,
         not_before,
         constraints,
+        &calendar_years,
     );
     world.fixtures.extend(new_fixtures);
 }
@@ -351,7 +356,7 @@ mod tests {
             "athletes": [],
             "competitions": [{
                 "id": "bra_copa",
-                "name": "Copa do Brasil",
+                "name": "Copa Nacional do Brasil",
                 "format": "pure_knockout",
                 "legs": 1,
                 "tier": 1,

@@ -303,6 +303,7 @@ pub fn simulate_opening_history_for_nation(
         }
     }
     if restore_live_draws {
+        let defined = crate::definition::snapshot_defined(world);
         let carried = if world.carried_competitions.is_empty() {
             None
         } else {
@@ -312,6 +313,7 @@ pub fn simulate_opening_history_for_nation(
         if let Some(snapshot) = carried {
             crate::carried::restore_carried_after_reopen(world, snapshot);
         }
+        crate::definition::restore_defined(world, defined, false);
         crate::postponed::hide_postponed_editions(world);
     }
     if reference.is_some() {

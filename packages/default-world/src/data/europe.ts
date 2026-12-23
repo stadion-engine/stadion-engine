@@ -499,7 +499,7 @@ export const EUROPE_COUNTRIES: readonly CountryPackDef[] = [
     cupEndMonth: 5,
     div1: {
       id: "sco_div_1",
-      name: "Scottish National League",
+      name: "Scotland First Division",
       shortName: "Scotland Div. 1",
       code: "SC1",
     },
@@ -899,7 +899,7 @@ export const EUROPE_COUNTRIES: readonly CountryPackDef[] = [
     endMonth: 11,
     cupStartMonth: 5,
     cupEndMonth: 11,
-    div1: { id: "nor_div_1", name: "Norsk Eliteserie", shortName: "Norge Div. 1", code: "NO1" },
+    div1: { id: "nor_div_1", name: "Norsk Første Liga", shortName: "Norge Div. 1", code: "NO1" },
     cup: { id: "nor_cup", name: "Norsk Nasjonal Cup", shortName: "Norge Cup", code: "CNO" },
     continentalSlots: 1,
     clubs: buildClubs("nor", [

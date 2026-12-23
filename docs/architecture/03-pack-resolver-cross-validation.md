@@ -60,19 +60,19 @@ The **Pack Resolver** takes a set of selected datapacks and produces a merged, v
 
 ```typescript
 interface MergeStrategies {
-  teams: "merge-by-id";           // Same ID = override (last pack wins)
-  athletes: "merge-by-id";        // Same ID = override
-  competitions: "append";         // All competitions kept
-  graphics: "merge-by-teamId";    // Same teamId = override
-  rules: "precedence-based";      // See Rule Precedence table
+  teams: "merge-by-id"; // Same ID = override (last pack wins)
+  athletes: "merge-by-id"; // Same ID = override
+  competitions: "append"; // All competitions kept
+  graphics: "merge-by-teamId"; // Same teamId = override
+  rules: "precedence-based"; // See Rule Precedence table
 }
 
 function mergeIndependentPacks(packs: DataPack[]): BaseDatabase {
   const db = createEmptyDatabase();
-  
+
   // Sort: world first, then countries (alphabetical for determinism)
   const sorted = packs
-    .filter(p => p.manifest.type === "world" || p.manifest.type === "country")
+    .filter((p) => p.manifest.type === "world" || p.manifest.type === "country")
     .sort((a, b) => {
       if (a.manifest.type === "world" && b.manifest.type !== "world") return -1;
       if (b.manifest.type === "world" && a.manifest.type !== "world") return 1;
@@ -97,13 +97,13 @@ function mergeIndependentPacks(packs: DataPack[]): BaseDatabase {
 interface ContinentalResolutionResult {
   competitions: Competition[];
   warnings: ValidationIssue[];
-  usedFallbacks: string[];  // Country codes where fallbacks were used
+  usedFallbacks: string[]; // Country codes where fallbacks were used
 }
 
 function resolveContinentalPack(
   continentalPack: DataPack,
   baseDB: BaseDatabase,
-  options: { seed?: string }
+  options: { seed?: string },
 ): ContinentalResolutionResult {
   const warnings: ValidationIssue[] = [];
   const usedFallbacks: string[] = [];
@@ -114,15 +114,15 @@ function resolveContinentalPack(
     const countryTeams = new Map<string, Team[]>();
 
     for (const teamId of competition.teamIds) {
-      const countryCode = extractCountryCode(teamId); // e.g., "BRA" from "BRA_flamengo"
-      
+      const countryCode = extractCountryCode(teamId); // e.g., "BRA" from "BRA_clube_norte"
+
       if (!countryTeams.has(countryCode)) {
         countryTeams.set(countryCode, []);
       }
 
       // Try to find team in baseDB (loaded country pack)
       const realTeam = baseDB.teams.get(teamId);
-      
+
       if (realTeam) {
         countryTeams.get(countryCode)!.push(realTeam);
       } else {
@@ -130,7 +130,7 @@ function resolveContinentalPack(
         warnings.push({
           code: "MISSING_TEAM_REF",
           path: `competitions.${competition.id}.teamIds`,
-          message: `Team ${teamId} referenced but not found in loaded packs`
+          message: `Team ${teamId} referenced but not found in loaded packs`,
         });
       }
     }
@@ -143,7 +143,7 @@ function resolveContinentalPack(
       if (missing > 0) {
         const fallbacks = continentalPack.manifest.fallbackTeams?.[countryCode] ?? [];
         const selectedFallbacks = fallbacks.slice(0, missing);
-        
+
         // Convert fallback TeamRow to full Team with generated athletes
         for (const fb of selectedFallbacks) {
           const team = convertFallbackToTeam(fb, countryCode, options.seed);
@@ -155,7 +155,7 @@ function resolveContinentalPack(
         warnings.push({
           code: "FALLBACK_TEAMS_USED",
           path: `competitions.${competition.id}`,
-          message: `${missing} fallback team(s) used for ${countryCode} (pack not loaded)`
+          message: `${missing} fallback team(s) used for ${countryCode} (pack not loaded)`,
         });
       }
     }
@@ -164,7 +164,7 @@ function resolveContinentalPack(
     const allTeams = Array.from(countryTeams.values()).flat();
     resolvedCompetitions.push({
       ...competition,
-      teamIds: allTeams.map(t => t.id)
+      teamIds: allTeams.map((t) => t.id),
     });
   }
 
@@ -178,9 +178,9 @@ function resolveContinentalPack(
 
 ```typescript
 interface CrossPackValidationResult {
-  errors: ValidationIssue[];      // Blocking: duplicate IDs, schema invalid, cycles
-  warnings: ValidationIssue[];    // Non-blocking: missing refs, slot mismatches
-  infos: ValidationIssue[];       // Suggestions: "Load Brazil for real Libertadores teams"
+  errors: ValidationIssue[]; // Blocking: duplicate IDs, schema invalid, cycles
+  warnings: ValidationIssue[]; // Non-blocking: missing refs, slot mismatches
+  infos: ValidationIssue[]; // Suggestions: "Load Brazil for real continental teams"
 }
 
 function validatePackSet(packs: DataPack[]): CrossPackValidationResult {
@@ -197,7 +197,7 @@ function validatePackSet(packs: DataPack[]): CrossPackValidationResult {
         errors.push({
           code: "DUPLICATE_COUNTRY_CODE",
           path: `manifest.countryCode`,
-          message: `Multiple country packs for ${pack.manifest.countryCode}: ${existing.manifest.id} and ${pack.manifest.id}`
+          message: `Multiple country packs for ${pack.manifest.countryCode}: ${existing.manifest.id} and ${pack.manifest.id}`,
         });
       }
       countryCodes.set(pack.manifest.countryCode, pack);
@@ -205,7 +205,7 @@ function validatePackSet(packs: DataPack[]): CrossPackValidationResult {
   }
 
   // 2. Continental pack references
-  const continentalPacks = packs.filter(p => p.manifest.type === "continental");
+  const continentalPacks = packs.filter((p) => p.manifest.type === "continental");
   const loadedCountries = new Set(countryCodes.keys());
 
   for (const cont of continentalPacks) {
@@ -217,12 +217,12 @@ function validatePackSet(packs: DataPack[]): CrossPackValidationResult {
         warnings.push({
           code: "MISSING_COUNTRY_REFERENCE",
           path: `manifest.references.countries`,
-          message: `Continental pack ${cont.manifest.id} references ${countryCode} but no country pack loaded`
+          message: `Continental pack ${cont.manifest.id} references ${countryCode} but no country pack loaded`,
         });
         infos.push({
           code: "SUGGEST_LOAD_COUNTRY",
           path: `manifest.references.countries`,
-          message: `Load a ${countryCode} pack for real teams, or enable auto-generation`
+          message: `Load a ${countryCode} pack for real teams, or enable auto-generation`,
         });
       }
     }
@@ -230,15 +230,15 @@ function validatePackSet(packs: DataPack[]): CrossPackValidationResult {
     // 3. Slot count vs available teams (for loaded countries)
     for (const [countryCode, slots] of Object.entries(refs.teamSlots)) {
       if (!loadedCountries.has(countryCode)) continue;
-      
+
       const countryPack = countryCodes.get(countryCode);
       const teamCount = countryPack?.teams.length ?? 0;
-      
+
       if (slots > teamCount) {
         warnings.push({
           code: "SLOTS_EXCEED_TEAMS",
           path: `manifest.references.teamSlots.${countryCode}`,
-          message: `${countryCode}: ${slots} continental slots but only ${teamCount} teams in country pack`
+          message: `${countryCode}: ${slots} continental slots but only ${teamCount} teams in country pack`,
         });
       }
     }
@@ -249,18 +249,18 @@ function validatePackSet(packs: DataPack[]): CrossPackValidationResult {
         // Check if team exists in any loaded country pack
         let found = false;
         for (const countryPack of countryCodes.values()) {
-          if (countryPack.teams.some(t => t.id === teamId)) {
+          if (countryPack.teams.some((t) => t.id === teamId)) {
             found = true;
             break;
           }
         }
         if (!found) {
           // Could be a fallback team ID - check continental pack's own teams
-          if (!cont.teams.some(t => t.id === teamId)) {
+          if (!cont.teams.some((t) => t.id === teamId)) {
             warnings.push({
               code: "CONTINENTAL_TEAM_NOT_FOUND",
               path: `competitions.${comp.id}.teamIds`,
-              message: `Team ${teamId} in ${comp.id} not found in any loaded pack`
+              message: `Team ${teamId} in ${comp.id} not found in any loaded pack`,
             });
           }
         }
@@ -292,7 +292,7 @@ interface CountryRulePrecedence {
 function resolveRules(
   worldRules: WorldRules,
   countryPacks: Map<string, DataPack>,
-  competitions: Competition[]
+  competitions: Competition[],
 ): ResolvedRules {
   const resolved = { ...worldRules };
 
@@ -317,7 +317,8 @@ function resolveRules(
     if (comp.rules) {
       comp.resolvedRules = {
         foreignPlayerLimit: comp.rules.foreignPlayerLimit ?? resolved.foreignPlayerLimit,
-        youthPlayerRequirements: comp.rules.youthPlayerRequirements ?? resolved.youthPlayerRequirements,
+        youthPlayerRequirements:
+          comp.rules.youthPlayerRequirements ?? resolved.youthPlayerRequirements,
         squadSize: comp.rules.maxSquadSize,
         // ...
       };
@@ -339,22 +340,22 @@ interface ResolvedDatabase {
   athletes: Map<string, Athlete>;
   competitions: Competition[];
   graphics: Map<string, GraphicsEntry>;
-  
+
   // Rules (resolved)
   rules: ResolvedRules;
-  
+
   // Metadata
-  packManifests: PackManifest[];      // All packs used (for save snapshot)
+  packManifests: PackManifest[]; // All packs used (for save snapshot)
   generatedCountries: GeneratedCountryInfo[]; // For seed replay
   validation: CrossPackValidationResult;
 }
 
 interface GeneratedCountryInfo {
   countryCode: string;
-  packId: string;              // e.g., "generated.uru.abc123"
-  seed: string;                // For reproducible regeneration
+  packId: string; // e.g., "generated.uru.abc123"
+  seed: string; // For reproducible regeneration
   detailLevel: "basic" | "full";
-  fallbackUsed: boolean;       // True if continental used fallbacks for this
+  fallbackUsed: boolean; // True if continental used fallbacks for this
 }
 ```
 
@@ -367,7 +368,7 @@ interface GeneratedCountryInfo {
 function computeCacheKey(packs: DataPack[]): string {
   const sorted = packs
     .sort((a, b) => a.manifest.id.localeCompare(b.manifest.id))
-    .map(p => `${p.manifest.id}@${p.manifest.version}:${p.fileHash}`);
+    .map((p) => `${p.manifest.id}@${p.manifest.version}:${p.fileHash}`);
   return hash(sorted.join("|"));
 }
 
@@ -382,11 +383,11 @@ function computeCacheKey(packs: DataPack[]): string {
 
 ## Error vs Warning vs Info
 
-| Level | Blocks Game Start? | Example |
-|-------|-------------------|---------|
-| **Error** | YES | Duplicate country codes, invalid schema, cyclic deps |
-| **Warning** | NO | Missing country ref, slots > teams, fallback used |
-| **Info** | NO | "Load Brazil for real teams", "Auto-generate available" |
+| Level       | Blocks Game Start? | Example                                                 |
+| ----------- | ------------------ | ------------------------------------------------------- |
+| **Error**   | YES                | Duplicate country codes, invalid schema, cyclic deps    |
+| **Warning** | NO                 | Missing country ref, slots > teams, fallback used       |
+| **Info**    | NO                 | "Load Brazil for real teams", "Auto-generate available" |
 
 **Launcher UX**: Show errors as red (blocking), warnings as yellow, infos as blue. "Start Game" button disabled if errors exist.
 
@@ -394,10 +395,10 @@ function computeCacheKey(packs: DataPack[]): string {
 
 ## Integration Points
 
-| Component | Function |
-|-----------|----------|
-| `packages/pack-resolver/` | New package: resolver + cross-validation + merge |
-| `packages/data/src/validate.ts` | Intra-pack validation (unchanged) |
-| `apps/desktop/src/userData/` | Launcher calls resolver before "Start Game" |
-| `packages/persist/` | Save snapshot includes `packManifests` + `generatedCountries` |
-| `apps/desktop/src/` | UI displays validation results |
+| Component                       | Function                                                      |
+| ------------------------------- | ------------------------------------------------------------- |
+| `packages/pack-resolver/`       | New package: resolver + cross-validation + merge              |
+| `packages/data/src/validate.ts` | Intra-pack validation (unchanged)                             |
+| `apps/desktop/src/userData/`    | Launcher calls resolver before "Start Game"                   |
+| `packages/persist/`             | Save snapshot includes `packManifests` + `generatedCountries` |
+| `apps/desktop/src/`             | UI displays validation results                                |

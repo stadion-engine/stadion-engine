@@ -41,7 +41,7 @@ describe("fixturesForClubCountry", () => {
       },
       {
         id: "sa_continental_cup",
-        name: "Copa dos Campeões da América do Sul",
+        name: "Copa Continental da América do Sul",
         kind: "custom",
         pyramidId: "continental:SA",
         participantIds: [],
@@ -171,7 +171,7 @@ describe("daysToAdvance", () => {
             {
               date: "2026-04-14",
               competitionId: "bra_copa",
-              competitionName: "Copa do Brasil",
+              competitionName: "Copa Nacional do Brasil",
               round: 1,
               done: false,
               ties: [],
@@ -200,7 +200,9 @@ describe("daysToAdvance", () => {
               pots: [
                 {
                   index: 1,
-                  clubs: [{ id: "arg_boca", name: "Boca", regionId: "BA", reputation: 8000 }],
+                  clubs: [
+                    { id: "arg_clube_sul", name: "Clube Sul", regionId: "BA", reputation: 8000 },
+                  ],
                 },
               ],
             },
@@ -220,7 +222,7 @@ describe("daysToAdvance", () => {
             {
               date: "2026-04-14",
               competitionId: "bra_copa",
-              competitionName: "Copa do Brasil",
+              competitionName: "Copa Nacional do Brasil",
               round: 1,
               done: false,
               ties: [],

@@ -1449,16 +1449,16 @@ Segunda
         };
         let seasons = [
             season(&[
-                ("Campeonato Brasileiro Série A", "Goiânia"),
-                ("Campeonato Brasileiro Série B", "Aracaju"),
+                ("Campeonato Nacional Série A", "Goiânia"),
+                ("Campeonato Nacional Série B", "Aracaju"),
             ]),
             season(&[
-                ("Campeonato Brasileiro Série A", "Goiânia"),
-                ("Campeonato Brasileiro Série B", "Santos"),
+                ("Campeonato Nacional Série A", "Goiânia"),
+                ("Campeonato Nacional Série B", "Santos"),
             ]),
             season(&[
-                ("Campeonato Brasileiro Série A", "Santos"),
-                ("Campeonato Brasileiro Série B", "Aracaju"),
+                ("Campeonato Nacional Série A", "Santos"),
+                ("Campeonato Nacional Série B", "Aracaju"),
             ]),
         ];
         let refs: Vec<&[DivisionSummary]> = seasons.iter().map(Vec::as_slice).collect();
@@ -1483,9 +1483,9 @@ Segunda
     #[test]
     fn division_labels_keep_the_series_letter() {
         let labels = division_labels(&[
-            "Campeonato Brasileiro Série A".into(),
-            "Campeonato Brasileiro Série B".into(),
-            "Campeonato Brasileiro Série C".into(),
+            "Campeonato Nacional Série A".into(),
+            "Campeonato Nacional Série B".into(),
+            "Campeonato Nacional Série C".into(),
         ]);
         assert_eq!(
             labels,

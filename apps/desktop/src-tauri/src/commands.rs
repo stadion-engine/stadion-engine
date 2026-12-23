@@ -233,6 +233,7 @@ pub async fn sim_load_campaign(
 
 fn install_world(state: &AppSim, bytes: &[u8]) -> Result<ManagedOverview, String> {
     let mut world = decode_save(bytes).map_err(|e| e.to_string())?;
+    stadion_football::apply_continental_competition_names(&mut world);
     stadion_football::prepare_pending_cup_draws(&mut world);
     // Align unplayed national super cups with the previous season in memory.
     // Loading does not write the save file.

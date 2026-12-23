@@ -31,7 +31,7 @@ const CONTINENT_CULTURE: Record<ContinentCode, CultureId> = {
   OC: "english",
 };
 
-/** Group-stage places by country, close to the Libertadores distribution. */
+/** Group-stage places by country, of the main South American club competition. */
 const SOUTH_AMERICA_SLOTS: Readonly<Record<string, number>> = {
   BRA: 7,
   ARG: 6,

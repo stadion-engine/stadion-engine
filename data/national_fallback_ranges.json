@@ -1,0 +1,415 @@
+{
+  "schemaVersion": 2,
+  "layer": "national_fallback_ranges",
+  "maxCountriesPerRolloverDay": 5,
+  "hashAlgorithm": "fnv1a_32",
+  "collisionStrategy": "linear_probe_min_load_within_range_avoiding_world_and_continental_reserved_days",
+  "totalExpectedFallbackCountries": 139,
+  "combinedWithOverridesTotal": 199,
+  "profiles": [
+    {
+      "id": "FB_EU_CENTRAL_EAST",
+      "continent": "EU",
+      "expectedCountries": 23,
+      "examples": [
+        "CZE",
+        "SVK",
+        "HUN",
+        "ROU",
+        "BGR",
+        "SRB",
+        "HRV",
+        "SVN",
+        "BIH",
+        "MKD",
+        "ALB",
+        "MNE",
+        "MDA",
+        "ARM",
+        "AZE",
+        "GEO",
+        "WAL",
+        "NIR"
+      ],
+      "cycleType": "cross_year",
+      "defaultFormat": "league_round_robin",
+      "rolloverRange": {
+        "start": "06-21",
+        "end": "07-28"
+      },
+      "seasonStartOffsetDays": {
+        "min": 21,
+        "max": 42
+      },
+      "seasonEndRange": {
+        "start": "05-15",
+        "end": "05-29"
+      },
+      "defaultBlackoutWindows": [
+        {
+          "start": "12-12",
+          "end": "02-05"
+        }
+      ],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false
+      }
+    },
+    {
+      "id": "FB_EU_SOUTH_MICRO",
+      "continent": "EU",
+      "expectedCountries": 5,
+      "examples": ["AND", "SMR", "MLT", "GIB", "CYP"],
+      "cycleType": "cross_year",
+      "defaultFormat": "league_round_robin",
+      "rolloverRange": {
+        "start": "07-02",
+        "end": "07-31"
+      },
+      "seasonStartOffsetDays": {
+        "min": 28,
+        "max": 45
+      },
+      "seasonEndRange": {
+        "start": "05-05",
+        "end": "05-22"
+      },
+      "defaultBlackoutWindows": [
+        {
+          "start": "12-22",
+          "end": "01-05"
+        }
+      ],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false
+      }
+    },
+    {
+      "id": "FB_EU_NORDIC_BALTIC_CIVIL",
+      "continent": "EU",
+      "expectedCountries": 5,
+      "examples": ["EST", "LVA", "LTU", "FRO", "BLR"],
+      "cycleType": "calendar_year",
+      "defaultFormat": "league_round_robin",
+      "rolloverRange": {
+        "start": "01-11",
+        "end": "02-10"
+      },
+      "seasonStartOffsetDays": {
+        "min": 30,
+        "max": 50
+      },
+      "seasonEndRange": {
+        "start": "10-25",
+        "end": "11-12"
+      },
+      "defaultBlackoutWindows": [],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false
+      }
+    },
+    {
+      "id": "FB_SA_DEFAULT",
+      "continent": "SA",
+      "expectedCountries": 2,
+      "examples": ["GUY", "SUR"],
+      "note": "Guiana e Suriname usam este perfil. Os outros 10 países da América do Sul estão em national_overrides.json.",
+      "cycleType": "calendar_year",
+      "defaultFormat": "league_round_robin",
+      "rolloverRange": {
+        "start": "01-06",
+        "end": "01-28"
+      },
+      "seasonStartOffsetDays": {
+        "min": 20,
+        "max": 35
+      },
+      "seasonEndRange": {
+        "start": "11-25",
+        "end": "12-10"
+      },
+      "defaultBlackoutWindows": [],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false
+      }
+    },
+    {
+      "id": "FB_NA_CENTRAL",
+      "continent": "NA",
+      "expectedCountries": 4,
+      "examples": ["SLV", "NIC", "PAN", "BLZ"],
+      "cycleType": "apertura_clausura_cross",
+      "defaultFormat": "apertura_clausura",
+      "rolloverRange": {
+        "start": "06-17",
+        "end": "07-08"
+      },
+      "seasonStartOffsetDays": {
+        "min": 21,
+        "max": 35
+      },
+      "seasonEndRange": {
+        "start": "05-15",
+        "end": "05-26"
+      },
+      "defaultBlackoutWindows": [
+        {
+          "start": "12-20",
+          "end": "01-12"
+        }
+      ],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": true
+      }
+    },
+    {
+      "id": "FB_NA_CARIBBEAN",
+      "continent": "NA",
+      "expectedCountries": 20,
+      "examples": ["DOM", "HTI", "TTO", "CUB", "BRB", "GRD", "LCA", "CUW"],
+      "cycleType": "cross_year",
+      "defaultFormat": "league_with_playoffs",
+      "rolloverRange": {
+        "start": "07-15",
+        "end": "08-25"
+      },
+      "seasonStartOffsetDays": {
+        "min": 21,
+        "max": 45
+      },
+      "seasonEndRange": {
+        "start": "05-05",
+        "end": "05-25"
+      },
+      "defaultBlackoutWindows": [],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false
+      }
+    },
+    {
+      "id": "FB_AS_WEST_ME",
+      "continent": "AS",
+      "expectedCountries": 10,
+      "examples": ["IRQ", "JOR", "LBN", "SYR", "KWT", "OMN", "BHR", "YEM", "PLE", "AFG"],
+      "cycleType": "cross_year",
+      "defaultFormat": "league_round_robin",
+      "rolloverRange": {
+        "start": "07-02",
+        "end": "08-12"
+      },
+      "seasonStartOffsetDays": {
+        "min": 25,
+        "max": 45
+      },
+      "seasonEndRange": {
+        "start": "05-10",
+        "end": "05-24"
+      },
+      "defaultBlackoutWindows": [],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false
+      }
+    },
+    {
+      "id": "FB_AS_ASEAN_CROSS",
+      "continent": "AS",
+      "expectedCountries": 9,
+      "examples": ["MYS", "VNM", "SGP", "PHL", "KHM", "LAO", "BRU", "TLS", "HKG"],
+      "cycleType": "cross_year",
+      "defaultFormat": "league_round_robin",
+      "rolloverRange": {
+        "start": "06-26",
+        "end": "07-28"
+      },
+      "seasonStartOffsetDays": {
+        "min": 21,
+        "max": 35
+      },
+      "seasonEndRange": {
+        "start": "05-05",
+        "end": "05-22"
+      },
+      "defaultBlackoutWindows": [],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false
+      }
+    },
+    {
+      "id": "FB_AS_SOUTH_ASIA",
+      "continent": "AS",
+      "expectedCountries": 7,
+      "examples": ["PAK", "BGD", "LKA", "NPL", "MDV", "BTN", "MMR"],
+      "cycleType": "southern_hemisphere",
+      "defaultFormat": "league_round_robin",
+      "rolloverRange": {
+        "start": "08-01",
+        "end": "08-29"
+      },
+      "seasonStartOffsetDays": {
+        "min": 25,
+        "max": 42
+      },
+      "seasonEndRange": {
+        "start": "04-15",
+        "end": "05-15"
+      },
+      "defaultBlackoutWindows": [],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false
+      }
+    },
+    {
+      "id": "FB_AS_EAST_CENTRAL_CIVIL",
+      "continent": "AS",
+      "expectedCountries": 8,
+      "examples": ["UZB", "KGZ", "TJK", "TKM", "MNG", "TPE", "MAC", "KAZ"],
+      "cycleType": "calendar_year",
+      "defaultFormat": "league_round_robin",
+      "rolloverRange": {
+        "start": "01-12",
+        "end": "02-18"
+      },
+      "seasonStartOffsetDays": {
+        "min": 21,
+        "max": 38
+      },
+      "seasonEndRange": {
+        "start": "11-05",
+        "end": "11-28"
+      },
+      "defaultBlackoutWindows": [],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false
+      }
+    },
+    {
+      "id": "FB_AF_NORTH_WEST_CENTRAL",
+      "continent": "AF",
+      "expectedCountries": 24,
+      "examples": [
+        "LBY",
+        "SDN",
+        "MRT",
+        "CMR",
+        "CIV",
+        "SEN",
+        "MLI",
+        "BFA",
+        "GIN",
+        "BEN",
+        "TGO",
+        "COD",
+        "COG",
+        "GAB",
+        "SLE",
+        "LBR"
+      ],
+      "cycleType": "cross_year",
+      "defaultFormat": "league_round_robin",
+      "rolloverRange": {
+        "start": "07-02",
+        "end": "08-24"
+      },
+      "seasonStartOffsetDays": {
+        "min": 24,
+        "max": 40
+      },
+      "seasonEndRange": {
+        "start": "05-15",
+        "end": "05-30"
+      },
+      "defaultBlackoutWindows": [],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false
+      }
+    },
+    {
+      "id": "FB_AF_EAST_SOUTH",
+      "continent": "AF",
+      "expectedCountries": 13,
+      "examples": [
+        "KEN",
+        "UGA",
+        "TZA",
+        "ETH",
+        "RWA",
+        "BDI",
+        "ZMB",
+        "ZWE",
+        "MWI",
+        "NAM",
+        "BWA",
+        "MDG",
+        "MUS"
+      ],
+      "cycleType": "cross_year",
+      "defaultFormat": "league_round_robin",
+      "rolloverRange": {
+        "start": "07-10",
+        "end": "08-28"
+      },
+      "seasonStartOffsetDays": {
+        "min": 21,
+        "max": 38
+      },
+      "seasonEndRange": {
+        "start": "05-12",
+        "end": "05-29"
+      },
+      "defaultBlackoutWindows": [],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false
+      }
+    },
+    {
+      "id": "FB_OC_ISLANDS",
+      "continent": "OC",
+      "expectedCountries": 9,
+      "examples": ["FIJ", "PNG", "SLB", "VUT", "NCL", "TAH", "SAM", "TGA", "COK"],
+      "cycleType": "calendar_year",
+      "defaultFormat": "group_knockout",
+      "rolloverRange": {
+        "start": "01-12",
+        "end": "02-22"
+      },
+      "seasonStartOffsetDays": {
+        "min": 21,
+        "max": 35
+      },
+      "seasonEndRange": {
+        "start": "11-01",
+        "end": "12-05"
+      },
+      "defaultBlackoutWindows": [],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false
+      }
+    }
+  ]
+}

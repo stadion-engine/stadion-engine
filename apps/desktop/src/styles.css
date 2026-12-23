@@ -10348,3 +10348,209 @@ body:has(.app-shell) .select-panel--portal {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Player Portraits & Profile Modal                                           */
+/* -------------------------------------------------------------------------- */
+
+.player-portrait {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  user-select: none;
+}
+
+.player-portrait--bust {
+  border-radius: 50%;
+  background: #121212;
+  border: 1px solid color-mix(in oklab, var(--club-accent, var(--line)) 35%, var(--line));
+}
+
+.player-portrait--full {
+  background: transparent;
+}
+
+.player-portrait--profile {
+  background: transparent;
+}
+
+.player-portrait--profile img {
+  object-fit: cover;
+  object-position: top center;
+}
+
+.player-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.player-portrait--bust img {
+  object-fit: cover;
+}
+
+.player-portrait-fallback {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--mute);
+}
+
+.lineup-player-trigger {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.lineup-player-trigger:hover .lineup-player-name,
+.lineup-player-trigger:focus-visible .lineup-player-name {
+  text-decoration: underline;
+  color: var(--fg);
+}
+
+.lineup-player-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-profile-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(8, 10, 14, 0.78);
+}
+
+.player-profile-modal {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(260px, 1fr);
+  gap: 1.5rem;
+  width: min(760px, 100%);
+  max-height: min(620px, calc(100vh - 3rem));
+  overflow: auto;
+  padding: 1.5rem;
+  border-radius: var(--radius-md, 12px);
+  border: 1px solid color-mix(in oklab, var(--club-primary, var(--line)) 45%, var(--line));
+  background: #14161a;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+.player-profile-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--fg);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.player-profile-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.player-profile-stage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 440px;
+  padding-top: 0.75rem;
+  overflow: hidden;
+  border-radius: var(--radius-sm, 8px);
+  background:
+    radial-gradient(
+      circle at 50% 34%,
+      color-mix(in oklab, var(--club-primary, #334155) 26%, transparent) 0%,
+      transparent 68%
+    ),
+    #121212;
+  border: 1px solid color-mix(in oklab, var(--club-primary, var(--line)) 25%, rgba(255, 255, 255, 0.06));
+}
+
+.player-profile-stage::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 48px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, #121212);
+}
+
+.player-profile-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.15rem;
+}
+
+.player-profile-club {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.player-profile-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.player-profile-heading h3 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.player-profile-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.player-profile-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sm, 8px);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.player-profile-stat strong {
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 680px) {
+  .player-profile-modal {
+    grid-template-columns: 1fr;
+  }
+}

@@ -17,7 +17,7 @@ export const OCEANIA_COUNTRIES: readonly CountryPackDef[] = [
     cupEndMonth: 10,
     div1: {
       id: "nzl_div_1",
-      name: "New Zealand National League",
+      name: "New Zealand First Division",
       shortName: "NZ League",
       code: "NZ1",
     },

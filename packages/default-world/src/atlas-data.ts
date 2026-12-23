@@ -218,7 +218,7 @@ export const ATLAS_COUNTRIES: readonly AtlasCountryDef[] = [
     "Trinidad",
   ),
 
-  // Asia (45 + Australia under AFC/Asia or Oceania; let's list sovereign geography accurately while keeping AUS linked cleanly)
+  // Asia (45 + Australia under Asia or Oceania; let's list sovereign geography accurately while keeping AUS linked cleanly)
   c("AFG", "Afeganistão", "AS", { kind: "v3", colors: ["#111111", "#D32011", "#007A36"] }),
   c("KSA", "Arábia Saudita", "AS", { kind: "disc", bg: "#006C35", fg: "#FFFFFF" }, "Arábia Saud."),
   c("BHR", "Bahrein", "AS", { kind: "v2", colors: ["#FFFFFF", "#CE1126"] }),

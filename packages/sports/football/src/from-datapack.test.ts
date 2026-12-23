@@ -131,7 +131,7 @@ describe("footballUniverseFromDataPack", () => {
       if (!loaded.ok) return;
 
       const universe = footballUniverseFromDataPack(loaded.pack, { seasonYear: 2026 });
-      // Configure Copa Nacional like Copa do Brasil: 7 phases with 12 top-seed clubs entering in Terceira Fase (round 3: 20 winners + 12 entrants = 32)
+      // Configure Copa Nacional like the national cup: 7 phases with 12 top-seed clubs entering in Terceira Fase (round 3: 20 winners + 12 entrants = 32)
       const cup = universe.competitions.find((c) => c.id === "sample_cup")!;
       // Pad cup participant list to 92 (12 top seeds + 80 opening entrants) using existing clubs
       cup.participantIds = universe.participants.slice(0, 92).map((p) => p.id);

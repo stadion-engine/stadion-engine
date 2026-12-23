@@ -417,7 +417,7 @@ function formatPyramidLabel(
  */
 /**
  * Leaf territories with a single competition: Miller can skip their column and
- * show clubs immediately after the parent selection (e.g. Gaúcho Norte/Sul).
+ * show clubs immediately after the parent selection (e.g. Regional Norte/Sul).
  */
 export function isSingleDivisionLeaf(territory: WizardTerritoryNode): boolean {
   return territory.children.length === 0 && territory.divisions.length === 1;
@@ -692,7 +692,7 @@ export function buildAdaptiveCampaignHierarchy({
     }
 
     // Same Miller pattern as country: own divisions on top, child territories below
-    // (RS: Gaúcho A/B/C then Norte/Sul; Norte: league then Leste/Oeste).
+    // (RS: Regional A/B/C then Norte/Sul; Norte: league then Leste/Oeste).
     const node: WizardTerritoryNode = {
       id: rec.id,
       kind: rec.kind,

@@ -162,7 +162,7 @@ export function LeagueScreen({
   const [continentTab, setContinentTab] = useState<ContinentTab>("structure");
   const [rankingView, setRankingView] = useState<RankingView>("nations");
   const [rankingNationFilter, setRankingNationFilter] = useState("all");
-  const continentRankingAvailable = continentOverview === "SA";
+  const continentRankingAvailable = continentOverview !== null && continentOverview !== "OTHER";
   const activeContinentTab = continentRankingAvailable ? continentTab : "structure";
   const showRankingNationFilter =
     continentOverview !== null &&
@@ -387,7 +387,11 @@ export function LeagueScreen({
                       value={rankingNationFilter}
                       options={[
                         { value: "all", label: t("desktop.history.allNations") },
-                        ...season.coefficientRanking.nations.map((row) => ({
+                        ...(
+                          season.coefficientRanking.continents?.find(
+                            (item) => item.continent === continentOverview,
+                          )?.nations ?? season.coefficientRanking.nations
+                        ).map((row) => ({
                           value: row.nation,
                           label: countryNameForCode(row.nation),
                         })),

@@ -191,6 +191,7 @@ for (const [code, country] of RESOLVED_COUNTRY_BY_CODE) {
     ...(comp.calendar?.lastRoundSameDay != null
       ? { lastRoundSameDay: comp.calendar.lastRoundSameDay }
       : {}),
+    ...(comp.calendar?.definitionDate ? { definitionDate: comp.calendar.definitionDate } : {}),
   }));
   nations.push({
     code,

@@ -8,6 +8,7 @@ export type RankingView = "nations" | "clubs";
 
 interface ContinentalRankingScreenProps {
   season: SeasonView;
+  continent: string;
   view: RankingView;
   nationFilter: string;
   onView: (view: RankingView) => void;
@@ -16,13 +17,16 @@ interface ContinentalRankingScreenProps {
 
 export function ContinentalRankingScreen({
   season,
+  continent,
   view,
   nationFilter,
   onView,
   onOpenClub,
 }: ContinentalRankingScreenProps) {
   const { t, locale } = useLocale();
-  const ranking = season.coefficientRanking;
+  const ranking =
+    season.coefficientRanking?.continents?.find((item) => item.continent === continent) ??
+    (continent === "SA" ? season.coefficientRanking : undefined);
   const number = new Intl.NumberFormat(locale, {
     minimumFractionDigits: 3,
     maximumFractionDigits: 3,
@@ -36,6 +40,16 @@ export function ContinentalRankingScreen({
     nationFilter === "all"
       ? ranking.clubs
       : ranking.clubs.filter((row) => row.nation === nationFilter);
+  const showSecondary = ranking.nations.some((row) => row.secondarySlots > 0);
+  const showTertiary = ranking.nations.some((row) => (row.tertiarySlots ?? 0) > 0);
+  const continentRanking = season.coefficientRanking?.continents?.find(
+    (item) => item.continent === continent,
+  );
+  const mainName = continentRanking?.mainCompetitionName || t("desktop.history.mainSlots");
+  const secondaryName =
+    continentRanking?.secondaryCompetitionName || t("desktop.history.secondarySlots");
+  const tertiaryName =
+    continentRanking?.tertiaryCompetitionName || t("desktop.history.tertiarySlots");
 
   return (
     <div className="coefficient-rankings">
@@ -71,8 +85,9 @@ export function ContinentalRankingScreen({
                 <th>#</th>
                 <th>{t("desktop.history.nation")}</th>
                 <th>{t("desktop.history.coefficient")}</th>
-                <th>{t("desktop.history.mainSlots")}</th>
-                <th>{t("desktop.history.secondarySlots")}</th>
+                <th>{mainName}</th>
+                {showSecondary ? <th>{secondaryName}</th> : null}
+                {showTertiary ? <th>{tertiaryName}</th> : null}
               </tr>
             </thead>
             <tbody>
@@ -87,7 +102,8 @@ export function ContinentalRankingScreen({
                   </td>
                   <td>{number.format(row.coefficient)}</td>
                   <td>{row.mainSlots}</td>
-                  <td>{row.secondarySlots}</td>
+                  {showSecondary ? <td>{row.secondarySlots}</td> : null}
+                  {showTertiary ? <td>{row.tertiarySlots}</td> : null}
                 </tr>
               ))}
             </tbody>

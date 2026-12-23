@@ -21,6 +21,12 @@ export {
   resolveCompetitionGraphics,
   resolveCompetitionGraphicsMap,
 } from "./resolve.js";
+export {
+  deriveKitPatternForClub,
+  generatePlayerPortraitDna,
+  isPortraitPatternStyle,
+  resolvePortraitRegion,
+} from "./portraitDna.js";
 export { hashSeed, seededInt, seededUnit } from "./seed.js";
 export type {
   ClubColors,
@@ -37,3 +43,19 @@ export type {
   KitStyle,
   SvgAsset,
 } from "./types.js";
+export type {
+  PlayerPortraitInput,
+  PortraitAssetMeta,
+  PortraitDna,
+  PortraitEyeAsset,
+  PortraitHairAsset,
+  PortraitJerseyAsset,
+  PortraitKitColors,
+  PortraitManifest,
+  PortraitMaskedAsset,
+  PortraitMouthAsset,
+  PortraitPaletteStop,
+  PortraitPatternStyle,
+  PortraitRegionGroup,
+  PortraitSkinPreset,
+} from "./portraitTypes.js";

@@ -14,7 +14,7 @@ Até à v0.9 a simulação de futebol corre num Web Worker TypeScript. Em mundos
 1. Reescrever o motor de **futebol** em Rust (`crates/stadion-core`, `crates/stadion-football`), servido por **comandos Tauri** (não WASM-in-Worker).
 2. O Rust **carrega o universo completo em memória** uma vez; o TS só chama comandos grossos (`advance_days`, `get_standings`, `get_team_detail`, …) e recebe **recortes de vista**.
 3. IDs de datapack (`"bra-porto-alegre-fc"`) são **internados uma vez** para `u32` densos que indexam `Vec`s contíguos — sem `HashMap<String, …>` no hot path.
-4. Dias domésticos paralelizam por país com **rayon**; transferências / FIFA / continentais ficam sequenciais.
+4. Dias domésticos paralelizam por país com **rayon**; transferências / datas internacionais / continentais ficam sequenciais.
 5. Saves em **`postcard` + `zstd`** (magic + `schema_version`), não JSON de mundo inteiro.
 6. Âmbito jogável: `playableNationIds` (MVP = nação do clube gerido; depois multi-select e toggle in-save). O resto do mundo continua simulado.
 

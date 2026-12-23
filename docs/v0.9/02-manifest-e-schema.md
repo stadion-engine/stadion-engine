@@ -9,15 +9,15 @@
 
 Todo pack declara exatamente um `type` e um bloco `scope` identificando o território ou recorte ao qual pertence. O campo `type` é uma **classificação semântica** para organização e padrões — **não impõe limite rígido de profundidade** nem impede um módulo de ter múltiplas divisões internas ou declarar vínculos para camadas abaixo dele:
 
-| `type`        | `playable` padrão | Papel típico                                                    | O que `scope` identifica                      | Pode declarar `links` para                                                         |
-| ------------- | ----------------- | --------------------------------------------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `atlas`       | `false`           | Existência não-jogável                                          | `atlasId` (ex.: `"global-atlas"`)             | _(nenhum)_                                                                         |
-| `world`       | `true`            | Torneios globais / seleções / mundial                           | `worldId` (ex.: `"world"`, `"wc-2026"`)       | Qualquer módulo jogável abaixo no DAG                                              |
-| `continental` | `true`            | Copas/ligas continentais                                        | `continentCode` (ex.: `"CONMEBOL"`, `"UEFA"`) | Qualquer módulo jogável abaixo no DAG                                              |
-| `country`     | `true`            | Pirâmide nacional (quantas divisões quiser + copas)             | `countryCode` (ex.: `"BRA"`, `"ARG"`)         | Qualquer módulo jogável abaixo no DAG (`region`, `local`, `custom`...)             |
-| `region`      | `true`            | Pirâmide estadual/provincial/regional (ex.: A1/A2/A3 + copas)   | `regionCode` (ex.: `"BR-SP"`, `"BR-RJ"`)      | Qualquer módulo jogável abaixo no DAG (`local`, sub-região, `custom`...) ou nenhum |
-| `local`       | `true`            | Liga/pirâmide municipal, de cidade, distrito ou bairro          | `localCode` (ex.: `"BR-SP-CAMPINAS"`)         | Sub-escopos abaixo no DAG ou nenhum                                                |
-| `custom`      | `true`            | Liga amadora, universitária, corporativa ou recorte alternativo | Código livre                                  | Qualquer sub-escopo abaixo no DAG ou nenhum                                        |
+| `type`        | `playable` padrão | Papel típico                                                    | O que `scope` identifica                 | Pode declarar `links` para                                                         |
+| ------------- | ----------------- | --------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------- |
+| `atlas`       | `false`           | Existência não-jogável                                          | `atlasId` (ex.: `"global-atlas"`)        | _(nenhum)_                                                                         |
+| `world`       | `true`            | Torneios globais / seleções / mundial                           | `worldId` (ex.: `"world"`, `"wc-2026"`)  | Qualquer módulo jogável abaixo no DAG                                              |
+| `continental` | `true`            | Copas/ligas continentais                                        | `continentCode` (ex.: `"SA"`, `"EU"`)    | Qualquer módulo jogável abaixo no DAG                                              |
+| `country`     | `true`            | Pirâmide nacional (quantas divisões quiser + copas)             | `countryCode` (ex.: `"BRA"`, `"ARG"`)    | Qualquer módulo jogável abaixo no DAG (`region`, `local`, `custom`...)             |
+| `region`      | `true`            | Pirâmide estadual/provincial/regional (ex.: A1/A2/A3 + copas)   | `regionCode` (ex.: `"BR-SP"`, `"BR-RJ"`) | Qualquer módulo jogável abaixo no DAG (`local`, sub-região, `custom`...) ou nenhum |
+| `local`       | `true`            | Liga/pirâmide municipal, de cidade, distrito ou bairro          | `localCode` (ex.: `"BR-SP-CAMPINAS"`)    | Sub-escopos abaixo no DAG ou nenhum                                                |
+| `custom`      | `true`            | Liga amadora, universitária, corporativa ou recorte alternativo | Código livre                             | Qualquer sub-escopo abaixo no DAG ou nenhum                                        |
 
 ### Regras estruturais do DAG
 
@@ -35,7 +35,7 @@ export type DataPackType =
   "atlas" | "world" | "continental" | "country" | "region" | "local" | "custom";
 
 export interface DataPackScope {
-  /** Código de escopo único no nível do pack: "BRA", "BR-SP", "BR-SP-CAMPINAS", "CONMEBOL", etc. */
+  /** Código de escopo único no nível do pack: "BRA", "BR-SP", "BR-SP-CAMPINAS", "SA", etc. */
   code: string;
   /** Código do escopo pai opcional na árvore territorial (ex.: "BR-SP" para uma cidade de SP). */
   parentScope?: string;
@@ -45,7 +45,7 @@ export interface DataPackScope {
   countryCode?: string;
   /** Código da região/estado quando aplicável (ex.: "BR-SP"). */
   regionCode?: string;
-  /** Código da confederação/continente quando aplicável (ex.: "CONMEBOL"). */
+  /** Código do continente quando aplicável (ex.: "SA"). */
   continentCode?: string;
 }
 
@@ -56,7 +56,7 @@ export interface DataPackSlotLink {
   phaseName?: string;
   /** Tipo semântico opcional do módulo inferior alvo (ex.: "country", "region", "local"). */
   targetType?: Exclude<DataPackType, "atlas">;
-  /** Código do escopo alvo (ex.: "BR-SP", "BR-SP-CAMPINAS", "BRA", "CONMEBOL"). */
+  /** Código do escopo alvo (ex.: "BR-SP", "BR-SP-CAMPINAS", "BRA", "SA"). */
   targetScope: string;
   /** Quantidade de vagas atribuídas a este escopo alvo. */
   slots: number;
@@ -78,9 +78,9 @@ export interface DataPackSlotLink {
 export interface DataPackExports {
   /** Lista ordenada de teamIds de referência para classificação geral (ex.: ranking da temporada anterior). */
   ranking?: string[];
-  /** Campeão por ID de competição (ex.: { "paulistao_a1": "palmeiras" } ou { "serie_a": "flamengo" }). */
+  /** Campeão por ID de competição (ex.: { "regional_sp_a1": "clube_leste" } ou { "serie_a": "clube_norte" }). */
   champions?: Record<string, string>;
-  /** Vencedor de copa por ID de competição (ex.: { "copa_do_brasil": "flamengo" }). */
+  /** Vencedor de copa por ID de competição (ex.: { "copa_nacional": "clube_norte" }). */
   cupWinners?: Record<string, string>;
   /** Ranking detalhado por ID de competição. */
   rankingsByCompetition?: Record<string, string[]>;
@@ -205,7 +205,7 @@ _(Quando um `world` for de clubes intercontinentais, ele omite `standalone: true
   "version": "1.0.0",
   "author": "Comunidade",
   "license": "CC-BY-4.0",
-  "scope": { "code": "CONMEBOL", "continentCode": "CONMEBOL" },
+  "scope": { "code": "SA", "continentCode": "SA" },
   "links": [
     {
       "competitionId": "copa_continental",
@@ -262,7 +262,7 @@ O módulo nacional roda sozinho (usando seus próprios clubes ou `fallbackTeams`
   "version": "1.0.0",
   "author": "Comunidade",
   "license": "Fair use",
-  "scope": { "code": "BRA", "countryCode": "BRA", "continentCode": "CONMEBOL" },
+  "scope": { "code": "BRA", "countryCode": "BRA", "continentCode": "SA" },
   "links": [
     {
       "competitionId": "copa_nacional",
@@ -307,7 +307,7 @@ Um módulo `region` pode declarar uma **pirâmide completa própria** em `compet
 {
   "schemaVersion": 2,
   "id": "region.br-sp",
-  "name": "Futebol Paulista (Séries A1–A3 e Copa SP)",
+  "name": "Futebol Regional de São Paulo (Séries A1–A3 e Copa SP)",
   "shortName": "São Paulo",
   "code": "BR-SP",
   "type": "region",
@@ -326,11 +326,17 @@ Um módulo `region` pode declarar uma **pirâmide completa própria** em `compet
     }
   ],
   "exports": {
-    "champions": { "estadual_sp_a1": "palmeiras" },
-    "cupWinners": { "copa_sp": "palmeiras" },
+    "champions": { "estadual_sp_a1": "clube_leste" },
+    "cupWinners": { "copa_sp": "clube_leste" },
     "rankingsByCompetition": {
-      "estadual_sp_a1": ["palmeiras", "corinthians", "sao_paulo", "santos", "bragantino"],
-      "estadual_sp_a2": ["ponte_preta", "guarani", "ituano"]
+      "estadual_sp_a1": [
+        "clube_leste",
+        "clube_oeste",
+        "clube_centro",
+        "clube_sul",
+        "clube_norte_sp"
+      ],
+      "estadual_sp_a2": ["clube_campinas", "clube_interior", "clube_oeste_sp"]
     }
   },
   "files": {
@@ -388,13 +394,13 @@ Pode rodar 100% fechado (com quantas divisões amadoras o criador definir) ou ex
 
 Um clube grande de São Paulo participa tanto do módulo `region` (`BR-SP`) quanto do módulo `country` (`BRA`). Para garantir que ele **não apareça duplicado** no banco e compartilhe elenco, finanças e calendário:
 
-1. **ID canônico:** Clubes podem declarar `canonicalId` opcional em `teams.csv` (ex.: `BRA:palmeiras`). Se omitido, o resolver deriva o ID canônico a partir de `(scope.countryCode ?? scope.code) + ":" + team.id` (ou `team.id` direto em packs `world` standalone).
+1. **ID canônico:** Clubes podem declarar `canonicalId` opcional em `teams.csv` (ex.: `BRA:clube_leste`). Se omitido, o resolver deriva o ID canônico a partir de `(scope.countryCode ?? scope.code) + ":" + team.id` (ou `team.id` direto em packs `world` standalone).
 2. **Ordem determinística de precedência no merge de entidades (`Pass 1`):**
    - `region` é aplicado primeiro e define clubes estaduais puros (que só jogam o estadual / divisões de acesso regionais).
    - `country` é aplicado depois e **enriquece/prevalece** sobre atributos de elenco/orçamento/reputação para clubes nacionais que existam em ambos (evitando que dois packs precisem repetir todos os atletas idênticos se não quiserem — ver regra abaixo).
    - Atletas são vinculados pelo ID canônico do clube e deduplicados por `athlete.id`.
 3. **Referência leve de clube em módulo superior ou inferior:**
-   - Se o `country` pack já definiu um clube `palmeiras` com seu elenco em `athletes.csv`, o pack `region` ainda precisa funcionar sozinho se o usuário rodar **só** `region` — portanto o pack `region` continua incluindo seus times e atletas completos para autonomia, mas no universo combinado o `@stadion-engine/pack-resolver` faz merge limpo em uma única entidade `Participant`.
+   - Se o `country` pack já definiu um clube `clube_leste` com seu elenco em `athletes.csv`, o pack `region` ainda precisa funcionar sozinho se o usuário rodar **só** `region` — portanto o pack `region` continua incluindo seus times e atletas completos para autonomia, mas no universo combinado o `@stadion-engine/pack-resolver` faz merge limpo em uma única entidade `Participant`.
 
 ---
 
@@ -404,7 +410,7 @@ Um clube grande de São Paulo participa tanto do módulo `region` (`BR-SP`) quan
   ```typescript
   export interface DataPackTerritory {
     id: string; // ex.: "BR-SP-CAMPINAS"
-    parentId?: string; // ex.: "BR-SP" (que aponta para "BRA", que aponta para "CONMEBOL")
+    parentId?: string; // ex.: "BR-SP" (que aponta para "BRA", que aponta para "SA")
     kind: string; // ex.: "continent" | "country" | "region" | "city" | "district" | string
     name: string; // ex.: "Campinas"
     shortName?: string;

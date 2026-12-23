@@ -124,7 +124,7 @@ export function buildWorldPack(seed = 1): DataPack {
       license: DEFAULT_WORLD_LICENSE,
       author: DEFAULT_WORLD_AUTHOR,
       description:
-        "Nível mundial (FIFA): copas globais de clubes alimentadas pelos campeões continentais.",
+        "Nível mundial: copas globais de clubes alimentadas pelos campeões continentais.",
       links,
       fallbackTeams,
       exports: {

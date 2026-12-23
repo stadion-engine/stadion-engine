@@ -17,7 +17,7 @@ const mockClubs = [
 
 const mockCompetitions = [
   { id: "cup-1", name: "National Cup", kind: "knockout", participantIds: ["club-a", "club-b"] },
-  { id: "league-1", name: "Premier League", kind: "roundRobin", participantIds: ["club-a"] },
+  { id: "league-1", name: "First Division", kind: "roundRobin", participantIds: ["club-a"] },
   { id: "league-2", name: "Second Division", kind: "roundRobin", participantIds: ["club-b"] },
 ] as CompetitionView[];
 

@@ -99,14 +99,14 @@ const world = [
   }),
   competition({
     id: "bra-cup",
-    name: "Copa do Brasil",
+    name: "Copa Nacional do Brasil",
     kind: "knockout",
     pyramidId: "country:BRA",
     nationCode: "BRA",
   }),
   competition({
     id: "bra-rs",
-    name: "Gauchão",
+    name: "Campeonato Regional",
     kind: "roundRobin",
     tier: 1,
     pyramidId: "region:BRA-RS",
@@ -114,21 +114,21 @@ const world = [
   }),
   competition({
     id: "arg-1",
-    name: "Liga Profesional",
+    name: "Primera División",
     kind: "roundRobin",
     tier: 1,
     pyramidId: "country:ARG",
     nationCode: "ARG",
   }),
   competition({
-    id: "libertadores",
-    name: "Libertadores",
+    id: "sa_continental_cup",
+    name: "Copa Continental",
     kind: "knockout",
     pyramidId: "continental:SA",
   }),
   competition({
     id: "ucl",
-    name: "Champions League",
+    name: "Copa dos Campeões",
     kind: "knockout",
     pyramidId: "continental:EU",
   }),
@@ -186,7 +186,7 @@ describe("buildLeagueScopeCatalog", () => {
     expect(catalog.countries.map((country) => country.code)).toEqual(["ARG", "BRA"]);
     expect(
       competitionsForScope(world, { kind: "continent", continent: "SA" }).map((item) => item.id),
-    ).toEqual(["libertadores"]);
+    ).toEqual(["sa_continental_cup"]);
   });
 });
 
@@ -211,7 +211,7 @@ describe("continental competition order", () => {
       }),
       competition({
         id: "eu_club_cup",
-        name: "Copa dos Clubes da Europa",
+        name: "Copa de Clubes da Europa",
         kind: "roundRobin",
         tier: 1,
         format: "league_cup_hybrid",
@@ -219,7 +219,7 @@ describe("continental competition order", () => {
       }),
       competition({
         id: "eu_continental_cup",
-        name: "Copa dos Campeões da Europa",
+        name: "Copa Continental da Europa",
         kind: "roundRobin",
         tier: 1,
         format: "league_cup_hybrid",
@@ -248,8 +248,8 @@ describe("continental competition order", () => {
         pyramidId: "continental:SA",
       }),
       competition({
-        id: "sa_sudamericana",
-        name: "Copa dos Clubes da América do Sul",
+        id: "sa_club_cup",
+        name: "Copa de Clubes da América do Sul",
         kind: "roundRobin",
         tier: 1,
         format: "league_cup_hybrid",
@@ -257,7 +257,7 @@ describe("continental competition order", () => {
       }),
       competition({
         id: "sa_continental_cup",
-        name: "Copa dos Campeões da América do Sul",
+        name: "Copa Continental da América do Sul",
         kind: "roundRobin",
         tier: 1,
         format: "league_cup_hybrid",
@@ -269,7 +269,7 @@ describe("continental competition order", () => {
       competitionsForScope(southAmerica, { kind: "continent", continent: "SA" }).map(
         (item) => item.id,
       ),
-    ).toEqual(["sa_continental_cup", "sa_sudamericana", "sa_continental_supercup"]);
+    ).toEqual(["sa_continental_cup", "sa_club_cup", "sa_continental_supercup"]);
   });
 });
 

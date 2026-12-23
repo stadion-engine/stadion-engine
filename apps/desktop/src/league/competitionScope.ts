@@ -109,7 +109,7 @@ function continentalLevel(competition: CompetitionView): number {
   const id = competition.id;
   if (competition.format === "super_cup" || id.endsWith("_continental_supercup")) return 10;
   if (id.endsWith("_continental_cup")) return 1;
-  if (id.endsWith("_club_cup") || id.endsWith("_sudamericana")) return 2;
+  if (id.endsWith("_club_cup")) return 2;
   if (id.endsWith("_continental_trophy")) return 3;
   return 5;
 }

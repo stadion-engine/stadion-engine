@@ -1,0 +1,818 @@
+{
+  "schemaVersion": 1,
+  "companionTo": "data/coefficients/access_list_bands.json",
+  "doesNotModifyExistingFiles": true,
+  "note": "Grafo completo de fases prévias, caminhos, repescagens e descidas entre níveis para todos os 6 continentes. Toda rodada eliminatória fecha com número par de clubes.",
+  "continents": {
+    "EU": {
+      "calendarWindowId": "EU_QUALIFIERS",
+      "titleHolderBaselineEntries": [
+        {
+          "id": "eu_th_t1",
+          "to": "eu_continental_cup:league_phase",
+          "count": 1,
+          "rebalanceIfAlreadyQualified": "Promove campeão de maior clubSportRanking fora do top 10 (cascata: qr1_c -> qr2_c -> po_c -> lp)."
+        },
+        {
+          "id": "eu_th_t2",
+          "to": "eu_continental_cup:league_phase",
+          "count": 1,
+          "rebalanceIfAlreadyQualified": "Promove clube de maior clubSportRanking do caminho da liga (qr2_l -> qr3_l -> lp)."
+        },
+        {
+          "id": "eu_th_t3",
+          "to": "eu_club_cup:league_phase",
+          "count": 1,
+          "rebalanceIfAlreadyQualified": "Vaga extra na fase de liga de eu_club_cup para o próximo elegível no ranking."
+        },
+        {
+          "id": "eu_perf_spots",
+          "to": "eu_continental_cup:league_phase",
+          "count": 2,
+          "note": "Os 2 países com maior coeficiente anual em T-1."
+        }
+      ],
+      "rounds": [
+        {
+          "id": "eu_t1_qr1_c",
+          "competitionId": "eu_continental_cup",
+          "path": "champions",
+          "format": "two_legged_ko",
+          "directEntrants": 32,
+          "fromWinners": [],
+          "fromDrops": [],
+          "entrants": 32,
+          "ties": 16,
+          "winners": 16,
+          "winnersTo": "eu_t1_qr2_c",
+          "losers": 16,
+          "losersTo": "eu_t3_qr2_c",
+          "calendarWindowId": "EU_QUALIFIERS",
+          "seedingSource": "clubSportRanking"
+        },
+        {
+          "id": "eu_t1_qr2_c",
+          "competitionId": "eu_continental_cup",
+          "path": "champions",
+          "format": "two_legged_ko",
+          "directEntrants": 8,
+          "fromWinners": ["eu_t1_qr1_c"],
+          "fromDrops": [],
+          "entrants": 24,
+          "ties": 12,
+          "winners": 12,
+          "winnersTo": "eu_t1_qr3_c",
+          "losers": 12,
+          "losersTo": "eu_t2_qr3_c",
+          "calendarWindowId": "EU_QUALIFIERS",
+          "seedingSource": "clubSportRanking"
+        },
+        {
+          "id": "eu_t1_qr3_c",
+          "competitionId": "eu_continental_cup",
+          "path": "champions",
+          "format": "two_legged_ko",
+          "directEntrants": 0,
+          "fromWinners": ["eu_t1_qr2_c"],
+          "fromDrops": [],
+          "entrants": 12,
+          "ties": 6,
+          "winners": 6,
+          "winnersTo": "eu_t1_po_c",
+          "losers": 6,
+          "losersTo": "eu_t2_po",
+          "calendarWindowId": "EU_QUALIFIERS",
+          "seedingSource": "clubSportRanking"
+        },
+        {
+          "id": "eu_t1_po_c",
+          "competitionId": "eu_continental_cup",
+          "path": "champions",
+          "format": "two_legged_ko",
+          "directEntrants": 4,
+          "fromWinners": ["eu_t1_qr3_c"],
+          "fromDrops": [],
+          "entrants": 10,
+          "ties": 5,
+          "winners": 5,
+          "winnersTo": "eu_continental_cup:league_phase",
+          "losers": 5,
+          "losersTo": "eu_club_cup:league_phase",
+          "calendarWindowId": "EU_QUALIFIERS",
+          "seedingSource": "clubSportRanking"
+        },
+        {
+          "id": "eu_t1_qr2_l",
+          "competitionId": "eu_continental_cup",
+          "path": "league",
+          "format": "two_legged_ko",
+          "directEntrants": 6,
+          "fromWinners": [],
+          "fromDrops": [],
+          "entrants": 6,
+          "ties": 3,
+          "winners": 3,
+          "winnersTo": "eu_t1_qr3_l",
+          "losers": 3,
+          "losersTo": "eu_t2_qr3_m",
+          "calendarWindowId": "EU_QUALIFIERS",
+          "seedingSource": "clubSportRanking"
+        },
+        {
+          "id": "eu_t1_qr3_l",
+          "competitionId": "eu_continental_cup",
+          "path": "league",
+          "format": "two_legged_ko",
+          "directEntrants": 5,
+          "fromWinners": ["eu_t1_qr2_l"],
+          "fromDrops": [],
+          "entrants": 8,
+          "ties": 4,
+          "winners": 4,
+          "winnersTo": "eu_t1_po_l",
+          "losers": 4,
+          "losersTo": "eu_club_cup:league_phase",
+          "calendarWindowId": "EU_QUALIFIERS",
+          "seedingSource": "clubSportRanking"
+        },
+        {
+          "id": "eu_t1_po_l",
+          "competitionId": "eu_continental_cup",
+          "path": "league",
+          "format": "two_legged_ko",
+          "directEntrants": 0,
+          "fromWinners": ["eu_t1_qr3_l"],
+          "fromDrops": [],
+          "entrants": 4,
+          "ties": 2,
+          "winners": 2,
+          "winnersTo": "eu_continental_cup:league_phase",
+          "losers": 2,
+          "losersTo": "eu_club_cup:league_phase",
+          "calendarWindowId": "EU_QUALIFIERS",
+          "seedingSource": "clubSportRanking"
+        },
+        {
+          "id": "eu_t2_qr1_m",
+          "competitionId": "eu_club_cup",
+          "path": "main",
+          "format": "two_legged_ko",
+          "directEntrants": 16,
+          "fromWinners": [],
+          "fromDrops": [],
+          "entrants": 16,
+          "ties": 8,
+          "winners": 8,
+          "winnersTo": "eu_t2_qr2_m",
+          "losers": 8,
+          "losersTo": "eu_t3_qr2_m",
+          "calendarWindowId": "EU_QUALIFIERS",
+          "seedingSource": "clubSportRanking"
+        },
+        {
+          "id": "eu_t2_qr2_m",
+          "competitionId": "eu_club_cup",
+          "path": "main",
+          "format": "two_legged_ko",
+          "directEntrants": 8,
+          "fromWinners": ["eu_t2_qr1_m"],
+          "fromDrops": [],
+          "entrants": 16,
+          "ties": 8,
+          "winners": 8,
+          "winnersTo": "eu_t2_qr3_m",
+          "losers": 8,
+          "losersTo": "eu_t3_qr3_m",
+          "calendarWindowId": "EU_QUALIFIERS",
+          "seedingSource": "clubSportRanking"
+        },
+        {
+          "id": "eu_t2_qr3_m",
+          "competitionId": "eu_club_cup",
+          "path": "main",
+          "format": "two_legged_ko",
+          "directEntrants": 3,
+          "fromWinners": ["eu_t2_qr2_m"],
+          "fromDrops": ["eu_t1_qr2_l"],
+          "entrants": 14,
+          "ties": 7,
+          "winners": 7,
+          "winnersTo": "eu_t2_po",
+          "losers": 7,
+          "losersTo": "eu_t3_po_m",
+          "calendarWindowId": "EU_QUALIFIERS",
+          "seedingSource": "clubSportRanking"
+        },
+        {
+          "id": "eu_t2_qr3_c",
+          "competitionId": "eu_club_cup",
+          "path": "champions",
+          "format": "two_legged_ko",
+          "directEntrants": 0,
+          "fromWinners": [],
+          "fromDrops": ["eu_t1_qr2_c"],
+          "entrants": 12,
+          "ties": 6,
+          "winners": 6,
+          "winnersTo": "eu_t2_po",
+          "losers": 6,
+          "losersTo": "eu_t3_po_c",
+          "calendarWindowId": "EU_QUALIFIERS",
+          "seedingSource": "clubSportRanking"
+        },
+        {
+          "id": "eu_t2_po",
+          "competitionId": "eu_club_cup",
+          "path": "combined",
+          "format": "two_legged_ko",
+          "directEntrants": 7,
+          "fromWinners": ["eu_t2_qr3_m", "eu_t2_qr3_c"],
+          "fromDrops": ["eu_t1_qr3_c"],
+          "entrants": 26,
+          "ties": 13,
+          "winners": 13,
+          "winnersTo": "eu_club_cup:league_phase",
+          "losers": 13,
+          "losersTo": "eu_continental_trophy:league_phase",
+          "calendarWindowId": "EU_QUALIFIERS",
+          "seedingSource": "clubSportRanking"
+        },
+        {
+          "id": "eu_t3_qr2_c",
+          "competitionId": "eu_continental_trophy",
+          "path": "champions",
+          "format": "two_legged_ko",
+          "directEntrants": 0,
+          "fromWinners": [],
+          "fromDrops": ["eu_t1_qr1_c"],
+          "entrants": 16,
+          "ties": 8,
+          "winners": 8,
+          "winnersTo": "eu_t3_qr3_c",
+          "losers": 8,
+          "losersTo": "eliminated",
+          "calendarWindowId": "EU_QUALIFIERS",
+          "seedingSource": "clubSportRanking"
+        },
+        {
+          "id": "eu_t3_qr3_c",
+          "competitionId": "eu_continental_trophy",
+          "path": "champions",
+          "format": "two_legged_ko",
+          "directEntrants": 0,
+          "fromWinners": ["eu_t3_qr2_c"],
+          "fromDrops": [],
+          "entrants": 8,
+          "ties": 4,
+          "winners": 4,
+          "winnersTo": "eu_t3_po_c",
+          "losers": 4,
+          "losersTo": "eliminated",
+          "calendarWindowId": "EU_QUALIFIERS",
+          "seedingSource": "clubSportRanking"
+        },
+        {
+          "id": "eu_t3_po_c",
+          "competitionId": "eu_continental_trophy",
+          "path": "champions",
+          "format": "two_legged_ko",
+          "directEntrants": 0,
+          "fromWinners": ["eu_t3_qr3_c"],
+          "fromDrops": ["eu_t2_qr3_c"],
+          "entrants": 10,
+          "ties": 5,
+          "winners": 5,
+          "winnersTo": "eu_continental_trophy:league_phase",
+          "losers": 5,
+          "losersTo": "eliminated",
+          "calendarWindowId": "EU_QUALIFIERS",
+          "seedingSource": "clubSportRanking"
+        },
+        {
+          "id": "eu_t3_qr1_m",
+          "competitionId": "eu_continental_trophy",
+          "path": "main",
+          "format": "two_legged_ko",
+          "directEntrants": 74,
+          "fromWinners": [],
+          "fromDrops": [],
+          "entrants": 74,
+          "ties": 37,
+          "winners": 37,
+          "winnersTo": "eu_t3_qr2_m",
+          "losers": 37,
+          "losersTo": "eliminated",
+          "calendarWindowId": "EU_QUALIFIERS",
+          "seedingSource": "clubSportRanking"
+        },
+        {
+          "id": "eu_t3_qr2_m",
+          "competitionId": "eu_continental_trophy",
+          "path": "main",
+          "format": "two_legged_ko",
+          "directEntrants": 35,
+          "fromWinners": ["eu_t3_qr1_m"],
+          "fromDrops": ["eu_t2_qr1_m"],
+          "entrants": 80,
+          "ties": 40,
+          "winners": 40,
+          "winnersTo": "eu_t3_qr3_m",
+          "losers": 40,
+          "losersTo": "eliminated",
+          "calendarWindowId": "EU_QUALIFIERS",
+          "seedingSource": "clubSportRanking"
+        },
+        {
+          "id": "eu_t3_qr3_m",
+          "competitionId": "eu_continental_trophy",
+          "path": "main",
+          "format": "two_legged_ko",
+          "directEntrants": 0,
+          "fromWinners": ["eu_t3_qr2_m"],
+          "fromDrops": ["eu_t2_qr2_m"],
+          "entrants": 48,
+          "ties": 24,
+          "winners": 24,
+          "winnersTo": "eu_t3_po_m",
+          "losers": 24,
+          "losersTo": "eliminated",
+          "calendarWindowId": "EU_QUALIFIERS",
+          "seedingSource": "clubSportRanking"
+        },
+        {
+          "id": "eu_t3_po_m",
+          "competitionId": "eu_continental_trophy",
+          "path": "main",
+          "format": "two_legged_ko",
+          "directEntrants": 5,
+          "fromWinners": ["eu_t3_qr3_m"],
+          "fromDrops": ["eu_t2_qr3_m"],
+          "entrants": 36,
+          "ties": 18,
+          "winners": 18,
+          "winnersTo": "eu_continental_trophy:league_phase",
+          "losers": 18,
+          "losersTo": "eliminated",
+          "calendarWindowId": "EU_QUALIFIERS",
+          "seedingSource": "clubSportRanking"
+        }
+      ],
+      "finalMainFields": {
+        "eu_continental_cup:league_phase": {
+          "directBase": 25,
+          "perfSpots": 2,
+          "titleHolders": 2,
+          "fromRounds": {
+            "eu_t1_po_c": 5,
+            "eu_t1_po_l": 2
+          },
+          "total": 36
+        },
+        "eu_club_cup:league_phase": {
+          "directBase": 11,
+          "perfSpots": 0,
+          "titleHolders": 1,
+          "fromDrops": {
+            "eu_t1_po_c": 5,
+            "eu_t1_po_l": 2,
+            "eu_t1_qr3_l": 4
+          },
+          "fromRounds": {
+            "eu_t2_po": 13
+          },
+          "total": 36
+        },
+        "eu_continental_trophy:league_phase": {
+          "directBase": 0,
+          "perfSpots": 0,
+          "titleHolders": 0,
+          "fromDrops": {
+            "eu_t2_po": 13
+          },
+          "fromRounds": {
+            "eu_t3_po_c": 5,
+            "eu_t3_po_m": 18
+          },
+          "total": 36
+        }
+      }
+    },
+    "SA": {
+      "calendarWindowId": "SA_PRE_F1_F3",
+      "titleHolderBaselineEntries": [
+        {
+          "id": "sa_th_t1",
+          "to": "sa_continental_cup:group_stage",
+          "count": 1,
+          "rebalanceIfAlreadyQualified": "Cascata doméstica na liga do país do detentor."
+        },
+        {
+          "id": "sa_th_t2",
+          "to": "sa_continental_cup:group_stage",
+          "count": 1,
+          "rebalanceIfAlreadyQualified": "Cascata doméstica na liga do país do detentor."
+        }
+      ],
+      "rounds": [
+        {
+          "id": "sa_t1_pre_po",
+          "competitionId": "sa_continental_cup",
+          "path": "main",
+          "format": "two_legged_ko",
+          "directEntrants": 12,
+          "fromWinners": [],
+          "fromDrops": [],
+          "entrants": 12,
+          "ties": 6,
+          "winners": 6,
+          "winnersTo": "sa_continental_cup:group_stage",
+          "losers": 6,
+          "losersTo": "sa_club_cup:group_stage",
+          "calendarWindowId": "SA_PRE_F1_F3",
+          "seedingSource": "clubSportRanking",
+          "note": "Confronto ida e volta entre os 12 clubes preliminares; quem cai entra direto nos grupos de sa_club_cup."
+        },
+        {
+          "id": "sa_t2_qr1",
+          "competitionId": "sa_club_cup",
+          "path": "main",
+          "format": "two_legged_ko",
+          "directEntrants": 28,
+          "fromWinners": [],
+          "fromDrops": [],
+          "entrants": 28,
+          "ties": 14,
+          "winners": 14,
+          "winnersTo": "sa_club_cup:group_stage",
+          "losers": 14,
+          "losersTo": "eliminated",
+          "calendarWindowId": "SA_PRE_F1_F3",
+          "seedingSource": "clubSportRanking",
+          "note": "Pode usar proteção intra-país (ex.: clubes de mesmo país em potes opostos) nas chaves 3..12."
+        }
+      ],
+      "postGroupCrossovers": [
+        {
+          "id": "sa_t2_ko_playoff",
+          "fromGroup3rd": "sa_continental_cup:group_stage (8)",
+          "fromGroup2nd": "sa_club_cup:group_stage (8)",
+          "entrants": 16,
+          "ties": 8,
+          "winners": 8,
+          "winnersTo": "sa_club_cup:r16 (contra 8 primeiros)",
+          "calendarWindowId": "SA_KO_PO_R16",
+          "countsTwiceInCountryDivisor": false
+        }
+      ],
+      "finalMainFields": {
+        "sa_continental_cup:group_stage": {
+          "directBase": 24,
+          "perfSpots": 0,
+          "titleHolders": 2,
+          "fromRounds": {
+            "sa_t1_pre_po": 6
+          },
+          "total": 32
+        },
+        "sa_club_cup:group_stage": {
+          "directBase": 12,
+          "perfSpots": 0,
+          "titleHolders": 0,
+          "fromDrops": {
+            "sa_t1_pre_po": 6
+          },
+          "fromRounds": {
+            "sa_t2_qr1": 14
+          },
+          "total": 32
+        }
+      },
+      "optionalExpandedPreset": {
+        "id": "SA_EXPANDED_3_ROUND_T1",
+        "description": "Variante opcional com 3 fases prévias em T1 (requer +4 vagas preliminares nos ranks 7..12 ou início de SA_PRE_F1_F3 em 01-27 nos anos 2034 e 2045 para manter 7d de descanso).",
+        "t1Flow": "qr1 (4->2, ranks 11..12 vs 9..10) -> qr2 (16->8) -> qr3 (8->4 para grupos, 4 caem para T2)."
+      }
+    },
+    "AS": {
+      "calendarWindowId": "AS_PRELIM",
+      "zones": ["west", "east"],
+      "note": "As 3 fases prévias abaixo rodam em paralelo DENTRO da mesma janela AS_PRELIM (08-04 -> 08-22) para cada zona (west e east), com ida e volta (2 semanas) ou jogo único no mando do melhor ranqueado.",
+      "perZoneRounds": [
+        {
+          "id": "as_t1_po_zone",
+          "competitionId": "as_continental_cup",
+          "path": "per_zone",
+          "format": "two_legged_ko_or_single",
+          "directEntrants": 4,
+          "fromWinners": [],
+          "fromDrops": [],
+          "entrants": 4,
+          "ties": 2,
+          "winners": 2,
+          "winnersTo": "as_continental_cup:league_phase_zone",
+          "losers": 2,
+          "losersTo": "as_club_cup:group_stage_zone",
+          "calendarWindowId": "AS_PRELIM",
+          "seedingSource": "clubSportRanking"
+        },
+        {
+          "id": "as_t2_po_zone",
+          "competitionId": "as_club_cup",
+          "path": "per_zone",
+          "format": "two_legged_ko_or_single",
+          "directEntrants": 8,
+          "fromWinners": [],
+          "fromDrops": [],
+          "entrants": 8,
+          "ties": 4,
+          "winners": 4,
+          "winnersTo": "as_club_cup:group_stage_zone",
+          "losers": 4,
+          "losersTo": "as_continental_trophy:group_stage_zone",
+          "calendarWindowId": "AS_PRELIM",
+          "seedingSource": "clubSportRanking"
+        },
+        {
+          "id": "as_t3_pre_zone",
+          "competitionId": "as_continental_trophy",
+          "path": "per_zone",
+          "format": "two_legged_ko_or_single",
+          "directEntrants": 8,
+          "fromWinners": [],
+          "fromDrops": [],
+          "entrants": 8,
+          "ties": 4,
+          "winners": 4,
+          "winnersTo": "as_continental_trophy:group_stage_zone",
+          "losers": 4,
+          "losersTo": "eliminated",
+          "calendarWindowId": "AS_PRELIM",
+          "seedingSource": "clubSportRanking"
+        }
+      ],
+      "finalMainFieldsPerZone": {
+        "as_continental_cup:league_phase_zone": {
+          "directBase": 10,
+          "fromRounds": {
+            "as_t1_po_zone": 2
+          },
+          "totalPerZone": 12,
+          "totalContinent": 24
+        },
+        "as_club_cup:group_stage_zone": {
+          "directBase": 10,
+          "fromDrops": {
+            "as_t1_po_zone": 2
+          },
+          "fromRounds": {
+            "as_t2_po_zone": 4
+          },
+          "totalPerZone": 16,
+          "totalContinent": 32
+        },
+        "as_continental_trophy:group_stage_zone": {
+          "directBase": 2,
+          "fromDrops": {
+            "as_t2_po_zone": 4
+          },
+          "fromRounds": {
+            "as_t3_pre_zone": 4
+          },
+          "totalPerZone": 10,
+          "totalContinent": 20
+        }
+      }
+    },
+    "AF": {
+      "calendarWindowIds": ["AF_PRELIM_1", "AF_PRELIM_2"],
+      "rounds": [
+        {
+          "id": "af_t1_prelim_1",
+          "competitionId": "af_continental_cup",
+          "path": "main",
+          "format": "two_legged_ko",
+          "directEntrants": 52,
+          "fromWinners": [],
+          "fromDrops": [],
+          "entrants": 52,
+          "ties": 26,
+          "winners": 26,
+          "winnersTo": "af_t1_prelim_2",
+          "losers": 26,
+          "losersTo": "eliminated",
+          "calendarWindowId": "AF_PRELIM_1",
+          "seedingSource": "clubSportRanking",
+          "note": "6 clubes (pos. 1–6 #1, priorizando detentor de título) têm bye direto em af_t1_prelim_2."
+        },
+        {
+          "id": "af_t1_prelim_2",
+          "competitionId": "af_continental_cup",
+          "path": "main",
+          "format": "two_legged_ko",
+          "directEntrants": 6,
+          "fromWinners": ["af_t1_prelim_1"],
+          "fromDrops": [],
+          "entrants": 32,
+          "ties": 16,
+          "winners": 16,
+          "winnersTo": "af_continental_cup:group_stage",
+          "losers": 16,
+          "losersTo": "eliminated",
+          "calendarWindowId": "AF_PRELIM_2",
+          "seedingSource": "clubSportRanking"
+        },
+        {
+          "id": "af_t2_prelim_1",
+          "competitionId": "af_club_cup",
+          "path": "main",
+          "format": "two_legged_ko",
+          "directEntrants": 52,
+          "fromWinners": [],
+          "fromDrops": [],
+          "entrants": 52,
+          "ties": 26,
+          "winners": 26,
+          "winnersTo": "af_t2_prelim_2",
+          "losers": 26,
+          "losersTo": "eliminated",
+          "calendarWindowId": "AF_PRELIM_1",
+          "seedingSource": "clubSportRanking",
+          "note": "6 clubes (pos. 1–6 #1) têm bye direto em af_t2_prelim_2."
+        },
+        {
+          "id": "af_t2_prelim_2",
+          "competitionId": "af_club_cup",
+          "path": "main",
+          "format": "two_legged_ko",
+          "directEntrants": 6,
+          "fromWinners": ["af_t2_prelim_1"],
+          "fromDrops": [],
+          "entrants": 32,
+          "ties": 16,
+          "winners": 16,
+          "winnersTo": "af_club_cup:group_stage",
+          "losers": 16,
+          "losersTo": "eliminated",
+          "calendarWindowId": "AF_PRELIM_2",
+          "seedingSource": "clubSportRanking"
+        }
+      ],
+      "finalMainFields": {
+        "af_continental_cup:group_stage": {
+          "directBase": 0,
+          "fromRounds": {
+            "af_t1_prelim_2": 16
+          },
+          "total": 16
+        },
+        "af_club_cup:group_stage": {
+          "directBase": 0,
+          "fromRounds": {
+            "af_t2_prelim_2": 16
+          },
+          "total": 16
+        }
+      }
+    },
+    "NA": {
+      "calendarWindowIds": [
+        "NA_SUBREG_SUMMER",
+        "NA_SUBREG_FALL_1",
+        "NA_SUBREG_FALL_2",
+        "NA_SUBREG_FINALS",
+        "NA_CUP_R1"
+      ],
+      "subRegionalFeeders": [
+        {
+          "id": "na_subreg_caribbean_shield",
+          "entrants": 16,
+          "format": "4_groups_of_4_plus_ko",
+          "advances": 2,
+          "advancesTo": "na_subreg_caribbean_cup:group_stage",
+          "calendarWindowId": "NA_SUBREG_SUMMER"
+        },
+        {
+          "id": "na_subreg_caribbean_cup",
+          "directEntrants": 8,
+          "fromFeeders": {
+            "na_subreg_caribbean_shield": 2
+          },
+          "entrants": 10,
+          "format": "2_groups_of_5_plus_sf_final_3rd",
+          "qualifiesToT1": {
+            "r16Direct": 1,
+            "r1": 2
+          },
+          "calendarWindowIds": [
+            "NA_SUBREG_SUMMER",
+            "NA_SUBREG_FALL_1",
+            "NA_SUBREG_FALL_2",
+            "NA_SUBREG_FINALS"
+          ]
+        },
+        {
+          "id": "na_subreg_central_cup",
+          "directEntrants": 20,
+          "entrants": 20,
+          "format": "4_groups_of_5_plus_qf_sf_playin",
+          "qualifiesToT1": {
+            "r16Direct": 1,
+            "r1": 5
+          },
+          "calendarWindowIds": [
+            "NA_SUBREG_SUMMER",
+            "NA_SUBREG_FALL_1",
+            "NA_SUBREG_FALL_2",
+            "NA_SUBREG_FINALS"
+          ],
+          "note": "4 semifinalistas + 2 vencedores de repescagem entre eliminados nas quartas = 6 classificados."
+        },
+        {
+          "id": "na_subreg_north_cup",
+          "entrants": "regional_bracket_3_countries",
+          "format": "group_knockout",
+          "qualifiesToT1": {
+            "r16Direct": 1,
+            "r1": 2
+          },
+          "calendarWindowId": "NA_SUBREG_SUMMER"
+        }
+      ],
+      "rounds": [
+        {
+          "id": "na_t1_r1",
+          "competitionId": "na_continental_cup",
+          "path": "main",
+          "format": "two_legged_ko",
+          "directEntrants": 13,
+          "fromSubRegionals": 9,
+          "fromWinners": [],
+          "fromDrops": [],
+          "entrants": 22,
+          "ties": 11,
+          "winners": 11,
+          "winnersTo": "na_continental_cup:r16",
+          "losers": 11,
+          "losersTo": "eliminated",
+          "calendarWindowId": "NA_CUP_R1",
+          "seedingSource": "clubSportRanking",
+          "note": "13 diretos do Norte + 2 Copa do Norte + 5 Copa Central + 2 Copa do Caribe = 22."
+        }
+      ],
+      "finalMainFields": {
+        "na_continental_cup:r16": {
+          "directFromNorth": 2,
+          "fromNorthCup": 1,
+          "fromCentralCup": 1,
+          "fromCaribbeanCup": 1,
+          "fromRounds": {
+            "na_t1_r1": 11
+          },
+          "total": 16
+        }
+      }
+    },
+    "OC": {
+      "calendarWindowId": "OC_PRELIM",
+      "rounds": [
+        {
+          "id": "oc_t1_prelim",
+          "competitionId": "oc_continental_cup",
+          "path": "prelim",
+          "format": "centralized_groups",
+          "groups": [
+            {
+              "id": "A",
+              "clubs": 4
+            },
+            {
+              "id": "B",
+              "clubs": 3
+            }
+          ],
+          "directEntrants": 7,
+          "fromWinners": [],
+          "fromDrops": [],
+          "entrants": 7,
+          "matchdays": 3,
+          "winners": 2,
+          "winnersTo": "oc_continental_cup:group_stage",
+          "losers": 5,
+          "losersTo": "eliminated",
+          "calendarWindowId": "OC_PRELIM",
+          "seedingSource": "clubSportRanking",
+          "note": "Os vencedores de cada grupo (ou 2 melhores em turno único, conforme flag do datapack) avançam à fase de grupos."
+        }
+      ],
+      "finalMainFields": {
+        "oc_continental_cup:group_stage": {
+          "directBase": 6,
+          "fromRounds": {
+            "oc_t1_prelim": 2
+          },
+          "total": 8
+        }
+      }
+    }
+  }
+}

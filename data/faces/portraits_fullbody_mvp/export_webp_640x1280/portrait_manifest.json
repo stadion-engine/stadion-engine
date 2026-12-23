@@ -1,0 +1,681 @@
+{
+  "version": 2,
+  "format": "webp",
+  "quality": 90,
+  "canvas": {
+    "width": 640,
+    "height": 1280
+  },
+  "sourceCanvas": {
+    "width": 1408,
+    "height": 2816
+  },
+  "bustCrop": {
+    "x": 160,
+    "y": 55,
+    "width": 320,
+    "height": 320
+  },
+  "profileCrop": {
+    "x": 132,
+    "y": 50,
+    "width": 376,
+    "height": 814
+  },
+  "anchorGrid": {
+    "center_x": 320,
+    "hair_top": 91,
+    "bald_top": 107,
+    "eyes_y": 183,
+    "nose_base_y": 213,
+    "mouth_y": 229,
+    "chin_y": 262,
+    "collar_center_y": 307,
+    "shoulders_y": 325,
+    "jersey_hem_y": 686,
+    "fingertips_y": 768,
+    "shorts_hem_y": 855,
+    "socks_top_y": 926,
+    "boots_sole_y": 1210
+  },
+  "zOrder": [
+    {
+      "z": 0,
+      "layer": "ground_shadow"
+    },
+    {
+      "z": 1,
+      "layer": "hair_back",
+      "colorMap": "hair"
+    },
+    {
+      "z": 2,
+      "layer": "body_skin",
+      "colorMap": "skin"
+    },
+    {
+      "z": 3,
+      "layer": "socks",
+      "colorMap": "kit"
+    },
+    {
+      "z": 4,
+      "layer": "boots",
+      "colorMap": "fixed"
+    },
+    {
+      "z": 5,
+      "layer": "shorts",
+      "colorMap": "kit"
+    },
+    {
+      "z": 6,
+      "layer": "jersey",
+      "colorMap": "kit"
+    },
+    {
+      "z": 7,
+      "layer": "head_base",
+      "colorMap": "skin"
+    },
+    {
+      "z": 8,
+      "layer": "age_details",
+      "colorMap": "fixed"
+    },
+    {
+      "z": 9,
+      "layer": "nose",
+      "colorMap": "skin"
+    },
+    {
+      "z": 10,
+      "layer": "mouth",
+      "colorMap": "skin+lipTint"
+    },
+    {
+      "z": 11,
+      "layer": "eyes_sclera",
+      "colorMap": "fixed"
+    },
+    {
+      "z": 12,
+      "layer": "eyes_iris",
+      "colorMap": "eye"
+    },
+    {
+      "z": 13,
+      "layer": "eyes_eyelids",
+      "colorMap": "skin"
+    },
+    {
+      "z": 14,
+      "layer": "eyebrows",
+      "colorMap": "hair"
+    },
+    {
+      "z": 15,
+      "layer": "beard",
+      "colorMap": "hair"
+    },
+    {
+      "z": 16,
+      "layer": "hair_front",
+      "colorMap": "hair"
+    }
+  ],
+  "assets": {
+    "body": ["01_body/body_skin_01.webp"],
+    "heads": [
+      "02_heads/head_01.webp",
+      "02_heads/head_02.webp",
+      "02_heads/head_03.webp",
+      "02_heads/head_04.webp"
+    ],
+    "eyes": [
+      {
+        "id": "eyes_01",
+        "sclera": "03_eyes/eyes_01_sclera.webp",
+        "iris": "03_eyes/eyes_01_iris.webp",
+        "eyelids": "03_eyes/eyes_01_eyelids.webp"
+      },
+      {
+        "id": "eyes_02",
+        "sclera": "03_eyes/eyes_02_sclera.webp",
+        "iris": "03_eyes/eyes_02_iris.webp",
+        "eyelids": "03_eyes/eyes_02_eyelids.webp"
+      },
+      {
+        "id": "eyes_03",
+        "sclera": "03_eyes/eyes_03_sclera.webp",
+        "iris": "03_eyes/eyes_03_iris.webp",
+        "eyelids": "03_eyes/eyes_03_eyelids.webp"
+      },
+      {
+        "id": "eyes_04",
+        "sclera": "03_eyes/eyes_04_sclera.webp",
+        "iris": "03_eyes/eyes_04_iris.webp",
+        "eyelids": "03_eyes/eyes_04_eyelids.webp"
+      },
+      {
+        "id": "eyes_05",
+        "sclera": "03_eyes/eyes_05_sclera.webp",
+        "iris": "03_eyes/eyes_05_iris.webp",
+        "eyelids": "03_eyes/eyes_05_eyelids.webp"
+      },
+      {
+        "id": "eyes_06",
+        "sclera": "03_eyes/eyes_06_sclera.webp",
+        "iris": "03_eyes/eyes_06_iris.webp",
+        "eyelids": "03_eyes/eyes_06_eyelids.webp"
+      }
+    ],
+    "eyebrows": [
+      "04_eyebrows/brow_01.webp",
+      "04_eyebrows/brow_02.webp",
+      "04_eyebrows/brow_03.webp",
+      "04_eyebrows/brow_04.webp",
+      "04_eyebrows/brow_05.webp",
+      "04_eyebrows/brow_06.webp"
+    ],
+    "noses": [
+      "05_noses/nose_01.webp",
+      "05_noses/nose_02.webp",
+      "05_noses/nose_03.webp",
+      "05_noses/nose_04.webp",
+      "05_noses/nose_05.webp",
+      "05_noses/nose_06.webp"
+    ],
+    "mouths": [
+      {
+        "id": "mouth_01",
+        "base": "06_mouths/mouth_01.webp",
+        "lipMask": "06_mouths/mouth_01_lipmask.webp"
+      },
+      {
+        "id": "mouth_02",
+        "base": "06_mouths/mouth_02.webp",
+        "lipMask": "06_mouths/mouth_02_lipmask.webp"
+      },
+      {
+        "id": "mouth_03",
+        "base": "06_mouths/mouth_03.webp",
+        "lipMask": "06_mouths/mouth_03_lipmask.webp"
+      }
+    ],
+    "hair": [
+      {
+        "id": "hair_01",
+        "front": "07_hair/hair_01_front.webp",
+        "back": null
+      },
+      {
+        "id": "hair_02",
+        "front": "07_hair/hair_02_front.webp",
+        "back": null
+      },
+      {
+        "id": "hair_03",
+        "front": "07_hair/hair_03_front.webp",
+        "back": null
+      },
+      {
+        "id": "hair_04",
+        "front": "07_hair/hair_04_front.webp",
+        "back": null
+      },
+      {
+        "id": "hair_05",
+        "front": "07_hair/hair_05_front.webp",
+        "back": null
+      },
+      {
+        "id": "hair_06",
+        "front": "07_hair/hair_06_front.webp",
+        "back": null
+      },
+      {
+        "id": "hair_07",
+        "front": "07_hair/hair_07_front.webp",
+        "back": "07_hair/hair_07_back.webp"
+      },
+      {
+        "id": "hair_08",
+        "front": "07_hair/hair_08_front.webp",
+        "back": null
+      },
+      {
+        "id": "hair_09",
+        "front": "07_hair/hair_09_front.webp",
+        "back": null
+      },
+      {
+        "id": "hair_10",
+        "front": "07_hair/hair_10_front.webp",
+        "back": null
+      },
+      {
+        "id": "hair_11",
+        "front": "07_hair/hair_11_front.webp",
+        "back": null
+      },
+      {
+        "id": "hair_12",
+        "front": "07_hair/hair_12_front.webp",
+        "back": null
+      }
+    ],
+    "beards": [
+      "08_beards/beard_01.webp",
+      "08_beards/beard_02.webp",
+      "08_beards/beard_03.webp",
+      "08_beards/beard_04.webp",
+      "08_beards/beard_05.webp",
+      "08_beards/beard_06.webp"
+    ],
+    "jerseys": [
+      {
+        "id": "kit_01",
+        "base": "09_kits/jerseys/kit_01.webp",
+        "mask": "09_kits/jerseys/kit_01_mask.webp",
+        "longSleeve": false
+      },
+      {
+        "id": "kit_02",
+        "base": "09_kits/jerseys/kit_02.webp",
+        "mask": "09_kits/jerseys/kit_02_mask.webp",
+        "longSleeve": false
+      },
+      {
+        "id": "kit_03",
+        "base": "09_kits/jerseys/kit_03.webp",
+        "mask": "09_kits/jerseys/kit_03_mask.webp",
+        "longSleeve": false
+      },
+      {
+        "id": "kit_04",
+        "base": "09_kits/jerseys/kit_04.webp",
+        "mask": "09_kits/jerseys/kit_04_mask.webp",
+        "longSleeve": false
+      },
+      {
+        "id": "kit_05",
+        "base": "09_kits/jerseys/kit_05.webp",
+        "mask": "09_kits/jerseys/kit_05_mask.webp",
+        "longSleeve": true
+      }
+    ],
+    "shorts": [
+      {
+        "id": "shorts_01",
+        "base": "09_kits/shorts/shorts_01.webp",
+        "mask": "09_kits/shorts/shorts_01_mask.webp"
+      },
+      {
+        "id": "shorts_02",
+        "base": "09_kits/shorts/shorts_02.webp",
+        "mask": "09_kits/shorts/shorts_02_mask.webp"
+      }
+    ],
+    "socks": [
+      {
+        "id": "socks_01",
+        "base": "09_kits/socks_boots/socks_01.webp",
+        "mask": "09_kits/socks_boots/socks_01_mask.webp"
+      }
+    ],
+    "boots": [
+      "09_kits/socks_boots/boots_01.webp",
+      "09_kits/socks_boots/boots_02.webp",
+      "09_kits/socks_boots/boots_03.webp"
+    ],
+    "patterns": {
+      "stripes": "09_kits/patterns/stripes_mask.webp",
+      "hoops": "09_kits/patterns/hoops_mask.webp",
+      "sash": "09_kits/patterns/sash_mask.webp",
+      "pinstripes": "09_kits/patterns/pinstripes_mask.webp",
+      "half_split": "09_kits/patterns/half_split_mask.webp",
+      "chest_band": "09_kits/patterns/chest_band_mask.webp",
+      "chevron": "09_kits/patterns/chevron_mask.webp",
+      "contrast_sleeves": "09_kits/patterns/contrast_sleeves_mask.webp"
+    },
+    "age": ["10_age/age_01.webp", "10_age/age_02.webp", "10_age/age_03.webp"]
+  },
+  "assetMeta": {
+    "head_01": {
+      "tags": ["oval", "balanced"]
+    },
+    "head_02": {
+      "tags": ["square", "strong_jaw"]
+    },
+    "head_03": {
+      "tags": ["elongated", "slim"]
+    },
+    "head_04": {
+      "tags": ["broad", "robust"]
+    },
+    "eyes_01": {
+      "tags": ["almond", "balanced"]
+    },
+    "eyes_02": {
+      "tags": ["monolid", "narrow", "east_asia"]
+    },
+    "eyes_03": {
+      "tags": ["rounded", "wide"]
+    },
+    "eyes_04": {
+      "tags": ["deep_set", "intense"]
+    },
+    "eyes_05": {
+      "tags": ["hooded"]
+    },
+    "eyes_06": {
+      "tags": ["sharp", "small"]
+    },
+    "hair_01": {
+      "texture": "buzz",
+      "tags": ["short", "buzz"]
+    },
+    "hair_02": {
+      "texture": "straight",
+      "tags": ["short", "receding", "veteran"],
+      "minAge": 27
+    },
+    "hair_03": {
+      "texture": "straight",
+      "tags": ["short", "fade"]
+    },
+    "hair_04": {
+      "texture": "straight",
+      "tags": ["short", "classic"]
+    },
+    "hair_05": {
+      "texture": "wavy",
+      "tags": ["medium", "textured"]
+    },
+    "hair_06": {
+      "texture": "straight",
+      "tags": ["medium", "slick_back"]
+    },
+    "hair_07": {
+      "texture": "wavy",
+      "tags": ["medium", "long"]
+    },
+    "hair_08": {
+      "texture": "curly",
+      "tags": ["short", "curly"]
+    },
+    "hair_09": {
+      "texture": "coily",
+      "tags": ["afro", "coily"]
+    },
+    "hair_10": {
+      "texture": "coily",
+      "tags": ["braids", "cornrows", "coily"]
+    },
+    "hair_11": {
+      "texture": "coily",
+      "tags": ["dreads", "coily"]
+    },
+    "hair_12": {
+      "texture": "straight",
+      "tags": ["long", "bun"]
+    },
+    "beard_01": {
+      "tags": ["stubble"],
+      "minAge": 18
+    },
+    "beard_02": {
+      "tags": ["boxed", "short"],
+      "minAge": 20
+    },
+    "beard_03": {
+      "tags": ["full"],
+      "minAge": 22
+    },
+    "beard_04": {
+      "tags": ["goatee"],
+      "minAge": 20
+    },
+    "beard_05": {
+      "tags": ["mustache"],
+      "minAge": 21
+    },
+    "beard_06": {
+      "tags": ["chin_strap"],
+      "minAge": 19
+    },
+    "age_01": {
+      "tags": ["light_age"],
+      "minAge": 26
+    },
+    "age_02": {
+      "tags": ["mature"],
+      "minAge": 31
+    },
+    "age_03": {
+      "tags": ["veteran"],
+      "minAge": 35
+    }
+  },
+  "palettes": {
+    "skin": {
+      "porcelain_rosy": {
+        "label": "Porcelana Rosada",
+        "stops": [
+          [0.0, [60, 38, 32]],
+          [0.32, [134, 88, 76]],
+          [0.55, [210, 160, 142]],
+          [0.75, [238, 200, 184]],
+          [1.0, [254, 232, 222]]
+        ],
+        "lipTint": [188, 114, 114],
+        "lipStrength": 0.4
+      },
+      "fair_rosy": {
+        "label": "Clara Rosada",
+        "stops": [
+          [0.0, [54, 34, 28]],
+          [0.32, [124, 80, 68]],
+          [0.55, [198, 146, 126]],
+          [0.75, [230, 188, 168]],
+          [1.0, [250, 224, 210]]
+        ],
+        "lipTint": [182, 108, 106],
+        "lipStrength": 0.42
+      },
+      "light_neutral": {
+        "label": "Clara Neutra",
+        "stops": [
+          [0.0, [50, 32, 24]],
+          [0.32, [116, 76, 58]],
+          [0.55, [192, 144, 114]],
+          [0.75, [226, 186, 156]],
+          [1.0, [246, 220, 196]]
+        ],
+        "lipTint": [176, 104, 96],
+        "lipStrength": 0.4
+      },
+      "light_warm": {
+        "label": "Clara Quente",
+        "stops": [
+          [0.0, [48, 30, 22]],
+          [0.32, [112, 74, 52]],
+          [0.55, [186, 138, 102]],
+          [0.75, [220, 178, 140]],
+          [1.0, [242, 212, 180]]
+        ],
+        "lipTint": [170, 98, 88],
+        "lipStrength": 0.41
+      },
+      "olive_light": {
+        "label": "Oliva Clara",
+        "stops": [
+          [0.0, [46, 30, 22]],
+          [0.32, [108, 72, 50]],
+          [0.55, [180, 138, 100]],
+          [0.75, [214, 176, 136]],
+          [1.0, [238, 208, 174]]
+        ],
+        "lipTint": [164, 96, 86],
+        "lipStrength": 0.41
+      },
+      "medium_olive": {
+        "label": "Média Oliva",
+        "stops": [
+          [0.0, [44, 28, 20]],
+          [0.32, [102, 68, 46]],
+          [0.55, [172, 128, 92]],
+          [0.75, [206, 166, 126]],
+          [1.0, [232, 200, 164]]
+        ],
+        "lipTint": [158, 92, 82],
+        "lipStrength": 0.42
+      },
+      "tan_golden": {
+        "label": "Bronzeada Dourada",
+        "stops": [
+          [0.0, [42, 26, 18]],
+          [0.32, [98, 62, 40]],
+          [0.55, [166, 118, 80]],
+          [0.75, [204, 158, 114]],
+          [1.0, [230, 190, 148]]
+        ],
+        "lipTint": [148, 82, 74],
+        "lipStrength": 0.43
+      },
+      "tan_warm": {
+        "label": "Parda Quente",
+        "stops": [
+          [0.0, [38, 22, 15]],
+          [0.32, [92, 56, 36]],
+          [0.55, [158, 108, 74]],
+          [0.75, [196, 146, 106]],
+          [1.0, [224, 180, 140]]
+        ],
+        "lipTint": [138, 74, 68],
+        "lipStrength": 0.44
+      },
+      "caramel_deep": {
+        "label": "Caramelo Profundo",
+        "stops": [
+          [0.0, [34, 20, 13]],
+          [0.32, [80, 48, 30]],
+          [0.55, [140, 92, 62]],
+          [0.75, [178, 128, 92]],
+          [1.0, [208, 162, 124]]
+        ],
+        "lipTint": [124, 68, 62],
+        "lipStrength": 0.45
+      },
+      "brown_medium": {
+        "label": "Marrom Média",
+        "stops": [
+          [0.0, [30, 18, 12]],
+          [0.32, [72, 42, 28]],
+          [0.55, [128, 84, 56]],
+          [0.75, [166, 118, 86]],
+          [1.0, [198, 152, 116]]
+        ],
+        "lipTint": [116, 65, 60],
+        "lipStrength": 0.46
+      },
+      "brown_deep": {
+        "label": "Negra Média",
+        "stops": [
+          [0.0, [28, 16, 11]],
+          [0.32, [66, 38, 26]],
+          [0.55, [118, 76, 52]],
+          [0.75, [156, 108, 78]],
+          [1.0, [190, 142, 108]]
+        ],
+        "lipTint": [110, 62, 58],
+        "lipStrength": 0.46
+      },
+      "dark_ebony": {
+        "label": "Negra Escura",
+        "stops": [
+          [0.0, [18, 12, 10]],
+          [0.32, [44, 28, 22]],
+          [0.55, [82, 54, 40]],
+          [0.75, [118, 82, 64]],
+          [1.0, [154, 114, 92]]
+        ],
+        "lipTint": [88, 52, 52],
+        "lipStrength": 0.48
+      }
+    },
+    "hair": {
+      "jet_black": [
+        [0.0, [8, 8, 12]],
+        [0.45, [20, 22, 28]],
+        [0.8, [48, 52, 62]],
+        [1.0, [94, 98, 112]]
+      ],
+      "black": [
+        [0.0, [14, 14, 18]],
+        [0.45, [30, 32, 38]],
+        [0.8, [66, 70, 80]],
+        [1.0, [118, 122, 134]]
+      ],
+      "dark_brown": [
+        [0.0, [24, 16, 12]],
+        [0.45, [58, 38, 26]],
+        [0.8, [108, 74, 52]],
+        [1.0, [162, 122, 92]]
+      ],
+      "chestnut": [
+        [0.0, [36, 20, 12]],
+        [0.45, [88, 50, 28]],
+        [0.8, [148, 92, 52]],
+        [1.0, [198, 142, 92]]
+      ],
+      "light_brown": [
+        [0.0, [48, 32, 18]],
+        [0.45, [110, 76, 44]],
+        [0.8, [168, 124, 78]],
+        [1.0, [214, 174, 126]]
+      ],
+      "dirty_blonde": [
+        [0.0, [62, 46, 24]],
+        [0.45, [132, 102, 58]],
+        [0.8, [188, 154, 98]],
+        [1.0, [226, 198, 146]]
+      ],
+      "blonde": [
+        [0.0, [74, 54, 26]],
+        [0.45, [152, 116, 62]],
+        [0.8, [212, 178, 110]],
+        [1.0, [244, 222, 166]]
+      ],
+      "ginger": [
+        [0.0, [56, 22, 10]],
+        [0.45, [128, 52, 24]],
+        [0.8, [192, 92, 46]],
+        [1.0, [232, 148, 96]]
+      ],
+      "salt_pepper": [
+        [0.0, [22, 24, 28]],
+        [0.45, [64, 68, 74]],
+        [0.8, [132, 136, 144]],
+        [1.0, [198, 202, 208]]
+      ],
+      "grey_veteran": [
+        [0.0, [34, 36, 40]],
+        [0.45, [92, 96, 102]],
+        [0.8, [164, 168, 174]],
+        [1.0, [224, 226, 230]]
+      ]
+    },
+    "eyes": {
+      "deep_brown": [46, 30, 22],
+      "dark_brown": [66, 44, 30],
+      "brown": [94, 64, 38],
+      "hazel": [118, 92, 52],
+      "amber": [152, 106, 48],
+      "green": [78, 116, 84],
+      "blue_grey": [88, 112, 132],
+      "blue": [72, 118, 164]
+    }
+  }
+}

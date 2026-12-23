@@ -1,0 +1,4243 @@
+{
+  "total_selecionadas": 444,
+  "formato": "svg",
+  "baixadas": [
+    {
+      "id": "ARG_buenos-aires",
+      "arquivo": "flags/regions/ARG/ARG_buenos-aires.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Bandera_de_la_Provincia_de_Buenos_Aires.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q44754",
+      "parent_item": null,
+      "bytes": 13590
+    },
+    {
+      "id": "ARG_catamarca",
+      "arquivo": "flags/regions/ARG/ARG_catamarca.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Bandera_de_la_Provincia_de_Catamarca.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q44756",
+      "parent_item": null,
+      "bytes": 24554
+    },
+    {
+      "id": "ARG_chaco",
+      "arquivo": "flags/regions/ARG/ARG_chaco.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/33/Bandera_de_la_Provincia_del_Chaco.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q44757",
+      "parent_item": null,
+      "bytes": 25162
+    },
+    {
+      "id": "ARG_chubut",
+      "arquivo": "flags/regions/ARG/ARG_chubut.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Bandera_de_la_Provincia_del_Chubut.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q45007",
+      "parent_item": null,
+      "bytes": 2958
+    },
+    {
+      "id": "ARG_cordoba",
+      "arquivo": "flags/regions/ARG/ARG_cordoba.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Bandera_de_la_Provincia_de_C%C3%B3rdoba_2014.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q44759",
+      "parent_item": null,
+      "bytes": 5841
+    },
+    {
+      "id": "ARG_corrientes",
+      "arquivo": "flags/regions/ARG/ARG_corrientes.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Bandera_de_la_Provincia_de_Corrientes.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q44758",
+      "parent_item": null,
+      "bytes": 108675
+    },
+    {
+      "id": "ARG_entre-rios",
+      "arquivo": "flags/regions/ARG/ARG_entre-rios.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Bandera_de_la_Provincia_de_Entre_R%C3%ADos.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q44762",
+      "parent_item": null,
+      "bytes": 780
+    },
+    {
+      "id": "ARG_formosa",
+      "arquivo": "flags/regions/ARG/ARG_formosa.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Bandera_de_la_Provincia_de_Formosa.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q44761",
+      "parent_item": null,
+      "bytes": 6820
+    },
+    {
+      "id": "ARG_jujuy",
+      "arquivo": "flags/regions/ARG/ARG_jujuy.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Flag_of_the_Civil_Freedom_of_Argentina_%28unofficial_improved_version%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q44764",
+      "parent_item": null,
+      "bytes": 48649
+    },
+    {
+      "id": "ARG_la-pampa",
+      "arquivo": "flags/regions/ARG/ARG_la-pampa.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Bandera_de_la_Provincia_de_La_Pampa.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q44795",
+      "parent_item": null,
+      "bytes": 778015
+    },
+    {
+      "id": "ARG_la-rioja",
+      "arquivo": "flags/regions/ARG/ARG_la-rioja.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Bandera_de_la_Provincia_de_La_Rioja.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q44796",
+      "parent_item": null,
+      "bytes": 4696
+    },
+    {
+      "id": "ARG_mendoza",
+      "arquivo": "flags/regions/ARG/ARG_mendoza.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Bandera_de_la_Provincia_de_Mendoza.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q44797",
+      "parent_item": null,
+      "bytes": 491004
+    },
+    {
+      "id": "ARG_misiones",
+      "arquivo": "flags/regions/ARG/ARG_misiones.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Bandera_de_la_Provincia_de_Misiones.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q44798",
+      "parent_item": null,
+      "bytes": 213
+    },
+    {
+      "id": "ARG_neuquen",
+      "arquivo": "flags/regions/ARG/ARG_neuquen.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Bandera_de_la_Provincia_del_Neuquen.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q44800",
+      "parent_item": null,
+      "bytes": 122562
+    },
+    {
+      "id": "ARG_rio-negro",
+      "arquivo": "flags/regions/ARG/ARG_rio-negro.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Bandera_de_la_Provincia_del_R%C3%ADo_Negro.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q44802",
+      "parent_item": null,
+      "bytes": 833
+    },
+    {
+      "id": "ARG_salta",
+      "arquivo": "flags/regions/ARG/ARG_salta.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Bandera_de_la_Provincia_de_Salta.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q44803",
+      "parent_item": null,
+      "bytes": 6755
+    },
+    {
+      "id": "ARG_san-juan",
+      "arquivo": "flags/regions/ARG/ARG_san-juan.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Flag_of_the_San_Juan_Province.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q44805",
+      "parent_item": null,
+      "bytes": 47155
+    },
+    {
+      "id": "ARG_san-luis",
+      "arquivo": "flags/regions/ARG/ARG_san-luis.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Bandera_de_la_Provincia_de_San_Luis.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q44818",
+      "parent_item": null,
+      "bytes": 151850
+    },
+    {
+      "id": "ARG_santa-cruz",
+      "arquivo": "flags/regions/ARG/ARG_santa-cruz.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/45/Bandera_de_la_Provincia_de_Santa_Cruz.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q44821",
+      "parent_item": null,
+      "bytes": 29087
+    },
+    {
+      "id": "ARG_santa-fe",
+      "arquivo": "flags/regions/ARG/ARG_santa-fe.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Bandera_de_la_Provincia_de_Santa_Fe.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q44823",
+      "parent_item": null,
+      "bytes": 41871
+    },
+    {
+      "id": "ARG_santiago-del-estero",
+      "arquivo": "flags/regions/ARG/ARG_santiago-del-estero.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/07/Bandera_de_la_Provincia_de_Santiago_del_Estero.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q44827",
+      "parent_item": null,
+      "bytes": 12986
+    },
+    {
+      "id": "ARG_tucuman",
+      "arquivo": "flags/regions/ARG/ARG_tucuman.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Bandera_de_la_Provincia_de_Tucum%C3%A1n.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q44829",
+      "parent_item": null,
+      "bytes": 180
+    },
+    {
+      "id": "AUS_australian-capital-territory",
+      "arquivo": "flags/regions/AUS/AUS_australian-capital-territory.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Flag_of_the_Australian_Capital_Territory.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q3258",
+      "parent_item": null,
+      "bytes": 39155
+    },
+    {
+      "id": "AUS_new-south-wales",
+      "arquivo": "flags/regions/AUS/AUS_new-south-wales.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Flag_of_New_South_Wales.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q3224",
+      "parent_item": null,
+      "bytes": 9508
+    },
+    {
+      "id": "AUS_queensland",
+      "arquivo": "flags/regions/AUS/AUS_queensland.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Flag_of_Queensland.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q36074",
+      "parent_item": null,
+      "bytes": 51896
+    },
+    {
+      "id": "AUS_south-australia",
+      "arquivo": "flags/regions/AUS/AUS_south-australia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Flag_of_South_Australia.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q35715",
+      "parent_item": null,
+      "bytes": 11803
+    },
+    {
+      "id": "AUS_victoria",
+      "arquivo": "flags/regions/AUS/AUS_victoria.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Flag_of_Victoria_%28Australia%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q36687",
+      "parent_item": null,
+      "bytes": 51200
+    },
+    {
+      "id": "AUS_western-australia",
+      "arquivo": "flags/regions/AUS/AUS_western-australia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Flag_of_Western_Australia.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q3206",
+      "parent_item": null,
+      "bytes": 6196
+    },
+    {
+      "id": "AUT_carinthia",
+      "arquivo": "flags/regions/AUT/AUT_carinthia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Flag_of_Carinthia.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q37985",
+      "parent_item": null,
+      "bytes": 207
+    },
+    {
+      "id": "AUT_lower-austria",
+      "arquivo": "flags/regions/AUT/AUT_lower-austria.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Flag_of_Lower_Austria.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q42497",
+      "parent_item": null,
+      "bytes": 140
+    },
+    {
+      "id": "AUT_salzburg",
+      "arquivo": "flags/regions/AUT/AUT_salzburg.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Flag_of_Salzburg%2C_Vienna%2C_Vorarlberg.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q43325",
+      "parent_item": null,
+      "bytes": 160
+    },
+    {
+      "id": "AUT_styria",
+      "arquivo": "flags/regions/AUT/AUT_styria.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Flag_of_Styria.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q41358",
+      "parent_item": null,
+      "bytes": 1418
+    },
+    {
+      "id": "AUT_tyrol",
+      "arquivo": "flags/regions/AUT/AUT_tyrol.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/25/Flag_of_Tirol_%28state%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q42880",
+      "parent_item": null,
+      "bytes": 21835
+    },
+    {
+      "id": "AUT_upper-austria",
+      "arquivo": "flags/regions/AUT/AUT_upper-austria.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/Flag_of_Upper_Austria_%28state%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q41967",
+      "parent_item": null,
+      "bytes": 208072
+    },
+    {
+      "id": "AUT_vorarlberg",
+      "arquivo": "flags/regions/AUT/AUT_vorarlberg.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Flag_of_Salzburg%2C_Vienna%2C_Vorarlberg.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q38981",
+      "parent_item": null,
+      "bytes": 160
+    },
+    {
+      "id": "BEL_brussels-capital",
+      "arquivo": "flags/regions/BEL/BEL_brussels-capital.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Flag_of_the_Brussels-Capital_Region.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q240",
+      "parent_item": null,
+      "bytes": 499418
+    },
+    {
+      "id": "BEL_flanders",
+      "arquivo": "flags/regions/BEL/BEL_flanders.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Flag_of_Flanders.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q9337",
+      "parent_item": null,
+      "bytes": 129290
+    },
+    {
+      "id": "BEL_wallonia",
+      "arquivo": "flags/regions/BEL/BEL_wallonia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Flag_of_Wallonia.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q231",
+      "parent_item": null,
+      "bytes": 21572
+    },
+    {
+      "id": "BRA_acre",
+      "arquivo": "flags/regions/BRA/BRA_acre.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Bandeira_do_Acre.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q40780",
+      "parent_item": null,
+      "bytes": 254
+    },
+    {
+      "id": "BRA_alagoas",
+      "arquivo": "flags/regions/BRA/BRA_alagoas.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Bandeira_de_Alagoas.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q40885",
+      "parent_item": null,
+      "bytes": 272245
+    },
+    {
+      "id": "BRA_amapa",
+      "arquivo": "flags/regions/BRA/BRA_amapa.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Bandeira_do_Amap%C3%A1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q40130",
+      "parent_item": null,
+      "bytes": 2240
+    },
+    {
+      "id": "BRA_amazonas",
+      "arquivo": "flags/regions/BRA/BRA_amazonas.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Bandeira_do_Amazonas.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q40040",
+      "parent_item": null,
+      "bytes": 8760
+    },
+    {
+      "id": "BRA_bahia",
+      "arquivo": "flags/regions/BRA/BRA_bahia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Bandeira_da_Bahia.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q40430",
+      "parent_item": null,
+      "bytes": 357
+    },
+    {
+      "id": "BRA_ceara",
+      "arquivo": "flags/regions/BRA/BRA_ceara.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Bandeira_do_Cear%C3%A1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q40123",
+      "parent_item": null,
+      "bytes": 17623
+    },
+    {
+      "id": "BRA_espirito-santo",
+      "arquivo": "flags/regions/BRA/BRA_espirito-santo.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/Bandeira_do_Esp%C3%ADrito_Santo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q43233",
+      "parent_item": null,
+      "bytes": 6816
+    },
+    {
+      "id": "BRA_federal-district",
+      "arquivo": "flags/regions/BRA/BRA_federal-district.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Bandeira_do_Distrito_Federal_%28Brasil%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q119158",
+      "parent_item": null,
+      "bytes": 1773
+    },
+    {
+      "id": "BRA_goias",
+      "arquivo": "flags/regions/BRA/BRA_goias.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/be/Flag_of_Goi%C3%A1s.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q41587",
+      "parent_item": null,
+      "bytes": 1948
+    },
+    {
+      "id": "BRA_maranhao",
+      "arquivo": "flags/regions/BRA/BRA_maranhao.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/45/Bandeira_do_Maranh%C3%A3o.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q42362",
+      "parent_item": null,
+      "bytes": 1201
+    },
+    {
+      "id": "BRA_mato-grosso",
+      "arquivo": "flags/regions/BRA/BRA_mato-grosso.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Bandeira_de_Mato_Grosso.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q42824",
+      "parent_item": null,
+      "bytes": 746
+    },
+    {
+      "id": "BRA_mato-grosso-do-sul",
+      "arquivo": "flags/regions/BRA/BRA_mato-grosso-do-sul.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Bandeira_de_Mato_Grosso_do_Sul.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q43319",
+      "parent_item": null,
+      "bytes": 598
+    },
+    {
+      "id": "BRA_minas-gerais",
+      "arquivo": "flags/regions/BRA/BRA_minas-gerais.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Bandeira_de_Minas_Gerais.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q39109",
+      "parent_item": null,
+      "bytes": 11064
+    },
+    {
+      "id": "BRA_parana",
+      "arquivo": "flags/regions/BRA/BRA_parana.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/93/Bandeira_do_Paran%C3%A1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q15499",
+      "parent_item": null,
+      "bytes": 181311
+    },
+    {
+      "id": "BRA_paraiba",
+      "arquivo": "flags/regions/BRA/BRA_paraiba.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Bandeira_da_Para%C3%ADba.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q38088",
+      "parent_item": null,
+      "bytes": 1225
+    },
+    {
+      "id": "BRA_para",
+      "arquivo": "flags/regions/BRA/BRA_para.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Bandeira_do_Par%C3%A1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q39517",
+      "parent_item": null,
+      "bytes": 1645
+    },
+    {
+      "id": "BRA_pernambuco",
+      "arquivo": "flags/regions/BRA/BRA_pernambuco.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/59/Bandeira_de_Pernambuco.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q40942",
+      "parent_item": null,
+      "bytes": 1659
+    },
+    {
+      "id": "BRA_piaui",
+      "arquivo": "flags/regions/BRA/BRA_piaui.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/33/Bandeira_do_Piau%C3%AD.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q42722",
+      "parent_item": null,
+      "bytes": 8467
+    },
+    {
+      "id": "BRA_rio-grande-do-norte",
+      "arquivo": "flags/regions/BRA/BRA_rio-grande-do-norte.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/30/Bandeira_do_Rio_Grande_do_Norte.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q43255",
+      "parent_item": null,
+      "bytes": 112293
+    },
+    {
+      "id": "BRA_rio-grande-do-sul",
+      "arquivo": "flags/regions/BRA/BRA_rio-grande-do-sul.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/63/Bandeira_do_Rio_Grande_do_Sul.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q40030",
+      "parent_item": null,
+      "bytes": 208156
+    },
+    {
+      "id": "BRA_rio-de-janeiro",
+      "arquivo": "flags/regions/BRA/BRA_rio-de-janeiro.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Bandeira_do_estado_do_Rio_de_Janeiro.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q41428",
+      "parent_item": null,
+      "bytes": 351718
+    },
+    {
+      "id": "BRA_rondonia",
+      "arquivo": "flags/regions/BRA/BRA_rondonia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Bandeira_de_Rond%C3%B4nia.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q43235",
+      "parent_item": null,
+      "bytes": 794
+    },
+    {
+      "id": "BRA_roraima",
+      "arquivo": "flags/regions/BRA/BRA_roraima.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/98/Bandeira_de_Roraima.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q42508",
+      "parent_item": null,
+      "bytes": 773
+    },
+    {
+      "id": "BRA_santa-catarina",
+      "arquivo": "flags/regions/BRA/BRA_santa-catarina.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Bandeira_de_Santa_Catarina.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q41115",
+      "parent_item": null,
+      "bytes": 78947
+    },
+    {
+      "id": "BRA_sergipe",
+      "arquivo": "flags/regions/BRA/BRA_sergipe.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/be/Bandeira_de_Sergipe.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q43783",
+      "parent_item": null,
+      "bytes": 1324
+    },
+    {
+      "id": "BRA_sao-paulo",
+      "arquivo": "flags/regions/BRA/BRA_sao-paulo.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Bandeira_do_estado_de_S%C3%A3o_Paulo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q175",
+      "parent_item": null,
+      "bytes": 8839
+    },
+    {
+      "id": "BRA_tocantins",
+      "arquivo": "flags/regions/BRA/BRA_tocantins.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Bandeira_do_Tocantins.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q43695",
+      "parent_item": null,
+      "bytes": 505
+    },
+    {
+      "id": "CAN_alberta",
+      "arquivo": "flags/regions/CAN/CAN_alberta.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Flag_of_Alberta.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1951",
+      "parent_item": null,
+      "bytes": 34137
+    },
+    {
+      "id": "CAN_british-columbia",
+      "arquivo": "flags/regions/CAN/CAN_british-columbia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Flag_of_British_Columbia.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1973",
+      "parent_item": null,
+      "bytes": 16947
+    },
+    {
+      "id": "CAN_manitoba",
+      "arquivo": "flags/regions/CAN/CAN_manitoba.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Flag_of_the_Province_of_Manitoba.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1948",
+      "parent_item": null,
+      "bytes": 83613
+    },
+    {
+      "id": "CAN_ontario",
+      "arquivo": "flags/regions/CAN/CAN_ontario.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Flag_of_Ontario.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1904",
+      "parent_item": null,
+      "bytes": 4240
+    },
+    {
+      "id": "CAN_quebec",
+      "arquivo": "flags/regions/CAN/CAN_quebec.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Flag_of_Quebec.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q176",
+      "parent_item": null,
+      "bytes": 835
+    },
+    {
+      "id": "CHI_antofagasta",
+      "arquivo": "flags/regions/CHI/CHI_antofagasta.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Flag_of_Antofagasta_Region%2C_Chile.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2118",
+      "parent_item": null,
+      "bytes": 105943
+    },
+    {
+      "id": "CHI_araucania",
+      "arquivo": "flags/regions/CHI/CHI_araucania.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Flag_of_La_Araucan%C3%ADa_Region.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2176",
+      "parent_item": null,
+      "bytes": 2377718
+    },
+    {
+      "id": "CHI_arica-y-parinacota-region",
+      "arquivo": "flags/regions/CHI/CHI_arica-y-parinacota-region.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Flag_of_Arica_y_Parinacota%2C_Chile.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2109",
+      "parent_item": null,
+      "bytes": 33606
+    },
+    {
+      "id": "CHI_atacama",
+      "arquivo": "flags/regions/CHI/CHI_atacama.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/Flag_of_Atacama%2C_Chile.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2120",
+      "parent_item": null,
+      "bytes": 584
+    },
+    {
+      "id": "CHI_biobio",
+      "arquivo": "flags/regions/CHI/CHI_biobio.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Flag_of_Biob%C3%ADo_Region%2C_Chile.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2170",
+      "parent_item": null,
+      "bytes": 419165
+    },
+    {
+      "id": "CHI_coquimbo-region",
+      "arquivo": "flags/regions/CHI/CHI_coquimbo-region.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Flag_of_Coquimbo_Region%2C_Chile.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2121",
+      "parent_item": null,
+      "bytes": 21066
+    },
+    {
+      "id": "CHI_los-lagos-region",
+      "arquivo": "flags/regions/CHI/CHI_los-lagos-region.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/16/Flag_of_Los_Lagos_Region%2C_Chile.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2178",
+      "parent_item": null,
+      "bytes": 535
+    },
+    {
+      "id": "CHI_los-rios-region",
+      "arquivo": "flags/regions/CHI/CHI_los-rios-region.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Flag_of_Los_R%C3%ADos%2C_Chile.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2177",
+      "parent_item": null,
+      "bytes": 23488
+    },
+    {
+      "id": "CHI_maule-region",
+      "arquivo": "flags/regions/CHI/CHI_maule-region.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Flag_of_Maule%2C_Chile.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2166",
+      "parent_item": null,
+      "bytes": 56682
+    },
+    {
+      "id": "CHI_o-higgins-region",
+      "arquivo": "flags/regions/CHI/CHI_o-higgins-region.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/Flag_of_O%27Higgins_Region%2C_Chile.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2133",
+      "parent_item": null,
+      "bytes": 79593
+    },
+    {
+      "id": "CHI_region-of-magallanes",
+      "arquivo": "flags/regions/CHI/CHI_region-of-magallanes.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/89/Flag_of_Magallanes_y_la_Ant%C3%A1rtica_Chilena%2C_Chile.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2189",
+      "parent_item": null,
+      "bytes": 1303
+    },
+    {
+      "id": "CHI_santiago-metropolitan",
+      "arquivo": "flags/regions/CHI/CHI_santiago-metropolitan.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Flag_of_the_Metropolitan_Region%2C_Chile.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2131",
+      "parent_item": null,
+      "bytes": 40644
+    },
+    {
+      "id": "CHI_tarapaca",
+      "arquivo": "flags/regions/CHI/CHI_tarapaca.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Flag_of_Tarapaca%2C_Chile.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2114",
+      "parent_item": null,
+      "bytes": 139470
+    },
+    {
+      "id": "CHI_valparaiso",
+      "arquivo": "flags/regions/CHI/CHI_valparaiso.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Flag_of_Valparaiso_Region%2C_Chile.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q219458",
+      "parent_item": null,
+      "bytes": 130185
+    },
+    {
+      "id": "CHI_nuble",
+      "arquivo": "flags/regions/CHI/CHI_nuble.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/30/Flag_of_%C3%91uble_Region%2C_Chile.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q24076693",
+      "parent_item": null,
+      "bytes": 154020
+    },
+    {
+      "id": "COL_antioquia",
+      "arquivo": "flags/regions/COL/COL_antioquia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/33/Flag_of_Antioquia_Department.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q123304",
+      "parent_item": null,
+      "bytes": 809
+    },
+    {
+      "id": "COL_atlantico",
+      "arquivo": "flags/regions/COL/COL_atlantico.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Flag_of_Atl%C3%A1ntico.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q230882",
+      "parent_item": null,
+      "bytes": 216
+    },
+    {
+      "id": "COL_bolivar",
+      "arquivo": "flags/regions/COL/COL_bolivar.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Flag_of_Bol%C3%ADvar_%28Colombia%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q230597",
+      "parent_item": null,
+      "bytes": 280
+    },
+    {
+      "id": "COL_boyaca",
+      "arquivo": "flags/regions/COL/COL_boyaca.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Flag_of_Boyac%C3%A1_Department.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q121233",
+      "parent_item": null,
+      "bytes": 18527
+    },
+    {
+      "id": "COL_caldas-department",
+      "arquivo": "flags/regions/COL/COL_caldas-department.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Flag_of_Caldas.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q230607",
+      "parent_item": null,
+      "bytes": 221
+    },
+    {
+      "id": "COL_caqueta",
+      "arquivo": "flags/regions/COL/COL_caqueta.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Flag_of_Caquet%C3%A1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q13985",
+      "parent_item": null,
+      "bytes": 1158
+    },
+    {
+      "id": "COL_casanare-department",
+      "arquivo": "flags/regions/COL/COL_casanare-department.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Flag_of_Casanare.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q13984",
+      "parent_item": null,
+      "bytes": 626
+    },
+    {
+      "id": "COL_cauca-department",
+      "arquivo": "flags/regions/COL/COL_cauca-department.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Flag_of_Cauca.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q230602",
+      "parent_item": null,
+      "bytes": 229
+    },
+    {
+      "id": "COL_cesar-department",
+      "arquivo": "flags/regions/COL/COL_cesar-department.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/Flag_of_Cesar.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q234916",
+      "parent_item": null,
+      "bytes": 226
+    },
+    {
+      "id": "COL_cundinamarca",
+      "arquivo": "flags/regions/COL/COL_cundinamarca.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/65/Flag_of_Cundinamarca.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q232564",
+      "parent_item": null,
+      "bytes": 144767
+    },
+    {
+      "id": "COL_cordoba",
+      "arquivo": "flags/regions/COL/COL_cordoba.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Flag_of_C%C3%B3rdoba.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q234912",
+      "parent_item": null,
+      "bytes": 277
+    },
+    {
+      "id": "COL_huila-department",
+      "arquivo": "flags/regions/COL/COL_huila-department.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Flag_of_Huila.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q234920",
+      "parent_item": null,
+      "bytes": 323
+    },
+    {
+      "id": "COL_la-guajira-department",
+      "arquivo": "flags/regions/COL/COL_la-guajira-department.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/35/Flag_of_La_Guajira.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q272747",
+      "parent_item": null,
+      "bytes": 226
+    },
+    {
+      "id": "COL_magdalena-department",
+      "arquivo": "flags/regions/COL/COL_magdalena-department.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Flag_of_Magdalena.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q199910",
+      "parent_item": null,
+      "bytes": 1107
+    },
+    {
+      "id": "COL_meta-department",
+      "arquivo": "flags/regions/COL/COL_meta-department.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Flag_of_Meta.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q238629",
+      "parent_item": null,
+      "bytes": 496
+    },
+    {
+      "id": "COL_narino",
+      "arquivo": "flags/regions/COL/COL_narino.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Flag_of_Nari%C3%B1o.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q230217",
+      "parent_item": null,
+      "bytes": 207
+    },
+    {
+      "id": "COL_norte-de-santander-department",
+      "arquivo": "flags/regions/COL/COL_norte-de-santander-department.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Flag_of_Norte_de_Santander.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q233058",
+      "parent_item": null,
+      "bytes": 889
+    },
+    {
+      "id": "COL_quindio-department",
+      "arquivo": "flags/regions/COL/COL_quindio-department.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Flag_of_Quind%C3%ADo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q13995",
+      "parent_item": null,
+      "bytes": 278
+    },
+    {
+      "id": "COL_risaralda-department",
+      "arquivo": "flags/regions/COL/COL_risaralda-department.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Flag_of_Risaralda.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q13993",
+      "parent_item": null,
+      "bytes": 2327
+    },
+    {
+      "id": "COL_santander-department",
+      "arquivo": "flags/regions/COL/COL_santander-department.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/53/Flag_of_Santander_Department.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q235166",
+      "parent_item": null,
+      "bytes": 3482
+    },
+    {
+      "id": "COL_sucre-department",
+      "arquivo": "flags/regions/COL/COL_sucre-department.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/39/Flag_of_Sucre_%28Colombia%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q235188",
+      "parent_item": null,
+      "bytes": 293822
+    },
+    {
+      "id": "COL_tolima-department",
+      "arquivo": "flags/regions/COL/COL_tolima-department.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Flag_of_Tolima.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q234501",
+      "parent_item": null,
+      "bytes": 227
+    },
+    {
+      "id": "COL_valle-del-cauca-department",
+      "arquivo": "flags/regions/COL/COL_valle-del-cauca-department.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Flag_of_Valle_del_Cauca.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q13990",
+      "parent_item": null,
+      "bytes": 289
+    },
+    {
+      "id": "ENG_brighton-and-hove",
+      "arquivo": "flags/regions/ENG/ENG_brighton-and-hove.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Banner_of_arms_of_Brighton_and_Hove_%283-5%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1022488",
+      "parent_item": null,
+      "bytes": 44749
+    },
+    {
+      "id": "ENG_cambridgeshire",
+      "arquivo": "flags/regions/ENG/ENG_cambridgeshire.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Flag_of_Cambridgeshire_County_Council.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21272276",
+      "parent_item": null,
+      "bytes": 2663
+    },
+    {
+      "id": "ENG_greater-london",
+      "arquivo": "flags/regions/ENG/ENG_greater-london.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/County_Flag_of_Greater_London.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q23306",
+      "parent_item": null,
+      "bytes": 14362
+    },
+    {
+      "id": "ENG_hertfordshire",
+      "arquivo": "flags/regions/ENG/ENG_hertfordshire.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/County_Flag_of_Hertfordshire.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q3410",
+      "parent_item": null,
+      "bytes": 45343
+    },
+    {
+      "id": "ENG_norfolk",
+      "arquivo": "flags/regions/ENG/ENG_norfolk.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Flag_of_Norfolk.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q23109",
+      "parent_item": null,
+      "bytes": 732
+    },
+    {
+      "id": "ENG_oxfordshire",
+      "arquivo": "flags/regions/ENG/ENG_oxfordshire.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/39/Flag_of_Oxfordshire.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q23169",
+      "parent_item": null,
+      "bytes": 87642
+    },
+    {
+      "id": "ENG_suffolk",
+      "arquivo": "flags/regions/ENG/ENG_suffolk.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/County_Flag_of_Suffolk.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q23111",
+      "parent_item": null,
+      "bytes": 6004
+    },
+    {
+      "id": "ENG_surrey",
+      "arquivo": "flags/regions/ENG/ENG_surrey.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Flag_of_the_County_of_Surrey.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q23276",
+      "parent_item": null,
+      "bytes": 648
+    },
+    {
+      "id": "ENG_warwickshire",
+      "arquivo": "flags/regions/ENG/ENG_warwickshire.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Flag_of_Warwickshire.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q23140",
+      "parent_item": null,
+      "bytes": 21395
+    },
+    {
+      "id": "ENG_west-sussex",
+      "arquivo": "flags/regions/ENG/ENG_west-sussex.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Flag_of_West_Sussex.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q23287",
+      "parent_item": null,
+      "bytes": 5766
+    },
+    {
+      "id": "ENG_worcestershire",
+      "arquivo": "flags/regions/ENG/ENG_worcestershire.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/Flag_of_Worcestershire.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q23135",
+      "parent_item": null,
+      "bytes": 9248
+    },
+    {
+      "id": "ESP_andalusia",
+      "arquivo": "flags/regions/ESP/ESP_andalusia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Flag_of_Andaluc%C3%ADa.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5783",
+      "parent_item": null,
+      "bytes": 155319
+    },
+    {
+      "id": "ESP_aragon",
+      "arquivo": "flags/regions/ESP/ESP_aragon.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Flag_of_Aragon.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q4040",
+      "parent_item": null,
+      "bytes": 192248
+    },
+    {
+      "id": "ESP_asturias",
+      "arquivo": "flags/regions/ESP/ESP_asturias.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Flag_of_Asturias_%28gala%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q3934",
+      "parent_item": null,
+      "bytes": 136954
+    },
+    {
+      "id": "ESP_balearic-islands",
+      "arquivo": "flags/regions/ESP/ESP_balearic-islands.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Flag_of_the_Balearic_Islands.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q107356467",
+      "parent_item": null,
+      "bytes": 6263
+    },
+    {
+      "id": "ESP_basque-country",
+      "arquivo": "flags/regions/ESP/ESP_basque-country.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Flag_of_the_Basque_Country.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q3995",
+      "parent_item": null,
+      "bytes": 321
+    },
+    {
+      "id": "ESP_canary-islands",
+      "arquivo": "flags/regions/ESP/ESP_canary-islands.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Flag_of_the_Canary_Islands.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5813",
+      "parent_item": null,
+      "bytes": 110229
+    },
+    {
+      "id": "ESP_cantabria",
+      "arquivo": "flags/regions/ESP/ESP_cantabria.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Flag_of_Cantabria_%28Official%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q3946",
+      "parent_item": null,
+      "bytes": 191403
+    },
+    {
+      "id": "ESP_castille-and-leon",
+      "arquivo": "flags/regions/ESP/ESP_castille-and-leon.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Flag_of_Castile_and_Le%C3%B3n.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5739",
+      "parent_item": null,
+      "bytes": 24213
+    },
+    {
+      "id": "ESP_castille-la-mancha",
+      "arquivo": "flags/regions/ESP/ESP_castille-la-mancha.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Flag_of_Castile-La_Mancha.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5748",
+      "parent_item": null,
+      "bytes": 29367
+    },
+    {
+      "id": "ESP_catalonia",
+      "arquivo": "flags/regions/ESP/ESP_catalonia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Flag_of_Catalonia.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5705",
+      "parent_item": null,
+      "bytes": 242
+    },
+    {
+      "id": "ESP_ceuta",
+      "arquivo": "flags/regions/ESP/ESP_ceuta.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Flag_of_Ceuta.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5823",
+      "parent_item": null,
+      "bytes": 50947
+    },
+    {
+      "id": "ESP_extremadura",
+      "arquivo": "flags/regions/ESP/ESP_extremadura.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Flag_of_Extremadura%2C_Spain_%28with_coat_of_arms%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5777",
+      "parent_item": null,
+      "bytes": 189202
+    },
+    {
+      "id": "ESP_galicia",
+      "arquivo": "flags/regions/ESP/ESP_galicia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Flag_of_Galicia.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q3908",
+      "parent_item": null,
+      "bytes": 91821
+    },
+    {
+      "id": "ESP_la-rioja",
+      "arquivo": "flags/regions/ESP/ESP_la-rioja.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/db/Flag_of_La_Rioja_%28with_coat_of_arms%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5727",
+      "parent_item": null,
+      "bytes": 144438
+    },
+    {
+      "id": "ESP_madrid",
+      "arquivo": "flags/regions/ESP/ESP_madrid.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Flag_of_the_Community_of_Madrid.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5756",
+      "parent_item": null,
+      "bytes": 693
+    },
+    {
+      "id": "ESP_melilla",
+      "arquivo": "flags/regions/ESP/ESP_melilla.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Flag_of_Melilla.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5831",
+      "parent_item": null,
+      "bytes": 182839
+    },
+    {
+      "id": "ESP_murcia",
+      "arquivo": "flags/regions/ESP/ESP_murcia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Flag_of_the_Region_of_Murcia.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5772",
+      "parent_item": null,
+      "bytes": 3679
+    },
+    {
+      "id": "ESP_navarre",
+      "arquivo": "flags/regions/ESP/ESP_navarre.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Bandera_de_Navarra.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q4018",
+      "parent_item": null,
+      "bytes": 161722
+    },
+    {
+      "id": "ESP_valencia",
+      "arquivo": "flags/regions/ESP/ESP_valencia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Flag_of_the_Land_of_Valencia_%28official%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5720",
+      "parent_item": null,
+      "bytes": 36278
+    },
+    {
+      "id": "GER_baden-wurttemberg",
+      "arquivo": "flags/regions/GER/GER_baden-wurttemberg.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Flag_of_Baden-W%C3%BCrttemberg.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q985",
+      "parent_item": null,
+      "bytes": 181
+    },
+    {
+      "id": "GER_bavaria",
+      "arquivo": "flags/regions/GER/GER_bavaria.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Flag_of_Bavaria_%28lozengy%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q980",
+      "parent_item": null,
+      "bytes": 487
+    },
+    {
+      "id": "GER_brandenburg",
+      "arquivo": "flags/regions/GER/GER_brandenburg.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Flag_of_Brandenburg.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1208",
+      "parent_item": null,
+      "bytes": 39462
+    },
+    {
+      "id": "GER_bremen",
+      "arquivo": "flags/regions/GER/GER_bremen.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Flag_of_Bremen.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1209",
+      "parent_item": null,
+      "bytes": 234
+    },
+    {
+      "id": "GER_hesse",
+      "arquivo": "flags/regions/GER/GER_hesse.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Flag_of_Hesse.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1199",
+      "parent_item": null,
+      "bytes": 473
+    },
+    {
+      "id": "GER_lower-saxony",
+      "arquivo": "flags/regions/GER/GER_lower-saxony.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Flag_of_Lower_Saxony.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1197",
+      "parent_item": null,
+      "bytes": 58761
+    },
+    {
+      "id": "GER_mecklenburg-vorpommern",
+      "arquivo": "flags/regions/GER/GER_mecklenburg-vorpommern.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Flag_of_Mecklenburg-Western_Pomerania.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1196",
+      "parent_item": null,
+      "bytes": 279
+    },
+    {
+      "id": "GER_north-rhine-westphalia",
+      "arquivo": "flags/regions/GER/GER_north-rhine-westphalia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Flag_of_North_Rhine-Westphalia.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1198",
+      "parent_item": null,
+      "bytes": 297
+    },
+    {
+      "id": "GER_rheinland-pfalz",
+      "arquivo": "flags/regions/GER/GER_rheinland-pfalz.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Flag_of_Rhineland-Palatinate.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1200",
+      "parent_item": null,
+      "bytes": 34044
+    },
+    {
+      "id": "GER_saarland",
+      "arquivo": "flags/regions/GER/GER_saarland.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Flag_of_Saarland.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1201",
+      "parent_item": null,
+      "bytes": 191790
+    },
+    {
+      "id": "GER_saxony",
+      "arquivo": "flags/regions/GER/GER_saxony.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Flag_of_Saxony.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1202",
+      "parent_item": null,
+      "bytes": 204
+    },
+    {
+      "id": "GER_saxony-anhalt",
+      "arquivo": "flags/regions/GER/GER_saxony-anhalt.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Flag_of_Saxony-Anhalt_%28state%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1206",
+      "parent_item": null,
+      "bytes": 62503
+    },
+    {
+      "id": "GER_schleswig-holstein",
+      "arquivo": "flags/regions/GER/GER_schleswig-holstein.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Flag_of_Schleswig-Holstein.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1194",
+      "parent_item": null,
+      "bytes": 232
+    },
+    {
+      "id": "GER_state-of-berlin",
+      "arquivo": "flags/regions/GER/GER_state-of-berlin.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Flag_of_Berlin.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q64",
+      "parent_item": null,
+      "bytes": 3170
+    },
+    {
+      "id": "GER_thuringia",
+      "arquivo": "flags/regions/GER/GER_thuringia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Flag_of_Thuringia.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1205",
+      "parent_item": null,
+      "bytes": 481
+    },
+    {
+      "id": "ITA_abruzzo",
+      "arquivo": "flags/regions/ITA/ITA_abruzzo.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/45/Flag_of_Abruzzo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1284",
+      "parent_item": null,
+      "bytes": 24522
+    },
+    {
+      "id": "ITA_apulia",
+      "arquivo": "flags/regions/ITA/ITA_apulia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Flag_of_Apulia.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1447",
+      "parent_item": null,
+      "bytes": 73485
+    },
+    {
+      "id": "ITA_calabria",
+      "arquivo": "flags/regions/ITA/ITA_calabria.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Flag_of_Calabria.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1458",
+      "parent_item": null,
+      "bytes": 60473
+    },
+    {
+      "id": "ITA_campania",
+      "arquivo": "flags/regions/ITA/ITA_campania.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Flag_of_Campania.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1438",
+      "parent_item": null,
+      "bytes": 2386
+    },
+    {
+      "id": "ITA_emilia-romagna",
+      "arquivo": "flags/regions/ITA/ITA_emilia-romagna.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Flag_of_Emilia-Romagna_%28de_facto%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1263",
+      "parent_item": null,
+      "bytes": 20243
+    },
+    {
+      "id": "ITA_friuli-venezia-giulia",
+      "arquivo": "flags/regions/ITA/ITA_friuli-venezia-giulia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/55/Flag_of_Friuli-Venezia_Giulia.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1250",
+      "parent_item": null,
+      "bytes": 109215
+    },
+    {
+      "id": "ITA_lazio",
+      "arquivo": "flags/regions/ITA/ITA_lazio.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Flag_of_Lazio.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1282",
+      "parent_item": null,
+      "bytes": 175467
+    },
+    {
+      "id": "ITA_liguria",
+      "arquivo": "flags/regions/ITA/ITA_liguria.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Flag_of_Liguria.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1256",
+      "parent_item": null,
+      "bytes": 6208
+    },
+    {
+      "id": "ITA_lombardy",
+      "arquivo": "flags/regions/ITA/ITA_lombardy.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Flag_of_Lombardy.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1210",
+      "parent_item": null,
+      "bytes": 413
+    },
+    {
+      "id": "ITA_piedmont",
+      "arquivo": "flags/regions/ITA/ITA_piedmont.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Flag_of_Piedmont.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1216",
+      "parent_item": null,
+      "bytes": 1932
+    },
+    {
+      "id": "ITA_sardinia",
+      "arquivo": "flags/regions/ITA/ITA_sardinia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Flag_of_Sardinia%2C_Italy.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1462",
+      "parent_item": null,
+      "bytes": 22190
+    },
+    {
+      "id": "ITA_sicily",
+      "arquivo": "flags/regions/ITA/ITA_sicily.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Flag_of_Sicily_%28revised%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1460",
+      "parent_item": null,
+      "bytes": 37079
+    },
+    {
+      "id": "ITA_the-marches",
+      "arquivo": "flags/regions/ITA/ITA_the-marches.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/07/Flag_of_Marche.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1279",
+      "parent_item": null,
+      "bytes": 9003
+    },
+    {
+      "id": "ITA_trentino-alto-adige",
+      "arquivo": "flags/regions/ITA/ITA_trentino-alto-adige.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Flag_of_Trentino-South_Tyrol.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1237",
+      "parent_item": null,
+      "bytes": 56495
+    },
+    {
+      "id": "ITA_tuscany",
+      "arquivo": "flags/regions/ITA/ITA_tuscany.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Flag_of_Tuscany.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1273",
+      "parent_item": null,
+      "bytes": 516207
+    },
+    {
+      "id": "ITA_umbria",
+      "arquivo": "flags/regions/ITA/ITA_umbria.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Flag_of_Umbria.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1280",
+      "parent_item": null,
+      "bytes": 5597
+    },
+    {
+      "id": "ITA_veneto",
+      "arquivo": "flags/regions/ITA/ITA_veneto.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Flag_of_Veneto.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1243",
+      "parent_item": null,
+      "bytes": 581349
+    },
+    {
+      "id": "JPN_aichi",
+      "arquivo": "flags/regions/JPN/JPN_aichi.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Flag_of_Aichi_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q80434",
+      "parent_item": null,
+      "bytes": 776
+    },
+    {
+      "id": "JPN_chiba",
+      "arquivo": "flags/regions/JPN/JPN_chiba.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Flag_of_Chiba_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q80011",
+      "parent_item": null,
+      "bytes": 752
+    },
+    {
+      "id": "JPN_ehime",
+      "arquivo": "flags/regions/JPN/JPN_ehime.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Flag_of_Ehime_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q123376",
+      "parent_item": null,
+      "bytes": 855
+    },
+    {
+      "id": "JPN_fukuoka",
+      "arquivo": "flags/regions/JPN/JPN_fukuoka.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/71/Flag_of_Fukuoka_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q123258",
+      "parent_item": null,
+      "bytes": 783
+    },
+    {
+      "id": "JPN_fukushima",
+      "arquivo": "flags/regions/JPN/JPN_fukushima.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Flag_of_Fukushima_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q71707",
+      "parent_item": null,
+      "bytes": 675
+    },
+    {
+      "id": "JPN_gifu",
+      "arquivo": "flags/regions/JPN/JPN_gifu.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Flag_of_Gifu_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q131277",
+      "parent_item": null,
+      "bytes": 1528
+    },
+    {
+      "id": "JPN_gunma",
+      "arquivo": "flags/regions/JPN/JPN_gunma.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Flag_of_Gunma_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q129499",
+      "parent_item": null,
+      "bytes": 1401
+    },
+    {
+      "id": "JPN_hiroshima",
+      "arquivo": "flags/regions/JPN/JPN_hiroshima.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Flag_of_Hiroshima_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q617375",
+      "parent_item": null,
+      "bytes": 358
+    },
+    {
+      "id": "JPN_hokkaido",
+      "arquivo": "flags/regions/JPN/JPN_hokkaido.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/22/Flag_of_Hokkaido_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1037393",
+      "parent_item": null,
+      "bytes": 876
+    },
+    {
+      "id": "JPN_hyogo",
+      "arquivo": "flags/regions/JPN/JPN_hyogo.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Flag_of_Hyogo_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q130290",
+      "parent_item": null,
+      "bytes": 1592
+    },
+    {
+      "id": "JPN_ibaraki",
+      "arquivo": "flags/regions/JPN/JPN_ibaraki.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Flag_of_Ibaraki_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q83273",
+      "parent_item": null,
+      "bytes": 1254
+    },
+    {
+      "id": "JPN_ishikawa",
+      "arquivo": "flags/regions/JPN/JPN_ishikawa.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Flag_of_Ishikawa_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q131281",
+      "parent_item": null,
+      "bytes": 1435
+    },
+    {
+      "id": "JPN_kagawa",
+      "arquivo": "flags/regions/JPN/JPN_kagawa.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Flag_of_Kagawa_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q161454",
+      "parent_item": null,
+      "bytes": 391
+    },
+    {
+      "id": "JPN_kagoshima",
+      "arquivo": "flags/regions/JPN/JPN_kagoshima.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Flag_of_Kagoshima_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q15701",
+      "parent_item": null,
+      "bytes": 373
+    },
+    {
+      "id": "JPN_kanagawa",
+      "arquivo": "flags/regions/JPN/JPN_kanagawa.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Flag_of_Kanagawa_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q127513",
+      "parent_item": null,
+      "bytes": 330
+    },
+    {
+      "id": "JPN_kumamoto",
+      "arquivo": "flags/regions/JPN/JPN_kumamoto.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Flag_of_Kumamoto_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q130308",
+      "parent_item": null,
+      "bytes": 269
+    },
+    {
+      "id": "JPN_kyoto",
+      "arquivo": "flags/regions/JPN/JPN_kyoto.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Flag_of_Kyoto_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q120730",
+      "parent_item": null,
+      "bytes": 1211
+    },
+    {
+      "id": "JPN_miyagi",
+      "arquivo": "flags/regions/JPN/JPN_miyagi.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Flag_of_Miyagi_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q47896",
+      "parent_item": null,
+      "bytes": 984
+    },
+    {
+      "id": "JPN_miyazaki",
+      "arquivo": "flags/regions/JPN/JPN_miyazaki.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Flag_of_Miyazaki_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q130300",
+      "parent_item": null,
+      "bytes": 257
+    },
+    {
+      "id": "JPN_nagano",
+      "arquivo": "flags/regions/JPN/JPN_nagano.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Flag_of_Nagano_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q127877",
+      "parent_item": null,
+      "bytes": 267
+    },
+    {
+      "id": "JPN_nagasaki",
+      "arquivo": "flags/regions/JPN/JPN_nagasaki.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/65/Flag_of_Nagasaki_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q169376",
+      "parent_item": null,
+      "bytes": 1832
+    },
+    {
+      "id": "JPN_nara",
+      "arquivo": "flags/regions/JPN/JPN_nara.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Flag_of_Nara_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q131287",
+      "parent_item": null,
+      "bytes": 616
+    },
+    {
+      "id": "JPN_niigata",
+      "arquivo": "flags/regions/JPN/JPN_niigata.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Flag_of_Niigata_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q132705",
+      "parent_item": null,
+      "bytes": 1754
+    },
+    {
+      "id": "JPN_oita",
+      "arquivo": "flags/regions/JPN/JPN_oita.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Flag_of_Oita_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q133924",
+      "parent_item": null,
+      "bytes": 502
+    },
+    {
+      "id": "JPN_okayama",
+      "arquivo": "flags/regions/JPN/JPN_okayama.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/33/Flag_of_Okayama_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q132936",
+      "parent_item": null,
+      "bytes": 1548
+    },
+    {
+      "id": "JPN_osaka",
+      "arquivo": "flags/regions/JPN/JPN_osaka.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Flag_of_Osaka_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q122723",
+      "parent_item": null,
+      "bytes": 592
+    },
+    {
+      "id": "JPN_saitama",
+      "arquivo": "flags/regions/JPN/JPN_saitama.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Flag_of_Saitama_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q128186",
+      "parent_item": null,
+      "bytes": 995
+    },
+    {
+      "id": "JPN_shiga",
+      "arquivo": "flags/regions/JPN/JPN_shiga.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/99/Flag_of_Shiga_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q131358",
+      "parent_item": null,
+      "bytes": 866
+    },
+    {
+      "id": "JPN_shizuoka",
+      "arquivo": "flags/regions/JPN/JPN_shizuoka.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/Flag_of_Shizuoka_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q131320",
+      "parent_item": null,
+      "bytes": 932
+    },
+    {
+      "id": "JPN_tochigi",
+      "arquivo": "flags/regions/JPN/JPN_tochigi.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Flag_of_Tochigi_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q44843",
+      "parent_item": null,
+      "bytes": 643
+    },
+    {
+      "id": "JPN_tokyo",
+      "arquivo": "flags/regions/JPN/JPN_tokyo.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Flag_of_Tokyo_Metropolis.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1490",
+      "parent_item": null,
+      "bytes": 494
+    },
+    {
+      "id": "JPN_toyama",
+      "arquivo": "flags/regions/JPN/JPN_toyama.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Flag_of_Toyama_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q132929",
+      "parent_item": null,
+      "bytes": 398
+    },
+    {
+      "id": "JPN_wakayama",
+      "arquivo": "flags/regions/JPN/JPN_wakayama.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Flag_of_Wakayama_Prefecture.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q131314",
+      "parent_item": null,
+      "bytes": 290
+    },
+    {
+      "id": "NED_drenthe",
+      "arquivo": "flags/regions/NED/NED_drenthe.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Flag_of_Drenthe.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q772",
+      "parent_item": null,
+      "bytes": 2439
+    },
+    {
+      "id": "NED_flevoland",
+      "arquivo": "flags/regions/NED/NED_flevoland.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Flag_of_Flevoland.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q707",
+      "parent_item": null,
+      "bytes": 2583
+    },
+    {
+      "id": "NED_friesland",
+      "arquivo": "flags/regions/NED/NED_friesland.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Frisian_flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q770",
+      "parent_item": null,
+      "bytes": 2718
+    },
+    {
+      "id": "NED_gelderland",
+      "arquivo": "flags/regions/NED/NED_gelderland.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Flag_of_Gelderland.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q775",
+      "parent_item": null,
+      "bytes": 162
+    },
+    {
+      "id": "NED_groningen",
+      "arquivo": "flags/regions/NED/NED_groningen.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Flag_of_Groningen.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q752",
+      "parent_item": null,
+      "bytes": 364
+    },
+    {
+      "id": "NED_limburg",
+      "arquivo": "flags/regions/NED/NED_limburg.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Flag_of_Limburg_%28Netherlands%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1093",
+      "parent_item": null,
+      "bytes": 168575
+    },
+    {
+      "id": "NED_north-brabant",
+      "arquivo": "flags/regions/NED/NED_north-brabant.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/North_Brabant-Flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1101",
+      "parent_item": null,
+      "bytes": 267
+    },
+    {
+      "id": "NED_north-holland",
+      "arquivo": "flags/regions/NED/NED_north-holland.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/51/Flag_of_North_Holland.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q701",
+      "parent_item": null,
+      "bytes": 260
+    },
+    {
+      "id": "NED_overijssel",
+      "arquivo": "flags/regions/NED/NED_overijssel.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Flag_of_Overijssel.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q773",
+      "parent_item": null,
+      "bytes": 382
+    },
+    {
+      "id": "NED_south-holland",
+      "arquivo": "flags/regions/NED/NED_south-holland.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/Flag_of_Zuid-Holland.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q694",
+      "parent_item": null,
+      "bytes": 59635
+    },
+    {
+      "id": "NED_utrecht",
+      "arquivo": "flags/regions/NED/NED_utrecht.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Utrecht_%28province%29-Flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q776",
+      "parent_item": null,
+      "bytes": 330
+    },
+    {
+      "id": "POL_greater-poland",
+      "arquivo": "flags/regions/POL/POL_greater-poland.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/POL_wojew%C3%B3dztwo_wielkopolskie_flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q54187",
+      "parent_item": null,
+      "bytes": 69365
+    },
+    {
+      "id": "POL_kujawsko-pomorskie",
+      "arquivo": "flags/regions/POL/POL_kujawsko-pomorskie.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/POL_wojew%C3%B3dztwo_kujawsko-pomorskie_flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q54153",
+      "parent_item": null,
+      "bytes": 282
+    },
+    {
+      "id": "POL_lesser-poland",
+      "arquivo": "flags/regions/POL/POL_lesser-poland.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/POL_wojew%C3%B3dztwo_ma%C5%82opolskie_flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q54159",
+      "parent_item": null,
+      "bytes": 193
+    },
+    {
+      "id": "POL_lower-silesia",
+      "arquivo": "flags/regions/POL/POL_lower-silesia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/POL_wojew%C3%B3dztwo_dolno%C5%9Bl%C4%85skie_flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q54150",
+      "parent_item": null,
+      "bytes": 12715
+    },
+    {
+      "id": "POL_lublin",
+      "arquivo": "flags/regions/POL/POL_lublin.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/70/POL_wojew%C3%B3dztwo_lubelskie_flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q54155",
+      "parent_item": null,
+      "bytes": 26379
+    },
+    {
+      "id": "POL_lubusz",
+      "arquivo": "flags/regions/POL/POL_lubusz.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/POL_wojew%C3%B3dztwo_lubuskie_flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q54157",
+      "parent_item": null,
+      "bytes": 236
+    },
+    {
+      "id": "POL_mazovia",
+      "arquivo": "flags/regions/POL/POL_mazovia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/33/POL_wojew%C3%B3dztwo_mazowieckie_flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q54169",
+      "parent_item": null,
+      "bytes": 70511
+    },
+    {
+      "id": "POL_opole-voivodeship",
+      "arquivo": "flags/regions/POL/POL_opole-voivodeship.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/POL_wojew%C3%B3dztwo_opolskie_flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q54171",
+      "parent_item": null,
+      "bytes": 730
+    },
+    {
+      "id": "POL_podlasie",
+      "arquivo": "flags/regions/POL/POL_podlasie.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/41/POL_wojew%C3%B3dztwo_podlaskie_flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q54177",
+      "parent_item": null,
+      "bytes": 243
+    },
+    {
+      "id": "POL_pomerania",
+      "arquivo": "flags/regions/POL/POL_pomerania.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/POL_wojew%C3%B3dztwo_pomorskie_flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q54180",
+      "parent_item": null,
+      "bytes": 51648
+    },
+    {
+      "id": "POL_silesia",
+      "arquivo": "flags/regions/POL/POL_silesia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/POL_wojew%C3%B3dztwo_%C5%9Bl%C4%85skie_flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q54181",
+      "parent_item": null,
+      "bytes": 157
+    },
+    {
+      "id": "POL_subcarpathia",
+      "arquivo": "flags/regions/POL/POL_subcarpathia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/94/POL_wojew%C3%B3dztwo_podkarpackie_flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q54175",
+      "parent_item": null,
+      "bytes": 343365
+    },
+    {
+      "id": "POL_warmia-masuria",
+      "arquivo": "flags/regions/POL/POL_warmia-masuria.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/POL_wojew%C3%B3dztwo_warmi%C5%84sko-mazurskie_flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q54184",
+      "parent_item": null,
+      "bytes": 7746
+    },
+    {
+      "id": "POL_west-pomerania",
+      "arquivo": "flags/regions/POL/POL_west-pomerania.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/POL_wojew%C3%B3dztwo_zachodniopomorskie_flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q54188",
+      "parent_item": null,
+      "bytes": 41580
+    },
+    {
+      "id": "POL_lodz-voivodeship",
+      "arquivo": "flags/regions/POL/POL_lodz-voivodeship.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/POL_wojew%C3%B3dztwo_%C5%82%C3%B3dzkie_1_flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q54158",
+      "parent_item": null,
+      "bytes": 175
+    },
+    {
+      "id": "POL_swietokrzyskie",
+      "arquivo": "flags/regions/POL/POL_swietokrzyskie.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/POL_wojew%C3%B3dztwo_%C5%9Bwi%C4%99tokrzyskie_flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q54183",
+      "parent_item": null,
+      "bytes": 40069
+    },
+    {
+      "id": "RUS_altai-krai",
+      "arquivo": "flags/regions/RUS/RUS_altai-krai.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Flag_of_Altai_Krai.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5942",
+      "parent_item": null,
+      "bytes": 113703
+    },
+    {
+      "id": "RUS_arkhangelskaya",
+      "arquivo": "flags/regions/RUS/RUS_arkhangelskaya.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/16/Flag_of_Arkhangelsk_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1875",
+      "parent_item": null,
+      "bytes": 395130
+    },
+    {
+      "id": "RUS_astrakhan-oblast",
+      "arquivo": "flags/regions/RUS/RUS_astrakhan-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Flag_of_Astrakhan_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q3941",
+      "parent_item": null,
+      "bytes": 127132
+    },
+    {
+      "id": "RUS_bashkortostan-republic",
+      "arquivo": "flags/regions/RUS/RUS_bashkortostan-republic.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Flag_of_Bashkortostan.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5710",
+      "parent_item": null,
+      "bytes": 1620
+    },
+    {
+      "id": "RUS_belgorod-oblast",
+      "arquivo": "flags/regions/RUS/RUS_belgorod-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/New_Flag_of_Belgorod_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q3329",
+      "parent_item": null,
+      "bytes": 174055
+    },
+    {
+      "id": "RUS_bryansk-oblast",
+      "arquivo": "flags/regions/RUS/RUS_bryansk-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Flag_of_Bryansk_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2810",
+      "parent_item": null,
+      "bytes": 89551
+    },
+    {
+      "id": "RUS_buryatiya-republic",
+      "arquivo": "flags/regions/RUS/RUS_buryatiya-republic.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Flag_of_Buryatia_%281990%E2%80%931992%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q6809",
+      "parent_item": null,
+      "bytes": 21179
+    },
+    {
+      "id": "RUS_chelyabinsk",
+      "arquivo": "flags/regions/RUS/RUS_chelyabinsk.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Flag_of_Chelyabinsk_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5714",
+      "parent_item": null,
+      "bytes": 50947
+    },
+    {
+      "id": "RUS_chuvash-republic",
+      "arquivo": "flags/regions/RUS/RUS_chuvash-republic.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Flag_of_Chuvashia.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5466",
+      "parent_item": null,
+      "bytes": 3267
+    },
+    {
+      "id": "RUS_dagestan",
+      "arquivo": "flags/regions/RUS/RUS_dagestan.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Flag_of_Dagestan.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5118",
+      "parent_item": null,
+      "bytes": 266
+    },
+    {
+      "id": "RUS_irkutsk-oblast",
+      "arquivo": "flags/regions/RUS/RUS_irkutsk-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Flag_of_Irkutsk_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q6585",
+      "parent_item": null,
+      "bytes": 60459
+    },
+    {
+      "id": "RUS_ivanovo-oblast",
+      "arquivo": "flags/regions/RUS/RUS_ivanovo-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Flag_of_Ivanovo_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2654",
+      "parent_item": null,
+      "bytes": 444218
+    },
+    {
+      "id": "RUS_kaliningrad-oblast",
+      "arquivo": "flags/regions/RUS/RUS_kaliningrad-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Flag_of_Kaliningrad_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1749",
+      "parent_item": null,
+      "bytes": 7263
+    },
+    {
+      "id": "RUS_kaluga-oblast",
+      "arquivo": "flags/regions/RUS/RUS_kaluga-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Flag_of_Kaluga_Oblast_%28large%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2842",
+      "parent_item": null,
+      "bytes": 52148
+    },
+    {
+      "id": "RUS_khabarovsk",
+      "arquivo": "flags/regions/RUS/RUS_khabarovsk.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Flag_of_Khabarovsk_Krai_%28large%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q7788",
+      "parent_item": null,
+      "bytes": 212
+    },
+    {
+      "id": "RUS_kirov-oblast",
+      "arquivo": "flags/regions/RUS/RUS_kirov-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/41/Flag_of_Kirov_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5387",
+      "parent_item": null,
+      "bytes": 6098
+    },
+    {
+      "id": "RUS_krasnodar-krai",
+      "arquivo": "flags/regions/RUS/RUS_krasnodar-krai.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Flag_of_Krasnodar_Krai.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q3680",
+      "parent_item": null,
+      "bytes": 2196399
+    },
+    {
+      "id": "RUS_krasnoyarsk-krai",
+      "arquivo": "flags/regions/RUS/RUS_krasnoyarsk-krai.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Flag_of_Krasnoyarsk_Krai.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q6563",
+      "parent_item": null,
+      "bytes": 126135
+    },
+    {
+      "id": "RUS_kursk-oblast",
+      "arquivo": "flags/regions/RUS/RUS_kursk-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Flag_of_Kursk_Oblast_%28large_fix%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q3178",
+      "parent_item": null,
+      "bytes": 440907
+    },
+    {
+      "id": "RUS_kuzbass",
+      "arquivo": "flags/regions/RUS/RUS_kuzbass.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/61/Flag_of_Kemerovo_Oblast_%28large%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q6076",
+      "parent_item": null,
+      "bytes": 409590
+    },
+    {
+      "id": "RUS_lipetsk-oblast",
+      "arquivo": "flags/regions/RUS/RUS_lipetsk-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Flag_of_Lipetsk_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q3510",
+      "parent_item": null,
+      "bytes": 25441
+    },
+    {
+      "id": "RUS_moscow",
+      "arquivo": "flags/regions/RUS/RUS_moscow.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Flag_of_Moscow%2C_Russia.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q649",
+      "parent_item": null,
+      "bytes": 182222
+    },
+    {
+      "id": "RUS_nizhny-novgorod-oblast",
+      "arquivo": "flags/regions/RUS/RUS_nizhny-novgorod-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Flag_of_Nizhny_Novgorod_Region.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2246",
+      "parent_item": null,
+      "bytes": 68227
+    },
+    {
+      "id": "RUS_novosibirsk-oblast",
+      "arquivo": "flags/regions/RUS/RUS_novosibirsk-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Flag_of_Novosibirsk_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5851",
+      "parent_item": null,
+      "bytes": 16206
+    },
+    {
+      "id": "RUS_omsk-oblast",
+      "arquivo": "flags/regions/RUS/RUS_omsk-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Flag_of_Omsk_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5835",
+      "parent_item": null,
+      "bytes": 712
+    },
+    {
+      "id": "RUS_orenburg-oblast",
+      "arquivo": "flags/regions/RUS/RUS_orenburg-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Flag_of_Orenburg_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5338",
+      "parent_item": null,
+      "bytes": 481385
+    },
+    {
+      "id": "RUS_penza-oblast",
+      "arquivo": "flags/regions/RUS/RUS_penza-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/Flag_of_Penza_Oblast%2C_center.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5545",
+      "parent_item": null,
+      "bytes": 415626
+    },
+    {
+      "id": "RUS_perm-krai",
+      "arquivo": "flags/regions/RUS/RUS_perm-krai.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Flag_of_Perm_Krai.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5400",
+      "parent_item": null,
+      "bytes": 48206
+    },
+    {
+      "id": "RUS_primorye",
+      "arquivo": "flags/regions/RUS/RUS_primorye.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/19/Flag_of_Primorsky_Krai_%28large%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q4341",
+      "parent_item": null,
+      "bytes": 14681
+    },
+    {
+      "id": "RUS_rostov",
+      "arquivo": "flags/regions/RUS/RUS_rostov.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Flag_of_Rostov_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q3573",
+      "parent_item": null,
+      "bytes": 311
+    },
+    {
+      "id": "RUS_ryazan-oblast",
+      "arquivo": "flags/regions/RUS/RUS_ryazan-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Flag_of_Ryazan_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2753",
+      "parent_item": null,
+      "bytes": 22615
+    },
+    {
+      "id": "RUS_samara-oblast",
+      "arquivo": "flags/regions/RUS/RUS_samara-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Flag_of_Samara_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1727",
+      "parent_item": null,
+      "bytes": 200057
+    },
+    {
+      "id": "RUS_saratov-oblast",
+      "arquivo": "flags/regions/RUS/RUS_saratov-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Flag_of_Saratov_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5334",
+      "parent_item": null,
+      "bytes": 272830
+    },
+    {
+      "id": "RUS_st-petersburg",
+      "arquivo": "flags/regions/RUS/RUS_st-petersburg.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Flag_of_Saint_Petersburg_%28large%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q656",
+      "parent_item": null,
+      "bytes": 275061
+    },
+    {
+      "id": "RUS_stavropol-kray",
+      "arquivo": "flags/regions/RUS/RUS_stavropol-kray.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Flag_of_Stavropol_Krai.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5207",
+      "parent_item": null,
+      "bytes": 267300
+    },
+    {
+      "id": "RUS_sverdlovsk-oblast",
+      "arquivo": "flags/regions/RUS/RUS_sverdlovsk-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Flag_of_Sverdlovsk_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5462",
+      "parent_item": null,
+      "bytes": 395
+    },
+    {
+      "id": "RUS_tatarstan-republic",
+      "arquivo": "flags/regions/RUS/RUS_tatarstan-republic.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Flag_of_Tatarstan.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5481",
+      "parent_item": null,
+      "bytes": 278
+    },
+    {
+      "id": "RUS_tomsk-oblast",
+      "arquivo": "flags/regions/RUS/RUS_tomsk-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Flag_of_Tomsk_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5884",
+      "parent_item": null,
+      "bytes": 420428
+    },
+    {
+      "id": "RUS_tula-oblast",
+      "arquivo": "flags/regions/RUS/RUS_tula-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/34/Flag_of_Tula_Oblast_%28design%2C_Dark_color%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2792",
+      "parent_item": null,
+      "bytes": 369933
+    },
+    {
+      "id": "RUS_tver-oblast",
+      "arquivo": "flags/regions/RUS/RUS_tver-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Flag_of_Tver_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2292",
+      "parent_item": null,
+      "bytes": 15240
+    },
+    {
+      "id": "RUS_tyumen-oblast",
+      "arquivo": "flags/regions/RUS/RUS_tyumen-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Flag_of_Tyumen_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5824",
+      "parent_item": null,
+      "bytes": 643
+    },
+    {
+      "id": "RUS_udmurtiya-republic",
+      "arquivo": "flags/regions/RUS/RUS_udmurtiya-republic.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Flag_of_Udmurtia.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5422",
+      "parent_item": null,
+      "bytes": 412
+    },
+    {
+      "id": "RUS_ulyanovsk",
+      "arquivo": "flags/regions/RUS/RUS_ulyanovsk.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Flag_of_Ulyanovsk_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q5634",
+      "parent_item": null,
+      "bytes": 45598
+    },
+    {
+      "id": "RUS_vladimir-oblast",
+      "arquivo": "flags/regions/RUS/RUS_vladimir-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Flag_of_Vladimir_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2702",
+      "parent_item": null,
+      "bytes": 74166
+    },
+    {
+      "id": "RUS_volgograd-oblast",
+      "arquivo": "flags/regions/RUS/RUS_volgograd-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/35/Flag_of_Volgograd_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q3819",
+      "parent_item": null,
+      "bytes": 3583
+    },
+    {
+      "id": "RUS_voronezh-oblast",
+      "arquivo": "flags/regions/RUS/RUS_voronezh-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/21/Flag_of_Voronezh_Oblast_%28large%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q3447",
+      "parent_item": null,
+      "bytes": 14411
+    },
+    {
+      "id": "RUS_yaroslavl-oblast",
+      "arquivo": "flags/regions/RUS/RUS_yaroslavl-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Flag_of_Yaroslavl_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2448",
+      "parent_item": null,
+      "bytes": 39507
+    },
+    {
+      "id": "RUS_zabaykalskiy-transbaikal-kray",
+      "arquivo": "flags/regions/RUS/RUS_zabaykalskiy-transbaikal-kray.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Flag_of_Zabaykalsky_Krai.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q6838",
+      "parent_item": null,
+      "bytes": 267
+    },
+    {
+      "id": "SUI_basel-city",
+      "arquivo": "flags/regions/SUI/SUI_basel-city.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Flag_of_Canton_of_Basel.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q12172",
+      "parent_item": null,
+      "bytes": 2448
+    },
+    {
+      "id": "SUI_bern",
+      "arquivo": "flags/regions/SUI/SUI_bern.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/75/CHE_Bern_BE_Flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q11911",
+      "parent_item": null,
+      "bytes": 13198
+    },
+    {
+      "id": "SUI_fribourg",
+      "arquivo": "flags/regions/SUI/SUI_fribourg.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Flag_of_Canton_of_Fribourg.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q12640",
+      "parent_item": null,
+      "bytes": 207
+    },
+    {
+      "id": "SUI_geneva",
+      "arquivo": "flags/regions/SUI/SUI_geneva.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/83/Flag_of_Canton_of_Geneva.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q11917",
+      "parent_item": null,
+      "bytes": 78193
+    },
+    {
+      "id": "SUI_grisons",
+      "arquivo": "flags/regions/SUI/SUI_grisons.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/CHE_Graub%C3%BCnden_Flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q11925",
+      "parent_item": null,
+      "bytes": 8297
+    },
+    {
+      "id": "SUI_lucerne",
+      "arquivo": "flags/regions/SUI/SUI_lucerne.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/39/CHE_Luzern_Flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q12121",
+      "parent_item": null,
+      "bytes": 1213
+    },
+    {
+      "id": "SUI_neuchatel",
+      "arquivo": "flags/regions/SUI/SUI_neuchatel.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Flag_of_Canton_of_Neuch%C3%A2tel.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q12738",
+      "parent_item": null,
+      "bytes": 336
+    },
+    {
+      "id": "SUI_saint-gallen",
+      "arquivo": "flags/regions/SUI/SUI_saint-gallen.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Flag_of_Canton_of_Sankt_Gallen_2011.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q12746",
+      "parent_item": null,
+      "bytes": 2359
+    },
+    {
+      "id": "SUI_schaffhausen",
+      "arquivo": "flags/regions/SUI/SUI_schaffhausen.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Flag_of_Canton_of_Schaffhausen.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q12697",
+      "parent_item": null,
+      "bytes": 17705
+    },
+    {
+      "id": "SUI_thurgau",
+      "arquivo": "flags/regions/SUI/SUI_thurgau.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/CHE_Thurgau_Flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q12713",
+      "parent_item": null,
+      "bytes": 40292
+    },
+    {
+      "id": "SUI_ticino",
+      "arquivo": "flags/regions/SUI/SUI_ticino.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/CHE_Ticino_Flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q12724",
+      "parent_item": null,
+      "bytes": 1241
+    },
+    {
+      "id": "SUI_valais",
+      "arquivo": "flags/regions/SUI/SUI_valais.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b3/CHE_Valais_Flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q834",
+      "parent_item": null,
+      "bytes": 7803
+    },
+    {
+      "id": "SUI_vaud",
+      "arquivo": "flags/regions/SUI/SUI_vaud.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/CHE_Vaud_Flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q12771",
+      "parent_item": null,
+      "bytes": 28329
+    },
+    {
+      "id": "SUI_zug",
+      "arquivo": "flags/regions/SUI/SUI_zug.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Flag_of_Canton_of_Zug.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q11933",
+      "parent_item": null,
+      "bytes": 200
+    },
+    {
+      "id": "SUI_zurich",
+      "arquivo": "flags/regions/SUI/SUI_zurich.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/CHE_Z%C3%BCrich_Flag.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q11943",
+      "parent_item": null,
+      "bytes": 2045
+    },
+    {
+      "id": "UKR_cherkasy",
+      "arquivo": "flags/regions/UKR/UKR_cherkasy.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/85/Flag_of_Cherkasy_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q161808",
+      "parent_item": null,
+      "bytes": 281322
+    },
+    {
+      "id": "UKR_chernihiv-oblast",
+      "arquivo": "flags/regions/UKR/UKR_chernihiv-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Flag_of_Chernihiv_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q167874",
+      "parent_item": null,
+      "bytes": 26679
+    },
+    {
+      "id": "UKR_chernivtsi",
+      "arquivo": "flags/regions/UKR/UKR_chernivtsi.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Flag_of_Chernivtsi_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q168856",
+      "parent_item": null,
+      "bytes": 24052
+    },
+    {
+      "id": "UKR_crimea",
+      "arquivo": "flags/regions/UKR/UKR_crimea.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Flag_of_Crimea.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q756294",
+      "parent_item": null,
+      "bytes": 268
+    },
+    {
+      "id": "UKR_dnipropetrovsk",
+      "arquivo": "flags/regions/UKR/UKR_dnipropetrovsk.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Flag_of_Dnipropetrovsk_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q170672",
+      "parent_item": null,
+      "bytes": 349627
+    },
+    {
+      "id": "UKR_donetsk",
+      "arquivo": "flags/regions/UKR/UKR_donetsk.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Flag_of_Donetsk_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2012050",
+      "parent_item": null,
+      "bytes": 1266
+    },
+    {
+      "id": "UKR_ivano-frankivsk",
+      "arquivo": "flags/regions/UKR/UKR_ivano-frankivsk.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Flag_of_Ivano-Frankivsk_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q178269",
+      "parent_item": null,
+      "bytes": 16481
+    },
+    {
+      "id": "UKR_kharkiv",
+      "arquivo": "flags/regions/UKR/UKR_kharkiv.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Flag_of_Kharkiv_Oblast_Original.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q170666",
+      "parent_item": null,
+      "bytes": 172344
+    },
+    {
+      "id": "UKR_khmelnytskyi",
+      "arquivo": "flags/regions/UKR/UKR_khmelnytskyi.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Flag_of_Khmelnytskyi_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q171331",
+      "parent_item": null,
+      "bytes": 30816
+    },
+    {
+      "id": "UKR_kirovohrad",
+      "arquivo": "flags/regions/UKR/UKR_kirovohrad.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/09/Flag_of_Kirovohrad_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q180981",
+      "parent_item": null,
+      "bytes": 8031
+    },
+    {
+      "id": "UKR_kyiv-oblast",
+      "arquivo": "flags/regions/UKR/UKR_kyiv-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Flag_of_Kyiv_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q170036",
+      "parent_item": null,
+      "bytes": 271952
+    },
+    {
+      "id": "UKR_luhansk",
+      "arquivo": "flags/regions/UKR/UKR_luhansk.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Flag_of_Luhansk_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q171965",
+      "parent_item": null,
+      "bytes": 144208
+    },
+    {
+      "id": "UKR_lviv",
+      "arquivo": "flags/regions/UKR/UKR_lviv.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Flag_of_Lviv_Oblast_%282001%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q164193",
+      "parent_item": null,
+      "bytes": 282719
+    },
+    {
+      "id": "UKR_mykolaiv",
+      "arquivo": "flags/regions/UKR/UKR_mykolaiv.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Flag_of_Mykolaiv_Oblast_%282026%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q181633",
+      "parent_item": null,
+      "bytes": 77864
+    },
+    {
+      "id": "UKR_odesa",
+      "arquivo": "flags/regions/UKR/UKR_odesa.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Flag_of_Odesa_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q171852",
+      "parent_item": null,
+      "bytes": 38987
+    },
+    {
+      "id": "UKR_poltava",
+      "arquivo": "flags/regions/UKR/UKR_poltava.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Flag_of_Poltava_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q169501",
+      "parent_item": null,
+      "bytes": 293
+    },
+    {
+      "id": "UKR_rivne-oblast",
+      "arquivo": "flags/regions/UKR/UKR_rivne-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Flag_of_Rivne_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q174187",
+      "parent_item": null,
+      "bytes": 16957
+    },
+    {
+      "id": "UKR_sumy",
+      "arquivo": "flags/regions/UKR/UKR_sumy.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/21/Flag_of_Sumy_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q170446",
+      "parent_item": null,
+      "bytes": 15986
+    },
+    {
+      "id": "UKR_ternopil",
+      "arquivo": "flags/regions/UKR/UKR_ternopil.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Flag_of_Ternopil_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q173407",
+      "parent_item": null,
+      "bytes": 101184
+    },
+    {
+      "id": "UKR_vinnytsia",
+      "arquivo": "flags/regions/UKR/UKR_vinnytsia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/35/Prapor_Vinnytskoyi_oblasti.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q166709",
+      "parent_item": null,
+      "bytes": 448365
+    },
+    {
+      "id": "UKR_volyn",
+      "arquivo": "flags/regions/UKR/UKR_volyn.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Flag_of_Volyn_Oblast_%283-2%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q167859",
+      "parent_item": null,
+      "bytes": 365
+    },
+    {
+      "id": "UKR_zakarpattia",
+      "arquivo": "flags/regions/UKR/UKR_zakarpattia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/93/Flag_of_Zakarpattia_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q170213",
+      "parent_item": null,
+      "bytes": 32471
+    },
+    {
+      "id": "UKR_zaporizhzhia",
+      "arquivo": "flags/regions/UKR/UKR_zaporizhzhia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Flag_of_Zaporizhia_Oblast.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q171334",
+      "parent_item": null,
+      "bytes": 152788
+    },
+    {
+      "id": "UKR_zhytomyr-oblast",
+      "arquivo": "flags/regions/UKR/UKR_zhytomyr-oblast.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Flag_of_Zhytomyr_Oblast_%282003%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q40637",
+      "parent_item": null,
+      "bytes": 13727
+    },
+    {
+      "id": "USA_arizona",
+      "arquivo": "flags/regions/USA/USA_arizona.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/9d/Flag_of_Arizona.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q816",
+      "parent_item": null,
+      "bytes": 443
+    },
+    {
+      "id": "USA_california",
+      "arquivo": "flags/regions/USA/USA_california.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Flag_of_California.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q99",
+      "parent_item": null,
+      "bytes": 165633
+    },
+    {
+      "id": "USA_colorado",
+      "arquivo": "flags/regions/USA/USA_colorado.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Flag_of_Colorado.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1261",
+      "parent_item": null,
+      "bytes": 344
+    },
+    {
+      "id": "USA_district-of-columbia",
+      "arquivo": "flags/regions/USA/USA_district-of-columbia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Flag_of_Washington%2C_D.C.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q3551781",
+      "parent_item": null,
+      "bytes": 668
+    },
+    {
+      "id": "USA_florida",
+      "arquivo": "flags/regions/USA/USA_florida.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Flag_of_Florida.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q812",
+      "parent_item": null,
+      "bytes": 215729
+    },
+    {
+      "id": "USA_georgia",
+      "arquivo": "flags/regions/USA/USA_georgia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Flag_of_the_State_of_Georgia.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1428",
+      "parent_item": null,
+      "bytes": 46749
+    },
+    {
+      "id": "USA_hawaii",
+      "arquivo": "flags/regions/USA/USA_hawaii.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Flag_of_Hawaii.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q782",
+      "parent_item": null,
+      "bytes": 701
+    },
+    {
+      "id": "USA_illinois",
+      "arquivo": "flags/regions/USA/USA_illinois.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Flag_of_Illinois.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1204",
+      "parent_item": null,
+      "bytes": 103521
+    },
+    {
+      "id": "USA_indiana",
+      "arquivo": "flags/regions/USA/USA_indiana.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Flag_of_Indiana.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1415",
+      "parent_item": null,
+      "bytes": 6764
+    },
+    {
+      "id": "USA_kansas",
+      "arquivo": "flags/regions/USA/USA_kansas.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/da/Flag_of_Kansas.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1558",
+      "parent_item": null,
+      "bytes": 246258
+    },
+    {
+      "id": "USA_kentucky",
+      "arquivo": "flags/regions/USA/USA_kentucky.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Flag_of_Kentucky.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1603",
+      "parent_item": null,
+      "bytes": 135074
+    },
+    {
+      "id": "USA_louisiana",
+      "arquivo": "flags/regions/USA/USA_louisiana.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Flag_of_Louisiana.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1588",
+      "parent_item": null,
+      "bytes": 644360
+    },
+    {
+      "id": "USA_maryland",
+      "arquivo": "flags/regions/USA/USA_maryland.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Flag_of_Maryland.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1391",
+      "parent_item": null,
+      "bytes": 880
+    },
+    {
+      "id": "USA_massachusetts",
+      "arquivo": "flags/regions/USA/USA_massachusetts.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Flag_of_Massachusetts.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q771",
+      "parent_item": null,
+      "bytes": 127961
+    },
+    {
+      "id": "USA_michigan",
+      "arquivo": "flags/regions/USA/USA_michigan.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Flag_of_Michigan.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1166",
+      "parent_item": null,
+      "bytes": 249626
+    },
+    {
+      "id": "USA_minnesota",
+      "arquivo": "flags/regions/USA/USA_minnesota.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Flag_of_Minnesota.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1527",
+      "parent_item": null,
+      "bytes": 539
+    },
+    {
+      "id": "USA_missouri",
+      "arquivo": "flags/regions/USA/USA_missouri.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Flag_of_Missouri.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1581",
+      "parent_item": null,
+      "bytes": 181345
+    },
+    {
+      "id": "USA_nebraska",
+      "arquivo": "flags/regions/USA/USA_nebraska.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Flag_of_Nebraska.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1553",
+      "parent_item": null,
+      "bytes": 337407
+    },
+    {
+      "id": "USA_nevada",
+      "arquivo": "flags/regions/USA/USA_nevada.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Flag_of_Nevada.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1227",
+      "parent_item": null,
+      "bytes": 131649
+    },
+    {
+      "id": "USA_new-mexico",
+      "arquivo": "flags/regions/USA/USA_new-mexico.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Flag_of_New_Mexico.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1522",
+      "parent_item": null,
+      "bytes": 441
+    },
+    {
+      "id": "USA_new-york",
+      "arquivo": "flags/regions/USA/USA_new-york.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Flag_of_New_York.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1384",
+      "parent_item": null,
+      "bytes": 602215
+    },
+    {
+      "id": "USA_north-carolina",
+      "arquivo": "flags/regions/USA/USA_north-carolina.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Flag_of_North_Carolina.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1454",
+      "parent_item": null,
+      "bytes": 15524
+    },
+    {
+      "id": "USA_ohio",
+      "arquivo": "flags/regions/USA/USA_ohio.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Flag_of_Ohio.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1397",
+      "parent_item": null,
+      "bytes": 1715
+    },
+    {
+      "id": "USA_oklahoma",
+      "arquivo": "flags/regions/USA/USA_oklahoma.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Flag_of_Oklahoma.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1649",
+      "parent_item": null,
+      "bytes": 98310
+    },
+    {
+      "id": "USA_oregon",
+      "arquivo": "flags/regions/USA/USA_oregon.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Flag_of_Oregon.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q824",
+      "parent_item": null,
+      "bytes": 169678
+    },
+    {
+      "id": "USA_pennsylvania",
+      "arquivo": "flags/regions/USA/USA_pennsylvania.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Flag_of_Pennsylvania.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1400",
+      "parent_item": null,
+      "bytes": 480411
+    },
+    {
+      "id": "USA_tennessee",
+      "arquivo": "flags/regions/USA/USA_tennessee.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Flag_of_Tennessee.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1509",
+      "parent_item": null,
+      "bytes": 871
+    },
+    {
+      "id": "USA_texas",
+      "arquivo": "flags/regions/USA/USA_texas.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Flag_of_Texas.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1439",
+      "parent_item": null,
+      "bytes": 594
+    },
+    {
+      "id": "USA_virginia",
+      "arquivo": "flags/regions/USA/USA_virginia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/47/Flag_of_Virginia.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1370",
+      "parent_item": null,
+      "bytes": 396007
+    },
+    {
+      "id": "USA_washington",
+      "arquivo": "flags/regions/USA/USA_washington.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/Flag_of_Washington.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1223",
+      "parent_item": null,
+      "bytes": 260094
+    },
+    {
+      "id": "USA_wisconsin",
+      "arquivo": "flags/regions/USA/USA_wisconsin.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/22/Flag_of_Wisconsin.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1537",
+      "parent_item": null,
+      "bytes": 205787
+    },
+    {
+      "id": "VEN_anzoategui",
+      "arquivo": "flags/regions/VEN/VEN_anzoategui.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Flag_of_Anzo%C3%A1tegui_State_%28original_version%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q190922",
+      "parent_item": null,
+      "bytes": 5374
+    },
+    {
+      "id": "VEN_apure",
+      "arquivo": "flags/regions/VEN/VEN_apure.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Flag_of_Apure_State.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q41146",
+      "parent_item": null,
+      "bytes": 162293
+    },
+    {
+      "id": "VEN_aragua",
+      "arquivo": "flags/regions/VEN/VEN_aragua.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Flag_of_Aragua_State.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q190687",
+      "parent_item": null,
+      "bytes": 820587
+    },
+    {
+      "id": "VEN_barinas",
+      "arquivo": "flags/regions/VEN/VEN_barinas.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Flag_of_Barinas_State.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q43271",
+      "parent_item": null,
+      "bytes": 3356
+    },
+    {
+      "id": "VEN_bolivar",
+      "arquivo": "flags/regions/VEN/VEN_bolivar.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Flag_of_Bol%C3%ADvar_State.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q191164",
+      "parent_item": null,
+      "bytes": 364281
+    },
+    {
+      "id": "VEN_carabobo",
+      "arquivo": "flags/regions/VEN/VEN_carabobo.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Flag_of_Carabobo_State.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q191186",
+      "parent_item": null,
+      "bytes": 5870
+    },
+    {
+      "id": "VEN_falcon",
+      "arquivo": "flags/regions/VEN/VEN_falcon.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Flag_of_Falc%C3%B3n.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q202071",
+      "parent_item": null,
+      "bytes": 6947
+    },
+    {
+      "id": "VEN_lara",
+      "arquivo": "flags/regions/VEN/VEN_lara.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Flag_of_Lara_State.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q205796",
+      "parent_item": null,
+      "bytes": 6184
+    },
+    {
+      "id": "VEN_miranda",
+      "arquivo": "flags/regions/VEN/VEN_miranda.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/Flag_of_Miranda_state.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q191174",
+      "parent_item": null,
+      "bytes": 28620
+    },
+    {
+      "id": "VEN_monagas",
+      "arquivo": "flags/regions/VEN/VEN_monagas.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/31/Flag_of_Monagas_State.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q205776",
+      "parent_item": null,
+      "bytes": 25955
+    },
+    {
+      "id": "VEN_merida",
+      "arquivo": "flags/regions/VEN/VEN_merida.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Flag_of_M%C3%A9rida_State.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q165582",
+      "parent_item": null,
+      "bytes": 654
+    },
+    {
+      "id": "VEN_nueva-esparta",
+      "arquivo": "flags/regions/VEN/VEN_nueva-esparta.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Flag_of_Nueva_Esparta.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q204876",
+      "parent_item": null,
+      "bytes": 1903
+    },
+    {
+      "id": "VEN_sucre",
+      "arquivo": "flags/regions/VEN/VEN_sucre.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Flag_of_Sucre_State.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q205824",
+      "parent_item": null,
+      "bytes": 1360682
+    },
+    {
+      "id": "VEN_trujillo",
+      "arquivo": "flags/regions/VEN/VEN_trujillo.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Flag_of_Trujillo_State.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q202068",
+      "parent_item": null,
+      "bytes": 45342
+    },
+    {
+      "id": "VEN_tachira",
+      "arquivo": "flags/regions/VEN/VEN_tachira.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Flag_of_T%C3%A1chira.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q41144",
+      "parent_item": null,
+      "bytes": 4383
+    },
+    {
+      "id": "VEN_yaracuy",
+      "arquivo": "flags/regions/VEN/VEN_yaracuy.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Flag_of_Yaracuy_State.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q201121",
+      "parent_item": null,
+      "bytes": 3544
+    },
+    {
+      "id": "VEN_zulia",
+      "arquivo": "flags/regions/VEN/VEN_zulia.svg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Flag_of_Zulia_State.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "origem": "wikidata_p41",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q43269",
+      "parent_item": null,
+      "bytes": 4250
+    }
+  ],
+  "ja_existentes": [],
+  "nao_encontradas": [
+    {
+      "id": "ARG_buenos-aires-f-d",
+      "pais": "ARG",
+      "nome": "Buenos Aires F.D.",
+      "geoname_id": "3433955",
+      "wikidata_item": null,
+      "motivo": "geoname_id_nao_encontrado_no_wikidata",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Buenos+Aires+F.D.",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Buenos+Aires+F.D."
+      }
+    },
+    {
+      "id": "AUT_vienna",
+      "pais": "AUT",
+      "nome": "Vienna",
+      "geoname_id": "2761367",
+      "wikidata_item": null,
+      "motivo": "geoname_id_nao_encontrado_no_wikidata",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Vienna",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Vienna"
+      }
+    },
+    {
+      "id": "COL_bogota-d-c",
+      "pais": "COL",
+      "nome": "Bogota D.C.",
+      "geoname_id": "3688685",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1055848",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Bogota+D.C.",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Bogota+D.C."
+      }
+    },
+    {
+      "id": "ENG_bath-and-north-east-somerset",
+      "pais": "ENG",
+      "nome": "Bath and North East Somerset",
+      "geoname_id": "3333123",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q810793",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Bath+and+North+East+Somerset",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Bath+and+North+East+Somerset"
+      }
+    },
+    {
+      "id": "ENG_bedford",
+      "pais": "ENG",
+      "nome": "Bedford",
+      "geoname_id": "7290534",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q894077",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Bedford",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Bedford"
+      }
+    },
+    {
+      "id": "ENG_blackburn-with-darwen",
+      "pais": "ENG",
+      "nome": "Blackburn with Darwen",
+      "geoname_id": "3333126",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q880782",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Blackburn+with+Darwen",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Blackburn+with+Darwen"
+      }
+    },
+    {
+      "id": "ENG_blackpool",
+      "pais": "ENG",
+      "nome": "Blackpool",
+      "geoname_id": "3333127",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q20989106",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Blackpool",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Blackpool"
+      }
+    },
+    {
+      "id": "ENG_borough-of-bolton",
+      "pais": "ENG",
+      "nome": "Borough of Bolton",
+      "geoname_id": "3333128",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1364541",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Borough+of+Bolton",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Borough+of+Bolton"
+      }
+    },
+    {
+      "id": "ENG_borough-of-oldham",
+      "pais": "ENG",
+      "nome": "Borough of Oldham",
+      "geoname_id": "3333179",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1278608",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Borough+of+Oldham",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Borough+of+Oldham"
+      }
+    },
+    {
+      "id": "ENG_borough-of-rochdale",
+      "pais": "ENG",
+      "nome": "Borough of Rochdale",
+      "geoname_id": "3333188",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1892596",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Borough+of+Rochdale",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Borough+of+Rochdale"
+      }
+    },
+    {
+      "id": "ENG_borough-of-stockport",
+      "pais": "ENG",
+      "nome": "Borough of Stockport",
+      "geoname_id": "3333202",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1752424",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Borough+of+Stockport",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Borough+of+Stockport"
+      }
+    },
+    {
+      "id": "ENG_borough-of-swindon",
+      "pais": "ENG",
+      "nome": "Borough of Swindon",
+      "geoname_id": "3333207",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q894093",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Borough+of+Swindon",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Borough+of+Swindon"
+      }
+    },
+    {
+      "id": "ENG_borough-of-thurrock",
+      "pais": "ENG",
+      "nome": "Borough of Thurrock",
+      "geoname_id": "2635885",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1549155",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Borough+of+Thurrock",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Borough+of+Thurrock"
+      }
+    },
+    {
+      "id": "ENG_borough-of-wigan",
+      "pais": "ENG",
+      "nome": "Borough of Wigan",
+      "geoname_id": "3333219",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q684307",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Borough+of+Wigan",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Borough+of+Wigan"
+      }
+    },
+    {
+      "id": "ENG_bournemouth-christchurch-and-poole-council",
+      "pais": "ENG",
+      "nome": "Bournemouth, Christchurch and Poole Council",
+      "geoname_id": "12165737",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q54366459",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Bournemouth%2C+Christchurch+and+Poole+Council",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Bournemouth%2C+Christchurch+and+Poole+Council"
+      }
+    },
+    {
+      "id": "ENG_bradford",
+      "pais": "ENG",
+      "nome": "Bradford",
+      "geoname_id": "3333131",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2834810",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Bradford",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Bradford"
+      }
+    },
+    {
+      "id": "ENG_buckinghamshire",
+      "pais": "ENG",
+      "nome": "Buckinghamshire",
+      "geoname_id": "2654408",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21694636",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Buckinghamshire",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Buckinghamshire"
+      }
+    },
+    {
+      "id": "ENG_cheshire-west-and-chester",
+      "pais": "ENG",
+      "nome": "Cheshire West and Chester",
+      "geoname_id": "7290537",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1070591",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Cheshire+West+and+Chester",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Cheshire+West+and+Chester"
+      }
+    },
+    {
+      "id": "ENG_city-and-borough-of-birmingham",
+      "pais": "ENG",
+      "nome": "City and Borough of Birmingham",
+      "geoname_id": "3333125",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q20986424",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+City+and+Borough+of+Birmingham",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=City+and+Borough+of+Birmingham"
+      }
+    },
+    {
+      "id": "ENG_city-and-borough-of-leeds",
+      "pais": "ENG",
+      "nome": "City and Borough of Leeds",
+      "geoname_id": "3333164",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q774015",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+City+and+Borough+of+Leeds",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=City+and+Borough+of+Leeds"
+      }
+    },
+    {
+      "id": "ENG_city-and-borough-of-salford",
+      "pais": "ENG",
+      "nome": "City and Borough of Salford",
+      "geoname_id": "3333190",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1142118",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+City+and+Borough+of+Salford",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=City+and+Borough+of+Salford"
+      }
+    },
+    {
+      "id": "ENG_city-and-borough-of-wakefield",
+      "pais": "ENG",
+      "nome": "City and Borough of Wakefield",
+      "geoname_id": "3333212",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q763171",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+City+and+Borough+of+Wakefield",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=City+and+Borough+of+Wakefield"
+      }
+    },
+    {
+      "id": "ENG_city-of-bristol",
+      "pais": "ENG",
+      "nome": "City of Bristol",
+      "geoname_id": "3333134",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21693433",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+City+of+Bristol",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=City+of+Bristol"
+      }
+    },
+    {
+      "id": "ENG_city-of-kingston-upon-hull",
+      "pais": "ENG",
+      "nome": "City of Kingston upon Hull",
+      "geoname_id": "3333159",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21885987",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+City+of+Kingston+upon+Hull",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=City+of+Kingston+upon+Hull"
+      }
+    },
+    {
+      "id": "ENG_city-of-leicester",
+      "pais": "ENG",
+      "nome": "City of Leicester",
+      "geoname_id": "3333165",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21683242",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+City+of+Leicester",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=City+of+Leicester"
+      }
+    },
+    {
+      "id": "ENG_city-of-york",
+      "pais": "ENG",
+      "nome": "City of York",
+      "geoname_id": "2633351",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q20986421",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+City+of+York",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=City+of+York"
+      }
+    },
+    {
+      "id": "ENG_coventry",
+      "pais": "ENG",
+      "nome": "Coventry",
+      "geoname_id": "3333139",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q20986417",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Coventry",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Coventry"
+      }
+    },
+    {
+      "id": "ENG_darlington",
+      "pais": "ENG",
+      "nome": "Darlington",
+      "geoname_id": "3333141",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1171024",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Darlington",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Darlington"
+      }
+    },
+    {
+      "id": "ENG_derby",
+      "pais": "ENG",
+      "nome": "Derby",
+      "geoname_id": "3333142",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21885980",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Derby",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Derby"
+      }
+    },
+    {
+      "id": "ENG_derbyshire",
+      "pais": "ENG",
+      "nome": "Derbyshire",
+      "geoname_id": "2651346",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q11775003",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Derbyshire",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Derbyshire"
+      }
+    },
+    {
+      "id": "ENG_devon",
+      "pais": "ENG",
+      "nome": "Devon",
+      "geoname_id": "2651292",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21694695",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Devon",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Devon"
+      }
+    },
+    {
+      "id": "ENG_doncaster",
+      "pais": "ENG",
+      "nome": "Doncaster",
+      "geoname_id": "3333143",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1925846",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Doncaster",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Doncaster"
+      }
+    },
+    {
+      "id": "ENG_dudley",
+      "pais": "ENG",
+      "nome": "Dudley",
+      "geoname_id": "3333144",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1617704",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Dudley",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Dudley"
+      }
+    },
+    {
+      "id": "ENG_east-sussex",
+      "pais": "ENG",
+      "nome": "East Sussex",
+      "geoname_id": "2650328",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21694646",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+East+Sussex",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=East+Sussex"
+      }
+    },
+    {
+      "id": "ENG_essex",
+      "pais": "ENG",
+      "nome": "Essex",
+      "geoname_id": "2649889",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21272241",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Essex",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Essex"
+      }
+    },
+    {
+      "id": "ENG_gloucestershire",
+      "pais": "ENG",
+      "nome": "Gloucestershire",
+      "geoname_id": "2648402",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21694733",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Gloucestershire",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Gloucestershire"
+      }
+    },
+    {
+      "id": "ENG_hampshire",
+      "pais": "ENG",
+      "nome": "Hampshire",
+      "geoname_id": "2647554",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21694653",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Hampshire",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Hampshire"
+      }
+    },
+    {
+      "id": "ENG_hartlepool",
+      "pais": "ENG",
+      "nome": "Hartlepool",
+      "geoname_id": "3333152",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2594690",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Hartlepool",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Hartlepool"
+      }
+    },
+    {
+      "id": "ENG_kent",
+      "pais": "ENG",
+      "nome": "Kent",
+      "geoname_id": "3333158",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21694674",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Kent",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Kent"
+      }
+    },
+    {
+      "id": "ENG_kirklees",
+      "pais": "ENG",
+      "nome": "Kirklees",
+      "geoname_id": "3333161",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q918975",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Kirklees",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Kirklees"
+      }
+    },
+    {
+      "id": "ENG_lancashire",
+      "pais": "ENG",
+      "nome": "Lancashire",
+      "geoname_id": "2644974",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21279371",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Lancashire",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Lancashire"
+      }
+    },
+    {
+      "id": "ENG_lincolnshire",
+      "pais": "ENG",
+      "nome": "Lincolnshire",
+      "geoname_id": "2644486",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21269047",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Lincolnshire",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Lincolnshire"
+      }
+    },
+    {
+      "id": "ENG_liverpool",
+      "pais": "ENG",
+      "nome": "Liverpool",
+      "geoname_id": "3333167",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21665571",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Liverpool",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Liverpool"
+      }
+    },
+    {
+      "id": "ENG_luton",
+      "pais": "ENG",
+      "nome": "Luton",
+      "geoname_id": "3333168",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21683239",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Luton",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Luton"
+      }
+    },
+    {
+      "id": "ENG_manchester",
+      "pais": "ENG",
+      "nome": "Manchester",
+      "geoname_id": "3333169",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21525592",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Manchester",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Manchester"
+      }
+    },
+    {
+      "id": "ENG_medway",
+      "pais": "ENG",
+      "nome": "Medway",
+      "geoname_id": "3333170",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q797782",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Medway",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Medway"
+      }
+    },
+    {
+      "id": "ENG_metropolitan-borough-of-wirral",
+      "pais": "ENG",
+      "nome": "Metropolitan Borough of Wirral",
+      "geoname_id": "3333220",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q11365639",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Metropolitan+Borough+of+Wirral",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Metropolitan+Borough+of+Wirral"
+      }
+    },
+    {
+      "id": "ENG_middlesbrough",
+      "pais": "ENG",
+      "nome": "Middlesbrough",
+      "geoname_id": "3333172",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q2673020",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Middlesbrough",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Middlesbrough"
+      }
+    },
+    {
+      "id": "ENG_milton-keynes",
+      "pais": "ENG",
+      "nome": "Milton Keynes",
+      "geoname_id": "3333173",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q894090",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Milton+Keynes",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Milton+Keynes"
+      }
+    },
+    {
+      "id": "ENG_newcastle-upon-tyne",
+      "pais": "ENG",
+      "nome": "Newcastle upon Tyne",
+      "geoname_id": "3333174",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21012735",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Newcastle+upon+Tyne",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Newcastle+upon+Tyne"
+      }
+    },
+    {
+      "id": "ENG_north-yorkshire",
+      "pais": "ENG",
+      "nome": "North Yorkshire",
+      "geoname_id": "2641209",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21241814",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+North+Yorkshire",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=North+Yorkshire"
+      }
+    },
+    {
+      "id": "ENG_nottingham",
+      "pais": "ENG",
+      "nome": "Nottingham",
+      "geoname_id": "3333178",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21885994",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Nottingham",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Nottingham"
+      }
+    },
+    {
+      "id": "ENG_nottinghamshire",
+      "pais": "ENG",
+      "nome": "Nottinghamshire",
+      "geoname_id": "2641169",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21272736",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Nottinghamshire",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Nottinghamshire"
+      }
+    },
+    {
+      "id": "ENG_peterborough",
+      "pais": "ENG",
+      "nome": "Peterborough",
+      "geoname_id": "3333180",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q12956645",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Peterborough",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Peterborough"
+      }
+    },
+    {
+      "id": "ENG_plymouth",
+      "pais": "ENG",
+      "nome": "Plymouth",
+      "geoname_id": "3333181",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21674890",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Plymouth",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Plymouth"
+      }
+    },
+    {
+      "id": "ENG_portsmouth",
+      "pais": "ENG",
+      "nome": "Portsmouth",
+      "geoname_id": "3333183",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21683233",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Portsmouth",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Portsmouth"
+      }
+    },
+    {
+      "id": "ENG_reading",
+      "pais": "ENG",
+      "nome": "Reading",
+      "geoname_id": "3333184",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21496716",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Reading",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Reading"
+      }
+    },
+    {
+      "id": "ENG_rotherham",
+      "pais": "ENG",
+      "nome": "Rotherham",
+      "geoname_id": "3333189",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1878732",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Rotherham",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Rotherham"
+      }
+    },
+    {
+      "id": "ENG_sandwell",
+      "pais": "ENG",
+      "nome": "Sandwell",
+      "geoname_id": "3333191",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q285964",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Sandwell",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Sandwell"
+      }
+    },
+    {
+      "id": "ENG_sefton",
+      "pais": "ENG",
+      "nome": "Sefton",
+      "geoname_id": "3333192",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1546645",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Sefton",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Sefton"
+      }
+    },
+    {
+      "id": "ENG_sheffield",
+      "pais": "ENG",
+      "nome": "Sheffield",
+      "geoname_id": "3333193",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q12956644",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Sheffield",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Sheffield"
+      }
+    },
+    {
+      "id": "ENG_slough",
+      "pais": "ENG",
+      "nome": "Slough",
+      "geoname_id": "3333194",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21163036",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Slough",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Slough"
+      }
+    },
+    {
+      "id": "ENG_solihull",
+      "pais": "ENG",
+      "nome": "Solihull",
+      "geoname_id": "3333195",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1925858",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Solihull",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Solihull"
+      }
+    },
+    {
+      "id": "ENG_somerset",
+      "pais": "ENG",
+      "nome": "Somerset",
+      "geoname_id": "2637532",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21694741",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Somerset",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Somerset"
+      }
+    },
+    {
+      "id": "ENG_southampton",
+      "pais": "ENG",
+      "nome": "Southampton",
+      "geoname_id": "3333196",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21683230",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Southampton",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Southampton"
+      }
+    },
+    {
+      "id": "ENG_southend-on-sea",
+      "pais": "ENG",
+      "nome": "Southend-on-Sea",
+      "geoname_id": "3333197",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21487155",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Southend-on-Sea",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Southend-on-Sea"
+      }
+    },
+    {
+      "id": "ENG_st-helens",
+      "pais": "ENG",
+      "nome": "St. Helens",
+      "geoname_id": "3333201",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q179206",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+St.+Helens",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=St.+Helens"
+      }
+    },
+    {
+      "id": "ENG_staffordshire",
+      "pais": "ENG",
+      "nome": "Staffordshire",
+      "geoname_id": "2637141",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21694786",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Staffordshire",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Staffordshire"
+      }
+    },
+    {
+      "id": "ENG_stoke-on-trent",
+      "pais": "ENG",
+      "nome": "Stoke-on-Trent",
+      "geoname_id": "3333204",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21891722",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Stoke-on-Trent",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Stoke-on-Trent"
+      }
+    },
+    {
+      "id": "ENG_sunderland",
+      "pais": "ENG",
+      "nome": "Sunderland",
+      "geoname_id": "3333205",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1280897",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Sunderland",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Sunderland"
+      }
+    },
+    {
+      "id": "ENG_telford-and-wrekin",
+      "pais": "ENG",
+      "nome": "Telford and Wrekin",
+      "geoname_id": "3333209",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q1425298",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Telford+and+Wrekin",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Telford+and+Wrekin"
+      }
+    },
+    {
+      "id": "ENG_walsall",
+      "pais": "ENG",
+      "nome": "Walsall",
+      "geoname_id": "3333213",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q178356",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Walsall",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Walsall"
+      }
+    },
+    {
+      "id": "ENG_warrington",
+      "pais": "ENG",
+      "nome": "Warrington",
+      "geoname_id": "3333216",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q894095",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Warrington",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Warrington"
+      }
+    },
+    {
+      "id": "ENG_west-northamptonshire",
+      "pais": "ENG",
+      "nome": "West Northamptonshire",
+      "geoname_id": "13192427",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q60790129",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+West+Northamptonshire",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=West+Northamptonshire"
+      }
+    },
+    {
+      "id": "ENG_wolverhampton",
+      "pais": "ENG",
+      "nome": "Wolverhampton",
+      "geoname_id": "3333222",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q21885975",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Wolverhampton",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Wolverhampton"
+      }
+    },
+    {
+      "id": "GER_hamburg",
+      "pais": "GER",
+      "nome": "Hamburg",
+      "geoname_id": "2911297",
+      "wikidata_item": null,
+      "motivo": "geoname_id_nao_encontrado_no_wikidata",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Hamburg",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Hamburg"
+      }
+    },
+    {
+      "id": "UKR_kyiv-city",
+      "pais": "UKR",
+      "nome": "Kyiv City",
+      "geoname_id": "703447",
+      "wikidata_item": null,
+      "motivo": "geoname_id_nao_encontrado_no_wikidata",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Kyiv+City",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Kyiv+City"
+      }
+    },
+    {
+      "id": "UKR_sevastopol-city",
+      "pais": "UKR",
+      "nome": "Sevastopol City",
+      "geoname_id": "694422",
+      "wikidata_item": null,
+      "motivo": "geoname_id_nao_encontrado_no_wikidata",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Sevastopol+City",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Sevastopol+City"
+      }
+    },
+    {
+      "id": "VEN_distrito-federal",
+      "pais": "VEN",
+      "nome": "Distrito Federal",
+      "geoname_id": "3640847",
+      "wikidata_item": "https://www.wikidata.org/wiki/Q492791",
+      "motivo": "item_sem_bandeira_p41",
+      "links_busca": {
+        "commons": "https://commons.wikimedia.org/w/index.php?search=Flag+of+Distrito+Federal",
+        "wikidata": "https://www.wikidata.org/wiki/Special:Search?search=Distrito+Federal"
+      }
+    }
+  ],
+  "erros": []
+}

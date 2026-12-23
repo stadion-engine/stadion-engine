@@ -6,7 +6,7 @@
 
 ## Princípios fundamentais da v0.9
 
-1. **Os Data Packs definem o mundo:** O motor do jogo (`kernel`, `football`, `basketball`, `desktop`) contém **zero nomes, escudos, ligas, confederações ou dados reais**. Tudo o que existe no mundo da campanha vem dos packs carregados pelo usuário ou de geração procedural **100% fictícia**.
+1. **Os Data Packs definem o mundo:** O motor do jogo (`kernel`, `football`, `basketball`, `desktop`) contém **zero nomes, escudos, ligas, entidades esportivas ou dados reais**. Tudo o que existe no mundo da campanha vem dos packs carregados pelo usuário ou de geração procedural **100% fictícia**.
 2. **Módulos independentes e multi-divisão:** Todo módulo jogável (`world`, `continental`, `country`, `region`, `local`, `custom`) é autônomo, pode conter **múltiplas divisões próprias** (com acesso e rebaixamento isolados por `pyramidId`) e funciona isoladamente (ex.: jogar apenas uma copa mundial, apenas um estadual com Séries A1/A2, ou apenas uma liga amadora municipal).
 3. **Referências em grafo acíclico (topo → base, profundidade livre):** Níveis acima podem referenciar níveis abaixo (`world -> continental -> country -> region -> local / custom`, sem limite de níveis). Módulos inferiores **nunca dependem** de níveis acima — apenas declaram `exports` neutros (rankings, campeões) que módulos superiores podem ou não consumir. Um módulo municipal/amador pode alimentar ligas regionais acima ou existir de forma totalmente fechada.
 4. **Quebra limpa (sem retrocompatibilidade):** Nenhum pack foi distribuído externamente ainda. O campo `type` no `manifest.json` passa a ser **obrigatório** e packs sem `type` são rejeitados na validação.
@@ -60,4 +60,4 @@ _(Setas sólidas = vínculos opcionais de cima para baixo via `links`, sem limit
 4. **Fase 4:** Auto-geração procedural 100% fictícia de escopos ausentes (`@stadion-engine/football` / `@stadion-engine/data`).
 5. **Fase 5:** Tela de Montagem do Mundo e integração com o `CampaignSetupWizard` (`apps/desktop` + `@stadion-engine/i18n`).
 6. **Fase 6:** Save Snapshots com hash SHA-256 e seeds (`@stadion-engine/persist` + `apps/desktop`).
-7. **Fase 7:** Migração dos templates/fixtures do repositório e dos packs locais (`brasileirao-2026`, `copa-do-mundo-2026`), mais bateria final de validação.
+7. **Fase 7:** Migração dos templates/fixtures do repositório e dos packs locais (`brasil-2026`, `copa-do-mundo-2026`), mais bateria final de validação.

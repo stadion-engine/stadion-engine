@@ -257,7 +257,9 @@ pub fn postpone_after_rollover(world: &mut WorldState) {
     let mut postponed = world.postponed_editions.clone();
     for (slug, competition) in &sources {
         let later = !opening_reached(world, competition, edition_year, &starts);
-        let waiting = source_unfinished(world, competition, slug, &carried, &continents, &sources);
+        // A continental super cup also waits for the two champions that play it.
+        let waiting = source_unfinished(world, competition, slug, &carried, &continents, &sources)
+            || crate::continental::super_cup_waits_for_champions(world, slug, edition_year);
         if !(later || waiting || carried.contains(slug.as_str())) {
             continue;
         }
@@ -281,6 +283,7 @@ pub fn hide_postponed_editions(world: &mut WorldState) {
         .iter()
         .map(|(slug, _)| slug.as_str())
         .filter(|slug| !carried.contains(*slug))
+        .filter(|slug| !crate::definition::is_defined_ahead(world, slug))
         .collect();
     if postponed.is_empty() {
         return;
@@ -300,142 +303,6 @@ pub fn hide_postponed_editions(world: &mut WorldState) {
     world
         .cup_draws
         .retain(|slot| slot.done || !ids.contains(&slot.competition_id));
-}
-
-fn move_past_dates(world: &mut WorldState, roots: &[String]) {
-    for root in roots {
-        let root_ids: HashSet<CompetitionId> = world
-            .competitions
-            .iter()
-            .filter(|competition| root_slug(competition, &slug_at(world, competition.id)) == *root)
-            .map(|competition| competition.id)
-            .collect();
-        let first = world
-            .fixtures
-            .iter()
-            .filter(|fixture| !fixture.played && root_ids.contains(&fixture.competition_id))
-            .map(|fixture| fixture.day_index)
-            .chain(
-                world
-                    .cup_draws
-                    .iter()
-                    .filter(|slot| !slot.done && root_ids.contains(&slot.competition_id))
-                    .map(|slot| slot.day_index),
-            )
-            .min();
-        let Some(first) = first else {
-            continue;
-        };
-        if first >= world.day_index {
-            continue;
-        }
-        let shift = world.day_index - first;
-        for fixture in world
-            .fixtures
-            .iter_mut()
-            .filter(|fixture| !fixture.played && root_ids.contains(&fixture.competition_id))
-        {
-            fixture.day_index = fixture.day_index.saturating_add(shift);
-        }
-        for slot in world
-            .cup_draws
-            .iter_mut()
-            .filter(|slot| !slot.done && root_ids.contains(&slot.competition_id))
-        {
-            slot.day_index = slot.day_index.saturating_add(shift);
-        }
-    }
-}
-
-/// Schedule postponed editions whose country season has started and whose
-/// source competitions have finished.
-pub fn open_ready_editions(world: &mut WorldState) {
-    if world.postponed_editions.is_empty() {
-        return;
-    }
-    let carried = carried_roots(world);
-    let continents = nation_continents(world);
-    let starts = top_league_starts(world);
-    let parents = parents(world);
-    let mut ready = Vec::new();
-    for (slug, year) in &world.postponed_editions {
-        let Some((_, competition)) = parents.iter().find(|(candidate, _)| candidate == slug) else {
-            ready.push(slug.clone());
-            continue;
-        };
-        if carried.contains(slug) {
-            continue;
-        }
-        if !opening_reached(world, competition, *year, &starts) {
-            continue;
-        }
-        if source_unfinished(world, competition, slug, &carried, &continents, &parents) {
-            continue;
-        }
-        ready.push(slug.clone());
-    }
-    if ready.is_empty() {
-        hide_postponed_editions(world);
-        return;
-    }
-
-    world
-        .postponed_editions
-        .retain(|(slug, _)| !ready.contains(slug));
-    let unplayed_competitions: HashSet<CompetitionId> = world
-        .fixtures
-        .iter()
-        .filter(|fixture| !fixture.played)
-        .map(|fixture| fixture.competition_id)
-        .collect();
-    let mut roots_with_unplayed: HashSet<String> = HashSet::new();
-    for competition in &world.competitions {
-        if unplayed_competitions.contains(&competition.id) {
-            roots_with_unplayed.insert(root_slug(competition, &slug_at(world, competition.id)));
-        }
-    }
-    let still_postponed: HashSet<&str> = world
-        .postponed_editions
-        .iter()
-        .map(|(slug, _)| slug.as_str())
-        .collect();
-    let ready_set: HashSet<&str> = ready.iter().map(String::as_str).collect();
-    let protected: Vec<(CompetitionId, Vec<stadion_core::ClubId>)> = world
-        .competitions
-        .iter()
-        .filter(|competition| competition.parent_slug.is_empty())
-        .filter(|competition| {
-            !(competition.format == "super_cup"
-                && !competition.pyramid_id.starts_with("continental:"))
-        })
-        .filter(|competition| {
-            let slug = slug_at(world, competition.id);
-            if ready_set.contains(slug.as_str()) || still_postponed.contains(slug.as_str()) {
-                return false;
-            }
-            roots_with_unplayed.contains(&slug) || carried.contains(&slug)
-        })
-        .map(|competition| (competition.id, competition.club_ids.clone()))
-        .collect();
-    crate::continental::refresh_continental_qualifiers(world);
-    crate::next_season::refresh_super_cups_after_carried(world);
-    crate::continental::refresh_continental_super_cups(world);
-    for (id, clubs) in protected {
-        if let Some(competition) = world
-            .competitions
-            .iter_mut()
-            .find(|competition| competition.id == id)
-        {
-            competition.club_ids = clubs;
-        }
-    }
-    let existing: Vec<String> = ready
-        .into_iter()
-        .filter(|slug| parents.iter().any(|(candidate, _)| candidate == slug))
-        .collect();
-    crate::carried::schedule_selected(world, &existing);
-    move_past_dates(world, &existing);
-    hide_postponed_editions(world);
 }
 
 pub fn has_postponed_editions(world: &WorldState) -> bool {

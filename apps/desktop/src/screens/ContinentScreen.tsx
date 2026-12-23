@@ -48,7 +48,7 @@ export function ContinentScreen({
   const catalog = buildLeagueScopeCatalog(season);
   const competitions = competitionsForScope(season.competitions, { kind: "continent", continent });
   const countries = countriesInContinent(catalog, continent);
-  const hasRanking = continent === "SA";
+  const hasRanking = continent !== OTHER_LEAGUE_CONTINENT;
   const activeTab = hasRanking ? tab : "structure";
 
   return (
@@ -56,6 +56,7 @@ export function ContinentScreen({
       {activeTab === "ranking" ? (
         <ContinentalRankingScreen
           season={season}
+          continent={continent}
           view={rankingView}
           nationFilter={nationFilter}
           onView={onRankingView}

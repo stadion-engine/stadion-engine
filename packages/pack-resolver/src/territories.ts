@@ -44,7 +44,7 @@ function synthesizeTerritoryFromPack(pack: DataPack): DataPackTerritory | null {
     parentId = undefined;
   } else if (pack.manifest.type === "continental") {
     // Default-world continents use cont_* ids under WORLD. Fictional atlases may
-    // use bare continent codes without a FIFA/world umbrella — don't invent one.
+    // use bare continent codes without a world umbrella — don't invent one.
     if (scope?.parentScope && scope.parentScope !== id) {
       parentId = scope.parentScope;
     } else if (id.startsWith("cont_")) {
@@ -128,7 +128,7 @@ export function mergeGeography(packs: readonly DataPack[]): MergedGeography {
     const synthesized = synthesizeTerritoryFromPack(pack);
     if (!synthesized) continue;
 
-    // FIFA umbrella: continents hang under WORLD even when the atlas pack is absent.
+    // World umbrella: continents hang under WORLD even when the atlas pack is absent.
     if (
       synthesized.parentId === "WORLD" &&
       !territoryById.has("WORLD") &&

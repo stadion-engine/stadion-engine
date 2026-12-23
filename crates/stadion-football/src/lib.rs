@@ -8,17 +8,22 @@
 #![forbid(unsafe_code)]
 
 mod calendar;
+pub mod calendar_stack;
 mod campaign;
 mod carried;
 mod club_orders;
-mod coefficient;
+mod coefficients;
 mod continental;
 mod continental_calendar;
+#[cfg(test)]
+mod continental_entrants_tests;
 mod cup_draw;
 mod cup_schedule;
 mod daily_cache;
 mod day;
+mod definition;
 mod depth;
+mod fixture_index;
 mod history;
 mod knockout;
 mod league_phase;
@@ -26,6 +31,7 @@ mod market;
 mod match_engine;
 mod next_season;
 mod pack;
+mod preliminary;
 mod postponed;
 mod progression;
 mod report;
@@ -51,9 +57,10 @@ pub use club_orders::{
     set_club_matchday_squad, set_club_matchday_squad_by_slug, set_club_tactics,
     set_club_tactics_by_slug, ClubOrderError, SetClubMatchdaySquadRequest, SetClubTacticsRequest,
 };
-pub use coefficient::{
+pub use coefficients::{
     query_coefficient_ranking, ClubCoefficientView, CoefficientRankingView, NationCoefficientView,
 };
+pub use continental::apply_continental_competition_names;
 pub use cup_schedule::{
     complete_background_cup_draws, complete_due_cup_draws, prepare_pending_cup_draws,
 };

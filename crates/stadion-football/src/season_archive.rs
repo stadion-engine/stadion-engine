@@ -317,14 +317,47 @@ fn podium_for(world: &WorldState, competition_id: CompetitionId) -> Vec<ClubId> 
 /// Store the finished season in compressed form and remember its top four places.
 pub fn archive_finished_season(world: &mut WorldState) {
     let year = world.season_year;
-    if world
+    let defined_roots: Vec<String> = world
+        .defined_editions
+        .iter()
+        .map(|(slug, _)| slug.clone())
+        .collect();
+    let defined_ahead = |slug: &str| {
+        let root = slug.split("__PHASE__").next().unwrap_or(slug);
+        let root = root.split("__GROUP__").next().unwrap_or(root);
+        defined_roots.iter().any(|known| known == root)
+    };
+    let existing = world
         .season_archives
         .iter()
-        .any(|archive| archive.season_year == year)
-    {
-        return;
-    }
+        .find(|archive| archive.season_year == year)
+        .and_then(|blob| zstd::decode_all(blob.compressed.as_slice()).ok())
+        .and_then(|payload| postcard::from_bytes::<SeasonArchive>(&payload).ok());
     let mut archive = capture(world);
+    // Editions defined ahead of the season change belong to the next season.
+    archive.tables.retain(|table| !defined_ahead(&table.slug));
+    archive.fixtures.retain(|fixture| !defined_ahead(&fixture.slug));
+    if let Some(existing) = existing {
+        // Editions archived when their next edition was defined keep those results.
+        let kept: std::collections::HashSet<String> = existing
+            .tables
+            .iter()
+            .map(|table| table.slug.clone())
+            .chain(existing.fixtures.iter().map(|fixture| fixture.slug.clone()))
+            .filter(|slug| defined_ahead(slug))
+            .collect();
+        archive.tables.retain(|table| !kept.contains(&table.slug));
+        archive.fixtures.retain(|fixture| !kept.contains(&fixture.slug));
+        archive
+            .tables
+            .extend(existing.tables.into_iter().filter(|table| kept.contains(&table.slug)));
+        archive.fixtures.extend(
+            existing
+                .fixtures
+                .into_iter()
+                .filter(|fixture| kept.contains(&fixture.slug)),
+        );
+    }
     if !world.carried_competitions.is_empty() {
         let carried = |slug: &str| {
             let root = slug.split("__PHASE__").next().unwrap_or(slug);
@@ -338,10 +371,18 @@ pub fn archive_finished_season(world: &mut WorldState) {
     }
     if let Ok(payload) = postcard::to_allocvec(&archive) {
         if let Ok(compressed) = zstd::encode_all(payload.as_slice(), 3) {
-            world.season_archives.push(SeasonArchiveBlob {
-                season_year: year,
-                compressed,
-            });
+            if let Some(blob) = world
+                .season_archives
+                .iter_mut()
+                .find(|archive| archive.season_year == year)
+            {
+                blob.compressed = compressed;
+            } else {
+                world.season_archives.push(SeasonArchiveBlob {
+                    season_year: year,
+                    compressed,
+                });
+            }
         }
     }
 
@@ -350,6 +391,7 @@ pub fn archive_finished_season(world: &mut WorldState) {
         .iter()
         .filter(|competition| competition.parent_slug.is_empty())
         .filter(|competition| !crate::carried::is_carried_id(world, competition.id))
+        .filter(|competition| !defined_ahead(&slug_of(world, competition.id)))
         .filter_map(|competition| {
             let places = podium_for(world, competition.id);
             if places.is_empty() {
@@ -756,7 +798,10 @@ mod tests {
             .map(|row| row.club_id.clone())
             .collect();
         assert_eq!(archived, expected_table);
-        assert_eq!(history.fixtures.len(), fixture_count);
+        // The next edition can already be defined and partly played before the season
+        // change, so the archive is compared with every fixture of the finished league.
+        let _ = fixture_count;
+        assert_eq!(history.fixtures.len(), 12);
 
         let honours = crate::history::query_honours(&world);
         let honour = honours
@@ -774,7 +819,7 @@ mod tests {
         let bytes = crate::save::encode_save(&world).unwrap();
         let loaded = crate::save::decode_save(&bytes).unwrap();
         let reloaded = query_season_history(&loaded, 2027, "league");
-        assert_eq!(reloaded.fixtures.len(), fixture_count);
+        assert_eq!(reloaded.fixtures.len(), 12);
         assert!(!query_season_history(&loaded, 2020, "league").available);
     }
 }

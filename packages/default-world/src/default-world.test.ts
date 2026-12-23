@@ -63,7 +63,7 @@ describe("default-world builders", () => {
     );
   });
 
-  it("builds clean national BRA with Série A–F ranked by population (20×4 + 24×2 = 128)", () => {
+  it("builds clean national BRA with divisions 1–6 ranked by population (20×4 + 24×2 = 128)", () => {
     const country = buildCountryPack("BRA", 7);
     expect(validateDataPack(country).ok).toBe(true);
     expect(country.manifest.links ?? []).toEqual([]);
@@ -117,7 +117,7 @@ describe("default-world builders", () => {
     expect(cup?.cupDraw?.avoidSameRegionUntilTeams).toBe(32);
     expect(cup?.cupDraw?.drawDelayDays).toBe(3);
 
-    // Population ranking: largest cities open Série A.
+    // Population ranking: largest cities open division 1.
     const serieA = series[0]!;
     expect(serieA!.teamIds.slice(0, 3)).toEqual([
       "bra_sao_paulo",

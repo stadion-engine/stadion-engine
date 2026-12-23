@@ -4,7 +4,7 @@ import { BRA_UF_CODES } from "./geo/admin1.js";
 
 const BRA_UF_SET = new Set(Object.values(BRA_UF_CODES));
 
-/** FIFA / atlas nation code → public flag URL served by the desktop app. */
+/** Atlas nation code → public flag URL served by the desktop app. */
 const NATION_FLAG_SRC: Readonly<Record<string, string>> = {
   AFG: "/flags/countries/af.webp",
   ALB: "/flags/countries/al.webp",

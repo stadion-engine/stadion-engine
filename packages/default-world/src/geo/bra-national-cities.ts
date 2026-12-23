@@ -17,7 +17,7 @@ export function braNationalCitiesByPopulation(): BraNationalCitySeed[] {
 
 /**
  * Builds Brazil national clubs: top N municipalities by population, assigned to
- * Série A–F by rank (largest → Série A).
+ * divisions 1–6 by rank (largest cities in division 1).
  */
 export function buildBraNationalClubs(density: TierDensitySpec, needed: number): ClubSeedDef[] {
   const ranked = braNationalCitiesByPopulation().slice(0, needed);

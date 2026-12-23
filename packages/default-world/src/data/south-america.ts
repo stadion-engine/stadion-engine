@@ -57,8 +57,8 @@ const SA_DIVISION_TITLES: Readonly<
     { name: "Primera C Uruguaya", shortName: "Primera C", code: "UY3" },
   ],
   ECU: [
-    { name: "Serie A del Ecuador", shortName: "Serie A", code: "EC1" },
-    { name: "Serie B del Ecuador", shortName: "Serie B", code: "EC2" },
+    { name: "Primera División del Ecuador", shortName: "Primera", code: "EC1" },
+    { name: "Segunda División del Ecuador", shortName: "Segunda", code: "EC2" },
     { name: "Segunda Categoría del Ecuador", shortName: "Segunda", code: "EC3" },
   ],
   PAR: [
@@ -82,14 +82,14 @@ const SA_DIVISION_TITLES: Readonly<
     { name: "Tercera División Venezolana", shortName: "Tercera", code: "VE3" },
   ],
   GUY: [
-    { name: "Guyana Premier League", shortName: "Premier", code: "GY1" },
-    { name: "Guyana Championship", shortName: "Championship", code: "GY2" },
-    { name: "Guyana League One", shortName: "League One", code: "GY3" },
+    { name: "Guyana First Division", shortName: "Div. 1", code: "GY1" },
+    { name: "Guyana Second Division", shortName: "Div. 2", code: "GY2" },
+    { name: "Guyana Third Division", shortName: "Div. 3", code: "GY3" },
   ],
   SUR: [
-    { name: "Surinaamse Hoofdklasse", shortName: "Hoofdklasse", code: "SR1" },
-    { name: "Surinaamse Eerste Divisie", shortName: "Eerste", code: "SR2" },
-    { name: "Surinaamse Tweede Divisie", shortName: "Tweede", code: "SR3" },
+    { name: "Suriname First Division", shortName: "Div. 1", code: "SR1" },
+    { name: "Suriname Second Division", shortName: "Div. 2", code: "SR2" },
+    { name: "Suriname Third Division", shortName: "Div. 3", code: "SR3" },
   ],
 };
 
@@ -112,11 +112,11 @@ function fallbackDivision(
   const prefix = code.slice(0, 2);
   if (culture === "english") {
     const labels = [
-      ["Premier League", "Premier"],
-      ["Championship", "Championship"],
-      ["League One", "League One"],
-      ["League Two", "League Two"],
-      ["National League", "National"],
+      ["First Division", "Div. 1"],
+      ["Second Division", "Div. 2"],
+      ["Third Division", "Div. 3"],
+      ["Fourth Division", "Div. 4"],
+      ["Fifth Division", "Div. 5"],
       ["Regional League", "Regional"],
     ] as const;
     const [name, shortName] = labels[tier - 1] ?? labels[5]!;
@@ -129,12 +129,12 @@ function fallbackDivision(
   }
   if (culture === "dutch") {
     const labels = [
-      ["Hoofdklasse", "Hoofdklasse"],
-      ["Eerste Divisie", "Eerste"],
-      ["Tweede Divisie", "Tweede"],
-      ["Derde Divisie", "Derde"],
-      ["Vierde Divisie", "Vierde"],
-      ["Vijfde Divisie", "Vijfde"],
+      ["First Division", "Div. 1"],
+      ["Second Division", "Div. 2"],
+      ["Third Division", "Div. 3"],
+      ["Fourth Division", "Div. 4"],
+      ["Fifth Division", "Div. 5"],
+      ["Sixth Division", "Div. 6"],
     ] as const;
     const [name, shortName] = labels[tier - 1] ?? labels[5]!;
     return {
@@ -275,41 +275,46 @@ export const SOUTH_AMERICA_COUNTRIES: readonly CountryPackDef[] = [
     endMonth: 11,
     cupStartMonth: 1,
     cupEndMonth: 11,
-    cup: { id: "bra_copa", name: "Taça Brasil", shortName: "Taça Brasil", code: "TBR" },
+    cup: {
+      id: "bra_copa",
+      name: "Copa Nacional do Brasil",
+      shortName: "Copa Nacional",
+      code: "TBR",
+    },
     divisions: {
       div1: {
         id: "bra_serie_a",
-        name: "Campeonato Brasileiro Série A",
+        name: "Série A do Brasil",
         shortName: "Série A",
         code: "BRA",
       },
       div2: {
         id: "bra_serie_b",
-        name: "Campeonato Brasileiro Série B",
+        name: "Série B do Brasil",
         shortName: "Série B",
         code: "BRB",
       },
       div3: {
         id: "bra_serie_c",
-        name: "Campeonato Brasileiro Série C",
+        name: "Série C do Brasil",
         shortName: "Série C",
         code: "BRC",
       },
       div4: {
         id: "bra_serie_d",
-        name: "Campeonato Brasileiro Série D",
+        name: "Série D do Brasil",
         shortName: "Série D",
         code: "BRD",
       },
       div5: {
         id: "bra_serie_e",
-        name: "Campeonato Brasileiro Série E",
+        name: "Série E do Brasil",
         shortName: "Série E",
         code: "BRE",
       },
       div6: {
         id: "bra_serie_f",
-        name: "Campeonato Brasileiro Série F",
+        name: "Série F do Brasil",
         shortName: "Série F",
         code: "BRF",
       },
@@ -433,6 +438,11 @@ export const SOUTH_AMERICA_COUNTRIES: readonly CountryPackDef[] = [
     culture: "dutch",
     cupStartMonth: 4,
     cupEndMonth: 10,
-    cup: { id: "sur_copa", name: "Surinaamse Beker", shortName: "Suriname Cup", code: "CSR" },
+    cup: {
+      id: "sur_copa",
+      name: "Copa Nacional do Suriname",
+      shortName: "Suriname Cup",
+      code: "CSR",
+    },
   }),
 ];

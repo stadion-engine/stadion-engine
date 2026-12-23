@@ -65,7 +65,9 @@ pub fn queue_cup_draw(
     if delay == 0 {
         run_due_cup_draws(world);
     } else {
-        prepare_pending_cup_draws(world);
+        // The daily stages fit the multi-phase calendar after the knockout stage,
+        // so fitting it here for every queued draw would repeat that work.
+        prepare_pending_cup_draws_with(world, false);
     }
 }
 
@@ -73,15 +75,25 @@ pub fn queue_cup_draw(
 /// The draw stays unfinished, so the ceremony can reveal those pairings later
 /// and the fixtures stay hidden until then.
 pub fn prepare_pending_cup_draws(world: &mut WorldState) {
+    prepare_pending_cup_draws_with(world, true);
+}
+
+fn prepare_pending_cup_draws_with(world: &mut WorldState, fit_multiphase: bool) {
+    if world.cup_draws.iter().all(|slot| slot.done) {
+        return;
+    }
+    // Rounds that already have fixtures, collected once instead of scanning
+    // every fixture for each pending draw.
+    let rounds_with_fixtures: HashSet<(u32, u16)> = world
+        .fixtures
+        .iter()
+        .map(|fixture| (fixture.competition_id.raw(), fixture.round))
+        .collect();
     let pending: Vec<(CompetitionId, u16, u32)> = world
         .cup_draws
         .iter()
         .filter(|slot| !slot.done)
-        .filter(|slot| {
-            !world.fixtures.iter().any(|fixture| {
-                fixture.competition_id == slot.competition_id && fixture.round == slot.round
-            })
-        })
+        .filter(|slot| !rounds_with_fixtures.contains(&(slot.competition_id.raw(), slot.round)))
         .map(|slot| (slot.competition_id, slot.round, slot.day_index))
         .collect();
     if pending.is_empty() {
@@ -102,17 +114,18 @@ pub fn prepare_pending_cup_draws(world: &mut WorldState) {
         return;
     }
     let competitions = world.competitions.clone();
+    let league_competitions: HashSet<CompetitionId> = competitions
+        .iter()
+        .filter(|competition| crate::world::format_is_league(&competition.format))
+        .map(|competition| competition.id)
+        .collect();
     let league_days: Vec<(u32, u32)> = world
         .fixtures
         .iter()
-        .filter(|fixture| {
-            competitions.iter().any(|competition| {
-                competition.id == fixture.competition_id
-                    && crate::world::format_is_league(&competition.format)
-            })
-        })
+        .filter(|fixture| league_competitions.contains(&fixture.competition_id))
         .map(|fixture| (fixture.id.raw(), fixture.day_index))
         .collect();
+    let calendar_years = crate::definition::cup_calendar_years(world);
     crate::calendar::schedule_drawn_cup_fixtures(
         &mut new_fixtures,
         &mut world.fixtures,
@@ -122,6 +135,7 @@ pub fn prepare_pending_cup_draws(world: &mut WorldState) {
         world.seed,
         &earliest_by_fixture,
         &ScheduleConstraints::default(),
+        &calendar_years,
     );
     world.fixtures.extend(new_fixtures);
     // Keep the league calendar that was already planned. Restore a moved league
@@ -165,7 +179,9 @@ pub fn prepare_pending_cup_draws(world: &mut WorldState) {
         }
     }
     crate::continental_calendar::apply_continental_calendar(world);
-    crate::league_phase::fit_multiphase_calendar(world);
+    if fit_multiphase {
+        crate::league_phase::fit_multiphase_calendar(world);
+    }
 }
 
 /// Fixtures of a draw that has been prepared but not yet revealed.
@@ -375,6 +391,7 @@ fn run_due_cup_draws_except(world: &mut WorldState, keep_club: Option<ClubId>) {
         return;
     }
     let competitions = world.competitions.clone();
+    let calendar_years = crate::definition::cup_calendar_years(world);
     crate::calendar::schedule_drawn_cup_fixtures(
         &mut new_fixtures,
         &mut world.fixtures,
@@ -384,6 +401,7 @@ fn run_due_cup_draws_except(world: &mut WorldState, keep_club: Option<ClubId>) {
         world.seed,
         &earliest_by_fixture,
         &ScheduleConstraints::default(),
+        &calendar_years,
     );
     world.fixtures.extend(new_fixtures);
     crate::continental_calendar::apply_continental_calendar(world);

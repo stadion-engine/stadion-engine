@@ -223,6 +223,8 @@ pub fn start_campaign_with_progress(
 
     world.live_cup_draws = req.live_cup_draws;
 
+    crate::coefficients::seed_coefficients(&mut world);
+    crate::coefficients::open_season_access_lists(&mut world);
     crate::continental::add_continental_competitions(&mut world, &req.continental_codes);
 
     // Schedule after playable nations are known. View-only top divisions are scheduled too.

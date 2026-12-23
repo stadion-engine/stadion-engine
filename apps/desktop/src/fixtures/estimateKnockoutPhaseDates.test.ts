@@ -137,7 +137,7 @@ describe("provisionalKnockoutDates", () => {
     ).toEqual(["2026-02-11", "2026-02-18"]);
   });
 
-  it("places later Taça Brasil phases on the programmed months", () => {
+  it("places later national cup phases on the programmed months", () => {
     expect(
       provisionalKnockoutDates(
         {

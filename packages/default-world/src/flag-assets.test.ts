@@ -9,7 +9,7 @@ import { flagAssetForCode, flagSrcForCode } from "./flag-assets.js";
 import { BRA_UF_CODES } from "./geo/admin1.js";
 
 describe("flagSrcForCode", () => {
-  it("maps every atlas nation, including FIFA codes and home nations", () => {
+  it("maps every atlas nation, including three-letter codes and home nations", () => {
     expect(flagSrcForCode("BRA")).toBe("/flags/countries/br.webp");
     expect(flagSrcForCode("GER")).toBe("/flags/countries/de.webp");
     expect(flagSrcForCode("NED")).toBe("/flags/countries/nl.webp");

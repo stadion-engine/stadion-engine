@@ -144,6 +144,6 @@ Este plano divide a reconstrução modular dos Data Packs na **v0.9** em **7 fas
   - Documentar o novo modelo modular v0.9 (`type` obrigatório, `scope`, `links`, `exports`, `territories.json`, `pyramidId`, zero fallback legado).
 - [x] **7.3 — Migrar packs locais em `~/Documents/Stadion Engine/Data Packs/`** _(fora do repositório git)_
   - Migrar `copa-do-mundo-2026` para `type: "world"`, `standalone: true` (schema v2).
-  - Migrar `brasileirao-2026` para `type: "country"` (`scope.code: "BRA"`) e validar em conjunto com módulos `region` de exemplo (ex.: `BR-SP` com múltiplas divisões) ligados via `links`.
+  - Migrar `brasil-2026` para `type: "country"` (`scope.code: "BRA"`) e validar em conjunto com módulos `region` de exemplo (ex.: `BR-SP` com múltiplas divisões) ligados via `links`.
 - [x] **7.4 — Bateria final de verificação e release readiness**
   - Executar `pnpm -r typecheck`, `pnpm test`, `pnpm lint`, `pnpm --filter @stadion-engine/desktop build` e build Tauri (`pnpm desktop:tauri:build` quando aplicável), todos com exit code `0`.

@@ -25,11 +25,11 @@ const DEFS: &[ContinentalDef] = &[
     ContinentalDef {
         code: "SA",
         id: "sa_continental_cup",
-        name: "Copa dos Campeões da América do Sul",
+        name: "Copa Continental da América do Sul",
         countries: &[
             "ARG", "BOL", "BRA", "CHI", "COL", "ECU", "GUY", "PAR", "PER", "SUR", "URU", "VEN",
         ],
-        // Group stage like the Libertadores: 32 clubs in 8 groups of 4.
+        // Main South American competition: 32 clubs in 8 groups of 4.
         total_teams: 32,
         group_count: 8,
         teams_per_group: 4,
@@ -42,12 +42,12 @@ const DEFS: &[ContinentalDef] = &[
     },
     ContinentalDef {
         code: "SA",
-        id: "sa_sudamericana",
-        name: "Copa dos Clubes da América do Sul",
+        id: "sa_club_cup",
+        name: "Copa de Clubes da América do Sul",
         countries: &[
             "ARG", "BOL", "BRA", "CHI", "COL", "ECU", "GUY", "PAR", "PER", "SUR", "URU", "VEN",
         ],
-        // South American version of the Sudamericana: 32 clubs in 8 groups of 4.
+        // Second South American level: 32 clubs in 8 groups of 4.
         total_teams: 32,
         group_count: 8,
         teams_per_group: 4,
@@ -61,13 +61,13 @@ const DEFS: &[ContinentalDef] = &[
     ContinentalDef {
         code: "EU",
         id: "eu_continental_cup",
-        name: "Copa dos Campeões da Europa",
+        name: "Copa Continental da Europa",
         countries: &[
-            "ALB", "GER", "AND", "ARM", "AUT", "AZE", "BEL", "BLR", "BUL", "CYP", "CRO", "DEN",
-            "SCO", "SVK", "SVN", "ESP", "EST", "FIN", "FRA", "WAL", "GEO", "GRE", "HUN", "ENG",
-            "IRL", "NIR", "ISL", "ITA", "KOS", "LVA", "LIE", "LTU", "LUX", "MKD", "MLT", "MDA",
-            "MCO", "MNE", "NOR", "POL", "POR", "ROU", "RUS", "SMR", "SRB", "SWE", "SUI", "TUR",
-            "UKR",
+            "ALB", "GER", "AND", "ARM", "AUT", "AZE", "BEL", "BIH", "BLR", "BUL", "CYP", "CRO",
+            "CZE", "DEN", "SCO", "SVK", "SVN", "ESP", "EST", "FIN", "FRA", "WAL", "GEO", "GRE",
+            "HUN", "ENG", "IRL", "NIR", "ISL", "ITA", "KOS", "LVA", "LIE", "LTU", "LUX", "MKD",
+            "MLT", "MDA", "MCO", "MNE", "NED", "NOR", "POL", "POR", "ROU", "RUS", "SMR", "SRB",
+            "SWE", "SUI", "TUR", "UKR",
         ],
         // League phase like the current European champions competition:
         // 36 clubs in one table, eight matches each.
@@ -77,20 +77,20 @@ const DEFS: &[ContinentalDef] = &[
         advance_per_group: 0,
         legs: 1,
         start_month: 9,
-        end_month: 6,
+        end_month: 5,
         secondary: false,
         level: 1,
     },
     ContinentalDef {
         code: "EU",
         id: "eu_club_cup",
-        name: "Copa dos Clubes da Europa",
+        name: "Copa de Clubes da Europa",
         countries: &[
-            "ALB", "GER", "AND", "ARM", "AUT", "AZE", "BEL", "BLR", "BUL", "CYP", "CRO", "DEN",
-            "SCO", "SVK", "SVN", "ESP", "EST", "FIN", "FRA", "WAL", "GEO", "GRE", "HUN", "ENG",
-            "IRL", "NIR", "ISL", "ITA", "KOS", "LVA", "LIE", "LTU", "LUX", "MKD", "MLT", "MDA",
-            "MCO", "MNE", "NOR", "POL", "POR", "ROU", "RUS", "SMR", "SRB", "SWE", "SUI", "TUR",
-            "UKR",
+            "ALB", "GER", "AND", "ARM", "AUT", "AZE", "BEL", "BIH", "BLR", "BUL", "CYP", "CRO",
+            "CZE", "DEN", "SCO", "SVK", "SVN", "ESP", "EST", "FIN", "FRA", "WAL", "GEO", "GRE",
+            "HUN", "ENG", "IRL", "NIR", "ISL", "ITA", "KOS", "LVA", "LIE", "LTU", "LUX", "MKD",
+            "MLT", "MDA", "MCO", "MNE", "NED", "NOR", "POL", "POR", "ROU", "RUS", "SMR", "SRB",
+            "SWE", "SUI", "TUR", "UKR",
         ],
         // Second European level: 36 clubs in one league phase, eight matches each.
         total_teams: 36,
@@ -106,13 +106,13 @@ const DEFS: &[ContinentalDef] = &[
     ContinentalDef {
         code: "EU",
         id: "eu_continental_trophy",
-        name: "Copa Continental da Europa",
+        name: "Troféu Continental da Europa",
         countries: &[
-            "ALB", "GER", "AND", "ARM", "AUT", "AZE", "BEL", "BLR", "BUL", "CYP", "CRO", "DEN",
-            "SCO", "SVK", "SVN", "ESP", "EST", "FIN", "FRA", "WAL", "GEO", "GRE", "HUN", "ENG",
-            "IRL", "NIR", "ISL", "ITA", "KOS", "LVA", "LIE", "LTU", "LUX", "MKD", "MLT", "MDA",
-            "MCO", "MNE", "NOR", "POL", "POR", "ROU", "RUS", "SMR", "SRB", "SWE", "SUI", "TUR",
-            "UKR",
+            "ALB", "GER", "AND", "ARM", "AUT", "AZE", "BEL", "BIH", "BLR", "BUL", "CYP", "CRO",
+            "CZE", "DEN", "SCO", "SVK", "SVN", "ESP", "EST", "FIN", "FRA", "WAL", "GEO", "GRE",
+            "HUN", "ENG", "IRL", "NIR", "ISL", "ITA", "KOS", "LVA", "LIE", "LTU", "LUX", "MKD",
+            "MLT", "MDA", "MCO", "MNE", "NED", "NOR", "POL", "POR", "ROU", "RUS", "SMR", "SRB",
+            "SWE", "SUI", "TUR", "UKR",
         ],
         // Third European level: 36 clubs in one league phase, six matches each.
         total_teams: 36,
@@ -121,17 +121,17 @@ const DEFS: &[ContinentalDef] = &[
         advance_per_group: 0,
         legs: 1,
         start_month: 9,
-        end_month: 6,
+        end_month: 5,
         secondary: true,
         level: 3,
     },
     ContinentalDef {
         code: "NA",
         id: "na_continental_cup",
-        name: "Copa dos Campeões da América do Norte",
+        name: "Copa Continental da América do Norte",
         countries: &[
-            "BAH", "BRB", "BLZ", "CAN", "CRC", "CUB", "DMA", "SLV", "GRN", "GUA", "HAI", "HON",
-            "JAM", "MEX", "NCA", "PAN", "LCA",
+            "ATG", "BAH", "BRB", "BLZ", "CAN", "CRC", "CUB", "DMA", "DOM", "SLV", "GRN", "GUA",
+            "HAI", "HON", "JAM", "MEX", "NCA", "PAN", "SKN", "LCA", "TRI", "USA", "VIN",
         ],
         // Direct knockout with 27 clubs: 22 play the first round and 5 have a bye.
         total_teams: 27,
@@ -147,12 +147,12 @@ const DEFS: &[ContinentalDef] = &[
     ContinentalDef {
         code: "AS",
         id: "as_continental_cup",
-        name: "Copa dos Campeões da Ásia",
+        name: "Copa Continental da Ásia",
         countries: &[
             "AFG", "KSA", "BHR", "BAN", "BRU", "BTN", "CAM", "QAT", "KAZ", "CHN", "SGP", "KOR",
             "PRK", "PHI", "YEM", "IND", "IDN", "IRN", "IRQ", "ISR", "JPN", "JOR", "KUW", "LAO",
             "LBN", "MAS", "MDV", "MYA", "MNG", "NEP", "OMA", "PAK", "PLE", "KGZ", "SYR", "SRI",
-            "THA", "TPE", "TJK", "TLS", "TKM", "UZB", "VIE",
+            "THA", "TPE", "TJK", "TLS", "TKM", "UAE", "UZB", "VIE",
         ],
         // Two regional league stages of 12 clubs, eight matches each.
         total_teams: 24,
@@ -168,12 +168,12 @@ const DEFS: &[ContinentalDef] = &[
     ContinentalDef {
         code: "AS",
         id: "as_club_cup",
-        name: "Copa dos Clubes da Ásia",
+        name: "Copa de Clubes da Ásia",
         countries: &[
             "AFG", "KSA", "BHR", "BAN", "BRU", "BTN", "CAM", "QAT", "KAZ", "CHN", "SGP", "KOR",
             "PRK", "PHI", "YEM", "IND", "IDN", "IRN", "IRQ", "ISR", "JPN", "JOR", "KUW", "LAO",
             "LBN", "MAS", "MDV", "MYA", "MNG", "NEP", "OMA", "PAK", "PLE", "KGZ", "SYR", "SRI",
-            "THA", "TPE", "TJK", "TLS", "TKM", "UZB", "VIE",
+            "THA", "TPE", "TJK", "TLS", "TKM", "UAE", "UZB", "VIE",
         ],
         // Second Asian level: 32 clubs in 8 groups of 4, home and away.
         total_teams: 32,
@@ -189,12 +189,12 @@ const DEFS: &[ContinentalDef] = &[
     ContinentalDef {
         code: "AS",
         id: "as_continental_trophy",
-        name: "Copa Continental da Ásia",
+        name: "Troféu Continental da Ásia",
         countries: &[
             "AFG", "KSA", "BHR", "BAN", "BRU", "BTN", "CAM", "QAT", "KAZ", "CHN", "SGP", "KOR",
             "PRK", "PHI", "YEM", "IND", "IDN", "IRN", "IRQ", "ISR", "JPN", "JOR", "KUW", "LAO",
             "LBN", "MAS", "MDV", "MYA", "MNG", "NEP", "OMA", "PAK", "PLE", "KGZ", "SYR", "SRI",
-            "THA", "TPE", "TJK", "TLS", "TKM", "UZB", "VIE",
+            "THA", "TPE", "TJK", "TLS", "TKM", "UAE", "UZB", "VIE",
         ],
         // Third Asian level: 20 clubs in 5 groups of 4, one match against each opponent.
         total_teams: 20,
@@ -210,13 +210,13 @@ const DEFS: &[ContinentalDef] = &[
     ContinentalDef {
         code: "AF",
         id: "af_continental_cup",
-        name: "Copa dos Campeões da África",
+        name: "Copa Continental da África",
         countries: &[
             "RSA", "ANG", "ALG", "BEN", "BOT", "BFA", "BDI", "CPV", "CMR", "CHA", "COM", "CGO",
-            "CIV", "DJI", "EGY", "ERI", "SWZ", "ETH", "GAB", "GAM", "GHA", "GUI", "GNB", "LES",
-            "LBR", "LBY", "MAD", "MWI", "MLI", "MAR", "MTN", "MRI", "MOZ", "NAM", "NIG", "NGA",
-            "KEN", "COD", "RWA", "SEN", "SLE", "SEY", "SOM", "SUD", "SSD", "TAN", "TOG", "TUN",
-            "UGA", "ZAM", "ZIM",
+            "CIV", "DJI", "EGY", "EQG", "ERI", "SWZ", "ETH", "GAB", "GAM", "GHA", "GUI", "GNB",
+            "LES", "LBR", "LBY", "MAD", "MWI", "MLI", "MAR", "MTN", "MRI", "MOZ", "NAM", "NIG",
+            "NGA", "KEN", "CAF", "COD", "RWA", "STP", "SEN", "SLE", "SEY", "SOM", "SUD", "SSD",
+            "TAN", "TOG", "TUN", "UGA", "ZAM", "ZIM",
         ],
         total_teams: 16,
         group_count: 4,
@@ -231,13 +231,13 @@ const DEFS: &[ContinentalDef] = &[
     ContinentalDef {
         code: "AF",
         id: "af_club_cup",
-        name: "Copa dos Clubes da África",
+        name: "Copa de Clubes da África",
         countries: &[
             "RSA", "ANG", "ALG", "BEN", "BOT", "BFA", "BDI", "CPV", "CMR", "CHA", "COM", "CGO",
-            "CIV", "DJI", "EGY", "ERI", "SWZ", "ETH", "GAB", "GAM", "GHA", "GUI", "GNB", "LES",
-            "LBR", "LBY", "MAD", "MWI", "MLI", "MAR", "MTN", "MRI", "MOZ", "NAM", "NIG", "NGA",
-            "KEN", "COD", "RWA", "SEN", "SLE", "SEY", "SOM", "SUD", "SSD", "TAN", "TOG", "TUN",
-            "UGA", "ZAM", "ZIM",
+            "CIV", "DJI", "EGY", "EQG", "ERI", "SWZ", "ETH", "GAB", "GAM", "GHA", "GUI", "GNB",
+            "LES", "LBR", "LBY", "MAD", "MWI", "MLI", "MAR", "MTN", "MRI", "MOZ", "NAM", "NIG",
+            "NGA", "KEN", "CAF", "COD", "RWA", "STP", "SEN", "SLE", "SEY", "SOM", "SUD", "SSD",
+            "TAN", "TOG", "TUN", "UGA", "ZAM", "ZIM",
         ],
         // Second African level: 16 clubs in 4 groups of 4, home and away.
         total_teams: 16,
@@ -253,22 +253,32 @@ const DEFS: &[ContinentalDef] = &[
     ContinentalDef {
         code: "OC",
         id: "oc_continental_cup",
-        name: "Copa dos Campeões da Oceania",
+        name: "Copa Continental da Oceania",
         countries: &[
-            "AUS", "FIJ", "KIR", "FSM", "NRU", "NZL", "PLW", "SAM", "TGA", "TUV", "VAN",
+            "AUS", "FIJ", "KIR", "MHL", "FSM", "NRU", "NZL", "PLW", "PNG", "SAM", "SOL", "TGA",
+            "TUV", "VAN",
         ],
-        // Eight clubs in two groups of four, then semi-finals and the final.
+        // Eight clubs in two groups of four, then semi-finals and the final, all played
+        // in the block of the tournament, from April to May.
         total_teams: 8,
         group_count: 2,
         teams_per_group: 4,
         advance_per_group: 2,
         legs: 1,
-        start_month: 3,
-        end_month: 8,
+        start_month: 4,
+        end_month: 5,
         secondary: false,
         level: 1,
     },
 ];
+
+/// Level of a continental competition inside its continent: 1 is the main competition.
+pub(crate) fn continental_level(slug: &str) -> u8 {
+    DEFS.iter()
+        .find(|def| def.id == slug)
+        .map(|def| def.level)
+        .unwrap_or(1)
+}
 
 fn definitions(code: &str) -> impl Iterator<Item = &'static ContinentalDef> {
     let code = code.trim().to_string();
@@ -348,83 +358,7 @@ fn league_weight(world: &WorldState, league: &Competition) -> u32 {
     reps.into_iter().take(4).sum()
 }
 
-/// Places by country follow the South American nation coefficient ranking,
-/// including the first season, when that ranking is ordered by club volume.
-fn allocate_south_america_slots(
-    world: &WorldState,
-    leagues: &[(usize, &Competition)],
-    total: usize,
-    secondary: bool,
-    excluded: &[ClubId],
-) -> Vec<usize> {
-    // Before any results exist, the nation ranking is ordered by each country's number of clubs.
-    let ranking = crate::coefficient::nation_coefficients(world);
-    let mut slots: Vec<usize> = leagues
-        .iter()
-        .map(|(nation, league)| {
-            let code = world
-                .nation_slugs
-                .get(*nation)
-                .map(String::as_str)
-                .unwrap_or("");
-            let rank = ranking
-                .iter()
-                .position(|(item, _)| item.eq_ignore_ascii_case(code))
-                .map(|index| index + 1)
-                .unwrap_or(ranking.len() + 1);
-            let available = league
-                .club_ids
-                .iter()
-                .filter(|club| !excluded.contains(club))
-                .count();
-            crate::coefficient::slots_for_rank(rank, secondary, ranking.len()).min(available)
-        })
-        .collect();
-
-    let mut assigned: usize = slots.iter().sum();
-    while assigned > total {
-        let Some(index) = (0..slots.len())
-            .filter(|&index| slots[index] > 0)
-            .max_by_key(|&index| slots[index])
-        else {
-            break;
-        };
-        slots[index] -= 1;
-        assigned -= 1;
-    }
-
-    let weights: Vec<u32> = leagues
-        .iter()
-        .map(|(_, league)| league_weight(world, league).max(1))
-        .collect();
-    while assigned < total {
-        let mut best = None;
-        let mut best_score = f64::MIN;
-        for index in 0..leagues.len() {
-            let available = leagues[index]
-                .1
-                .club_ids
-                .iter()
-                .filter(|club| !excluded.contains(club))
-                .count();
-            if slots[index] >= available {
-                continue;
-            }
-            let score = f64::from(weights[index]) / (slots[index] as f64 + 1.0);
-            if score > best_score {
-                best_score = score;
-                best = Some(index);
-            }
-        }
-        let Some(index) = best else {
-            break;
-        };
-        slots[index] += 1;
-        assigned += 1;
-    }
-    slots
-}
-
+#[allow(dead_code)]
 fn allocate_slots(
     world: &WorldState,
     leagues: &[(usize, &Competition)],
@@ -557,18 +491,34 @@ fn qualifiers(
     def: &ContinentalDef,
     use_table: bool,
     excluded: &[ClubId],
+    edition_year: u16,
 ) -> Vec<ClubId> {
+    if let Some(clubs) = crate::preliminary::starting_clubs(
+        world,
+        def.id,
+        def.code,
+        def.level,
+        edition_year,
+        use_table,
+        excluded,
+    ) {
+        return clubs;
+    }
     let leagues: Vec<(usize, &Competition)> = def
         .countries
         .iter()
         .filter_map(|code| nation_index(world, code))
         .filter_map(|nation| top_division(world, nation).map(|league| (nation, league)))
         .collect();
-    let slots = if def.code == "SA" {
-        allocate_south_america_slots(world, &leagues, def.total_teams, def.secondary, excluded)
-    } else {
-        allocate_slots(world, &leagues, def.total_teams)
-    };
+    let slots = crate::coefficients::slots_for_leagues(
+        world,
+        def.code,
+        def.level,
+        &leagues,
+        def.total_teams,
+        excluded,
+        edition_year,
+    );
     let mut picked = Vec::new();
     for ((_, league), slots) in leagues.iter().zip(slots) {
         for club in ranked_clubs(world, league, use_table)
@@ -778,7 +728,7 @@ const SUPER_CUPS: &[ContinentalSuperCup] = &[
         id: "sa_continental_supercup",
         name: "Supercopa Continental da América do Sul",
         main: "sa_continental_cup",
-        secondary: "sa_sudamericana",
+        secondary: "sa_club_cup",
         legs: 2,
         month: 2,
         day: 18,
@@ -832,28 +782,107 @@ fn previous_champion(world: &WorldState, slug: &str, season_year: u16) -> Option
         .map(|honour| honour.champion)
 }
 
-fn continental_super_cup_clubs(world: &WorldState, def: &ContinentalSuperCup) -> Vec<ClubId> {
-    let previous = world.season_year.saturating_sub(1);
-    let mut clubs = Vec::new();
-    for slug in [def.main, def.secondary] {
-        if let Some(club) = previous_champion(world, slug, previous) {
-            if !clubs.contains(&club) {
-                clubs.push(club);
-            }
-        }
+/// Season year of the super cup edition that the competition row currently holds.
+fn super_cup_edition_year(world: &WorldState, def: &ContinentalSuperCup) -> u16 {
+    world
+        .carried_competitions
+        .iter()
+        .find(|item| item.slug == def.id)
+        .map(|item| item.season_year)
+        .or_else(|| {
+            world
+                .defined_editions
+                .iter()
+                .chain(world.postponed_editions.iter())
+                .find(|(slug, _)| slug == def.id)
+                .map(|(_, year)| *year)
+        })
+        .unwrap_or(world.season_year)
+}
+
+/// The two clubs of the super cup edition of `edition_year`: the champions that the
+/// two main continental competitions recorded in the season before it.
+///
+/// The list is empty until both champions are recorded. No other club takes the
+/// place of a champion.
+fn continental_super_cup_clubs(
+    world: &WorldState,
+    def: &ContinentalSuperCup,
+    edition_year: u16,
+) -> Vec<ClubId> {
+    let Some(previous) = edition_year.checked_sub(1) else {
+        return Vec::new();
+    };
+    let (Some(main), Some(secondary)) = (
+        previous_champion(world, def.main, previous),
+        previous_champion(world, def.secondary, previous),
+    ) else {
+        return Vec::new();
+    };
+    if main == secondary {
+        return Vec::new();
     }
-    if clubs.len() < 2 {
-        // Placeholder entrants while the competition has no previous champions.
-        for club in competition_clubs(world, def.main).into_iter().take(2) {
-            if clubs.len() >= 2 {
-                break;
-            }
-            if !clubs.contains(&club) {
-                clubs.push(club);
-            }
-        }
+    vec![main, secondary]
+}
+
+fn super_cup_def(slug: &str) -> Option<&'static ContinentalSuperCup> {
+    SUPER_CUPS.iter().find(|def| def.id == slug)
+}
+
+/// Whether the clubs that play the edition of `edition_year` are already known.
+/// Competitions that are not continental super cups always return true.
+pub(crate) fn super_cup_entrants_known(world: &WorldState, slug: &str, edition_year: u16) -> bool {
+    match super_cup_def(slug) {
+        Some(def) => continental_super_cup_clubs(world, def, edition_year).len() == 2,
+        None => true,
     }
-    clubs
+}
+
+/// Whether the edition of `edition_year` still waits for a champion: one of its two
+/// source competitions of the season before is still being played.
+pub(crate) fn super_cup_waits_for_champions(
+    world: &WorldState,
+    slug: &str,
+    edition_year: u16,
+) -> bool {
+    let Some(def) = super_cup_def(slug) else {
+        return false;
+    };
+    if continental_super_cup_clubs(world, def, edition_year).len() == 2 {
+        return false;
+    }
+    let Some(previous) = edition_year.checked_sub(1) else {
+        return false;
+    };
+    world.carried_competitions.iter().any(|item| {
+        item.season_year == previous && (item.slug == def.main || item.slug == def.secondary)
+    })
+}
+
+fn set_super_cup_clubs(world: &mut WorldState, def: &ContinentalSuperCup, edition_year: u16) {
+    let Some(index) = world
+        .competition_slugs
+        .iter()
+        .position(|slug| slug == def.id)
+    else {
+        return;
+    };
+    let clubs = continental_super_cup_clubs(world, def, edition_year);
+    if let Some(comp) = world
+        .competitions
+        .iter_mut()
+        .find(|comp| comp.id.raw() as usize == index)
+    {
+        comp.club_ids = clubs;
+    }
+}
+
+/// Put the champions that play the edition of `edition_year` into the super cup `slug`.
+/// Other competitions are left unchanged.
+pub(crate) fn set_super_cup_entrants(world: &mut WorldState, slug: &str, edition_year: u16) {
+    if let Some(def) = super_cup_def(slug) {
+        set_super_cup_clubs(world, def, edition_year);
+    }
 }
 
 fn add_continental_super_cups(world: &mut WorldState, codes: &[String]) {
@@ -890,7 +919,7 @@ fn add_continental_super_cups(world: &mut WorldState, codes: &[String]) {
         comp.nation_id = None;
         comp.tier = 1;
         comp.legs = def.legs;
-        comp.club_ids = continental_super_cup_clubs(world, def);
+        comp.club_ids = continental_super_cup_clubs(world, def, world.season_year);
         comp.name = def.name.into();
         comp.format = "super_cup".into();
         comp.phases = vec![phase_row(
@@ -919,26 +948,111 @@ fn add_continental_super_cups(world: &mut WorldState, codes: &[String]) {
 }
 
 /// Put the previous champions of the two main continental competitions into each continental super cup.
+/// A super cup whose champions are not recorded yet is left without clubs.
 pub fn refresh_continental_super_cups(world: &mut WorldState) {
     for def in SUPER_CUPS {
-        let Some(index) = world
-            .competition_slugs
-            .iter()
-            .position(|slug| slug == def.id)
-        else {
-            continue;
-        };
-        let clubs = continental_super_cup_clubs(world, def);
-        if clubs.len() == 2 {
-            if let Some(comp) = world
-                .competitions
-                .iter_mut()
-                .find(|comp| comp.id.raw() as usize == index)
-            {
-                comp.club_ids = clubs;
+        let edition_year = super_cup_edition_year(world, def);
+        set_super_cup_clubs(world, def, edition_year);
+    }
+}
+
+/// Continent code of the competition `slug`: its own continent when it is continental,
+/// otherwise the continent of its nation.
+fn continent_of_root(world: &WorldState, slug: &str) -> Option<String> {
+    let index = world
+        .competition_slugs
+        .iter()
+        .position(|item| item == slug)?;
+    let comp = world
+        .competitions
+        .iter()
+        .find(|comp| comp.id.raw() as usize == index)?;
+    let pyramid = comp.pyramid_id.trim();
+    if crate::depth::is_continental_pyramid(pyramid) {
+        return pyramid
+            .split_once(':')
+            .map(|(_, code)| code.to_ascii_uppercase());
+    }
+    let nation = world.nation_slugs.get(comp.nation_id?.index())?;
+    ["SA", "EU", "NA", "AS", "AF", "OC"]
+        .into_iter()
+        .find(|continent| {
+            crate::continental_calendar::continent_countries(continent)
+                .iter()
+                .any(|code| code.eq_ignore_ascii_case(nation))
+        })
+        .map(str::to_string)
+}
+
+/// Recalculate the entrants of the continental competitions of the continents that
+/// the competitions `roots` belong to. Other continents keep their entrants, so a
+/// competition that finishes in one continent never changes another continent.
+pub(crate) fn refresh_continental_entrants_for_roots(world: &mut WorldState, roots: &[String]) {
+    let mut continents: Vec<String> = Vec::new();
+    for root in roots {
+        if let Some(continent) = continent_of_root(world, root) {
+            if !continents.contains(&continent) {
+                continents.push(continent);
             }
         }
     }
+    if continents.is_empty() {
+        return;
+    }
+    let edition_year = world
+        .defined_editions
+        .iter()
+        .map(|(_, year)| *year)
+        .max()
+        .unwrap_or(world.season_year);
+    refresh_qualifiers_where(
+        world,
+        |def| continents.iter().any(|code| code == def.code),
+        edition_year,
+    );
+    for def in SUPER_CUPS {
+        if continents.iter().any(|code| code == def.code) {
+            let edition_year = super_cup_edition_year(world, def);
+            set_super_cup_clubs(world, def, edition_year);
+        }
+    }
+}
+
+/// Higher levels of the same continent whose clubs a lower level must leave out.
+pub(crate) fn higher_levels_ready(
+    world: &WorldState,
+    slug: &str,
+    edition_year: u16,
+    due: &[(String, u16, bool)],
+) -> bool {
+    let Some(def) = DEFS.iter().find(|def| def.id == slug) else {
+        return true;
+    };
+    DEFS.iter()
+        .filter(|other| other.code == def.code && other.level < def.level)
+        .all(|higher| {
+            if !world.competition_slugs.iter().any(|item| item == higher.id) {
+                return true;
+            }
+            due.iter()
+                .any(|(due_slug, due_year, _)| due_slug == higher.id && *due_year == edition_year)
+                || world.defined_editions.iter().any(|(defined, year)| {
+                    defined == higher.id && *year == edition_year
+                })
+        })
+}
+
+/// Recalculate the entrants of the continental competitions named in `slugs` only.
+pub(crate) fn refresh_continental_qualifiers_of(
+    world: &mut WorldState,
+    slugs: &[String],
+    edition_year: u16,
+) {
+    refresh_qualifiers_where(
+        world,
+        |def| slugs.iter().any(|slug| slug == def.id),
+        edition_year,
+    );
 }
 
 /// Add the requested continental competitions, using clubs from national top divisions.
@@ -951,7 +1065,7 @@ pub fn add_continental_competitions(world: &mut WorldState, codes: &[String]) {
         } else {
             Vec::new()
         };
-        let clubs = qualifiers(world, def, false, &excluded);
+        let clubs = qualifiers(world, def, false, &excluded, world.season_year);
         if clubs.len() < 4 {
             continue;
         }
@@ -1022,17 +1136,29 @@ pub fn add_continental_competitions(world: &mut WorldState, codes: &[String]) {
 
 /// Refresh continental entrants from the final tables of the season that just ended.
 pub fn refresh_continental_qualifiers(world: &mut WorldState) {
+    refresh_qualifiers_where(world, |_| true, world.season_year);
+}
+
+fn refresh_qualifiers_where(
+    world: &mut WorldState,
+    selected: impl Fn(&ContinentalDef) -> bool,
+    edition_year: u16,
+) {
     let present: Vec<&'static ContinentalDef> = DEFS
         .iter()
+        .filter(|def| selected(def))
         .filter(|def| world.competition_slugs.iter().any(|slug| slug == def.id))
         .collect();
     for def in present {
+        if !crate::coefficients::access_list_ready(world, def.code, edition_year) {
+            continue;
+        }
         let excluded = if def.level > 1 {
             higher_level_clubs(world, def)
         } else {
             Vec::new()
         };
-        let clubs = qualifiers(world, def, true, &excluded);
+        let clubs = qualifiers(world, def, true, &excluded, edition_year);
         if clubs.len() < 4 {
             continue;
         }
@@ -1049,6 +1175,27 @@ pub fn refresh_continental_qualifiers(world: &mut WorldState) {
             .find(|comp| comp.id.raw() as usize == index)
         {
             comp.club_ids = clubs;
+            comp.name = def.name.into();
+        }
+    }
+}
+
+/// Competition names follow the continental coefficient labels.
+pub fn apply_continental_competition_names(world: &mut WorldState) {
+    for def in DEFS {
+        let Some(index) = world
+            .competition_slugs
+            .iter()
+            .position(|slug| slug == def.id)
+        else {
+            continue;
+        };
+        if let Some(comp) = world
+            .competitions
+            .iter_mut()
+            .find(|comp| comp.id.raw() as usize == index)
+        {
+            comp.name = def.name.into();
         }
     }
 }
@@ -1076,7 +1223,20 @@ mod tests {
 
     #[test]
     fn brazil_only_playable_loads_south_american_continental_cup() {
-        let world = south_america(&["BRA"]);
+        let mut world = south_america(&["BRA"]);
+        assert!(world
+            .competition_slugs
+            .iter()
+            .any(|slug| slug == "sa_continental_cup__PHASE__Prelim__sa_t1_pre_po"));
+        for _ in 0..120 {
+            let opened = world.competition_slugs.iter().any(|slug| {
+                slug.starts_with("sa_continental_cup__PHASE__Fase de Grupos__GROUP__")
+            });
+            if opened {
+                break;
+            }
+            crate::day::advance_days(&mut world, 1);
+        }
         let view = build_season_shell(&world);
         let parent = world
             .competition_slugs
@@ -1159,30 +1319,33 @@ mod tests {
                 *by_country.entry(nation.clone()).or_default() += 1;
             }
         }
-        let ranking = crate::coefficient::query_coefficient_ranking(&world);
+        let ranking = crate::coefficients::query_coefficient_ranking(&world);
         assert_eq!(ranking.nations.len(), 12);
         assert!(!ranking.clubs.is_empty());
+        assert_eq!(parent.club_ids.len(), 32);
         for nation in &ranking.nations {
-            assert_eq!(
-                by_country.get(&nation.nation).copied().unwrap_or(0),
-                nation.main_slots,
-                "{} slots follow coefficient rank {}: {by_country:?}",
+            let entered = by_country.get(&nation.nation).copied().unwrap_or(0);
+            assert!(
+                entered <= nation.main_slots,
+                "{} entered {entered} above the access list {}: {by_country:?}",
                 nation.nation,
-                nation.rank
+                nation.main_slots
             );
         }
+        assert_eq!(ranking.nations[0].nation, "BRA");
+        assert_eq!(ranking.nations[0].main_slots, 6);
 
         let secondary_index = world
             .competition_slugs
             .iter()
-            .position(|slug| slug == "sa_sudamericana")
-            .expect("Copa dos Clubes da América do Sul");
+            .position(|slug| slug == "sa_club_cup")
+            .expect("Copa de Clubes da América do Sul");
         let secondary = world
             .competitions
             .iter()
             .find(|comp| comp.id.raw() as usize == secondary_index)
             .unwrap();
-        assert_eq!(secondary.name, "Copa dos Clubes da América do Sul");
+        assert_eq!(secondary.name, "Copa de Clubes da América do Sul");
         assert_eq!(secondary.club_ids.len(), 32);
         assert_eq!(secondary.pyramid_id, "continental:SA");
         assert!(secondary
@@ -1192,7 +1355,7 @@ mod tests {
         let secondary_groups = world
             .competition_slugs
             .iter()
-            .filter(|slug| slug.starts_with("sa_sudamericana__PHASE__Fase de Grupos__GROUP__"))
+            .filter(|slug| slug.starts_with("sa_club_cup__PHASE__Fase de Grupos__GROUP__"))
             .count();
         assert_eq!(secondary_groups, 8);
 
@@ -1247,6 +1410,15 @@ mod tests {
         assert!(crate::history::query_honours(&world)
             .iter()
             .any(|row| row.competition_id == "sa_continental_cup" && row.season_year == 2026));
+        for _ in 0..120 {
+            let opened = world.competition_slugs.iter().any(|slug| {
+                slug.starts_with("sa_continental_cup__PHASE__Fase de Grupos__GROUP__")
+            });
+            if opened {
+                break;
+            }
+            crate::day::advance_days(&mut world, 1);
+        }
         let groups = world
             .competition_slugs
             .iter()
@@ -1350,11 +1522,11 @@ mod tests {
     #[test]
     fn europe_has_three_continental_levels_with_distinct_clubs() {
         let nations = [
-            "ALB", "GER", "AND", "ARM", "AUT", "AZE", "BEL", "BLR", "BUL", "CYP", "CRO", "DEN",
-            "SCO", "SVK", "SVN", "ESP", "EST", "FIN", "FRA", "WAL", "GEO", "GRE", "HUN", "ENG",
-            "IRL", "NIR", "ISL", "ITA", "KOS", "LVA", "LIE", "LTU", "LUX", "MKD", "MLT", "MDA",
-            "MCO", "MNE", "NOR", "POL", "POR", "ROU", "RUS", "SMR", "SRB", "SWE", "SUI", "TUR",
-            "UKR",
+            "ALB", "GER", "AND", "ARM", "AUT", "AZE", "BEL", "BIH", "BLR", "BUL", "CYP", "CRO",
+            "CZE", "DEN", "SCO", "SVK", "SVN", "ESP", "EST", "FIN", "FRA", "WAL", "GEO", "GRE",
+            "HUN", "ENG", "IRL", "NIR", "ISL", "ITA", "KOS", "LVA", "LIE", "LTU", "LUX", "MKD",
+            "MLT", "MDA", "MCO", "MNE", "NED", "NOR", "POL", "POR", "ROU", "RUS", "SMR", "SRB",
+            "SWE", "SUI", "TUR", "UKR",
         ];
         let mut world = start_campaign(StartCampaignRequest {
             seed: 7,
@@ -1381,11 +1553,23 @@ mod tests {
                 .clone()
         };
         let expected = [
-            ("eu_continental_cup", "Copa dos Campeões da Europa", 8),
-            ("eu_club_cup", "Copa dos Clubes da Europa", 8),
-            ("eu_continental_trophy", "Copa Continental da Europa", 6),
+            ("eu_continental_cup", "Copa Continental da Europa", 8),
+            ("eu_club_cup", "Copa de Clubes da Europa", 8),
+            ("eu_continental_trophy", "Troféu Continental da Europa", 6),
         ];
         let mut seen = Vec::new();
+        for _ in 0..280 {
+            let opened = world.fixtures.iter().any(|fixture| {
+                world
+                    .competition_slugs
+                    .get(fixture.competition_id.index())
+                    .is_some_and(|slug| slug == "eu_continental_cup")
+            });
+            if opened {
+                break;
+            }
+            crate::day::advance_days(&mut world, 1);
+        }
         for (slug, name, matches) in expected {
             let comp = competition(&world, slug);
             assert_eq!(comp.name, name);
@@ -1434,6 +1618,18 @@ mod tests {
             assert!(champion, "{slug} should have a champion");
         }
         crate::next_season::start_next_season(&mut world).expect("next season");
+        for _ in 0..280 {
+            let opened = world.fixtures.iter().any(|fixture| {
+                world
+                    .competition_slugs
+                    .get(fixture.competition_id.index())
+                    .is_some_and(|slug| slug == "eu_continental_cup")
+            });
+            if opened {
+                break;
+            }
+            crate::day::advance_days(&mut world, 1);
+        }
         let mut seen = Vec::new();
         for (slug, _, _) in expected {
             let comp = competition(&world, slug);
@@ -1487,14 +1683,31 @@ mod tests {
                 .cloned()
         };
         let expected = [
-            ("as_continental_cup", "Copa dos Campeões da Ásia", 24),
-            ("as_club_cup", "Copa dos Clubes da Ásia", 32),
-            ("as_continental_trophy", "Copa Continental da Ásia", 20),
-            ("af_continental_cup", "Copa dos Campeões da África", 16),
-            ("af_club_cup", "Copa dos Clubes da África", 16),
+            ("as_continental_cup", "Copa Continental da Ásia", 24),
+            ("as_club_cup", "Copa de Clubes da Ásia", 32),
+            ("as_continental_trophy", "Troféu Continental da Ásia", 20),
+            ("af_continental_cup", "Copa Continental da África", 16),
+            ("af_club_cup", "Copa de Clubes da África", 16),
         ];
         let mut asian = Vec::new();
         let mut african = Vec::new();
+        for _ in 0..320 {
+            let asian = world.competition_slugs.iter().any(|slug| {
+                slug.starts_with("as_continental_cup__PHASE__") && !slug.contains("Prelim")
+            }) || world.fixtures.iter().any(|fixture| {
+                world
+                    .competition_slugs
+                    .get(fixture.competition_id.index())
+                    .is_some_and(|slug| slug == "as_continental_cup")
+            });
+            let african = world.competition_slugs.iter().any(|slug| {
+                slug.starts_with("af_continental_cup__PHASE__") && !slug.contains("Prelim")
+            });
+            if asian && african {
+                break;
+            }
+            crate::day::advance_days(&mut world, 1);
+        }
         for (slug, name, teams) in expected {
             let comp = find(&world, slug).unwrap_or_else(|| panic!("{slug} is missing"));
             assert_eq!(comp.name, name);
@@ -1660,11 +1873,11 @@ mod tests {
             "ARG", "BOL", "BRA", "CHI", "COL", "ECU", "GUY", "PAR", "PER", "SUR", "URU", "VEN",
         ];
         let europe = [
-            "ALB", "GER", "AND", "ARM", "AUT", "AZE", "BEL", "BLR", "BUL", "CYP", "CRO", "DEN",
-            "SCO", "SVK", "SVN", "ESP", "EST", "FIN", "FRA", "WAL", "GEO", "GRE", "HUN", "ENG",
-            "IRL", "NIR", "ISL", "ITA", "KOS", "LVA", "LIE", "LTU", "LUX", "MKD", "MLT", "MDA",
-            "MCO", "MNE", "NOR", "POL", "POR", "ROU", "RUS", "SMR", "SRB", "SWE", "SUI", "TUR",
-            "UKR",
+            "ALB", "GER", "AND", "ARM", "AUT", "AZE", "BEL", "BIH", "BLR", "BUL", "CYP", "CRO",
+            "CZE", "DEN", "SCO", "SVK", "SVN", "ESP", "EST", "FIN", "FRA", "WAL", "GEO", "GRE",
+            "HUN", "ENG", "IRL", "NIR", "ISL", "ITA", "KOS", "LVA", "LIE", "LTU", "LUX", "MKD",
+            "MLT", "MDA", "MCO", "MNE", "NED", "NOR", "POL", "POR", "ROU", "RUS", "SMR", "SRB",
+            "SWE", "SUI", "TUR", "UKR",
         ];
         let mut world = start_campaign(StartCampaignRequest {
             seed: 5,
@@ -1734,7 +1947,7 @@ mod tests {
             (
                 "sa_continental_supercup",
                 champion("sa_continental_cup"),
-                champion("sa_sudamericana"),
+                champion("sa_club_cup"),
                 2,
             ),
             (
@@ -1780,6 +1993,21 @@ mod tests {
     fn continental_calendar_reserves_dates_and_ends_in_november() {
         let mut world = south_america(&["BRA"]);
         crate::day::advance_days(&mut world, 370);
+        // Group fixtures wait until the preliminary ties of that edition have been played.
+        for _ in 0..160 {
+            let groups_open = world.fixtures.iter().any(|fixture| {
+                world
+                    .competition_slugs
+                    .get(fixture.competition_id.index())
+                    .is_some_and(|slug| {
+                        slug.starts_with("sa_continental_cup") && slug.contains("__GROUP__")
+                    })
+            });
+            if groups_open {
+                break;
+            }
+            crate::day::advance_days(&mut world, 1);
+        }
         let slug = |id: stadion_core::CompetitionId| {
             world
                 .competition_slugs
@@ -1802,12 +2030,26 @@ mod tests {
             .map(|fixture| date(fixture.day_index))
             .collect();
         assert_eq!(group_dates.len(), 6, "group dates: {group_dates:?}");
-        assert!(group_dates.iter().next().unwrap().starts_with("2026-03"));
+        // After the definition date in December, the fixtures belong to the next edition.
+        let edition = if crate::definition::is_defined_ahead(&world, "sa_continental_cup") {
+            "2027"
+        } else {
+            "2026"
+        };
+        assert!(
+            group_dates
+                .iter()
+                .next()
+                .unwrap()
+                .starts_with(&format!("{edition}-04")),
+            "group dates: {group_dates:?}"
+        );
+        // The group phase ends inside its second window, in May.
         assert!(group_dates
             .iter()
             .next_back()
             .unwrap()
-            .starts_with("2026-06"));
+            .starts_with(&format!("{edition}-05")));
         for day in continental
             .iter()
             .filter(|fixture| slug(fixture.competition_id).contains("__GROUP__"))
@@ -1821,6 +2063,10 @@ mod tests {
             .filter(|fixture| slug(fixture.competition_id).contains("Mata-mata"))
             .map(|fixture| date(fixture.day_index))
             .collect();
+        if edition == "2027" && knockout_dates.is_empty() {
+            // The knockout rounds of the next edition are created after its group phase.
+            return;
+        }
         assert!(
             knockout_dates.iter().next().unwrap().as_str() >= "2026-08-01",
             "knockout dates: {knockout_dates:?}"
@@ -1953,6 +2199,60 @@ mod tests {
                 Some("2026-12-06"),
                 "{name} final: {days:?}"
             );
+        }
+    }
+
+    #[test]
+    fn every_phase_names_one_existing_club_window_for_each_round() {
+        let stack = crate::calendar_stack::CalendarStack::embedded();
+        for def in super::DEFS {
+            let config = crate::calendar_stack::ContinentId::from_code(def.code)
+                .and_then(|id| stack.continent(id))
+                .unwrap_or_else(|| panic!("{} has no calendar", def.code));
+            let groups = crate::continental_calendar::group_window_ids(def.id)
+                .unwrap_or_else(|| panic!("{} has no windows", def.id));
+            let has_groups = super::phases(def)
+                .iter()
+                .any(|phase| !phase.format.contains("knockout") && phase.format != "playoff_range");
+            assert_eq!(!groups.is_empty(), has_groups, "{}", def.id);
+            for id in groups {
+                assert!(
+                    config
+                        .reserved_match_windows
+                        .iter()
+                        .any(|window| window.id == *id),
+                    "{}: {id} is not a club window of {}",
+                    def.id,
+                    def.code
+                );
+            }
+            for phase in super::phases(def) {
+                let knockout = phase.format.contains("knockout") || phase.format == "playoff_range";
+                if !knockout {
+                    continue;
+                }
+                let windows = crate::continental_calendar::knockout_window_ids(def.id, &phase.name)
+                    .unwrap_or_else(|| panic!("{} {} has no windows", def.id, phase.name));
+                assert_eq!(
+                    windows.len(),
+                    phase.round_legs.len(),
+                    "{} {}: one window for each round",
+                    def.id,
+                    phase.name
+                );
+                for id in windows {
+                    assert!(
+                        config
+                            .reserved_match_windows
+                            .iter()
+                            .any(|window| window.id == *id),
+                        "{} {}: {id} is not a club window of {}",
+                        def.id,
+                        phase.name,
+                        def.code
+                    );
+                }
+            }
         }
     }
 

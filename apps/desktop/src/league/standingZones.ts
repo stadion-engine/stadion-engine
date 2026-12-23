@@ -61,14 +61,23 @@ function continentalPlaces(
   const participantsOf = (competition: CompetitionView) =>
     competition.participantIds.filter((clubId) => clubNation.get(clubId) === nation).length;
 
-  const rankingNation = season.coefficientRanking?.nations.find(
-    (row) => row.nation.toUpperCase() === nation,
+  const continent = continental
+    .find((competition) => participantsOf(competition) > 0)
+    ?.id.slice(0, 2)
+    .toUpperCase();
+  const rankingNation =
+    season.coefficientRanking?.continents
+      ?.find((item) => item.continent === continent)
+      ?.nations.find((row) => row.nation.toUpperCase() === nation) ??
+    season.coefficientRanking?.nations.find((row) => row.nation.toUpperCase() === nation);
+  const ofContinent = continental.filter(
+    (competition) => !continent || competition.id.slice(0, 2).toUpperCase() === continent,
   );
-  const mainCompetition = continental.find(
-    (competition) => competition.id === "sa_continental_cup",
+  const mainCompetition = ofContinent.find((competition) =>
+    competition.id.endsWith("_continental_cup"),
   );
-  const secondaryCompetition = continental.find(
-    (competition) => competition.id === "sa_sudamericana",
+  const secondaryCompetition = ofContinent.find((competition) =>
+    competition.id.endsWith("_club_cup"),
   );
 
   if (rankingNation && mainCompetition) {

@@ -1,0 +1,132 @@
+{
+  "modo": "procedural",
+  "tamanho": 256,
+  "total": 5,
+  "jogadores": [
+    {
+      "id": "player_0001",
+      "arquivo": "portraits/player_0001.png",
+      "dna": {
+        "id": "player_0001",
+        "seed": 2057401061013074414,
+        "pais": null,
+        "perfil": "global",
+        "idade": 35,
+        "pele": "parda",
+        "cor_cabelo": "grisalho",
+        "cor_olhos": "castanho_escuro",
+        "cabelo": "curto_classico",
+        "barba": "por_fazer",
+        "formato_rosto": "oval",
+        "expressao": "sorriso_leve",
+        "cor_primaria": "#FACC15",
+        "cor_secundaria": "#1E293B",
+        "estilo_camisa": "faixa",
+        "espessura_sobrancelha": 10,
+        "largura_rosto": -4,
+        "largura_ombros": 6
+      },
+      "dry_run": true
+    },
+    {
+      "id": "player_0002",
+      "arquivo": "portraits/player_0002.png",
+      "dna": {
+        "id": "player_0002",
+        "seed": 7706154938264731724,
+        "pais": null,
+        "perfil": "global",
+        "idade": 35,
+        "pele": "clara",
+        "cor_cabelo": "preto",
+        "cor_olhos": "castanho",
+        "cabelo": "topete",
+        "barba": "nenhuma",
+        "formato_rosto": "oval",
+        "expressao": "sorriso_leve",
+        "cor_primaria": "#991B1B",
+        "cor_secundaria": "#FDE047",
+        "estilo_camisa": "faixa",
+        "espessura_sobrancelha": 6,
+        "largura_rosto": -4,
+        "largura_ombros": 6
+      },
+      "dry_run": true
+    },
+    {
+      "id": "player_0003",
+      "arquivo": "portraits/player_0003.png",
+      "dna": {
+        "id": "player_0003",
+        "seed": 13893299975501842320,
+        "pais": null,
+        "perfil": "global",
+        "idade": 34,
+        "pele": "muito_clara",
+        "cor_cabelo": "loiro_escuro",
+        "cor_olhos": "azul",
+        "cabelo": "topete",
+        "barba": "barba_curta",
+        "formato_rosto": "quadrado",
+        "expressao": "sorriso_leve",
+        "cor_primaria": "#1F2937",
+        "cor_secundaria": "#38BDF8",
+        "estilo_camisa": "lisa",
+        "espessura_sobrancelha": 10,
+        "largura_rosto": 5,
+        "largura_ombros": -3
+      },
+      "dry_run": true
+    },
+    {
+      "id": "player_0004",
+      "arquivo": "portraits/player_0004.png",
+      "dna": {
+        "id": "player_0004",
+        "seed": 11666073330685888377,
+        "pais": null,
+        "perfil": "global",
+        "idade": 20,
+        "pele": "morena",
+        "cor_cabelo": "castanho_escuro",
+        "cor_olhos": "castanho_escuro",
+        "cabelo": "raspado",
+        "barba": "cavanhaque",
+        "formato_rosto": "quadrado",
+        "expressao": "sorriso_leve",
+        "cor_primaria": "#FFFFFF",
+        "cor_secundaria": "#DC2626",
+        "estilo_camisa": "listrada",
+        "espessura_sobrancelha": 7,
+        "largura_rosto": -5,
+        "largura_ombros": 4
+      },
+      "dry_run": true
+    },
+    {
+      "id": "player_0005",
+      "arquivo": "portraits/player_0005.png",
+      "dna": {
+        "id": "player_0005",
+        "seed": 11060337821976101,
+        "pais": null,
+        "perfil": "global",
+        "idade": 19,
+        "pele": "escura",
+        "cor_cabelo": "loiro_escuro",
+        "cor_olhos": "castanho_escuro",
+        "cabelo": "afro",
+        "barba": "por_fazer",
+        "formato_rosto": "oval",
+        "expressao": "neutro",
+        "cor_primaria": "#FFFFFF",
+        "cor_secundaria": "#DC2626",
+        "estilo_camisa": "faixa",
+        "espessura_sobrancelha": 7,
+        "largura_rosto": -5,
+        "largura_ombros": 12
+      },
+      "dry_run": true
+    }
+  ]
+}

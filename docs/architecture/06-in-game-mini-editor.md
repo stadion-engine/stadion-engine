@@ -3,6 +3,7 @@
 ## Overview
 
 The **Mini-Editor** is an embedded "New Game" flow that lets players create a custom country from scratch without any external datapacks. It's designed for:
+
 - Immediate play (zero setup)
 - Learning the datapack system
 - Creating personal fictional worlds
@@ -22,7 +23,7 @@ NEW GAME
    └── [Configuração Manual] ─────► Mini-Editor Wizard
          │
          ├── Step 1: País
-         │     • Nome, Código (3 letras), Confederação
+         │     • Nome, Código (3 letras), Continente
          │
          ├── Step 2: Times
          │     • Lista editável (nome, reputação, cores, escudo)
@@ -46,16 +47,17 @@ NEW GAME
 
 ```typescript
 interface ManualCountrySetup {
-  name: string;           // "Meu Brasil FC"
-  code: string;           // "MBR" (3 letters, validated unique)
-  confederation: string;  // Dropdown: CONMEBOL, UEFA, CONCACAF, AFC, CAF, OFC
+  name: string; // "Meu Brasil FC"
+  code: string; // "MBR" (3 letters, validated unique)
+  continentCode: string; // Dropdown: SA, EU, NA, AS, AF, OC
 }
 ```
 
 **Validation**:
+
 - Code: 3 uppercase letters, not reserved (`FIFA`, `UEFA`, `CONMEBOL`, etc.)
 - Name: non-empty, max 64 chars
-- Confederation: required (determines calendar, name generation)
+- Continent: required (determines calendar, name generation)
 
 ---
 
@@ -80,30 +82,30 @@ interface ManualCountrySetup {
 ```typescript
 interface TeamEditModal {
   // Identity
-  name: string;           // "Atlético Capital"
-  shortName: string;      // "Atlético" (for tables)
-  code: string;           // "ATL" (3-4 chars, unique)
-  reputation: number;     // Slider 1000-5000, default from preset
-  
+  name: string; // "Atlético Capital"
+  shortName: string; // "Atlético" (for tables)
+  code: string; // "ATL" (3-4 chars, unique)
+  reputation: number; // Slider 1000-5000, default from preset
+
   // Colors
   colors: {
-    primary: string;      // Hex #RRGGBB, color picker
+    primary: string; // Hex #RRGGBB, color picker
     secondary: string;
     accent: string;
   };
-  
+
   // Crest
   crest: {
     source: "procedural" | "file" | "url";
     // If file:
-    file?: File;          // PNG/JPG/SVG/WebP, max 512KB
+    file?: File; // PNG/JPG/SVG/WebP, max 512KB
     // If url:
-    url?: string;         // Validated, fetched, converted to base64
+    url?: string; // Validated, fetched, converted to base64
     // Result stored as:
-    dataUrl?: string;     // "data:image/png;base64,..."
-    svgMarkup?: string;   // If SVG
+    dataUrl?: string; // "data:image/png;base64,..."
+    svgMarkup?: string; // If SVG
   };
-  
+
   // Finances (optional, advanced)
   balance?: number;
   transferBudget?: number;
@@ -119,7 +121,7 @@ interface TeamEditModal {
 async function processCrest(input: { file?: File; url?: string }): Promise<CrestAsset> {
   let bytes: Uint8Array;
   let mime: string;
-  
+
   if (input.file) {
     // Validate
     if (input.file.size > 512 * 1024) throw "Max 512KB";
@@ -137,15 +139,15 @@ async function processCrest(input: { file?: File; url?: string }): Promise<Crest
     bytes = new Uint8Array(await blob.arrayBuffer());
     mime = blob.type;
   }
-  
+
   // Process
   if (mime === "image/svg+xml") {
     const markup = new TextDecoder().decode(bytes);
-    return sanitizeSVG(markup) 
+    return sanitizeSVG(markup)
       ? { kind: "svg", markup }
       : { kind: "image", src: `data:${mime};base64,${b64(bytes)}` };
   }
-  
+
   // Raster: resize to max 256x256 (canvas)
   const resized = await resizeImage(bytes, 256, 256);
   return { kind: "image", src: `data:image/png;base64,${b64(resized)}` };
@@ -176,6 +178,7 @@ Packs/manual.mbr/
 ```
 
 **graphics.json** references local files:
+
 ```json
 [
   { "teamId": "atl", "crest": { "kind": "ref", "path": "assets/crests/atl.svg" } },
@@ -189,12 +192,12 @@ Packs/manual.mbr/
 
 ### Presets
 
-| Preset | Tiers | Teams/Tier | Cup | Regional | Promo/Regel |
-|--------|-------|------------|-----|----------|-------------|
-| **2 Divisões + Copa** | 2 | 12 / 12 | ✅ | ❌ | 2↔2 |
-| **3 Divisões + Copa** | 3 | 14 / 14 / 16 | ✅ | ❌ | 2↔2, 2↔2 |
-| **3 Divisões + Copa + Estadual** | 3 | 14 / 14 / 16 | ✅ | ✅ (1) | 2↔2, 2↔2 |
-| **Personalizado** | 1-5 | Configurable | Optional | Configurable | Full editor |
+| Preset                           | Tiers | Teams/Tier   | Cup      | Regional     | Promo/Regel |
+| -------------------------------- | ----- | ------------ | -------- | ------------ | ----------- |
+| **2 Divisões + Copa**            | 2     | 12 / 12      | ✅       | ❌           | 2↔2         |
+| **3 Divisões + Copa**            | 3     | 14 / 14 / 16 | ✅       | ❌           | 2↔2, 2↔2    |
+| **3 Divisões + Copa + Estadual** | 3     | 14 / 14 / 16 | ✅       | ✅ (1)       | 2↔2, 2↔2    |
+| **Personalizado**                | 1-5   | Configurable | Optional | Configurable | Full editor |
 
 ### Custom Structure Editor (Advanced)
 
@@ -222,7 +225,7 @@ Packs/manual.mbr/
 │ [+ Adicionar Copa]                                          │
 │                                                             │
 │ Regionais (Estaduais):                                      │
-│ [☑ Incluir Estadual]  Nome: [Paulista]  Times: [16]        │
+│ [☑ Incluir Estadual]  Nome: [Regional SP]  Times: [16]        │
 │                                                             │
 │ Calendário: [Europeu ▼]  Início: [4]  Fim: [12]            │
 │                                                             │
@@ -241,7 +244,7 @@ async function generateAthletesForManualPack(config: ManualCountryConfig): Promi
   for (const team of config.teams) {
     // Calibrate from reputation
     const { caMean, paMean, caSpread } = calibrateFromReputation(team.reputation);
-    
+
     // Generate squad (22-25 players)
     const squad = generateSquad({
       teamId: team.id,
@@ -249,15 +252,15 @@ async function generateAthletesForManualPack(config: ManualCountryConfig): Promi
       caMean,
       paMean,
       caSpread,
-      nationalityBias: config.confederation, // Name generation bias
+      nationalityBias: config.continentCode, // Name generation bias
       squadSize: 23,
       // Position distribution based on formation
-      positionNeeds: { GK: 2, DF: 6, MF: 8, FW: 7 }
+      positionNeeds: { GK: 2, DF: 6, MF: 8, FW: 7 },
     });
-    
+
     config.athletes.push(...squad);
   }
-  
+
   // Write athletes.csv
   await writeAthletesCSV(config.athletes);
 }
@@ -284,26 +287,26 @@ async function generateAthletesForManualPack(config: ManualCountryConfig): Promi
 async function saveManualPack(config: ManualCountryConfig): Promise<string> {
   const packId = `manual.${config.country.code.toLowerCase()}`;
   const packPath = `${getPacksDir()}/${packId}`;
-  
+
   // 1. Ensure directories
   await fs.mkdir(`${packPath}/assets/crests`, { recursive: true });
-  
+
   // 2. Write manifest
   const manifest = buildManualManifest(config);
   await fs.writeFile(`${packPath}/manifest.json`, JSON.stringify(manifest, null, 2));
-  
+
   // 3. Write teams.csv
   await fs.writeFile(`${packPath}/teams.csv`, teamsToCSV(config.teams));
-  
+
   // 4. Write athletes.csv
   await fs.writeFile(`${packPath}/athletes.csv`, athletesToCSV(config.athletes));
-  
+
   // 5. Write competitions.json
   await fs.writeFile(`${packPath}/competitions.json`, JSON.stringify(config.competitions, null, 2));
-  
+
   // 6. Write graphics.json
   await fs.writeFile(`${packPath}/graphics.json`, JSON.stringify(config.graphics, null, 2));
-  
+
   // 7. Copy crest files (for file/url sources)
   for (const team of config.teams) {
     if (team.crest.source === "file" || team.crest.source === "url") {
@@ -311,7 +314,7 @@ async function saveManualPack(config: ManualCountryConfig): Promise<string> {
       await fs.copyFile(team.crest.localPath, `${packPath}/assets/crests/${team.code}${ext}`);
     }
   }
-  
+
   return packPath;
 }
 ```
@@ -328,7 +331,7 @@ async function saveManualPack(config: ManualCountryConfig): Promise<string> {
   "author": "PlayerName",
   "license": "Procedural",
   "countryCode": "MBR",
-  "confederation": "CONMEBOL",
+  "continentCode": "SA",
   "manual": true,
   "createdAt": "2026-12-11T14:30:00Z",
   "files": {
@@ -348,39 +351,39 @@ async function saveManualPack(config: ManualCountryConfig): Promise<string> {
 function validateManualPack(config: ManualCountryConfig): ValidationResult {
   const errors: string[] = [];
   const warnings: string[] = [];
-  
+
   // Minimum teams
   if (config.teams.length < 8) {
     errors.push("Mínimo 8 times para estrutura básica");
   }
-  
+
   // Structure compatibility
   const totalSlots = config.competitions
-    .filter(c => c.format.startsWith("league"))
+    .filter((c) => c.format.startsWith("league"))
     .reduce((sum, c) => sum + c.teamIds.length, 0);
   if (config.teams.length < totalSlots) {
     errors.push(`Estrutura exige ${totalSlots} times, mas só há ${config.teams.length}`);
   }
-  
+
   // Unique IDs
-  const teamIds = new Set(config.teams.map(t => t.code));
+  const teamIds = new Set(config.teams.map((t) => t.code));
   if (teamIds.size !== config.teams.length) {
     errors.push("Códigos de times duplicados");
   }
-  
+
   // Athletes generated
   if (config.athletes.length === 0) {
     warnings.push("Nenhum atleta gerado — elencos vazios");
   }
-  
+
   // Athletes per team
   for (const team of config.teams) {
-    const count = config.athletes.filter(a => a.teamId === team.code).length;
+    const count = config.athletes.filter((a) => a.teamId === team.code).length;
     if (count < 11) {
       warnings.push(`${team.name}: apenas ${count} atletas (mín 11)`);
     }
   }
-  
+
   return { errors, warnings, ok: errors.length === 0 };
 }
 ```
@@ -437,16 +440,16 @@ After saving, pack appears in "Meus Packs":
 
 ## Keyboard Shortcuts (Power User)
 
-| Shortcut | Action |
-|----------|--------|
-| `N` | Novo time |
-| `D` | Duplicar time selecionado |
-| `Delete` | Remover time |
-| `E` | Editar time |
-| `G` | Gerar atletas |
-| `S` | Salvar pack |
-| `Enter` | Iniciar jogo (se válido) |
-| `Tab` | Navegar entre campos |
+| Shortcut | Action                    |
+| -------- | ------------------------- |
+| `N`      | Novo time                 |
+| `D`      | Duplicar time selecionado |
+| `Delete` | Remover time              |
+| `E`      | Editar time               |
+| `G`      | Gerar atletas             |
+| `S`      | Salvar pack               |
+| `Enter`  | Iniciar jogo (se válido)  |
+| `Tab`    | Navegar entre campos      |
 
 ---
 

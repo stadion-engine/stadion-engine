@@ -418,7 +418,7 @@ function knockoutAdvanceOptions(campaign: FootballCampaign, competition: Competi
 }
 
 /**
- * Advances a calendar-phase pure-knockout cup (e.g. Copa do Brasil, sample_cup) by one step
+ * Advances a calendar-phase pure-knockout cup (e.g. a national cup, sample_cup) by one step
  * when its latest generated round is complete. Returns `{ advanced, complete }`.
  */
 function advanceCalendarCupStep(

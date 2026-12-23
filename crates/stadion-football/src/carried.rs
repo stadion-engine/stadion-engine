@@ -139,6 +139,9 @@ fn snapshot_roots(world: &WorldState, include_unfinished: bool) -> CarrySnapshot
             .filter(|competition| competition.parent_slug.is_empty())
         {
             let slug = slug_at(world, competition.id);
+            if crate::definition::is_defined_ahead(world, &slug) {
+                continue;
+            }
             if competition_unfinished(world, competition) && !roots.contains(&slug) {
                 roots.push(slug);
             }
@@ -772,13 +775,80 @@ pub fn keep_carried_dates(world: &mut WorldState) {
     world.carried_competitions = carried;
 }
 
-pub(crate) fn carried_finished(world: &WorldState, root: &str) -> bool {
-    let Some(parent) = world.competitions.iter().find(|competition| {
-        competition.parent_slug.is_empty() && slug_at(world, competition.id) == root
-    }) else {
+/// Checks whether a carried competition has finished, using competition ids
+/// grouped by root and fixture positions grouped by competition.
+fn indexed_carried_finished(
+    world: &WorldState,
+    root: &str,
+    parents: &HashMap<&str, usize>,
+    ids_by_root: &HashMap<String, Vec<CompetitionId>>,
+    by_competition: &HashMap<CompetitionId, Vec<usize>>,
+) -> bool {
+    let Some(parent) = parents
+        .get(root)
+        .and_then(|&position| world.competitions.get(position))
+    else {
         return true;
     };
-    !competition_unfinished(world, parent)
+    let ids = ids_by_root.get(root).map(Vec::as_slice).unwrap_or(&[]);
+    let pending_draw = world
+        .cup_draws
+        .iter()
+        .any(|slot| ids.contains(&slot.competition_id) && !slot.done);
+    if pending_draw {
+        return false;
+    }
+    let mut fixture_count = 0;
+    for id in ids {
+        if let Some(positions) = by_competition.get(id) {
+            for &position in positions {
+                fixture_count += 1;
+                if !world.fixtures[position].played {
+                    return false;
+                }
+            }
+        }
+    }
+    if fixture_count == 0 {
+        return true;
+    }
+    if parent.phases.len() > 1 && !crate::league_phase::multiphase_finished(world, parent) {
+        return false;
+    }
+    true
+}
+
+fn carried_finished_index(
+    world: &WorldState,
+) -> (
+    HashMap<&str, usize>,
+    HashMap<String, Vec<CompetitionId>>,
+    HashMap<CompetitionId, Vec<usize>>,
+) {
+    let mut parents = HashMap::new();
+    let mut ids_by_root: HashMap<String, Vec<CompetitionId>> = HashMap::new();
+    for (position, competition) in world.competitions.iter().enumerate() {
+        let slug = world
+            .competition_slugs
+            .get(competition.id.index())
+            .map(String::as_str)
+            .unwrap_or("");
+        if competition.parent_slug.is_empty() {
+            parents.entry(slug).or_insert(position);
+        }
+        ids_by_root
+            .entry(root_slug(competition, slug))
+            .or_default()
+            .push(competition.id);
+    }
+    let by_competition = crate::fixture_index::with_fixture_index(world, |index| {
+        world
+            .competitions
+            .iter()
+            .map(|competition| (competition.id, index.competition(competition.id).to_vec()))
+            .collect()
+    });
+    (parents, ids_by_root, by_competition)
 }
 
 /// After carried competitions finish, store their results in the season they belong to
@@ -788,9 +858,12 @@ pub fn finish_carried_competitions(world: &mut WorldState) {
         return;
     }
     let carried = world.carried_competitions.clone();
+    let (parents, ids_by_root, by_competition) = carried_finished_index(world);
     let finished: Vec<CarriedCompetition> = carried
         .iter()
-        .filter(|item| carried_finished(world, &item.slug))
+        .filter(|item| {
+            indexed_carried_finished(world, &item.slug, &parents, &ids_by_root, &by_competition)
+        })
         .cloned()
         .collect();
     if finished.is_empty() {
@@ -798,14 +871,15 @@ pub fn finish_carried_competitions(world: &mut WorldState) {
     }
 
     crate::history::record_carried_honours(world);
+    let finished_slugs: HashSet<&str> = finished.iter().map(|item| item.slug.as_str()).collect();
     let unfinished: Vec<CarriedCompetition> = carried
         .iter()
-        .filter(|item| !finished.iter().any(|done| done.slug == item.slug))
+        .filter(|item| !finished_slugs.contains(item.slug.as_str()))
         .cloned()
         .collect();
     world.carried_competitions = finished.clone();
     crate::season_archive::merge_carried_into_archive(world);
-    crate::coefficient::add_carried_coefficients(world);
+    crate::coefficients::add_carried_coefficients(world);
     world.carried_competitions = carried.clone();
 
     let roots: Vec<String> = finished.iter().map(|item| item.slug.clone()).collect();
@@ -835,6 +909,9 @@ pub fn finish_carried_competitions(world: &mut WorldState) {
     crate::next_season::apply_promotion_for_pyramids(world, &postponed_pyramids);
 
     for root in &roots {
+        if crate::definition::is_defined_ahead(world, root) {
+            continue;
+        }
         if !world
             .postponed_editions
             .iter()
@@ -852,9 +929,9 @@ pub fn finish_carried_competitions(world: &mut WorldState) {
         .filter(|competition| competition.parent_slug.is_empty())
         .map(|competition| (slug_at(world, competition.id), competition.club_ids.clone()))
         .collect();
-    crate::continental::refresh_continental_qualifiers(world);
+    // A finished competition only decides entrants of its own continent.
+    crate::continental::refresh_continental_entrants_for_roots(world, &roots);
     crate::next_season::refresh_super_cups_after_carried(world);
-    crate::continental::refresh_continental_super_cups(world);
 
     let reschedule = roots.clone();
     for (slug, clubs) in before {

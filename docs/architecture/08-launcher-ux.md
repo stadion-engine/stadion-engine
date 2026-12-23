@@ -13,12 +13,12 @@ The **Launcher** is the "New Game" screen — the gateway between pack selection
 │  │  PACK SELECTION                                              │   │
 │  │  ┌─────────────────────────────────────────────────────────┐ │   │
 │  │  │ WORLD (sempre carregado)                                │ │   │
-│  │  │ ☑ FIFA World Rules  [v1.0.0]  Procedural  Built-in      │ │   │
+│  │  │ ☑ World Rules  [v1.0.0]  Procedural  Built-in      │ │   │
 │  │  └─────────────────────────────────────────────────────────┘ │   │
 │  │                                                               │   │
 │  │  ┌─────────────────────────────────────────────────────────┐ │   │
 │  │  │ CONTINENTES                                             │ │   │
-│  │  │ ☑ CONMEBOL  [v2.1.0]  ⚠ 6/10 países                    │ │   │
+│  │  │ ☑ América do Sul  [v2.1.0]  ⚠ 6/10 países                    │ │   │
 │  │  │    ├─ ☑ Brasil         [v3.1.0]  ✓ Real  CC-BY-4.0     │ │   │
 │  │  │    ├─ ☑ Argentina      [v1.2.0]  ✓ Real  CC-BY-4.0     │ │   │
 │  │  │    ├─ ☐ Uruguai        (ausente)  [Gerar automático]   │ │   │
@@ -26,7 +26,7 @@ The **Launcher** is the "New Game" screen — the gateway between pack selection
 │  │  │    ├─ ☐ Chile          (ausente)  [Gerar automático]   │ │   │
 │  │  │    └─ ... 4 mais                                        │ │   │
 │  │  │                                                         │ │   │
-│  │  │ ☐ UEFA      [v1.5.0]  ⚠ 0/12 países                    │ │   │
+│  │  │ ☐ Europa      [v1.5.0]  ⚠ 0/12 países                    │ │   │
 │  │  │    └─ (nenhum país europeu selecionado)                 │ │   │
 │  │  │                                                         │ │   │
 │  │  │ [Gerar todos ausentes]  [Selecionar packs reais]        │ │   │
@@ -56,12 +56,12 @@ The **Launcher** is the "New Game" screen — the gateway between pack selection
 
 ### Sources
 
-| Source | Location | Priority |
-|--------|----------|----------|
-| **Built-in** | Game install folder `/packs/` | Always first |
-| **Steam Workshop** | Steamapps/workshop/content/<appid>/ | Subscribed only |
-| **Local User Packs** | `Documentos/Stadion Engine/Packs/` | User-created + manual |
-| **GitHub/Manual** | Any folder user adds via "Add Pack Folder" | On demand |
+| Source               | Location                                   | Priority              |
+| -------------------- | ------------------------------------------ | --------------------- |
+| **Built-in**         | Game install folder `/packs/`              | Always first          |
+| **Steam Workshop**   | Steamapps/workshop/content/<appid>/        | Subscribed only       |
+| **Local User Packs** | `Documentos/Stadion Engine/Packs/`         | User-created + manual |
+| **GitHub/Manual**    | Any folder user adds via "Add Pack Folder" | On demand             |
 
 ### Pack List Item Component
 
@@ -74,50 +74,50 @@ interface PackListItem {
   version: string;
   author: string;
   license: string;
-  
+
   // Type-specific
-  countryCode?: string;      // For country packs
-  confederation?: string;    // For country/continental
-  
+  countryCode?: string; // For country packs
+  continentCode?: string; // For country/continental
+
   // Status
   source: "builtin" | "workshop" | "local" | "generated";
-  workshopId?: string;       // If from Workshop
+  workshopId?: string; // If from Workshop
   installedAt: Date;
   updatedAt: Date;
-  
+
   // Validation (computed)
   validationStatus: "valid" | "warnings" | "errors";
   validationIssues: ValidationIssue[];
-  
+
   // Dependencies
   dependencies: Dependency[];
-  dependents: string[];      // Pack IDs that reference this
-  
+  dependents: string[]; // Pack IDs that reference this
+
   // UI
   isSelected: boolean;
-  canSelect: boolean;        // False if conflicts (e.g., duplicate countryCode)
+  canSelect: boolean; // False if conflicts (e.g., duplicate countryCode)
   conflictReason?: string;
 }
 ```
 
 ### Visual Status Indicators
 
-| Icon | Meaning |
-|------|---------|
-| ✅ Green check | Valid, no issues |
+| Icon               | Meaning                    |
+| ------------------ | -------------------------- |
+| ✅ Green check     | Valid, no issues           |
 | ⚠️ Yellow triangle | Warnings (click to expand) |
-| ❌ Red X | Errors (cannot start game) |
-| 🔵 Blue info | Generated / auto-generated |
-| 🔒 Lock | Built-in / read-only |
-| ☁️ Cloud | Steam Workshop |
-| 📁 Folder | Local user pack |
+| ❌ Red X           | Errors (cannot start game) |
+| 🔵 Blue info       | Generated / auto-generated |
+| 🔒 Lock            | Built-in / read-only       |
+| ☁️ Cloud           | Steam Workshop             |
+| 📁 Folder          | Local user pack            |
 
 ---
 
 ## Continental Completeness Indicator
 
 ```
-☑ CONMEBOL  [v2.1.0]  ⚠ 6/10 países
+☑ América do Sul  [v2.1.0]  ⚠ 6/10 países
    │
    ├─ Countries referenced by this continental pack:
    │
@@ -134,6 +134,7 @@ interface PackListItem {
 ```
 
 **Slot fill calculation**:
+
 - For each loaded country: `min(countryPack.topTierTeams.length, teamSlots[country])`
 - For missing countries: `0` (will use fallbacks if auto-generate off)
 
@@ -201,7 +202,7 @@ function onPackSelectionChange(selectedPackIds: string[]) {
   validationDebounce = setTimeout(async () => {
     const packs = packRegistry.getPacks(selectedPackIds);
     const result = await validatePackSet(packs);
-    
+
     updateValidationUI(result);
     updateStartButtonState(result.errors.length === 0);
   }, 300);
@@ -210,12 +211,12 @@ function onPackSelectionChange(selectedPackIds: string[]) {
 
 ### Validation UI States
 
-| State | Start Button | Message |
-|-------|--------------|---------|
-| **No packs selected** | Disabled | "Selecione pelo menos um continente ou país" |
-| **Errors present** | Disabled | "Corrija os erros abaixo para iniciar" |
-| **Warnings only** | Enabled (yellow) | "Há avisos — jogo funcionará mas pode ter times genéricos" |
-| **Valid** | Enabled (green) | "Pronto para jogar" |
+| State                 | Start Button     | Message                                                    |
+| --------------------- | ---------------- | ---------------------------------------------------------- |
+| **No packs selected** | Disabled         | "Selecione pelo menos um continente ou país"               |
+| **Errors present**    | Disabled         | "Corrija os erros abaixo para iniciar"                     |
+| **Warnings only**     | Enabled (yellow) | "Há avisos — jogo funcionará mas pode ter times genéricos" |
+| **Valid**             | Enabled (green)  | "Pronto para jogar"                                        |
 
 ### Error/Warning Display
 
@@ -226,14 +227,14 @@ function onPackSelectionChange(selectedPackIds: string[]) {
 │     "brasil" (manual.brasil) — selecione apenas um             │
 │                                                                 │
 │ ⚠ Avisos (3)                                                    │
-│   • CONMEBOL: 8 países referenciados mas só 2 carregados       │
+│   • América do Sul: 8 países referenciados mas só 2 carregados       │
 │     → 6 países usarão times genéricos (fallback)               │
 │     → [Ativar geração automática] para criar países fictícios  │
 │   • Pack "argentina" v1.2.0: licença "Fair use"                │
-│   • Vagas da Libertadores (7) > times na Série A do Brasil (6) │
+│   • Vagas da copa continental (7) > times na Série A do Brasil (6) │
 │                                                                 │
 │ ℹ Informações (1)                                               │
-│   • Considere adicionar packs da UEFA para Champions League    │
+│   • Considere adicionar packs da Europa para a copa continental    │
 │                                                                 │
 │ [Ver detalhes completos]                                        │
 └─────────────────────────────────────────────────────────────────┘
@@ -343,7 +344,7 @@ User clicks [Continuar] on existing save
 │    ┌─────────────────────────────────────────────────────────┐ │
 │    │ Packs mudaram desde a criação do save:                 │ │
 │    │ • brasil: v3.1.0 → v3.2.0 (atualizado no Workshop)     │ │
-│    │ • conmebol: v2.1.0 → v2.1.0 (igual)                    │ │
+│    │ • sa: v2.1.0 → v2.1.0 (igual)                    │ │
 │    │                                                         │ │
 │    │ [Carregar com packs ORIGINAIS (snapshot)]              │ │
 │    │ [Carregar com packs ATUALIZADOS]                       │ │
@@ -356,17 +357,17 @@ User clicks [Continuar] on existing save
 
 ## Keyboard Navigation
 
-| Key | Action |
-|-----|--------|
-| `Tab` / `Shift+Tab` | Navigate pack list, checkboxes, buttons |
-| `Space` | Toggle pack selection |
-| `Enter` | Open pack context menu / press focused button |
-| `Ctrl+A` | Select all visible packs |
-| `Ctrl+Shift+A` | Deselect all |
-| `F` | Focus filter/search |
-| `G` | Toggle auto-generate |
-| `M` | Open Manual Configuration |
-| `Esc` | Close dialogs / cancel |
+| Key                 | Action                                        |
+| ------------------- | --------------------------------------------- |
+| `Tab` / `Shift+Tab` | Navigate pack list, checkboxes, buttons       |
+| `Space`             | Toggle pack selection                         |
+| `Enter`             | Open pack context menu / press focused button |
+| `Ctrl+A`            | Select all visible packs                      |
+| `Ctrl+Shift+A`      | Deselect all                                  |
+| `F`                 | Focus filter/search                           |
+| `G`                 | Toggle auto-generate                          |
+| `M`                 | Open Manual Configuration                     |
+| `Esc`               | Close dialogs / cancel                        |
 
 ---
 

@@ -99,7 +99,7 @@ Estimativas assumem desenvolvimento solo em tempo parcial e servem como referên
 - [x] Desktop cutover: campanha só em Rust; Worker TS só resolve packs
 - [x] Lobby multi-país jogável + hydrate leve da SeasonView
 - [x] Calendário com regras reais (liga sábado / copa quarta, descanso, teto semanal)
-- [x] Avanço automático de fases de mata-mata (Copa do Brasil e afins)
+- [x] Avanço automático de fases de mata-mata (copa nacional e afins)
 
 ## v0.11 — Geração do mundo em Rust
 
@@ -121,7 +121,7 @@ Estimativas assumem desenvolvimento solo em tempo parcial e servem como referên
 
 ## v0.14 — Calendário, copas e telas de jogo
 
-- [x] Calendário brasileiro com âncoras de data: Supercopa, Taça Brasil, séries e forma da rodada
+- [x] Calendário brasileiro com âncoras de data: Supercopa, copa nacional, divisões e forma da rodada
 - [x] Sorteios de copa no calendário, cerimônia acompanhável e potes em cascata
 - [x] Central de jogos, avanço de dia, regras da competição, logos e bandeiras
 - [x] Saves no schema 12; campanhas anteriores precisam ser recomeçadas

@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 2,
+  "layer": "world",
+  "calendarBase": {
+    "system": "gregorian",
+    "isoWeekStart": "monday",
+    "bitsetLayout": {
+      "rustType": "[u64; 6]",
+      "totalBits": 384,
+      "activeDaysNormalYear": 365,
+      "activeDaysLeapYear": 366,
+      "dayIndexBase": 0,
+      "paddingBitsStart": 366,
+      "note": "Bit 0 = Jan 01. Bit 364 = Dec 31 (normal) or Bit 365 = Dec 31 (leap). Keep 2 active years (currYear, nextYear) in memory simultaneously for cross-year seasons."
+    },
+    "globalCalendarYearTick": {
+      "date": "01-01",
+      "purpose": "Infrastructure only: increments Gregorian year Y -> Y+1, allocates annual bitset masks, checks leap year. MUST NOT roll over any football league or player contracts."
+    },
+    "worldFootballSeasonRollover": {
+      "date": "07-01",
+      "purpose": "Global world-tier boundary: archives completed world season label (Y-1/Y), rolls global ranking snapshots, checks 4-year cycle transitions (World Cup / Club World Cup), and prepares default contract expiry date anchor (06-30). Individual countries DO NOT execute club rollovers here; they use their own staggered national rolloverDate.",
+      "deferredRolloverForActiveWorldSquads": true
+    }
+  },
+  "precedenceOrder": [
+    "PRIORITY_0_WORLD_QUADRENNIAL",
+    "PRIORITY_1_WORLD_INTERNATIONAL_WINDOWS",
+    "PRIORITY_2_WORLD_INTERCONTINENTAL",
+    "PRIORITY_3_CONTINENTAL_FINALS",
+    "PRIORITY_4_CONTINENTAL_CLUB_WINDOWS",
+    "PRIORITY_5_NATIONAL_DOMESTIC_PRIMARY",
+    "PRIORITY_6_NATIONAL_DOMESTIC_CUPS_AND_STATE"
+  ],
+  "reservedDates": {
+    "recurringAnnual": [
+      {
+        "id": "WORLD_INTL_MAR",
+        "name": "Janela Internacional Março (Preset Base)",
+        "priority": 1,
+        "start": "03-20",
+        "end": "03-31",
+        "scope": "global_hard_block",
+        "releaseBufferDays": 2,
+        "recoveryBufferDays": 1,
+        "blockDomesticTopDivisions": true,
+        "blockContinentalClubs": true,
+        "note": "Preset fixo aproximado (2 datas internacionais). Datas reais variam por ano."
+      },
+      {
+        "id": "WORLD_INTL_JUN",
+        "name": "Janela Internacional Junho (Preset Base)",
+        "priority": 1,
+        "start": "06-01",
+        "end": "06-12",
+        "scope": "global_hard_block",
+        "releaseBufferDays": 2,
+        "recoveryBufferDays": 1,
+        "blockDomesticTopDivisions": true,
+        "blockContinentalClubs": true,
+        "note": "Preset fixo aproximado. Absorvida em anos de Copa do Mundo ou Copa do Mundo de Clubes."
+      },
+      {
+        "id": "WORLD_INTL_SEP",
+        "name": "Janela Internacional Setembro (Preset Base)",
+        "priority": 1,
+        "start": "09-01",
+        "end": "09-11",
+        "scope": "global_hard_block",
+        "releaseBufferDays": 2,
+        "recoveryBufferDays": 1,
+        "blockDomesticTopDivisions": true,
+        "blockContinentalClubs": true,
+        "optionalMergedModeId": "WORLD_INTL_SEP_OCT_MERGED"
+      },
+      {
+        "id": "WORLD_INTL_OCT",
+        "name": "Janela Internacional Outubro (Preset Base)",
+        "priority": 1,
+        "start": "10-06",
+        "end": "10-16",
+        "scope": "global_hard_block",
+        "releaseBufferDays": 2,
+        "recoveryBufferDays": 1,
+        "blockDomesticTopDivisions": true,
+        "blockContinentalClubs": true,
+        "optionalMergedModeId": "WORLD_INTL_SEP_OCT_MERGED"
+      },
+      {
+        "id": "WORLD_INTL_NOV",
+        "name": "Janela Internacional Novembro (Preset Base)",
+        "priority": 1,
+        "start": "11-10",
+        "end": "11-20",
+        "scope": "global_hard_block",
+        "releaseBufferDays": 2,
+        "recoveryBufferDays": 1,
+        "blockDomesticTopDivisions": true,
+        "blockContinentalClubs": true
+      },
+      {
+        "id": "WORLD_INTERCONTINENTAL_FINAL_SLOT",
+        "name": "Copa Intercontinental (Janela Final Anual)",
+        "priority": 2,
+        "start": "12-10",
+        "end": "12-19",
+        "scope": "participant_hard_block_global_soft",
+        "releaseBufferDays": 1,
+        "recoveryBufferDays": 2,
+        "blockDomesticTopDivisions": false,
+        "blockContinentalClubs": true,
+        "note": "Bloqueio rígido para clubes participantes; reserva macia global para evitar colisão de finais continentais."
+      }
+    ],
+    "optionalAlternativeModes": {
+      "enabledMergedSepOct": false,
+      "WORLD_INTL_SEP_OCT_MERGED": {
+        "id": "WORLD_INTL_SEP_OCT_MERGED",
+        "name": "Janela Internacional Unificada Set/Out (4 jogos)",
+        "priority": 1,
+        "start": "09-21",
+        "end": "10-06",
+        "scope": "global_hard_block",
+        "replaces": ["WORLD_INTL_SEP", "WORLD_INTL_OCT"]
+      }
+    },
+    "quadrennial": [
+      {
+        "id": "WORLD_CLUB_WORLD_CUP",
+        "name": "Mundial de Clubes (32 clubes)",
+        "priority": 0,
+        "yearMod4": 1,
+        "exampleYears": [2025, 2029, 2033],
+        "start": "06-14",
+        "end": "07-13",
+        "crossRolloverTournament": true,
+        "scope": "global_hard_block_top_tier_and_participants",
+        "blockContinentalClubs": true,
+        "note": "Atravessa 07-01. Contratos/registro dos clubes participantes têm rollover adiado até eliminação ou término."
+      },
+      {
+        "id": "WORLD_NATIONS_WORLD_CUP",
+        "name": "Copa do Mundo de Seleções (Seleções)",
+        "priority": 0,
+        "yearMod4": 2,
+        "exampleYears": [2026, 2030, 2034],
+        "start": "06-11",
+        "end": "07-19",
+        "crossRolloverTournament": true,
+        "scope": "global_hard_block",
+        "blockDomesticTopDivisions": true,
+        "blockContinentalClubs": true,
+        "note": "Atravessa 07-01. Absorve a janela WORLD_INTL_JUN. Ligas de verão (ex.: Brasil, Estados Unidos, nórdicos) pausam via tournamentOverlay."
+      }
+    ]
+  },
+  "nationalRolloverConstraints": {
+    "maxCountriesPerRolloverDay": 5,
+    "recommendedTargetPerDay": "2-4",
+    "forbiddenNationalRolloverDates": ["01-01", "07-01"],
+    "avoidWorldIntlWindowsForRollover": true,
+    "minPreSeasonDays": 14,
+    "minOffSeasonDays": 14,
+    "defaultTotalCountriesTarget": 199
+  }
+}

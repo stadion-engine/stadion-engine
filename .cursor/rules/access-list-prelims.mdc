@@ -1,0 +1,26 @@
+---
+description: Companion rules for rank-by-rank access lists and preliminary/qualifying brackets (SA/EU/NA/AS/AF/OC)
+globs: ["**/coefficients/**", "**/continental/**", "**/datapacks/**", "**/*.rs", "**/*.ts"]
+alwaysApply: false
+---
+
+# Stadion Engine — Regras Extras: Vagas por Colocação e Fases Prévias
+
+Este arquivo **complementa** `.cursor/rules/continental-coefficients.mdc` sem editá-lo.
+
+## Fontes de Verdade Complementares
+- `data/coefficients/access_list_per_rank.json`: tabela completa posição por posição para os **199 países** (`EU 1..55`, `SA 1..12`, `AS west 1..22 / east 1..22`, `AF 1..46`, `NA north 1..3 / central 1..7 / caribbean 1..21`, `OC 1..11`).
+- `data/coefficients/preliminary_flows.json`: grafo direcionado (DAG) das fases prévias, caminhos, byes e descidas entre níveis até os campos principais fechados.
+- `data/coefficients/preliminary_window_schedule_notes.json`: auditoria de encaixe nas janelas de `continental_calendars.json` para **20 edições (2026–2045)**.
+
+## Invariantes de Chaveamento e Conservação
+1. **Nomenclatura geográfica estrita:** apenas `SA`, `EU`, `NA`, `AS`, `AF`, `OC` e os IDs de competição já existentes em `crates/stadion-football/src/continental_calendar.rs`. Nenhum nome com direitos de marca.
+2. **Paridade e conservação de times:** em toda rodada eliminatória (`two_legged_ko` / `single_leg_ko`), `entrants == directEntrants + sum(fromWinners) + sum(fromDrops)`, `entrants % 2 == 0` e `winners == entrants / 2`.
+3. **Sem descida dupla no divisor do país:** clubes que descem de fase prévia (ex.: `EU` nível 1 → nível 2 → nível 3; `SA` `pre_po` nível 1 → grupos nível 2; `AS` `po_zone` nível 1 → nível 2 → nível 3) **não** entram duas vezes em `divisorClubs`.
+4. **Sorteio e proteção:** use `clubSportRanking` para dividir cabeças de chave e não-cabeças de chave; evite confrontos entre clubes do mesmo país na mesma chave quando houver opção viável.
+5. **Reequilíbrio antes do sorteio:** na `EU`, primeiro aplique as 2 vagas de desempenho sazonal (`T-1`) e os detentores de título (níveis 1, 2 e 3), depois preencha `qr1`/`qr2`/`qr3`/`po` seguindo as prioridades de `preliminary_flows.json`.
+6. **Janelas de 20 edições (2026–2045):**
+   - `EU_QUALIFIERS` (`07-08`→`08-28`) comporta 7 rodadas com folga de 7 dias; para 4 fases ida e volta (8 datas) sem folga apertada em 6 de 20 anos, use `QR1` em jogo único ou amplie opcionalmente `EU_QUALIFIERS` para `07-02`.
+   - `AS_PRELIM` (`08-04`→`08-22`) roda as 3 prévias (`as_t1_po_zone`, `as_t2_po_zone`, `as_t3_pre_zone`) **em paralelo**, sem cascata entre prévias.
+7. **TypeScript estrito:** proibido `any`; usar sempre `import type` ao importar de `types/access_list_prelims_schema.ts`.
+8. **Validação obrigatória:** rode `python3 scripts/validate_access_list_prelims.py` após qualquer ajuste nos arquivos extras.

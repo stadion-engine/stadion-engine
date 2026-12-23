@@ -305,6 +305,12 @@ fn apply_pending(world: &mut WorldState, mut pending: Vec<PendingResult>, index:
     pending.sort_by_key(|p| world.fixtures[p.fixture_index].id.raw());
     let mut matches_played = 0_u32;
     let mut played_clubs = std::collections::HashSet::new();
+    let parent_leagues = parent_league_ids(world);
+    let mut standing_positions: std::collections::HashMap<CompetitionId, usize> =
+        std::collections::HashMap::new();
+    for (position, (id, _)) in world.standings.iter().enumerate() {
+        standing_positions.entry(*id).or_insert(position);
+    }
     for p in pending {
         {
             let f = &mut world.fixtures[p.fixture_index];
@@ -312,9 +318,9 @@ fn apply_pending(world: &mut WorldState, mut pending: Vec<PendingResult>, index:
             f.home_goals = p.result.home_goals;
             f.away_goals = p.result.away_goals;
         }
-        if let Some(rows) = world.standings_mut(p.competition_id) {
+        if let Some(&position) = standing_positions.get(&p.competition_id) {
             apply_result(
-                rows,
+                &mut world.standings[position].1,
                 p.home,
                 p.away,
                 p.result.home_goals,
@@ -323,32 +329,10 @@ fn apply_pending(world: &mut WorldState, mut pending: Vec<PendingResult>, index:
         }
         // Group and later league phases keep their own tables. The parent league
         // also accumulates those results so its annual table can be consulted.
-        let parent_id = world
-            .competitions
-            .iter()
-            .find(|comp| comp.id == p.competition_id)
-            .filter(|comp| {
-                !comp.parent_slug.is_empty() && !crate::world::format_is_cup(&comp.format)
-            })
-            .and_then(|comp| {
-                let parent_slug = comp.parent_slug.clone();
-                world
-                    .competition_slugs
-                    .iter()
-                    .position(|slug| slug == &parent_slug)
-                    .map(|index| stadion_core::CompetitionId::from_raw(index as u32))
-            })
-            .filter(|parent_id| {
-                world.competitions.iter().any(|parent| {
-                    parent.id == *parent_id
-                        && crate::world::format_is_league(&parent.format)
-                        && !parent.pyramid_id.starts_with("continental:")
-                })
-            });
-        if let Some(parent_id) = parent_id {
-            if let Some(rows) = world.standings_mut(parent_id) {
+        if let Some(&parent_id) = parent_leagues.get(&p.competition_id) {
+            if let Some(&position) = standing_positions.get(&parent_id) {
                 apply_result(
-                    rows,
+                    &mut world.standings[position].1,
                     p.home,
                     p.away,
                     p.result.home_goals,
@@ -382,6 +366,44 @@ fn apply_pending(world: &mut WorldState, mut pending: Vec<PendingResult>, index:
         }
     }
     matches_played
+}
+
+/// Parent league that also accumulates the results of each group or later league phase.
+fn parent_league_ids(
+    world: &WorldState,
+) -> std::collections::HashMap<CompetitionId, CompetitionId> {
+    let mut slug_positions: std::collections::HashMap<&str, usize> =
+        std::collections::HashMap::new();
+    for (position, slug) in world.competition_slugs.iter().enumerate() {
+        slug_positions.entry(slug.as_str()).or_insert(position);
+    }
+    let mut league_parents = std::collections::HashSet::new();
+    for parent in &world.competitions {
+        if crate::world::format_is_league(&parent.format)
+            && !parent.pyramid_id.starts_with("continental:")
+        {
+            league_parents.insert(parent.id);
+        }
+    }
+    let mut parents = std::collections::HashMap::new();
+    let mut seen = std::collections::HashSet::new();
+    for comp in &world.competitions {
+        // The original lookup used the first competition with this id.
+        if !seen.insert(comp.id) {
+            continue;
+        }
+        if comp.parent_slug.is_empty() || crate::world::format_is_cup(&comp.format) {
+            continue;
+        }
+        let Some(&position) = slug_positions.get(comp.parent_slug.as_str()) else {
+            continue;
+        };
+        let parent_id = CompetitionId::from_raw(position as u32);
+        if league_parents.contains(&parent_id) {
+            parents.insert(comp.id, parent_id);
+        }
+    }
+    parents
 }
 
 fn pair_key(fixture: &crate::world::Fixture) -> (u32, u16, u32, u32) {
@@ -524,17 +546,17 @@ fn simulate_day(world: &mut WorldState, parallel: bool) -> (u32, bool) {
         .filter(|slot| !slot.done)
         .map(|slot| (slot.competition_id.raw(), slot.round))
         .collect();
-    let due: Vec<usize> = world
-        .fixtures
-        .iter()
-        .enumerate()
-        .filter(|(_, f)| {
-            !f.played
-                && f.day_index <= day
-                && !awaiting_draw.contains(&(f.competition_id.raw(), f.round))
-        })
-        .map(|(i, _)| i)
-        .collect();
+    // Fixtures are grouped by day, so only those scheduled up to today are visited.
+    let due: Vec<usize> = crate::fixture_index::with_fixture_index(world, |index| {
+        index
+            .unplayed_through(world, day)
+            .into_iter()
+            .filter(|&i| {
+                let f = &world.fixtures[i];
+                !awaiting_draw.contains(&(f.competition_id.raw(), f.round))
+            })
+            .collect()
+    });
 
     let index = DayIndex::build(world);
     // Each fixture only reads the world and seeds its own generator from its id,
@@ -556,7 +578,7 @@ fn simulate_day(world: &mut WorldState, parallel: bool) -> (u32, bool) {
     let played = apply_pending(world, pending, &index);
     world.day_index = world.day_index.saturating_add(1);
     // After the day rolls forward, generate the next knockout round when the
-    // previous one just completed (Copa do Brasil and other pure cups).
+    // previous one just completed (national cups and other pure cups).
     run_daily_stages(world);
     (played, use_parallel)
 }
@@ -564,6 +586,8 @@ fn simulate_day(world: &mut WorldState, parallel: bool) -> (u32, bool) {
 fn run_daily_stages(world: &mut WorldState) {
     use crate::daily_cache::{run_if_changed, Stage};
     crate::carried::keep_carried_dates(world);
+    let defined_dates = crate::definition::snapshot_defined_dates(world);
+    crate::preliminary::maybe_advance_preliminaries(world);
     run_if_changed(
         world,
         Stage::LeaguePhases,
@@ -583,6 +607,7 @@ fn run_daily_stages(world: &mut WorldState) {
         crate::cup_schedule::maybe_run_due_cup_draws(world);
     }
     crate::continental_calendar::apply_continental_calendar(world);
+    crate::continental_calendar::place_new_rounds_defined_ahead(world, &defined_dates);
     crate::daily_cache::run_phase_calendar_if_changed(
         world,
         crate::league_phase::fit_multiphase_calendar,
@@ -596,8 +621,11 @@ fn run_daily_stages(world: &mut WorldState) {
     if !world.carried_competitions.is_empty() {
         crate::carried::finish_carried_competitions(world);
     }
-    crate::postponed::open_ready_editions(world);
+    crate::definition::restore_defined_dates(world, &defined_dates);
+    crate::coefficients::snapshot_due_rollovers(world);
+    crate::definition::define_due_editions(world);
     crate::next_season::refresh_super_cups_after_carried(world);
+    crate::definition::restore_defined_dates(world, &defined_dates);
 }
 
 /// Advance `n` days. Fixtures of the same day can be simulated in parallel with rayon.

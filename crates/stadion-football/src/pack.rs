@@ -169,6 +169,9 @@ pub struct PackCalendarJson {
     /// `MM-DD` opening date inside `startMonth`.
     #[serde(default, rename = "startDate")]
     pub start_date: Option<String>,
+    /// `MM-DD` date on which the edition is defined: participants, fixtures and draw dates.
+    #[serde(default, rename = "definitionDate")]
+    pub definition_date: Option<String>,
     #[serde(default, rename = "startWeekday")]
     pub start_weekday: Option<WeekdayJson>,
     #[serde(default, rename = "startAfter")]
@@ -510,6 +513,7 @@ pub fn world_from_pack_json(
         if let Some(row) = world.competitions.last_mut() {
             apply_calendar_anchors(row, comp);
         }
+        remember_definition_date(&mut world, &comp.id, comp);
         // Points tables only for league formats — pure knockout cups use fixtures only.
         if format_is_round_robin(format) {
             let rows: Vec<_> = club_ids
@@ -691,6 +695,7 @@ pub fn overlay_pack_json(world: &mut WorldState, pack: PackJson) -> Result<(), P
         if let Some(row) = world.competitions.last_mut() {
             apply_calendar_anchors(row, comp);
         }
+        remember_definition_date(world, &comp.id, comp);
         if format_is_round_robin(format) {
             world.standings.push((
                 id,
@@ -724,6 +729,21 @@ fn parse_month_day(value: &str) -> Option<(u8, u8)> {
     } else {
         None
     }
+}
+
+fn remember_definition_date(world: &mut WorldState, slug: &str, comp: &PackCompetitionJson) {
+    let Some(date) = comp
+        .calendar
+        .as_ref()
+        .and_then(|calendar| calendar.definition_date.as_deref())
+    else {
+        return;
+    };
+    if parse_month_day(date).is_none() {
+        return;
+    }
+    world.definition_dates.retain(|(known, _)| known != slug);
+    world.definition_dates.push((slug.to_string(), date.to_string()));
 }
 
 fn apply_calendar_anchors(row: &mut Competition, comp: &PackCompetitionJson) {
@@ -1271,7 +1291,7 @@ mod tests {
             "athletes": [],
             "competitions": [{
                 "id": "bra_copa",
-                "name": "Copa do Brasil",
+                "name": "Copa Nacional do Brasil",
                 "format": "pure_knockout",
                 "legs": 1,
                 "tier": 1,
@@ -1298,7 +1318,7 @@ mod tests {
             "athletes": [],
             "competitions": [{
                 "id": "bra_copa",
-                "name": "Copa do Brasil",
+                "name": "Copa Nacional do Brasil",
                 "format": "pure_knockout",
                 "legs": 1,
                 "tier": 1,
@@ -1379,7 +1399,7 @@ mod tests {
             "athletes": [],
             "competitions": [{
                 "id": "bra_copa",
-                "name": "Taça Brasil",
+                "name": "Copa Nacional do Brasil",
                 "format": "pure_knockout",
                 "legs": 1,
                 "tier": 1,

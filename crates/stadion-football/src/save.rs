@@ -3,6 +3,7 @@
 use crate::world::{
     HonourRecord, WorldState, SAVE_MAGIC, SAVE_SCHEMA_VERSION, SAVE_SCHEMA_VERSION_WITHOUT_ARCHIVE,
     SAVE_SCHEMA_VERSION_WITH_ARCHIVE, SAVE_SCHEMA_VERSION_WITH_CARRIED,
+    SAVE_SCHEMA_VERSION_WITH_POSTPONED,
 };
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -44,7 +45,7 @@ struct WorldStateWithoutArchive {
     live_cup_draws: bool,
     cup_draws: Vec<crate::world::CupDrawSlot>,
     honours: Vec<HonourRecord>,
-    coefficient_history: Vec<crate::coefficient::CoefficientRecord>,
+    coefficient_history: Vec<crate::coefficients::CoefficientRecord>,
 }
 
 impl From<WorldStateWithoutArchive> for WorldState {
@@ -69,10 +70,15 @@ impl From<WorldStateWithoutArchive> for WorldState {
             cup_draws: old.cup_draws,
             honours: old.honours,
             coefficient_history: old.coefficient_history,
+            coefficient_recorded: Vec::new(),
             season_archives: Vec::new(),
             podiums: Vec::new(),
             carried_competitions: Vec::new(),
             postponed_editions: Vec::new(),
+            definition_dates: Vec::new(),
+            defined_editions: Vec::new(),
+            coefficient_access: Vec::new(),
+            coefficient_rollovers: Vec::new(),
         }
     }
 }
@@ -98,7 +104,7 @@ struct WorldStateWithArchive {
     live_cup_draws: bool,
     cup_draws: Vec<crate::world::CupDrawSlot>,
     honours: Vec<HonourRecord>,
-    coefficient_history: Vec<crate::coefficient::CoefficientRecord>,
+    coefficient_history: Vec<crate::coefficients::CoefficientRecord>,
     season_archives: Vec<crate::season_archive::SeasonArchiveBlob>,
     podiums: Vec<crate::season_archive::PodiumRecord>,
 }
@@ -125,10 +131,15 @@ impl From<WorldStateWithArchive> for WorldState {
             cup_draws: old.cup_draws,
             honours: old.honours,
             coefficient_history: old.coefficient_history,
+            coefficient_recorded: Vec::new(),
             season_archives: old.season_archives,
             podiums: old.podiums,
             carried_competitions: Vec::new(),
             postponed_editions: Vec::new(),
+            definition_dates: Vec::new(),
+            defined_editions: Vec::new(),
+            coefficient_access: Vec::new(),
+            coefficient_rollovers: Vec::new(),
         }
     }
 }
@@ -154,7 +165,7 @@ struct WorldStateWithCarried {
     live_cup_draws: bool,
     cup_draws: Vec<crate::world::CupDrawSlot>,
     honours: Vec<HonourRecord>,
-    coefficient_history: Vec<crate::coefficient::CoefficientRecord>,
+    coefficient_history: Vec<crate::coefficients::CoefficientRecord>,
     season_archives: Vec<crate::season_archive::SeasonArchiveBlob>,
     podiums: Vec<crate::season_archive::PodiumRecord>,
     carried_competitions: Vec<crate::world::CarriedCompetition>,
@@ -182,10 +193,78 @@ impl From<WorldStateWithCarried> for WorldState {
             cup_draws: old.cup_draws,
             honours: old.honours,
             coefficient_history: old.coefficient_history,
+            coefficient_recorded: Vec::new(),
             season_archives: old.season_archives,
             podiums: old.podiums,
             carried_competitions: old.carried_competitions,
             postponed_editions: Vec::new(),
+            definition_dates: Vec::new(),
+            defined_editions: Vec::new(),
+            coefficient_access: Vec::new(),
+            coefficient_rollovers: Vec::new(),
+        }
+    }
+}
+
+/// Layout of schema 17, before definition dates and editions defined ahead of the season change.
+#[derive(Serialize, Deserialize)]
+struct WorldStateWithPostponed {
+    season_year: u16,
+    day_index: u32,
+    seed: u32,
+    managed_club_id: Option<stadion_core::ClubId>,
+    playable_nation_ids: Vec<stadion_core::NationId>,
+    athletes: Vec<crate::world::Athlete>,
+    clubs: Vec<crate::world::Club>,
+    competitions: Vec<crate::world::Competition>,
+    fixtures: Vec<crate::world::Fixture>,
+    standings: Vec<(stadion_core::CompetitionId, Vec<crate::world::StandingRow>)>,
+    market_events: Vec<crate::world::MarketEventRecord>,
+    club_slugs: Vec<String>,
+    athlete_slugs: Vec<String>,
+    competition_slugs: Vec<String>,
+    nation_slugs: Vec<String>,
+    live_cup_draws: bool,
+    cup_draws: Vec<crate::world::CupDrawSlot>,
+    honours: Vec<HonourRecord>,
+    coefficient_history: Vec<crate::coefficients::CoefficientRecord>,
+    season_archives: Vec<crate::season_archive::SeasonArchiveBlob>,
+    podiums: Vec<crate::season_archive::PodiumRecord>,
+    carried_competitions: Vec<crate::world::CarriedCompetition>,
+    postponed_editions: Vec<(String, u16)>,
+}
+
+impl From<WorldStateWithPostponed> for WorldState {
+    fn from(old: WorldStateWithPostponed) -> Self {
+        Self {
+            season_year: old.season_year,
+            day_index: old.day_index,
+            seed: old.seed,
+            managed_club_id: old.managed_club_id,
+            playable_nation_ids: old.playable_nation_ids,
+            athletes: old.athletes,
+            clubs: old.clubs,
+            competitions: old.competitions,
+            fixtures: old.fixtures,
+            standings: old.standings,
+            market_events: old.market_events,
+            club_slugs: old.club_slugs,
+            athlete_slugs: old.athlete_slugs,
+            competition_slugs: old.competition_slugs,
+            nation_slugs: old.nation_slugs,
+            live_cup_draws: old.live_cup_draws,
+            cup_draws: old.cup_draws,
+            honours: old.honours,
+            coefficient_history: old.coefficient_history,
+            coefficient_recorded: Vec::new(),
+            season_archives: old.season_archives,
+            podiums: old.podiums,
+            carried_competitions: old.carried_competitions,
+            postponed_editions: old.postponed_editions,
+            definition_dates: Vec::new(),
+            defined_editions: Vec::new(),
+            coefficient_access: Vec::new(),
+            coefficient_rollovers: Vec::new(),
         }
     }
 }
@@ -222,6 +301,10 @@ pub fn decode_save(bytes: &[u8]) -> Result<WorldState, SaveError> {
     }
     if schema == SAVE_SCHEMA_VERSION_WITH_CARRIED {
         let old: WorldStateWithCarried = postcard::from_bytes(&raw).map_err(SaveError::Decode)?;
+        return Ok(old.into());
+    }
+    if schema == SAVE_SCHEMA_VERSION_WITH_POSTPONED {
+        let old: WorldStateWithPostponed = postcard::from_bytes(&raw).map_err(SaveError::Decode)?;
         return Ok(old.into());
     }
     if schema != SAVE_SCHEMA_VERSION {
