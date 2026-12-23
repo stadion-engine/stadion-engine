@@ -7,10 +7,16 @@ describe("dateLocaleTag", () => {
     expect(dateLocaleTag("en")).toBe("en-US");
     expect(dateLocaleTag("pt")).toBe("pt-BR");
     expect(dateLocaleTag("ja")).toBe("ja-JP");
+    expect(dateLocaleTag("ar")).toBe("ar");
+    expect(dateLocaleTag("zh-Hans")).toBe("zh-CN");
+    expect(dateLocaleTag("ko")).toBe("ko-KR");
+    expect(dateLocaleTag("it")).toBe("it-IT");
+    expect(dateLocaleTag("de")).toBe("de-DE");
+    expect(dateLocaleTag("fr")).toBe("fr-FR");
+    expect(dateLocaleTag("es")).toBe("es-ES");
   });
 
   it("falls back to en-US for unknown codes", () => {
-    expect(dateLocaleTag("de")).toBe("en-US");
     expect(dateLocaleTag("xx")).toBe("en-US");
     expect(dateLocaleTag("")).toBe("en-US");
   });
