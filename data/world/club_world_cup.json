@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "competitionId": "world_club_world_cup",
+  "label": "Mundial de Clubes (Quadrienal)",
+  "calendarWindowId": "WORLD_CLUB_WORLD_CUP",
+  "cadence": {
+    "type": "quadrennial",
+    "yearMod4": 1,
+    "exampleYears": [2025, 2029, 2033],
+    "windowDates": {
+      "start": "06-14",
+      "end": "07-13"
+    },
+    "crossRolloverDate": "07-01",
+    "deferredClubRolloverUntilEliminationOrEnd": true
+  },
+  "activePreset": "format_32",
+  "presets": {
+    "format_32": {
+      "enabled": true,
+      "fieldSize": 32,
+      "groups": 8,
+      "clubsPerGroup": 4,
+      "groupMatchesPerClub": 3,
+      "advancePerGroup": 2,
+      "bestThirdsAdvance": 0,
+      "knockoutRounds": ["r16", "qf", "sf", "final"],
+      "singleLegKnockout": true,
+      "thirdPlaceMatch": false,
+      "totalMatches": 63,
+      "maxMatchesForChampion": 7,
+      "groupTieBreakers": [
+        "head_to_head_points",
+        "head_to_head_goal_diff",
+        "head_to_head_goals_for",
+        "overall_goal_diff",
+        "overall_goals_for",
+        "disciplinary_points",
+        "club_4y_global_ranking"
+      ],
+      "allocations": {
+        "EU": {
+          "slots": 12,
+          "championsFromCycle": 4,
+          "rankingSlotsBase": 8,
+          "sourceCompetitionId": "eu_continental_cup"
+        },
+        "SA": {
+          "slots": 6,
+          "championsFromCycle": 4,
+          "rankingSlotsBase": 2,
+          "sourceCompetitionId": "sa_continental_cup"
+        },
+        "AS": {
+          "slots": 4,
+          "championsFromCycle": 4,
+          "rankingSlotsBase": 0,
+          "sourceCompetitionId": "as_continental_cup"
+        },
+        "AF": {
+          "slots": 4,
+          "championsFromCycle": 4,
+          "rankingSlotsBase": 0,
+          "sourceCompetitionId": "af_continental_cup"
+        },
+        "NA": {
+          "slots": 4,
+          "championsFromCycle": 4,
+          "rankingSlotsBase": 0,
+          "sourceCompetitionId": "na_continental_cup"
+        },
+        "OC": {
+          "slots": 1,
+          "championsFromCycle": 0,
+          "rankingSlotsBase": 1,
+          "sourceCompetitionId": "oc_continental_cup",
+          "note": "Melhor campeão continental da OC no ranking de 4 anos."
+        },
+        "host": {
+          "slots": 1,
+          "championsFromCycle": 0,
+          "rankingSlotsBase": 0,
+          "selectionRule": "host_country_champion_or_designated"
+        }
+      },
+      "countryCap": {
+        "maxClubsPerCountry": 2,
+        "exceptionForMultipleContinentalChampions": true,
+        "note": "Se mais de 2 clubes distintos do mesmo país vencerem o nível 1 continental no ciclo de 4 anos, todos se classificam."
+      },
+      "qualificationOrder": [
+        "1. Registrar campeões das 4 edições anteriores do nível 1 continental de cada continente (campeão repetido abre vaga no ranking de 4 anos do próprio continente).",
+        "2. Preencher vagas de ranking respeitando maxClubsPerCountry = 2 (exceto exceção de campeões continentais).",
+        "3. Alocar 1 vaga ao país-sede (se o país já tiver 2 campeões, não impede indicação de sede conforme regra do save).",
+        "4. Congelar lista de clubes participantes antes do rollover 07-01 e adiar rollover contratual/registro dos ativos até eliminação ou término."
+      ]
+    },
+    "format_48_optional": {
+      "enabled": false,
+      "fieldSize": 48,
+      "groups": 12,
+      "clubsPerGroup": 4,
+      "groupMatchesPerClub": 3,
+      "advancePerGroup": 2,
+      "bestThirdsAdvance": 8,
+      "knockoutRounds": ["r32", "r16", "qf", "sf", "final"],
+      "singleLegKnockout": true,
+      "thirdPlaceMatch": false,
+      "totalMatches": 103,
+      "maxMatchesForChampion": 8,
+      "countryCap": {
+        "maxClubsPerCountry": 3,
+        "exceptionForMultipleContinentalChampions": true
+      },
+      "note": "Preset opcional experimental para simular expansão futura de 48 clubes (mantido desativado por padrão)."
+    }
+  },
+  "fourYearClubRankingMilli": {
+    "unit": "milli_points_u32",
+    "unitScale": 1000,
+    "windowEditions": 4,
+    "standardFormula": {
+      "appliesTo": ["SA", "AS", "AF", "NA", "OC"],
+      "win": 3000,
+      "draw": 1000,
+      "loss": 0,
+      "stageAdvancementBonus": 3000,
+      "penaltiesAwardPoints": false
+    },
+    "europeAlternativeFormula": {
+      "appliesTo": ["EU"],
+      "win": 2000,
+      "draw": 1000,
+      "loss": 0,
+      "groupOrLeagueEntry": 4000,
+      "r16Bonus": 5000,
+      "subsequentStageBonus": 1000,
+      "penaltiesAwardPoints": false
+    },
+    "tieBreakers": [
+      "best_single_edition_result_in_cycle",
+      "most_recent_edition_result",
+      "goal_difference_in_cycle",
+      "goals_for_in_cycle",
+      "club_id_asc"
+    ]
+  }
+}

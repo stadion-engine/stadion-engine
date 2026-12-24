@@ -348,6 +348,21 @@ export interface SeasonView {
   honours?: HonourView[];
   /** Club and nation coefficient rankings of each continent in the save. */
   coefficientRanking?: CoefficientRankingView;
+  /** Four-year Club World Cup ranking of clubs in the save. */
+  worldClubRanking?: WorldClubRankingView;
+}
+
+export interface WorldClubRankingRow {
+  rank: number;
+  clubId: string;
+  clubName: string;
+  nation: string;
+  continent: string;
+  pointsMilli: number;
+}
+
+export interface WorldClubRankingView {
+  clubs: WorldClubRankingRow[];
 }
 
 export interface NationCoefficientView {

@@ -458,7 +458,20 @@ pub fn schedule_opening_phase(
         let group_seed = seed ^ parent.id.raw().wrapping_mul(0x9E37);
         shuffle_clubs(&mut clubs, group_seed);
         let group_count = first.group_count.max(1) as usize;
-        let groups = if parent.pyramid_id == "continental:SA" {
+        let groups = if parent.pyramid_id == crate::world_competitions::WORLD_PYRAMID
+            && crate::world_competitions::is_world_slug(
+                world
+                    .competition_slugs
+                    .get(parent.id.index())
+                    .map(String::as_str)
+                    .unwrap_or(""),
+            )
+        {
+            match crate::world_competitions::club_world_cup_groups(world, &clubs, group_seed) {
+                Ok(groups) => groups,
+                Err(_) => Vec::new(),
+            }
+        } else if parent.pyramid_id == "continental:SA" {
             potted_groups(world, &clubs, group_count, group_seed)
         } else if parent.pyramid_id == "continental:AS" && first.format == "regional_leagues" {
             asian_regions(world, &clubs)
@@ -637,7 +650,11 @@ fn qualifiers(
             .iter()
             .map(|(_, id)| {
                 let mut rows = world.standings(*id).unwrap_or(&[]).to_vec();
-                sort_rows(&mut rows);
+                if parent_slug == crate::world_competitions::CLUB_WORLD_CUP_ID {
+                    crate::world_competitions::sort_club_world_cup_table(world, *id, &mut rows);
+                } else {
+                    sort_rows(&mut rows);
+                }
                 rows
             })
             .collect();

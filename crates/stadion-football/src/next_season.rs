@@ -51,6 +51,9 @@ fn belongs_to_defined_ahead(
 }
 
 pub(crate) fn season_ended(world: &WorldState) -> bool {
+    if crate::world_competitions::active_world_squads_block_rollover(world) {
+        return false;
+    }
     !world.fixtures.is_empty()
         && world
             .fixtures
@@ -136,6 +139,8 @@ fn start_next_season_inner(
     // Campaign start already freezes that list; the season change must do the same.
     crate::coefficients::open_season_access_lists(world);
     crate::continental::refresh_continental_qualifiers(world);
+    crate::world_competitions::add_world_competitions(world);
+    crate::world_competitions::record_continental_ranking(world);
     let defined_pyramids = crate::definition::pyramids_defined_ahead(world);
     if defined_pyramids.is_empty() {
         apply_promotion_relegation(world);

@@ -23,6 +23,7 @@ import type { RankingView } from "./ContinentalRankingScreen";
 import { countryNameForCode } from "../components/ClubCountryFlag";
 import type { LeagueContinentKey } from "../league/competitionScope";
 import { LeagueRulesPanel } from "./LeagueRulesPanel";
+import { WorldClubRankingScreen } from "./WorldClubRankingScreen";
 import type { CompetitionView, FixtureView, SeasonView } from "../worker/messages";
 
 interface LeagueScreenProps {
@@ -378,15 +379,20 @@ export function LeagueScreen({
       ) : (
         <div className="view-body" key={`${activeSub}-${activeCompetition?.id ?? "all"}`}>
           {activeSub === "table" && showTable && activeCompetition ? (
-            <LeaguePhasesPanel
-              season={season}
-              competition={activeCompetition}
-              fixtures={competitionFixtures}
-              fixturesPending={allFixturesPending}
-              campaignEnded={campaignEnded}
-              onOpenClub={onOpenClub}
-              {...(onWatchCupDraw ? { onWatchCupDraw } : {})}
-            />
+            <>
+              <LeaguePhasesPanel
+                season={season}
+                competition={activeCompetition}
+                fixtures={competitionFixtures}
+                fixturesPending={allFixturesPending}
+                campaignEnded={campaignEnded}
+                onOpenClub={onOpenClub}
+                {...(onWatchCupDraw ? { onWatchCupDraw } : {})}
+              />
+              {activeCompetition.id === "world_club_world_cup" ? (
+                <WorldClubRankingScreen season={season} onOpenClub={onOpenClub} />
+              ) : null}
+            </>
           ) : null}
 
           {activeSub === "rules" && activeCompetition ? (

@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "competitionId": "world_intercontinental_club_cup",
+  "label": "Copa Intercontinental de Clubes (Anual)",
+  "cadence": {
+    "type": "annual",
+    "entrants": 6,
+    "singleLegOnly": true,
+    "extraTimeAndPenaltiesOnDraw": true,
+    "totalMatches": 5
+  },
+  "entrantsSources": [
+    {
+      "continent": "EU",
+      "competitionId": "eu_continental_cup",
+      "entryStage": "stage_4_final"
+    },
+    {
+      "continent": "SA",
+      "competitionId": "sa_continental_cup",
+      "entryStage": "stage_2b_americas_derby"
+    },
+    {
+      "continent": "NA",
+      "competitionId": "na_continental_cup",
+      "entryStage": "stage_2b_americas_derby"
+    },
+    {
+      "continent": "AS",
+      "competitionId": "as_continental_cup",
+      "entryStage": "alternates_even_odd_stage_1_or_2a"
+    },
+    {
+      "continent": "AF",
+      "competitionId": "af_continental_cup",
+      "entryStage": "alternates_even_odd_stage_1_or_2a"
+    },
+    {
+      "continent": "OC",
+      "competitionId": "oc_continental_cup",
+      "entryStage": "stage_1_aap_playoff"
+    }
+  ],
+  "evenOddAlternation": {
+    "evenYear": {
+      "stage1Playoff": {
+        "hostContinent": "AS",
+        "awayContinent": "OC"
+      },
+      "stage2aRegionalCup": {
+        "byeContinent": "AF",
+        "challenger": "winner_stage_1",
+        "hostContinent": "AF"
+      }
+    },
+    "oddYear": {
+      "stage1Playoff": {
+        "hostContinent": "AF",
+        "awayContinent": "OC"
+      },
+      "stage2aRegionalCup": {
+        "byeContinent": "AS",
+        "challenger": "winner_stage_1",
+        "hostContinent": "AS"
+      }
+    }
+  },
+  "stages": [
+    {
+      "stageId": "stage_1_aap_playoff",
+      "label": "Play-off África–Ásia–Pacífico",
+      "matches": 1,
+      "venueMode": "higher_ranked_host_or_preset",
+      "winnerTo": "stage_2a_aap_cup"
+    },
+    {
+      "stageId": "stage_2a_aap_cup",
+      "label": "Taça África–Ásia–Pacífico",
+      "matches": 1,
+      "venueMode": "bye_team_host",
+      "winnerTo": "stage_3_challenger"
+    },
+    {
+      "stageId": "stage_2b_americas_derby",
+      "label": "Dérbi das Américas",
+      "matches": 1,
+      "venueMode": "neutral_final_host",
+      "winnerTo": "stage_3_challenger"
+    },
+    {
+      "stageId": "stage_3_challenger",
+      "label": "Duelo Desafiante (Semifinal da Final)",
+      "matches": 1,
+      "venueMode": "neutral_final_host",
+      "winnerTo": "stage_4_final"
+    },
+    {
+      "stageId": "stage_4_final",
+      "label": "Final Intercontinental",
+      "matches": 1,
+      "venueMode": "neutral_final_host",
+      "directSeedContinent": "EU",
+      "winnerTo": "champion"
+    }
+  ],
+  "calendarModes": {
+    "activeMode": "compact_december",
+    "compact_december": {
+      "calendarWindowId": "WORLD_INTERCONTINENTAL_FINAL_SLOT",
+      "windowDates": {
+        "start": "12-10",
+        "end": "12-19"
+      },
+      "dayOffsets": {
+        "stage_1_aap_playoff": 0,
+        "stage_2a_aap_cup": 2,
+        "stage_2b_americas_derby": 3,
+        "stage_3_challenger": 6,
+        "stage_4_final": 9
+      },
+      "note": "Mantém 100% dos jogos dentro de WORLD_INTERCONTINENTAL_FINAL_SLOT sem criar bloqueios em agosto/setembro."
+    },
+    "split_aug_sep_dec": {
+      "stage_1_aap_playoff": {
+        "approxDates": {
+          "start": "08-24",
+          "end": "08-28"
+        },
+        "scope": "participants_only"
+      },
+      "stage_2a_aap_cup": {
+        "approxDates": {
+          "start": "09-18",
+          "end": "09-22"
+        },
+        "scope": "participants_only"
+      },
+      "stage_2b_americas_derby": {
+        "window": "WORLD_INTERCONTINENTAL_FINAL_SLOT",
+        "dayOffset": 0
+      },
+      "stage_3_challenger": {
+        "window": "WORLD_INTERCONTINENTAL_FINAL_SLOT",
+        "dayOffset": 3
+      },
+      "stage_4_final": {
+        "window": "WORLD_INTERCONTINENTAL_FINAL_SLOT",
+        "dayOffset": 7
+      },
+      "note": "Espelha o calendário anual real espaçando as fases 1 e 2 em agosto e setembro (apenas para clubes participantes)."
+    }
+  },
+  "note": "Contagem de títulos separada do Mundial de Clubes quadrienal."
+}

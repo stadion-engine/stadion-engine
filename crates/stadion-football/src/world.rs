@@ -7,7 +7,9 @@ use stadion_core::{AthleteId, ClubId, CompetitionId, FixtureId, NationId};
 /// File magic for postcard+zstd saves (`STAD` little-endian intent).
 pub const SAVE_MAGIC: [u8; 4] = *b"STAD";
 /// Bump when `WorldState` layout changes incompatibly.
-pub const SAVE_SCHEMA_VERSION: u16 = 18;
+pub const SAVE_SCHEMA_VERSION: u16 = 19;
+/// Schema 18 stores coefficient access lists, before world club competitions.
+pub const SAVE_SCHEMA_VERSION_WITH_COEFFICIENTS: u16 = 18;
 /// Schema 17 stores postponed editions, before definition dates and editions defined ahead of the season change.
 pub const SAVE_SCHEMA_VERSION_WITH_POSTPONED: u16 = 17;
 /// Schema 16 stores competitions carried across the season change, before next editions
@@ -456,6 +458,24 @@ pub struct WorldState {
     /// Continental rollovers already applied, as continent code and calendar year.
     #[serde(default)]
     pub coefficient_rollovers: Vec<(String, u16)>,
+    /// Four-year Club World Cup ranking rows, one per club and continental edition.
+    #[serde(default)]
+    pub world_club_ranking: Vec<crate::world_competitions::WorldClubSeasonRecord>,
+    /// Continental editions already added to the world club ranking.
+    #[serde(default)]
+    pub world_club_ranking_recorded: Vec<(u16, String)>,
+    /// Host nation of the current Club World Cup edition.
+    #[serde(default)]
+    pub world_club_world_cup_host: String,
+    /// Frozen Club World Cup field, as club ids.
+    #[serde(default)]
+    pub world_club_world_cup_field: Vec<u32>,
+    /// Datapack groups that must be preserved when `strictFixedGroups` is set.
+    #[serde(default)]
+    pub world_fixed_groups: Vec<crate::world_competitions::FixedGroupSpec>,
+    /// When true, clubs still in the Club World Cup keep their current registration across 07-01.
+    #[serde(default)]
+    pub deferred_world_rollover: bool,
 }
 
 /// A competition kept from the previous season across the season change.
@@ -505,6 +525,12 @@ impl WorldState {
             defined_editions: Vec::new(),
             coefficient_access: Vec::new(),
             coefficient_rollovers: Vec::new(),
+            world_club_ranking: Vec::new(),
+            world_club_ranking_recorded: Vec::new(),
+            world_club_world_cup_host: String::new(),
+            world_club_world_cup_field: Vec::new(),
+            world_fixed_groups: Vec::new(),
+            deferred_world_rollover: true,
         }
     }
 

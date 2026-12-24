@@ -505,7 +505,10 @@ fn competition_champion(world: &WorldState, competition_id: CompetitionId) -> Op
     if format_is_cup(&competition.format) {
         return cup_champion(world, competition_id);
     }
-    if competition.phases.len() > 1 && !competition.pyramid_id.starts_with("continental:") {
+    if competition.phases.len() > 1
+        && !competition.pyramid_id.starts_with("continental:")
+        && !crate::depth::is_world_pyramid(&competition.pyramid_id)
+    {
         if !crate::league_phase::multiphase_finished(world, competition) {
             return None;
         }
@@ -557,7 +560,10 @@ fn indexed_champion(
     if format_is_cup(&competition.format) {
         return indexed_cup_champion(competition_id, fixtures_by_competition);
     }
-    if competition.phases.len() > 1 && !competition.pyramid_id.starts_with("continental:") {
+    if competition.phases.len() > 1
+        && !competition.pyramid_id.starts_with("continental:")
+        && !crate::depth::is_world_pyramid(&competition.pyramid_id)
+    {
         if !crate::league_phase::multiphase_finished(world, competition) {
             return None;
         }

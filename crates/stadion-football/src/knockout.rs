@@ -195,6 +195,16 @@ fn advance_one_cup(
     let competition = competitions
         .get(&competition_id)
         .and_then(|&position| world.competitions.get(position));
+    if competition.is_some_and(|comp| {
+        crate::world_competitions::is_world_slug(&comp.parent_slug)
+            && comp.format == "intercontinental_knockout"
+            || world
+                .competition_slugs
+                .get(comp.id.index())
+                .is_some_and(|slug| slug == crate::world_competitions::INTERCONTINENTAL_ID)
+    }) {
+        return;
+    }
 
     let max_round = cup.iter().map(|f| f.round).max().unwrap_or(0);
     let round_fixtures: Vec<&Fixture> = cup

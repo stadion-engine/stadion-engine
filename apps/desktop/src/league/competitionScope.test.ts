@@ -133,16 +133,24 @@ const world = [
     pyramidId: "continental:EU",
   }),
   competition({
-    id: "cwc",
+    id: "world_club_world_cup",
     name: "Mundial de Clubes",
+    kind: "roundRobin",
+    format: "league_cup_hybrid",
+    pyramidId: "world:clubs",
+  }),
+  competition({
+    id: "world_intercontinental_club_cup",
+    name: "Copa Intercontinental de Clubes",
     kind: "knockout",
-    pyramidId: "world:WORLD",
+    pyramidId: "world:clubs",
   }),
 ];
 
 describe("competitionLeagueScope", () => {
   it("reads world, continent, country, and region pyramids", () => {
     expect(competitionLeagueScope(world[7]!)).toEqual({ kind: "world" });
+    expect(competitionLeagueScope(world[8]!)).toEqual({ kind: "world" });
     expect(competitionLeagueScope(world[5]!)).toEqual({ kind: "continent", continent: "SA" });
     expect(competitionLeagueScope(world[0]!)).toEqual({ kind: "country", countryCode: "BRA" });
     expect(competitionLeagueScope(world[3]!)).toEqual({ kind: "country", countryCode: "BRA" });
@@ -172,6 +180,10 @@ describe("competitionBelongsToScope", () => {
     );
     expect(competitionBelongsToScope(world[5]!, { kind: "continent", continent: "SA" })).toBe(true);
     expect(competitionBelongsToScope(world[7]!, { kind: "world" })).toBe(true);
+    expect(competitionsForScope(world, { kind: "world" }).map((item) => item.id)).toEqual([
+      "world_club_world_cup",
+      "world_intercontinental_club_cup",
+    ]);
     expect(competitionBelongsToScope(world[7]!, { kind: "continent", continent: "SA" })).toBe(
       false,
     );

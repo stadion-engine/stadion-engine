@@ -20,6 +20,8 @@ mod na_feeders;
 mod continental_entrants_tests;
 #[cfg(test)]
 mod continental_revision_tests;
+#[cfg(test)]
+mod world_competitions_tests;
 mod cup_draw;
 mod cup_schedule;
 mod daily_cache;
@@ -45,6 +47,7 @@ mod tactics;
 mod universe;
 mod view;
 mod world;
+mod world_competitions;
 
 pub use calendar::{
     assign_fixture_days, calendar_date, schedule_new_cup_fixtures, ScheduleConstraints,
@@ -120,4 +123,8 @@ pub use view::{
 pub use world::{
     Athlete, Club, Competition, CupDrawRules, Fixture, HonourRecord, MarketEventRecord,
     PreferredLineupSlot, StandingRow, WorldState, SAVE_MAGIC, SAVE_SCHEMA_VERSION,
+};
+pub use world_competitions::{
+    add_world_competitions, maybe_advance_intercontinental, query_world_club_ranking,
+    WorldClubRankingRow, WorldClubRankingView,
 };

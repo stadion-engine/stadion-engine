@@ -29,6 +29,8 @@ pub enum PackError {
     Intern(#[from] InternError),
     #[error("json: {0}")]
     Json(#[from] serde_json::Error),
+    #[error("fixed groups: {0}")]
+    FixedGroups(String),
 }
 
 #[derive(Debug, Deserialize)]
@@ -42,6 +44,12 @@ pub struct PackJson {
     pub competitions: Vec<PackCompetitionJson>,
     #[serde(default)]
     pub graphics: Vec<PackGraphicsJson>,
+    #[serde(default, rename = "groupAssignmentMode")]
+    pub group_assignment_mode: Option<String>,
+    #[serde(default, rename = "strictFixedGroups")]
+    pub strict_fixed_groups: bool,
+    #[serde(default, rename = "fixedGroups")]
+    pub fixed_groups: Vec<crate::world_competitions::FixedGroupSpec>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -534,6 +542,13 @@ pub fn world_from_pack_json(
     }
     world.competition_slugs = comps.slugs().to_vec();
     apply_graphics(&mut world, &pack.graphics);
+    crate::world_competitions::load_pack_fixed_groups(
+        &mut world,
+        pack.group_assignment_mode.as_deref(),
+        pack.strict_fixed_groups,
+        pack.fixed_groups,
+    )
+    .map_err(PackError::FixedGroups)?;
     Ok(world)
 }
 
@@ -717,6 +732,13 @@ pub fn overlay_pack_json(world: &mut WorldState, pack: PackJson) -> Result<(), P
     }
     world.competition_slugs = comps.slugs().to_vec();
     apply_graphics(world, &pack.graphics);
+    crate::world_competitions::load_pack_fixed_groups(
+        world,
+        pack.group_assignment_mode.as_deref(),
+        pack.strict_fixed_groups,
+        pack.fixed_groups,
+    )
+    .map_err(PackError::FixedGroups)?;
     Ok(())
 }
 
@@ -999,7 +1021,9 @@ fn apply_graphics(world: &mut WorldState, graphics: &[PackGraphicsJson]) {
 }
 
 fn competition_should_schedule(world: &WorldState, comp: &Competition) -> bool {
-    !crate::depth::super_cup_skipped(world, comp) && crate::depth::competition_visible(world, comp)
+    !crate::depth::super_cup_skipped(world, comp)
+        && crate::depth::competition_visible(world, comp)
+        && !crate::world_competitions::skip_world_opening(world, comp)
 }
 
 /// Generate fixtures for loaded competitions, including view-only top divisions
@@ -1134,6 +1158,7 @@ pub fn schedule_world_competitions(world: &mut WorldState) {
     crate::cup_schedule::maybe_run_due_cup_draws(world);
     crate::cup_schedule::prepare_pending_cup_draws(world);
     crate::continental_calendar::apply_continental_calendar(world);
+    crate::world_competitions::apply_world_calendar(world);
     crate::league_phase::fit_multiphase_calendar(world);
 }
 

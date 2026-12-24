@@ -61,6 +61,32 @@ fn is_continental(competition: &Competition) -> bool {
     crate::depth::is_continental_pyramid(&competition.pyramid_id)
 }
 
+fn is_world(competition: &Competition) -> bool {
+    crate::depth::is_world_pyramid(&competition.pyramid_id)
+}
+
+fn world_edition_pending(world: &WorldState, slug: &str, edition_year: u16) -> bool {
+    if world.honours.iter().any(|honour| {
+        honour.season_year == edition_year
+            && world
+                .competition_slugs
+                .get(honour.competition_id.index())
+                .is_some_and(|item| item == slug)
+    }) {
+        return false;
+    }
+    let ids: HashSet<CompetitionId> = world
+        .competitions
+        .iter()
+        .filter(|competition| root_slug(competition, &slug_at(world, competition.id)) == slug)
+        .map(|competition| competition.id)
+        .collect();
+    !world
+        .fixtures
+        .iter()
+        .any(|fixture| ids.contains(&fixture.competition_id))
+}
+
 fn continent_of(competition: &Competition) -> Option<String> {
     competition
         .pyramid_id
@@ -197,6 +223,11 @@ pub(crate) fn definition_month_day(world: &WorldState, competition: &Competition
         }
     }
     let nations = nation_definition_dates(world);
+    if is_world(competition) {
+        if let Some(date) = crate::world_competitions::world_definition_month_day(&root) {
+            return date;
+        }
+    }
     if is_continental(competition) {
         let continents = nation_continents(world);
         let continent = continent_of(competition).unwrap_or_default();
@@ -455,6 +486,7 @@ pub fn define_due_editions(world: &mut WorldState) {
 
     let mut continental = Vec::new();
     let mut national = Vec::new();
+    let mut world_editions = Vec::new();
     for (slug, competition) in &parents {
         if is_defined_ahead(world, slug) {
             continue;
@@ -477,6 +509,21 @@ pub fn define_due_editions(world: &mut WorldState) {
                 year.saturating_add(1),
                 year.saturating_add(1) > world.season_year,
             )
+        } else if is_world(competition) {
+            // World cups wait for continental champions, so the current season
+            // edition is defined on its own date instead of only the next year.
+            let current = world.season_year;
+            if world_edition_pending(world, slug, current)
+                && definition_reached(world, competition, current)
+            {
+                (current, false)
+            } else {
+                let next = current.saturating_add(1);
+                if !definition_reached(world, competition, next) {
+                    continue;
+                }
+                (next, true)
+            }
         } else {
             // The season year changes only when every competition has finished.
             // An edition whose definition date has arrived is defined then, even
@@ -487,7 +534,7 @@ pub fn define_due_editions(world: &mut WorldState) {
             }
             (next, true)
         };
-        if !ahead && postponed.is_none() {
+        if !ahead && postponed.is_none() && !is_world(competition) {
             continue;
         }
         if !definition_reached(world, competition, edition_year) {
@@ -502,7 +549,17 @@ pub fn define_due_editions(world: &mut WorldState) {
         {
             continue;
         }
-        if is_continental(competition) {
+        if is_world(competition) {
+            if slug == crate::world_competitions::CLUB_WORLD_CUP_ID
+                && !crate::world_competitions::club_world_cup_year(edition_year)
+            {
+                continue;
+            }
+            if !crate::world_competitions::world_entrants_ready(world, slug, edition_year) {
+                continue;
+            }
+            world_editions.push((slug.clone(), edition_year, ahead));
+        } else if is_continental(competition) {
             if competition.format != "super_cup" {
                 let continent = continent_of(competition).unwrap_or_default();
                 if !crate::coefficients::access_list_ready(world, &continent, edition_year) {
@@ -514,7 +571,7 @@ pub fn define_due_editions(world: &mut WorldState) {
             national.push((slug.clone(), edition_year, ahead, competition.clone()));
         }
     }
-    if continental.is_empty() && national.is_empty() {
+    if continental.is_empty() && national.is_empty() && world_editions.is_empty() {
         return;
     }
 
@@ -544,7 +601,7 @@ pub fn define_due_editions(world: &mut WorldState) {
     continental.retain(|(slug, year, _)| {
         crate::continental::higher_levels_ready(world, slug, *year, &due)
     });
-    if continental.is_empty() && national.is_empty() {
+    if continental.is_empty() && national.is_empty() && world_editions.is_empty() {
         return;
     }
 
@@ -602,6 +659,15 @@ pub fn define_due_editions(world: &mut WorldState) {
         restore_defined_dates(world, &continental_dates);
     }
 
+    if !world_editions.is_empty() {
+        crate::world_competitions::record_continental_ranking(world);
+        for (slug, year, _) in &world_editions {
+            crate::world_competitions::fill_world_entrants(world, slug, *year);
+        }
+        define_group(world, world_editions);
+        crate::world_competitions::apply_world_calendar(world);
+    }
+
     if !national.is_empty() {
         let mut pyramids = HashSet::new();
         for (_, year, ahead, competition) in &national {
@@ -640,6 +706,7 @@ pub fn define_due_editions(world: &mut WorldState) {
     }
     let defined_dates = snapshot_defined_dates(world);
     crate::continental_calendar::apply_continental_calendar(world);
+    crate::world_competitions::apply_world_calendar(world);
     crate::league_phase::fit_multiphase_calendar(world);
     restore_defined_dates(world, &defined_dates);
     restore_defined_dates(world, &earlier_dates);

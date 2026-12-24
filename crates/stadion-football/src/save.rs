@@ -3,7 +3,7 @@
 use crate::world::{
     HonourRecord, WorldState, SAVE_MAGIC, SAVE_SCHEMA_VERSION, SAVE_SCHEMA_VERSION_WITHOUT_ARCHIVE,
     SAVE_SCHEMA_VERSION_WITH_ARCHIVE, SAVE_SCHEMA_VERSION_WITH_CARRIED,
-    SAVE_SCHEMA_VERSION_WITH_POSTPONED,
+    SAVE_SCHEMA_VERSION_WITH_COEFFICIENTS, SAVE_SCHEMA_VERSION_WITH_POSTPONED,
 };
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -79,6 +79,12 @@ impl From<WorldStateWithoutArchive> for WorldState {
             defined_editions: Vec::new(),
             coefficient_access: Vec::new(),
             coefficient_rollovers: Vec::new(),
+            world_club_ranking: Vec::new(),
+            world_club_ranking_recorded: Vec::new(),
+            world_club_world_cup_host: String::new(),
+            world_club_world_cup_field: Vec::new(),
+            world_fixed_groups: Vec::new(),
+            deferred_world_rollover: true,
         }
     }
 }
@@ -140,6 +146,12 @@ impl From<WorldStateWithArchive> for WorldState {
             defined_editions: Vec::new(),
             coefficient_access: Vec::new(),
             coefficient_rollovers: Vec::new(),
+            world_club_ranking: Vec::new(),
+            world_club_ranking_recorded: Vec::new(),
+            world_club_world_cup_host: String::new(),
+            world_club_world_cup_field: Vec::new(),
+            world_fixed_groups: Vec::new(),
+            deferred_world_rollover: true,
         }
     }
 }
@@ -202,6 +214,12 @@ impl From<WorldStateWithCarried> for WorldState {
             defined_editions: Vec::new(),
             coefficient_access: Vec::new(),
             coefficient_rollovers: Vec::new(),
+            world_club_ranking: Vec::new(),
+            world_club_ranking_recorded: Vec::new(),
+            world_club_world_cup_host: String::new(),
+            world_club_world_cup_field: Vec::new(),
+            world_fixed_groups: Vec::new(),
+            deferred_world_rollover: true,
         }
     }
 }
@@ -265,6 +283,86 @@ impl From<WorldStateWithPostponed> for WorldState {
             defined_editions: Vec::new(),
             coefficient_access: Vec::new(),
             coefficient_rollovers: Vec::new(),
+            world_club_ranking: Vec::new(),
+            world_club_ranking_recorded: Vec::new(),
+            world_club_world_cup_host: String::new(),
+            world_club_world_cup_field: Vec::new(),
+            world_fixed_groups: Vec::new(),
+            deferred_world_rollover: true,
+        }
+    }
+}
+
+/// Layout of schema 18, before world club competitions.
+#[derive(Serialize, Deserialize)]
+struct WorldStateWithCoefficients {
+    season_year: u16,
+    day_index: u32,
+    seed: u32,
+    managed_club_id: Option<stadion_core::ClubId>,
+    playable_nation_ids: Vec<stadion_core::NationId>,
+    athletes: Vec<crate::world::Athlete>,
+    clubs: Vec<crate::world::Club>,
+    competitions: Vec<crate::world::Competition>,
+    fixtures: Vec<crate::world::Fixture>,
+    standings: Vec<(stadion_core::CompetitionId, Vec<crate::world::StandingRow>)>,
+    market_events: Vec<crate::world::MarketEventRecord>,
+    club_slugs: Vec<String>,
+    athlete_slugs: Vec<String>,
+    competition_slugs: Vec<String>,
+    nation_slugs: Vec<String>,
+    live_cup_draws: bool,
+    cup_draws: Vec<crate::world::CupDrawSlot>,
+    honours: Vec<HonourRecord>,
+    coefficient_history: Vec<crate::coefficients::CoefficientRecord>,
+    coefficient_recorded: Vec<(u16, String)>,
+    season_archives: Vec<crate::season_archive::SeasonArchiveBlob>,
+    podiums: Vec<crate::season_archive::PodiumRecord>,
+    carried_competitions: Vec<crate::world::CarriedCompetition>,
+    postponed_editions: Vec<(String, u16)>,
+    definition_dates: Vec<(String, String)>,
+    defined_editions: Vec<(String, u16)>,
+    coefficient_access: Vec<crate::coefficients::AccessSnapshot>,
+    coefficient_rollovers: Vec<(String, u16)>,
+}
+
+impl From<WorldStateWithCoefficients> for WorldState {
+    fn from(old: WorldStateWithCoefficients) -> Self {
+        Self {
+            season_year: old.season_year,
+            day_index: old.day_index,
+            seed: old.seed,
+            managed_club_id: old.managed_club_id,
+            playable_nation_ids: old.playable_nation_ids,
+            athletes: old.athletes,
+            clubs: old.clubs,
+            competitions: old.competitions,
+            fixtures: old.fixtures,
+            standings: old.standings,
+            market_events: old.market_events,
+            club_slugs: old.club_slugs,
+            athlete_slugs: old.athlete_slugs,
+            competition_slugs: old.competition_slugs,
+            nation_slugs: old.nation_slugs,
+            live_cup_draws: old.live_cup_draws,
+            cup_draws: old.cup_draws,
+            honours: old.honours,
+            coefficient_history: old.coefficient_history,
+            coefficient_recorded: old.coefficient_recorded,
+            season_archives: old.season_archives,
+            podiums: old.podiums,
+            carried_competitions: old.carried_competitions,
+            postponed_editions: old.postponed_editions,
+            definition_dates: old.definition_dates,
+            defined_editions: old.defined_editions,
+            coefficient_access: old.coefficient_access,
+            coefficient_rollovers: old.coefficient_rollovers,
+            world_club_ranking: Vec::new(),
+            world_club_ranking_recorded: Vec::new(),
+            world_club_world_cup_host: String::new(),
+            world_club_world_cup_field: Vec::new(),
+            world_fixed_groups: Vec::new(),
+            deferred_world_rollover: true,
         }
     }
 }
@@ -310,6 +408,11 @@ pub fn decode_save(bytes: &[u8]) -> Result<WorldState, SaveError> {
     }
     if schema == SAVE_SCHEMA_VERSION_WITH_POSTPONED {
         let old: WorldStateWithPostponed = postcard::from_bytes(&raw).map_err(SaveError::Decode)?;
+        return Ok(repaired(old.into()));
+    }
+    if schema == SAVE_SCHEMA_VERSION_WITH_COEFFICIENTS {
+        let old: WorldStateWithCoefficients =
+            postcard::from_bytes(&raw).map_err(SaveError::Decode)?;
         return Ok(repaired(old.into()));
     }
     if schema != SAVE_SCHEMA_VERSION {

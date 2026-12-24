@@ -30,6 +30,10 @@ pub fn is_continental_pyramid(pyramid_id: &str) -> bool {
         .starts_with("continental:")
 }
 
+pub fn is_world_pyramid(pyramid_id: &str) -> bool {
+    crate::world_competitions::is_world_pyramid(pyramid_id)
+}
+
 /// View-only nations keep the top division and domestic cups.
 pub fn view_only_catalog_competition(format: &str, tier: u8, pyramid_id: &str) -> bool {
     if is_regional_pyramid(pyramid_id) {
@@ -61,7 +65,7 @@ pub fn competition_visible(world: &WorldState, comp: &Competition) -> bool {
     if super_cup_skipped(world, comp) {
         return false;
     }
-    if is_continental_pyramid(&comp.pyramid_id) {
+    if is_continental_pyramid(&comp.pyramid_id) || is_world_pyramid(&comp.pyramid_id) {
         return true;
     }
     if let Some(nation) = comp.nation_id {
@@ -77,6 +81,7 @@ pub fn competition_visible(world: &WorldState, comp: &Competition) -> bool {
         .iter()
         .any(|club| club_is_playable(world, *club))
         || comp.pyramid_id.starts_with("continental:")
+        || is_world_pyramid(&comp.pyramid_id)
 }
 
 /// Clubs that appear in at least one visible competition, computed once for list views.

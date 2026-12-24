@@ -92,6 +92,7 @@ import {
   rustQueryFixtures,
   rustQueryHonours,
   rustQueryCoefficientRanking,
+  rustQueryWorldClubRanking,
   rustQueryMarket,
   rustQueryStandings,
   rustQueryStandingsMany,
@@ -489,8 +490,11 @@ export function App() {
         if (needs.honours) {
           const honours = await rustQueryHonours();
           const coefficientRanking = await rustQueryCoefficientRanking();
+          const worldClubRanking = await rustQueryWorldClubRanking();
           if (cancelled) return;
-          setSeason((current) => (current ? { ...current, honours, coefficientRanking } : current));
+          setSeason((current) =>
+            current ? { ...current, honours, coefficientRanking, worldClubRanking } : current,
+          );
           sliceLoadedRef.current = {
             ...sliceLoadedRef.current,
             honoursLoaded: true,

@@ -344,8 +344,11 @@ impl WorldReservedWindow {
 }
 
 #[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct DatedEvent {
     pub date: MonthDay,
+    #[serde(default)]
+    pub deferred_rollover_for_active_world_squads: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]

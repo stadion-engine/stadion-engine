@@ -226,6 +226,7 @@ pub fn start_campaign_with_progress(
     crate::coefficients::seed_coefficients(&mut world);
     crate::coefficients::open_season_access_lists(&mut world);
     crate::continental::add_continental_competitions(&mut world, &req.continental_codes);
+    crate::world_competitions::add_world_competitions(&mut world);
 
     // Schedule after playable nations are known. View-only top divisions are scheduled too.
     schedule_world_competitions(&mut world);

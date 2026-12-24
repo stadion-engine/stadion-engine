@@ -259,7 +259,9 @@ pub fn postpone_after_rollover(world: &mut WorldState) {
         let later = !opening_reached(world, competition, edition_year, &starts);
         // A continental super cup also waits for the two champions that play it.
         let waiting = source_unfinished(world, competition, slug, &carried, &continents, &sources)
-            || crate::continental::super_cup_waits_for_champions(world, slug, edition_year);
+            || crate::continental::super_cup_waits_for_champions(world, slug, edition_year)
+            || (crate::depth::is_world_pyramid(&competition.pyramid_id)
+                && !crate::world_competitions::world_entrants_ready(world, slug, edition_year));
         if !(later || waiting || carried.contains(slug.as_str())) {
             continue;
         }

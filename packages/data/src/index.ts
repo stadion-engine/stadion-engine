@@ -76,3 +76,25 @@ export {
   validateDataPack,
   validateManifest,
 } from "./validate.js";
+export {
+  parseClubWorldCup,
+  parseFixedGroups,
+  parseIntercontinentalClubCup,
+  parseNationsWorldCup,
+  parseWorldCompetitions,
+  WorldCompetitionsContractError,
+  type ClubWorldCupFile,
+  type IntercontinentalClubCupFile,
+  type NationsWorldCupFile,
+  type WorldCompetitionsPack,
+} from "./world-competitions.js";
+export type {
+  ClubWorldCupAllocationEntry,
+  ClubWorldCupPreset,
+  FixedGroupEntry,
+  FixedGroupsTournamentConfig,
+  GroupAssignmentMode,
+  IntercontinentalPairing,
+  NationsWorldCupAllocationCycle,
+  WorldContinentId,
+} from "./world-competitions-schema.js";

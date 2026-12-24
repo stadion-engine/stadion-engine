@@ -15,6 +15,7 @@ import type {
   ClubGraphicsView,
   ClubView,
   CoefficientRankingView,
+  WorldClubRankingView,
   FixtureView,
   HonourView,
   SeasonHistoryView,
@@ -512,6 +513,10 @@ export async function rustQuerySeasonHistory(
 
 export async function rustQueryCoefficientRanking(): Promise<CoefficientRankingView> {
   return invoke("sim_query_coefficient_ranking");
+}
+
+export async function rustQueryWorldClubRanking(): Promise<WorldClubRankingView> {
+  return invoke("sim_query_world_club_ranking");
 }
 
 export async function rustQueryFixturesRound(date: string): Promise<FixtureView[]> {

@@ -1,0 +1,25 @@
+---
+description: Rules for Stadion Engine international competitions (Club World Cup, Intercontinental, Nations World Cup, Play-off, Youth, Fixed Groups)
+globs: ["**/world/**", "**/datapacks/**", "**/*.rs", "**/*.ts"]
+alwaysApply: false
+---
+
+# Stadion Engine — Regras Obrigatórias de Competições Internacionais
+
+Complementa `.cursor/rules/calendar-hierarchy.mdc` e `.cursor/rules/continental-coefficients.mdc`.
+
+## Nomenclatura e Semântica
+- Use exclusivamente os identificadores geográficos `SA`, `EU`, `NA`, `AS`, `AF` e `OC` (`GUY`/`SUR` em `SA`, `AUS` em `OC`, `KAZ` em `AS` zona `west`).
+- **Zero nomes com direitos de marca** em JSON, código, testes, UI ou documentação.
+- Use os IDs genéricos: `world_club_world_cup`, `world_intercontinental_club_cup`, `world_nations_world_cup`, `world_nations_intercontinental_playoff`, `world_u17_nations_cup`, `world_friendly_series`, `world_nations_supercup`.
+
+## Invariantes de Cálculo e Chaveamento
+1. **Aritmética inteira em milésimos (`u32`, `1,000 = 1000`):** ranking global de 4 anos do `world_club_world_cup` sem ponto flutuante (padrão `3000/1000/3000`, alternativa `EU` `2000/1000` + bônus de fase).
+2. **Teto de clubes por país no Mundial de Clubes:** máximo `2` por país, com **exceção obrigatória** se mais de 2 clubes distintos vencerem o nível 1 continental no ciclo de 4 anos. Sem disputa de 3º lugar (`63` jogos em 32 clubes; `103` no preset opcional de 48).
+3. **Alternância par/ímpar na Copa Intercontinental:** ano par = `OC` vs `AS` (vencedor enfrenta `AF`); ano ímpar = `OC` vs `AF` (vencedor enfrenta `AS`); `EU` entra direto na final. Contagem de títulos separada do Mundial quadrienal.
+4. **Copa do Mundo de Seleções (`48` seleções, `104` jogos):** 12 grupos de 4 -> 2 primeiros + 8 melhores 3ºs = 32 -> 16 avos -> final + 3º lugar. Desempate final determinístico pelo ranking mundial.
+5. **Repescagem Intercontinental (`playoff_6` e `playoff_8`):** em `playoff_8`, duas chaves de 4 sem repetir continente na mesma chave (1ª do ranking na chave A, 2ª na chave B).
+6. **Preservação de grupos fixos (`strictFixedGroups: true`):** quando o datapack declarar `groupAssignmentMode: "fixed"`, o loader **NÃO PODE** reembaralhar nem recriar os grupos — deve preservar `groupId`, `slotOrder` e `teamIds`, retornando erro explícito se houver duplicata ou tamanho inválido.
+7. **Rollover cruzado em `07-01`:** torneios que cruzam `07-01` (`world_club_world_cup`, `world_nations_world_cup`) adiam o rollover contratual dos participantes ativos até eliminação ou fim da competição.
+8. **TypeScript estrito:** proibido `any`; usar sempre `import type` de `data/world/types/world_competitions_schema.ts`.
+9. **Validação:** rodar `python3 scripts/validate_world_competitions.py` após qualquer alteração.

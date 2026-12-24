@@ -237,6 +237,7 @@ fn install_world(state: &AppSim, bytes: &[u8]) -> Result<ManagedOverview, String
     stadion_football::repair_unfilled_preliminaries(&mut world);
     stadion_football::repair_preliminary_legs(&mut world);
     stadion_football::repair_unplayed_north_america(&mut world);
+    stadion_football::add_world_competitions(&mut world);
     stadion_football::align_continental_super_cup_format(&mut world);
     stadion_football::prepare_pending_cup_draws(&mut world);
     // Align unplayed national super cups with the previous season in memory.
@@ -515,6 +516,17 @@ pub async fn sim_query_coefficient_ranking(
         .as_ref()
         .ok_or_else(|| "no active campaign".to_string())?;
     Ok(stadion_football::query_coefficient_ranking(world))
+}
+
+#[tauri::command]
+pub async fn sim_query_world_club_ranking(
+    state: State<'_, AppSim>,
+) -> Result<stadion_football::WorldClubRankingView, String> {
+    let guard = state.world.lock().map_err(|e| e.to_string())?;
+    let world = guard
+        .as_ref()
+        .ok_or_else(|| "no active campaign".to_string())?;
+    Ok(stadion_football::query_world_club_ranking(world))
 }
 
 #[tauri::command]

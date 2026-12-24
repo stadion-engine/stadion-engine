@@ -1702,7 +1702,17 @@ pub fn query_competition_standings(
             .standings
             .iter()
             .find(|(id, _)| *id == comp.id)
-            .map(|(_, rows)| standing_rows(world, rows))
+            .map(|(_, rows)| {
+                if slug.starts_with(crate::world_competitions::CLUB_WORLD_CUP_ID)
+                    && slug.contains("__GROUP__")
+                {
+                    let mut ordered = rows.clone();
+                    crate::world_competitions::sort_club_world_cup_table(world, comp.id, &mut ordered);
+                    standing_rows(world, &ordered)
+                } else {
+                    standing_rows(world, rows)
+                }
+            })
             .unwrap_or_default();
         tables.insert(slug, rows);
     }

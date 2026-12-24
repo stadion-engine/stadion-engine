@@ -608,7 +608,9 @@ fn run_daily_stages(world: &mut WorldState) {
     if draw_due {
         crate::cup_schedule::maybe_run_due_cup_draws(world);
     }
+    crate::world_competitions::maybe_advance_intercontinental(world);
     crate::continental_calendar::apply_continental_calendar(world);
+    crate::world_competitions::apply_world_calendar(world);
     crate::continental_calendar::place_new_rounds_defined_ahead(world, &defined_dates);
     crate::daily_cache::run_phase_calendar_if_changed(
         world,
@@ -619,6 +621,8 @@ fn run_daily_stages(world: &mut WorldState) {
         Stage::Honours,
         crate::history::record_decided_honours,
     );
+    crate::world_competitions::record_continental_ranking(world);
+    crate::world_competitions::keep_active_club_world_cup(world);
     crate::carried::keep_carried_dates(world);
     if !world.carried_competitions.is_empty() {
         crate::carried::finish_carried_competitions(world);
