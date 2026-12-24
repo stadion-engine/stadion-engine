@@ -476,6 +476,8 @@
       "ranking": "التصنيف",
       "continentCompetitions": "البطولات القارية",
       "continentNoCompetitions": "لا توجد بطولات قارية في هذه القارة.",
+      "worldCompetitions": "البطولات العالمية",
+      "worldNoCompetitions": "لا توجد بطولات عالمية في هذا العالم.",
       "worldClubRanking": "تصنيف الأندية لأربع سنوات",
       "worldClubRankingHint": "نقاط بالألف من آخر أربع نسخ قارية تُستخدم لإكمال مقاعد كأس العالم للأندية.",
       "worldClubRankingEmpty": "يظهر تصنيف الأربع سنوات بعد إقامة الكؤوس القارية.",

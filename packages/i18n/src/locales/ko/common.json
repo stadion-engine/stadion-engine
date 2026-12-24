@@ -476,6 +476,8 @@
       "ranking": "랭킹",
       "continentCompetitions": "대륙 대회",
       "continentNoCompetitions": "이 대륙에는 대륙 대회가 없습니다.",
+      "worldCompetitions": "세계 대회",
+      "worldNoCompetitions": "이 세계에는 세계 대회가 없습니다.",
       "worldClubRanking": "4년 클럽 랭킹",
       "worldClubRankingHint": "최근 4회 대륙 대회의 밀리 포인트로 클럽 월드컵 출전권을 채웁니다.",
       "worldClubRankingEmpty": "대륙 컵이 열린 뒤에 4년 랭킹이 표시됩니다.",

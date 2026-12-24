@@ -23,7 +23,7 @@ import type { RankingView } from "./ContinentalRankingScreen";
 import { countryNameForCode } from "../components/ClubCountryFlag";
 import type { LeagueContinentKey } from "../league/competitionScope";
 import { LeagueRulesPanel } from "./LeagueRulesPanel";
-import { WorldClubRankingScreen } from "./WorldClubRankingScreen";
+import { WorldScreen, type WorldTab } from "./WorldScreen";
 import type { CompetitionView, FixtureView, SeasonView } from "../worker/messages";
 
 interface LeagueScreenProps {
@@ -81,6 +81,8 @@ export function LeagueScreen({
     return competitionsForScope(season.competitions, scopeForCompetition(activeCompetition));
   }, [activeCompetition, season.competitions]);
   const [viewScope, setViewScope] = useState<LeagueScope | null>(null);
+  const [worldOverview, setWorldOverview] = useState(false);
+  const [worldTab, setWorldTab] = useState<WorldTab>("structure");
   const [continentOverview, setContinentOverview] = useState<LeagueContinentKey | null>(null);
   const [continentTab, setContinentTab] = useState<ContinentTab>("structure");
   const [rankingView, setRankingView] = useState<RankingView>("nations");
@@ -94,14 +96,29 @@ export function LeagueScreen({
     Boolean(season.coefficientRanking);
 
   function selectCompetition(id: string) {
+    setWorldOverview(false);
     setContinentOverview(null);
     onSelectCompetition(id);
+  }
+
+  function openWorldOverview() {
+    setContinentOverview(null);
+    setWorldOverview(true);
+    setWorldTab("structure");
+    setViewScope({ kind: "world" });
+  }
+
+  function openContinentOverview(continent: LeagueContinentKey) {
+    setWorldOverview(false);
+    setContinentOverview(continent);
+    setViewScope({ kind: "continent", continent });
   }
 
   const selectedCompetitionRef = useRef(selectedCompetitionId);
   useEffect(() => {
     if (selectedCompetitionRef.current !== selectedCompetitionId) {
       selectedCompetitionRef.current = selectedCompetitionId;
+      setWorldOverview(false);
       setContinentOverview(null);
     }
   }, [selectedCompetitionId]);
@@ -150,18 +167,59 @@ export function LeagueScreen({
             season={season}
             activeCompetition={activeCompetition}
             viewScope={
-              continentOverview
-                ? { kind: "continent", continent: continentOverview }
-                : (resolvedViewScope ?? scopeForCompetition(activeCompetition))
+              worldOverview
+                ? { kind: "world" }
+                : continentOverview
+                  ? { kind: "continent", continent: continentOverview }
+                  : (resolvedViewScope ?? scopeForCompetition(activeCompetition))
             }
             onSelectScope={(scope) => {
               setViewScope(scope);
+              if (scope.kind !== "world") setWorldOverview(false);
               if (scope.kind !== "continent") setContinentOverview(null);
             }}
             onSelectCompetition={selectCompetition}
-            onOpenContinent={setContinentOverview}
+            onOpenContinent={openContinentOverview}
+            onOpenWorld={openWorldOverview}
           />
-          {continentOverview ? (
+          {worldOverview ? (
+            <>
+              <div className="league-hero-top">
+                <div className="league-hero-main">
+                  <div className="league-hero-meta">
+                    <p className="league-hero-eyebrow muted">{t("desktop.league.structure")}</p>
+                    <h2 className="league-hero-name">{t("desktop.league.scopeWorld")}</h2>
+                  </div>
+                </div>
+              </div>
+              <div className="league-hero-bottom">
+                <div
+                  className="sub-nav hero-sub-nav league-sub-nav"
+                  role="tablist"
+                  aria-label={t("desktop.league.scopeWorld")}
+                >
+                  <button
+                    type="button"
+                    className="tab"
+                    role="tab"
+                    aria-selected={worldTab === "structure"}
+                    onClick={() => setWorldTab("structure")}
+                  >
+                    {t("desktop.league.structure")}
+                  </button>
+                  <button
+                    type="button"
+                    className="tab"
+                    role="tab"
+                    aria-selected={worldTab === "ranking"}
+                    onClick={() => setWorldTab("ranking")}
+                  >
+                    {t("desktop.league.ranking")}
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : continentOverview ? (
             <>
               <div className="league-hero-top">
                 <div className="league-hero-main">
@@ -354,7 +412,17 @@ export function LeagueScreen({
         </>
       )}
 
-      {continentOverview ? (
+      {worldOverview ? (
+        <div className="view-body continent-view">
+          <WorldScreen
+            season={season}
+            tab={worldTab}
+            onSelectCompetition={selectCompetition}
+            onSelectContinent={openContinentOverview}
+            onOpenClub={onOpenClub}
+          />
+        </div>
+      ) : continentOverview ? (
         <div className="view-body continent-view">
           <ContinentScreen
             season={season}
@@ -365,6 +433,7 @@ export function LeagueScreen({
             onRankingView={setRankingView}
             onSelectCompetition={selectCompetition}
             onSelectCountry={(countryCode) => {
+              setWorldOverview(false);
               setContinentOverview(null);
               setViewScope({ kind: "country", countryCode });
               const competition = defaultCompetitionForScope(season, {
@@ -379,20 +448,15 @@ export function LeagueScreen({
       ) : (
         <div className="view-body" key={`${activeSub}-${activeCompetition?.id ?? "all"}`}>
           {activeSub === "table" && showTable && activeCompetition ? (
-            <>
-              <LeaguePhasesPanel
-                season={season}
-                competition={activeCompetition}
-                fixtures={competitionFixtures}
-                fixturesPending={allFixturesPending}
-                campaignEnded={campaignEnded}
-                onOpenClub={onOpenClub}
-                {...(onWatchCupDraw ? { onWatchCupDraw } : {})}
-              />
-              {activeCompetition.id === "world_club_world_cup" ? (
-                <WorldClubRankingScreen season={season} onOpenClub={onOpenClub} />
-              ) : null}
-            </>
+            <LeaguePhasesPanel
+              season={season}
+              competition={activeCompetition}
+              fixtures={competitionFixtures}
+              fixturesPending={allFixturesPending}
+              campaignEnded={campaignEnded}
+              onOpenClub={onOpenClub}
+              {...(onWatchCupDraw ? { onWatchCupDraw } : {})}
+            />
           ) : null}
 
           {activeSub === "rules" && activeCompetition ? (

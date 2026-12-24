@@ -476,6 +476,8 @@
       "ranking": "排名",
       "continentCompetitions": "洲际赛事",
       "continentNoCompetitions": "该大洲没有洲际赛事。",
+      "worldCompetitions": "世界赛事",
+      "worldNoCompetitions": "这个世界没有世界赛事。",
       "worldClubRanking": "四年俱乐部排名",
       "worldClubRankingHint": "根据最近四届洲际赛事的千分点分配俱乐部世界杯名额。",
       "worldClubRankingEmpty": "洲际杯赛进行后才会显示四年排名。",

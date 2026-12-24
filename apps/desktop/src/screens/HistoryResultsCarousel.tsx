@@ -5,7 +5,11 @@ import { ClubNameCell } from "../components/ClubNameCell";
 import { cupPhaseId, cupPhaseMessageKey, cupPhaseTeamsRemaining } from "../fixtures/cupPhaseLabel";
 import { useLocale } from "../i18n/useLocale";
 import { clubDivisionById } from "../league/clubDivision";
-import { isPrelimPhase } from "../league/competitionPhases";
+import {
+  isKnockoutPhaseFormat,
+  isPrelimPhase,
+  openingCompetitionPhase,
+} from "../league/competitionPhases";
 import { formatFixtureDate } from "../state/types";
 import { CupDrawPanel } from "../components/CupDrawPanel";
 import type {
@@ -157,9 +161,13 @@ export function HistoryResultsCarousel({
       // Preliminary children stay off the competition list, so the phase name decides.
       if (phaseName && isPrelimPhase(phaseName)) return true;
       if (configuredPhase) {
-        return configuredPhase.format === "knockout" || configuredPhase.format === "single_match";
+        return isKnockoutPhaseFormat(configuredPhase.format);
       }
-      if (!fixture.competitionId.includes("__PHASE__")) return parentKnockout;
+      if (!fixture.competitionId.includes("__PHASE__")) {
+        const opening = openingCompetitionPhase(competition?.calendar?.phases ?? []);
+        if (opening) return isKnockoutPhaseFormat(opening.format);
+        return parentKnockout;
+      }
       if (child) return isKnockoutFormat(child.format, child.kind);
       return phaseName
         ? /mata|knockout|repescagem|playoff|final|oitavas|quartas|semi/i.test(phaseName)

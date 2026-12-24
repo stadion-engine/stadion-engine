@@ -476,6 +476,8 @@
       "ranking": "Ranking",
       "continentCompetitions": "Competizioni continentali",
       "continentNoCompetitions": "Nessuna competizione continentale in questo continente.",
+      "worldCompetitions": "Competizioni mondiali",
+      "worldNoCompetitions": "Nessuna competizione mondiale in questo mondo.",
       "worldClubRanking": "Classifica club su 4 anni",
       "worldClubRankingHint": "Millesimi delle ultime quattro edizioni continentali, usati per completare i posti del Mondiale per club.",
       "worldClubRankingEmpty": "La classifica su 4 anni compare dopo le coppe continentali.",

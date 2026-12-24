@@ -476,6 +476,8 @@
       "ranking": "Rangliste",
       "continentCompetitions": "Kontinentale Wettbewerbe",
       "continentNoCompetitions": "Keine kontinentalen Wettbewerbe auf diesem Kontinent.",
+      "worldCompetitions": "Weltweite Wettbewerbe",
+      "worldNoCompetitions": "Keine weltweiten Wettbewerbe in dieser Welt.",
       "worldClubRanking": "Vierjahres-Klubrangliste",
       "worldClubRankingHint": "Tausendstelpunkte aus den letzten vier kontinentalen Ausgaben, mit denen Plätze der Klub-Weltmeisterschaft gefüllt werden.",
       "worldClubRankingEmpty": "Die Vierjahresrangliste erscheint, nachdem die Kontinentalpokale gespielt wurden.",

@@ -82,6 +82,14 @@ function isPlannedPrelimPhase(phase: { name: string; format: string }): boolean 
   );
 }
 
+export function openingCompetitionPhase<T extends { name: string; format: string; order: number }>(
+  planned: readonly T[],
+): T | undefined {
+  return [...planned]
+    .sort((left, right) => left.order - right.order)
+    .find((phase) => !isPlannedPrelimPhase(phase));
+}
+
 function prelimRoundId(phaseName: string): string {
   return phaseName.startsWith("Prelim__") ? phaseName.slice("Prelim__".length) : phaseName;
 }
@@ -218,6 +226,10 @@ function plannedPhaseKind(format: string): CompetitionPhaseKind {
   if (GROUP_FORMATS.has(format)) return "groups";
   if (KNOCKOUT_FORMATS.has(format)) return "knockout";
   return "table";
+}
+
+export function isKnockoutPhaseFormat(format: string): boolean {
+  return KNOCKOUT_FORMATS.has(format);
 }
 
 function applyPhasePlan(
@@ -529,7 +541,22 @@ export function competitionPhaseSlides(
   const planned = [...(competition.calendar?.phases ?? [])].sort(
     (left, right) => left.order - right.order,
   );
-  for (const [index, phase] of planned.entries()) {
+  const opening = openingCompetitionPhase(planned);
+  // League-phase fixtures stay on the parent, while the table can also exist as
+  // `__PHASE__Fase de Liga`. Keep one opening slide instead of a leftover parent.
+  if (opening && plannedPhaseKind(opening.format) === "table") {
+    const parent = buckets.get(competition.id);
+    const child = buckets.get(`${competition.id}__PHASE__${opening.name}`);
+    if (parent && child && parent.fixtures.length > 0) {
+      child.fixtures.push(...parent.fixtures);
+      parent.fixtures = [];
+      for (const tableId of parent.tableIds) {
+        if (!child.tableIds.includes(tableId)) child.tableIds.push(tableId);
+      }
+      if (!child.startDate) child.startDate = parent.startDate;
+    }
+  }
+  for (const phase of planned) {
     const prelim = isPlannedPrelimPhase(phase);
     const childKey = prelim
       ? `${competition.id}__PHASE__Prelim__${phase.name}`
@@ -541,10 +568,16 @@ export function competitionPhaseSlides(
       applyPhasePlan(named, phase);
       continue;
     }
-    if (index === 0 && !prelim) {
+    if (opening && phase === opening) {
       const parent = buckets.get(competition.id);
       const parentHasChildren = [...buckets.keys()].some((key) => key !== competition.id);
-      if (parent && (!parentHasChildren || parent.fixtures.length > 0)) {
+      // Group cups keep the opening phase on child tables. Attaching it to the
+      // parent hides "Fase de Grupos" once a later knockout phase is planned.
+      if (
+        parent &&
+        plannedPhaseKind(phase.format) !== "groups" &&
+        (!parentHasChildren || parent.fixtures.length > 0)
+      ) {
         applyPhasePlan(parent, phase);
         continue;
       }
@@ -595,7 +628,7 @@ export function competitionPhaseSlides(
     const label = bucket.prelim
       ? prelimPhaseLabel(bucket.name, t)
       : bucket.key === competition.id
-        ? (planned[0]?.name ?? competition.name)
+        ? (openingCompetitionPhase(planned)?.name ?? competition.name)
         : bucket.name;
 
     if (groups.length > 0) {
@@ -613,12 +646,14 @@ export function competitionPhaseSlides(
 
     const plannedKind =
       planned.find((phase) => phase.name === bucket.name) ??
-      (bucket.key === competition.id
-        ? planned.find((phase) => phase.order === planned[0]?.order)
-        : undefined);
+      (bucket.key === competition.id ? openingCompetitionPhase(planned) : undefined);
+    const plannedKindType = plannedKind ? plannedPhaseKind(plannedKind.format) : undefined;
+    // Parent cups such as league_phase_knockout are kind "knockout", but the
+    // opening league phase is still a table. Splitting it by round labels every
+    // matchday "Fase de 36".
     const knockoutCup =
-      competition.kind === "knockout" ||
-      Boolean(plannedKind && plannedPhaseKind(plannedKind.format) === "knockout");
+      plannedKindType === "knockout" ||
+      (plannedKindType === undefined && competition.kind === "knockout");
     if (
       !knockoutCup &&
       (hasTableRows(tableRows) || (plannedKind && plannedPhaseKind(plannedKind.format) === "table"))

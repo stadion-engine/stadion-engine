@@ -478,6 +478,8 @@
       "ranking": "ランキング",
       "continentCompetitions": "大陸大会",
       "continentNoCompetitions": "この大陸には大陸大会がありません。",
+      "worldCompetitions": "世界大会",
+      "worldNoCompetitions": "この世界には世界大会がありません。",
       "worldClubRanking": "4年間クラブランキング",
       "worldClubRankingHint": "直近4回の大陸大会によるミリポイントで、クラブ世界一決定戦の枠を埋めます。",
       "worldClubRankingEmpty": "大陸カップ開催後に4年間ランキングが表示されます。",

@@ -24,6 +24,7 @@ const t = (key: string, params?: Record<string, string | number>) => {
   if (key === "desktop.fixtureGrid.cupPhase.semi") return "Semifinais";
   if (key === "desktop.fixtureGrid.cupPhase.final") return "Final";
   if (key === "desktop.fixtureGrid.cupPhase.r32") return "16 avos de final";
+  if (key === "desktop.fixtureGrid.cupPhase.roundOf") return `Fase de ${params?.teams}`;
   return key;
 };
 
@@ -430,6 +431,107 @@ describe("competitionPhaseSlides", () => {
     expect(slides.filter((slide) => slide.label === "Final")).toHaveLength(1);
   });
 
+  it("keeps the European league phase as one table instead of repeating Fase de 36", () => {
+    const clubs = Array.from({ length: 36 }, (_, index) => `c${index + 1}`);
+    const cup = competition({
+      id: "eu_continental_cup",
+      name: "Copa Continental da Europa",
+      kind: "knockout",
+      format: "league_phase_knockout",
+      participantIds: clubs,
+      calendar: {
+        type: "phased",
+        startMonth: 7,
+        endMonth: 5,
+        phases: [
+          {
+            type: "preliminary_knockout",
+            name: "eu_t1_qr2_c",
+            order: 0,
+            format: "preliminary_knockout",
+            teamsQualify: 1,
+            pointsCarryOver: false,
+            knockoutRounds: 1,
+          },
+          {
+            type: "league_phase",
+            name: "Fase de Liga",
+            order: 1,
+            format: "league_phase",
+            teamsQualify: 24,
+            pointsCarryOver: false,
+            knockoutRounds: 8,
+          },
+          {
+            type: "playoff",
+            name: "Repescagem",
+            order: 2,
+            format: "playoff_range",
+            teamsQualify: 8,
+            pointsCarryOver: false,
+            knockoutRounds: 1,
+          },
+          {
+            type: "knockout",
+            name: "Mata-mata",
+            order: 3,
+            format: "merge_knockout",
+            teamsQualify: 1,
+            pointsCarryOver: false,
+            knockoutRounds: 4,
+          },
+        ],
+      },
+    });
+    const leagueFixtures = Array.from({ length: 8 }, (_, roundIndex) =>
+      Array.from({ length: 18 }, (_, tieIndex) =>
+        fixture({
+          id: `lp-${roundIndex + 1}-${tieIndex + 1}`,
+          competitionId: "eu_continental_cup",
+          round: roundIndex + 1,
+          scheduledOn: `2026-09-${String(16 + roundIndex).padStart(2, "0")}`,
+          homeId: clubs[tieIndex * 2]!,
+          awayId: clubs[tieIndex * 2 + 1]!,
+        }),
+      ),
+    ).flat();
+    const slides = competitionPhaseSlides(
+      season({
+        competitions: [cup],
+        standingsByCompetitionId: {
+          eu_continental_cup: clubs.map((id) => standing(id, id)),
+          "eu_continental_cup__PHASE__Fase de Liga": clubs.map((id) => standing(id, id)),
+        },
+        fixtures: [
+          fixture({
+            id: "qr2c",
+            competitionId: "eu_continental_cup__PHASE__Prelim__eu_t1_qr2_c",
+            round: 1,
+            scheduledOn: "2026-07-22",
+          }),
+          ...leagueFixtures,
+        ],
+      }),
+      cup,
+      t,
+    );
+
+    expect(slides.map((slide) => slide.label)).toEqual([
+      "Fase prévia 2 · campeões",
+      "Fase de Liga",
+      "Repescagem",
+      "Oitavas de final",
+      "Quartas de final",
+      "Semifinais",
+      "Final",
+    ]);
+    const leaguePhase = slides.find((slide) => slide.label === "Fase de Liga");
+    expect(leaguePhase).toMatchObject({ kind: "table" });
+    expect(leaguePhase?.fixtures).toHaveLength(leagueFixtures.length);
+    expect(slides.filter((slide) => slide.label === "Fase de Liga")).toHaveLength(1);
+    expect(slides.filter((slide) => slide.label.includes("Fase de 36"))).toHaveLength(0);
+  });
+
   it("names Asian preliminary zones apart", () => {
     const cup = competition({
       id: "as_continental_cup",
@@ -564,6 +666,60 @@ describe("competitionPhaseSlides", () => {
     );
     expect(currentPhaseIndex(slides, "2027-04-10")).toBe(0);
     expect(currentPhaseIndex(slides, "2027-08-02")).toBe(1);
+  });
+
+  it("keeps the planned group stage before the club world cup groups exist", () => {
+    const cup = competition({
+      id: "world_club_world_cup",
+      name: "Mundial de Clubes",
+      kind: "roundRobin",
+      format: "league_cup_hybrid",
+      calendar: {
+        type: "phased",
+        startMonth: 6,
+        endMonth: 7,
+        phases: [
+          {
+            type: "groups",
+            name: "Fase de Grupos",
+            order: 1,
+            format: "groups",
+            teamsQualify: 16,
+            pointsCarryOver: false,
+            knockoutRounds: 0,
+            windowStart: "2027-06-14",
+            windowEnd: "2027-06-26",
+          },
+          {
+            type: "knockout",
+            name: "Mata-mata",
+            order: 2,
+            format: "knockout",
+            teamsQualify: 1,
+            pointsCarryOver: false,
+            knockoutRounds: 4,
+            windowStart: "2027-06-27",
+            windowEnd: "2027-07-13",
+          },
+        ],
+      },
+    });
+    const slides = competitionPhaseSlides(
+      season({
+        competitions: [cup],
+        standingsByCompetitionId: { world_club_world_cup: [] },
+      }),
+      cup,
+      t,
+    );
+    expect(slides.map((slide) => slide.label)).toEqual([
+      "Fase de Grupos",
+      "Oitavas de final",
+      "Quartas de final",
+      "Semifinais",
+      "Final",
+    ]);
+    expect(slides[0]).toMatchObject({ kind: "groups", groups: [] });
   });
 
   it("keeps a later phase that is not calendared yet", () => {
