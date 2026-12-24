@@ -630,6 +630,8 @@
       "wageBudget": "ميزانية الرواتب",
       "wageBill": "فاتورة الرواتب",
       "squadValue": "قيمة التشكيلة",
+      "playerValue": "القيمة السوقية",
+      "playerWage": "الراتب",
       "financeNet": "الصافي المتتبَّع",
       "financeCashflow": "التدفق النقدي المتتبَّع · الوارد {{income}} · الصادر {{expenses}}",
       "financeWagePressure": "فاتورة الرواتب تعادل {{pct}}% من ميزانية الرواتب",
@@ -800,6 +802,7 @@
       "coefficient": "المعامل",
       "mainSlots": "مقاعد كأس الأبطال",
       "secondarySlots": "مقاعد كأس أمريكا الجنوبية",
+      "tertiarySlots": "مقاعد الكأس القارية",
       "rankingLoading": "جارٍ تحميل التصنيف…",
       "allNations": "كل الدول"
     },

@@ -247,6 +247,7 @@ fn potted_groups(
     groups
 }
 
+#[allow(clippy::too_many_arguments)]
 fn assign_pot(
     world: &WorldState,
     pot: &[ClubId],
@@ -465,12 +466,9 @@ pub fn schedule_opening_phase(
                     .get(parent.id.index())
                     .map(String::as_str)
                     .unwrap_or(""),
-            )
-        {
-            match crate::world_competitions::club_world_cup_groups(world, &clubs, group_seed) {
-                Ok(groups) => groups,
-                Err(_) => Vec::new(),
-            }
+            ) {
+            crate::world_competitions::club_world_cup_groups(world, &clubs, group_seed)
+                .unwrap_or_default()
         } else if parent.pyramid_id == "continental:SA" {
             potted_groups(world, &clubs, group_count, group_seed)
         } else if parent.pyramid_id == "continental:AS" && first.format == "regional_leagues" {

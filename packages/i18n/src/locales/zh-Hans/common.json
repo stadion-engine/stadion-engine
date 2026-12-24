@@ -630,6 +630,8 @@
       "wageBudget": "工资预算",
       "wageBill": "工资总额",
       "squadValue": "阵容身价",
+      "playerValue": "市场价值",
+      "playerWage": "工资",
       "financeNet": "统计净额",
       "financeCashflow": "统计现金流 · 收入 {{income}} · 支出 {{expenses}}",
       "financeWagePressure": "工资总额占工资预算的 {{pct}}%",
@@ -800,6 +802,7 @@
       "coefficient": "系数",
       "mainSlots": "冠军杯名额",
       "secondarySlots": "南美杯名额",
+      "tertiarySlots": "洲际奖杯名额",
       "rankingLoading": "正在加载排名…",
       "allNations": "所有国家"
     },

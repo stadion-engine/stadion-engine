@@ -96,9 +96,7 @@ pub fn repair_unplayed(world: &mut WorldState) {
     {
         return;
     }
-    let missing_feeders = FEEDERS
-        .iter()
-        .any(|slug| !competition_exists(world, slug));
+    let missing_feeders = FEEDERS.iter().any(|slug| !competition_exists(world, slug));
     let cup_played = tree_played(world, "na_continental_cup");
     if cup_played && !missing_feeders {
         return;
@@ -147,7 +145,8 @@ fn open_ready_competitions(world: &mut WorldState) {
         && competition_exists(world, "na_subreg_caribbean_cup")
         && !phase_started(world, "na_subreg_caribbean_cup", "Fase de Grupos")
     {
-        if let Some(clubs) = starting_clubs(world, "na_subreg_caribbean_cup", true, world.season_year)
+        if let Some(clubs) =
+            starting_clubs(world, "na_subreg_caribbean_cup", true, world.season_year)
         {
             set_clubs(world, "na_subreg_caribbean_cup", clubs);
         }
@@ -172,16 +171,23 @@ fn assemble_and_open_continental(world: &mut WorldState) {
     crate::league_phase::open_prepared_phase(world, "na_continental_cup");
 }
 
-fn continental_field(world: &WorldState, use_table: bool, edition_year: u16) -> Option<Vec<ClubId>> {
+fn continental_field(
+    world: &WorldState,
+    use_table: bool,
+    edition_year: u16,
+) -> Option<Vec<ClubId>> {
     let north = north_directs(world, use_table, edition_year);
-    let north_cup = feeder_places(world, "na_subreg_north_cup", edition_year)
-        .unwrap_or_else(|| bootstrap_places(world, "na_subreg_north_cup", use_table, edition_year, 3));
+    let north_cup =
+        feeder_places(world, "na_subreg_north_cup", edition_year).unwrap_or_else(|| {
+            bootstrap_places(world, "na_subreg_north_cup", use_table, edition_year, 3)
+        });
     let central = central_qualifiers(world, edition_year).unwrap_or_else(|| {
         bootstrap_places(world, "na_subreg_central_cup", use_table, edition_year, 6)
     });
-    let caribbean = feeder_places(world, "na_subreg_caribbean_cup", edition_year).unwrap_or_else(|| {
-        bootstrap_places(world, "na_subreg_caribbean_cup", use_table, edition_year, 3)
-    });
+    let caribbean =
+        feeder_places(world, "na_subreg_caribbean_cup", edition_year).unwrap_or_else(|| {
+            bootstrap_places(world, "na_subreg_caribbean_cup", use_table, edition_year, 3)
+        });
     let mut r16 = north.r16.clone();
     if let Some(club) = north_cup.first().copied() {
         push_unique(&mut r16, club);
@@ -258,7 +264,7 @@ fn north_directs(world: &WorldState, use_table: bool, edition_year: u16) -> Nort
         .iter()
         .filter(|row| crate::coefficients::sub_region_of(&row.nation) == "north")
         .collect();
-    north.sort_by(|left, right| left.rank.cmp(&right.rank));
+    north.sort_by_key(|left| left.rank);
     let mut r16 = Vec::new();
     let mut r1 = Vec::new();
     for (index, row) in north.iter().enumerate() {
@@ -280,11 +286,15 @@ fn north_cup_clubs(world: &WorldState, use_table: bool, edition_year: u16) -> Ve
         .iter()
         .filter(|row| crate::coefficients::sub_region_of(&row.nation) == "north")
         .collect();
-    north.sort_by(|left, right| left.rank.cmp(&right.rank));
+    north.sort_by_key(|left| left.rank);
     let mut clubs = Vec::new();
     for (index, row) in north.iter().enumerate() {
         let take = if index < 2 { 6 } else { 4 };
-        clubs.extend(nation_ranked(world, &row.nation, use_table).into_iter().take(take));
+        clubs.extend(
+            nation_ranked(world, &row.nation, use_table)
+                .into_iter()
+                .take(take),
+        );
     }
     clubs
 }
@@ -305,13 +315,17 @@ fn region_slot_clubs(
         .iter()
         .filter(|row| crate::coefficients::sub_region_of(&row.nation) == region)
         .collect();
-    members.sort_by(|left, right| left.rank.cmp(&right.rank));
+    members.sort_by_key(|left| left.rank);
     let mut clubs = Vec::new();
     for (index, row) in members.iter().enumerate() {
         let take = if shield {
             usize::from(index >= 5)
         } else if region == "central" {
-            if index < 6 { 3 } else { 2 }
+            if index < 6 {
+                3
+            } else {
+                2
+            }
         } else if index < 3 {
             2
         } else if index < 5 {
@@ -319,7 +333,11 @@ fn region_slot_clubs(
         } else {
             0
         };
-        clubs.extend(nation_ranked(world, &row.nation, use_table).into_iter().take(take));
+        clubs.extend(
+            nation_ranked(world, &row.nation, use_table)
+                .into_iter()
+                .take(take),
+        );
     }
     clubs
 }
@@ -377,15 +395,24 @@ fn nation_ranked(world: &WorldState, nation: &str, use_table: bool) -> Vec<ClubI
     }
     let mut clubs = league.club_ids.clone();
     clubs.sort_by(|left, right| {
-        let left_rep = world.clubs.get(left.index()).map(|club| club.reputation).unwrap_or(0);
-        let right_rep = world.clubs.get(right.index()).map(|club| club.reputation).unwrap_or(0);
+        let left_rep = world
+            .clubs
+            .get(left.index())
+            .map(|club| club.reputation)
+            .unwrap_or(0);
+        let right_rep = world
+            .clubs
+            .get(right.index())
+            .map(|club| club.reputation)
+            .unwrap_or(0);
         right_rep.cmp(&left_rep).then(left.raw().cmp(&right.raw()))
     });
     clubs
 }
 
 fn feeder_places(world: &WorldState, slug: &str, edition_year: u16) -> Option<Vec<ClubId>> {
-    live_feeder_places(world, slug).or_else(|| stored_qualifiers(world, slug, edition_year.saturating_sub(1)))
+    live_feeder_places(world, slug)
+        .or_else(|| stored_qualifiers(world, slug, edition_year.saturating_sub(1)))
 }
 
 fn live_feeder_places(world: &WorldState, slug: &str) -> Option<Vec<ClubId>> {
@@ -396,8 +423,13 @@ fn live_feeder_places(world: &WorldState, slug: &str) -> Option<Vec<ClubId>> {
 }
 
 fn central_qualifiers(world: &WorldState, edition_year: u16) -> Option<Vec<ClubId>> {
-    live_central_qualifiers(world)
-        .or_else(|| stored_qualifiers(world, "na_subreg_central_cup", edition_year.saturating_sub(1)))
+    live_central_qualifiers(world).or_else(|| {
+        stored_qualifiers(
+            world,
+            "na_subreg_central_cup",
+            edition_year.saturating_sub(1),
+        )
+    })
 }
 
 fn live_central_qualifiers(world: &WorldState) -> Option<Vec<ClubId>> {
@@ -484,9 +516,9 @@ fn qualifier_slug(slug: &str) -> String {
 
 fn store_qualifiers(world: &mut WorldState, slug: &str, year: u16, places: Vec<ClubId>) {
     let key = qualifier_slug(slug);
-    world.podiums.retain(|record| {
-        !(record.season_year == year && record.competition_slug == key)
-    });
+    world
+        .podiums
+        .retain(|record| !(record.season_year == year && record.competition_slug == key));
     world.podiums.push(crate::season_archive::PodiumRecord {
         season_year: year,
         competition_slug: key,
@@ -575,7 +607,10 @@ fn advance_central(world: &mut WorldState, parent: &Competition) {
     let groups = &phases[0];
     let quarters = phases.iter().find(|phase| phase.name == "Quartas").unwrap();
     let semi = phases.iter().find(|phase| phase.name == "Semi").unwrap();
-    let repechage = phases.iter().find(|phase| phase.name == "Repescagem").unwrap();
+    let repechage = phases
+        .iter()
+        .find(|phase| phase.name == "Repescagem")
+        .unwrap();
     let final_phase = phases.iter().find(|phase| phase.name == "Final").unwrap();
     if phase_complete(world, slug, groups) && !phase_started(world, slug, "Quartas") {
         let entrants = group_qualifiers(world, slug, groups);
@@ -647,10 +682,17 @@ fn phase_complete(world: &WorldState, slug: &str, phase: &CompetitionPhase) -> b
 
 fn phase_started(world: &WorldState, slug: &str, phase: &str) -> bool {
     let prefix = format!("{slug}__PHASE__{phase}");
-    world.competition_slugs.iter().any(|item| item == &prefix || item.starts_with(&format!("{prefix}__")))
+    world
+        .competition_slugs
+        .iter()
+        .any(|item| item == &prefix || item.starts_with(&format!("{prefix}__")))
 }
 
-fn phase_fixtures<'a>(world: &'a WorldState, slug: &str, phase: &CompetitionPhase) -> Vec<&'a Fixture> {
+fn phase_fixtures<'a>(
+    world: &'a WorldState,
+    slug: &str,
+    phase: &CompetitionPhase,
+) -> Vec<&'a Fixture> {
     let prefix = format!("{slug}__PHASE__{}", phase.name);
     world
         .fixtures
@@ -659,19 +701,31 @@ fn phase_fixtures<'a>(world: &'a WorldState, slug: &str, phase: &CompetitionPhas
             world
                 .competition_slugs
                 .get(fixture.competition_id.index())
-                .is_some_and(|item| item == &prefix || item.starts_with(&format!("{prefix}__GROUP__")))
+                .is_some_and(|item| {
+                    item == &prefix || item.starts_with(&format!("{prefix}__GROUP__"))
+                })
         })
         .collect()
 }
 
 fn phase_winners(world: &WorldState, slug: &str, phase: &str) -> Option<Vec<ClubId>> {
     let fixtures = knockout_fixtures(world, slug, phase)?;
-    Some(tie_sides(world, &fixtures).into_iter().map(|(winner, _)| winner).collect())
+    Some(
+        tie_sides(world, &fixtures)
+            .into_iter()
+            .map(|(winner, _)| winner)
+            .collect(),
+    )
 }
 
 fn phase_losers(world: &WorldState, slug: &str, phase: &str) -> Option<Vec<ClubId>> {
     let fixtures = knockout_fixtures(world, slug, phase)?;
-    Some(tie_sides(world, &fixtures).into_iter().map(|(_, loser)| loser).collect())
+    Some(
+        tie_sides(world, &fixtures)
+            .into_iter()
+            .map(|(_, loser)| loser)
+            .collect(),
+    )
 }
 
 fn phase_winner(world: &WorldState, slug: &str, phase: &str) -> Option<ClubId> {
@@ -712,7 +766,11 @@ fn phase_clubs(world: &WorldState, slug: &str, phase: &str) -> Option<Vec<ClubId
     Some(comp.club_ids.clone())
 }
 
-fn knockout_fixtures<'a>(world: &'a WorldState, slug: &str, phase: &str) -> Option<Vec<&'a Fixture>> {
+fn knockout_fixtures<'a>(
+    world: &'a WorldState,
+    slug: &str,
+    phase: &str,
+) -> Option<Vec<&'a Fixture>> {
     let prefix = format!("{slug}__PHASE__{phase}");
     let fixtures: Vec<&Fixture> = world
         .fixtures
@@ -772,8 +830,14 @@ fn sorted_phases(parent: &Competition) -> Vec<CompetitionPhase> {
 }
 
 fn competition<'a>(world: &'a WorldState, slug: &str) -> Option<&'a Competition> {
-    let index = world.competition_slugs.iter().position(|item| item == slug)?;
-    world.competitions.iter().find(|comp| comp.id.index() == index)
+    let index = world
+        .competition_slugs
+        .iter()
+        .position(|item| item == slug)?;
+    world
+        .competitions
+        .iter()
+        .find(|comp| comp.id.index() == index)
 }
 
 fn competition_exists(world: &WorldState, slug: &str) -> bool {
@@ -784,7 +848,11 @@ fn set_clubs(world: &mut WorldState, slug: &str, clubs: Vec<ClubId>) {
     let Some(index) = world.competition_slugs.iter().position(|item| item == slug) else {
         return;
     };
-    if let Some(comp) = world.competitions.iter_mut().find(|comp| comp.id.index() == index) {
+    if let Some(comp) = world
+        .competitions
+        .iter_mut()
+        .find(|comp| comp.id.index() == index)
+    {
         comp.club_ids = clubs;
     }
 }
@@ -815,7 +883,7 @@ fn fill_from_region(
         .iter()
         .filter(|row| crate::coefficients::sub_region_of(&row.nation) == region)
         .collect();
-    members.sort_by(|left, right| left.rank.cmp(&right.rank));
+    members.sort_by_key(|left| left.rank);
     for row in members {
         for club in nation_ranked(world, &row.nation, use_table) {
             if list.len() >= target {

@@ -12,7 +12,8 @@ use std::collections::{HashMap, HashSet};
 const CLUB_WORLD_CUP_JSON: &str = include_str!("../../../data/world/club_world_cup.json");
 const INTERCONTINENTAL_JSON: &str =
     include_str!("../../../data/world/intercontinental_club_cup.json");
-const FIXED_GROUPS_JSON: &str = include_str!("../../../data/world/fixed_groups_schema_example.json");
+const FIXED_GROUPS_JSON: &str =
+    include_str!("../../../data/world/fixed_groups_schema_example.json");
 
 pub const CLUB_WORLD_CUP_ID: &str = "world_club_world_cup";
 pub const INTERCONTINENTAL_ID: &str = "world_intercontinental_club_cup";
@@ -300,9 +301,7 @@ fn nation_of(world: &WorldState, club: ClubId) -> String {
 
 fn continent_of_nation(nation: &str) -> Option<&'static str> {
     CONTINENTS.into_iter().find(|continent| {
-        crate::continental_calendar::continent_countries(continent)
-            .iter()
-            .any(|code| *code == nation)
+        crate::continental_calendar::continent_countries(continent).contains(&nation)
     })
 }
 
@@ -329,12 +328,9 @@ pub(crate) fn day_index_of(year: u16, month: u8, day: u8) -> u32 {
 }
 
 fn six_level1_present(world: &WorldState) -> bool {
-    LEVEL1.iter().all(|(_, slug)| {
-        world
-            .competition_slugs
-            .iter()
-            .any(|item| item == slug)
-    })
+    LEVEL1
+        .iter()
+        .all(|(_, slug)| world.competition_slugs.iter().any(|item| item == slug))
 }
 
 fn champion_of(world: &WorldState, slug: &str, season_year: u16) -> Option<ClubId> {
@@ -350,7 +346,12 @@ fn champion_of(world: &WorldState, slug: &str, season_year: u16) -> Option<ClubI
     })
 }
 
-fn recent_champions(world: &WorldState, slug: &str, edition_year: u16, count: usize) -> Vec<(u16, ClubId)> {
+fn recent_champions(
+    world: &WorldState,
+    slug: &str,
+    edition_year: u16,
+    count: usize,
+) -> Vec<(u16, ClubId)> {
     let mut rows: Vec<(u16, ClubId)> = world
         .honours
         .iter()
@@ -363,7 +364,7 @@ fn recent_champions(world: &WorldState, slug: &str, edition_year: u16, count: us
                 .then_some((honour.season_year, honour.champion))
         })
         .collect();
-    rows.sort_by(|left, right| right.0.cmp(&left.0));
+    rows.sort_by_key(|left| std::cmp::Reverse(left.0));
     rows.dedup_by_key(|row| row.0);
     rows.truncate(count);
     rows
@@ -411,8 +412,16 @@ fn ranked_clubs(world: &WorldState, continent: &str, edition_year: u16) -> Vec<C
     clubs.sort_by(|left, right| {
         let a = ranking_points(world, *left, edition_year);
         let b = ranking_points(world, *right, edition_year);
-        let left_rep = world.clubs.get(left.index()).map(|club| club.reputation).unwrap_or(0);
-        let right_rep = world.clubs.get(right.index()).map(|club| club.reputation).unwrap_or(0);
+        let left_rep = world
+            .clubs
+            .get(left.index())
+            .map(|club| club.reputation)
+            .unwrap_or(0);
+        let right_rep = world
+            .clubs
+            .get(right.index())
+            .map(|club| club.reputation)
+            .unwrap_or(0);
         b.0.cmp(&a.0)
             .then(b.3.cmp(&a.3))
             .then(b.4.cmp(&a.4))
@@ -523,7 +532,8 @@ pub fn club_world_cup_field(world: &WorldState, edition_year: u16) -> Vec<ClubId
                 continue;
             }
             let nation = nation_of(world, club);
-            if exception_countries.contains(&nation) || country_count(world, &field, &nation) < cap {
+            if exception_countries.contains(&nation) || country_count(world, &field, &nation) < cap
+            {
                 field.push(club);
                 taken += 1;
             }
@@ -533,7 +543,8 @@ pub fn club_world_cup_field(world: &WorldState, edition_year: u16) -> Vec<ClubId
             if ranking_slots == 0 {
                 break;
             }
-            if !field.contains(&club) && country_count(world, &field, &nation_of(world, club)) < cap {
+            if !field.contains(&club) && country_count(world, &field, &nation_of(world, club)) < cap
+            {
                 field.push(club);
                 ranking_slots -= 1;
             }
@@ -576,7 +587,8 @@ pub fn club_world_cup_field(world: &WorldState, edition_year: u16) -> Vec<ClubId
             if field.len() >= 32 {
                 break;
             }
-            if !field.contains(&club) && country_count(world, &field, &nation_of(world, club)) < cap {
+            if !field.contains(&club) && country_count(world, &field, &nation_of(world, club)) < cap
+            {
                 field.push(club);
             }
         }
@@ -585,7 +597,13 @@ pub fn club_world_cup_field(world: &WorldState, edition_year: u16) -> Vec<ClubId
     if field.len() > 32 {
         let locked: HashSet<ClubId> = exception_countries
             .iter()
-            .flat_map(|nation| champions_by_country.get(nation).into_iter().flatten().copied())
+            .flat_map(|nation| {
+                champions_by_country
+                    .get(nation)
+                    .into_iter()
+                    .flatten()
+                    .copied()
+            })
             .collect();
         let host_club = national_champion(world, &host, edition_year);
         field.sort_by(|left, right| {
@@ -609,11 +627,17 @@ pub fn club_world_cup_ready(world: &WorldState, edition_year: u16) -> bool {
     if !club_world_cup_year(edition_year) || !six_level1_present(world) {
         return false;
     }
-    LEVEL1.iter().all(|(_, slug)| !recent_champions(world, slug, edition_year, 1).is_empty())
+    LEVEL1
+        .iter()
+        .all(|(_, slug)| !recent_champions(world, slug, edition_year, 1).is_empty())
         && club_world_cup_field(world, edition_year).len() == 32
 }
 
-fn current_continental_champion(world: &WorldState, slug: &str, edition_year: u16) -> Option<ClubId> {
+fn current_continental_champion(
+    world: &WorldState,
+    slug: &str,
+    edition_year: u16,
+) -> Option<ClubId> {
     champion_of(world, slug, edition_year).or_else(|| {
         recent_champions(world, slug, edition_year, 1)
             .into_iter()
@@ -673,7 +697,13 @@ fn cwc_phases() -> Vec<CompetitionPhase> {
     ]
 }
 
-fn push_competition(world: &mut WorldState, slug: &str, name: &str, format: &str, phases: Vec<CompetitionPhase>) {
+fn push_competition(
+    world: &mut WorldState,
+    slug: &str,
+    name: &str,
+    format: &str,
+    phases: Vec<CompetitionPhase>,
+) {
     if world.competition_slugs.iter().any(|item| item == slug) {
         return;
     }
@@ -789,7 +819,11 @@ fn competition_id(world: &WorldState, slug: &str) -> Option<CompetitionId> {
         .map(|index| CompetitionId::from_raw(index as u32))
 }
 
-fn club_on_continent(world: &WorldState, clubs: &[ClubId], continent: ContinentId) -> Option<ClubId> {
+fn club_on_continent(
+    world: &WorldState,
+    clubs: &[ClubId],
+    continent: ContinentId,
+) -> Option<ClubId> {
     clubs
         .iter()
         .copied()
@@ -806,7 +840,14 @@ fn next_fixture_serial(world: &WorldState) -> u32 {
         .saturating_add(1)
 }
 
-fn push_fixture(world: &mut WorldState, competition_id: CompetitionId, round: u16, day: u32, home: ClubId, away: ClubId) {
+fn push_fixture(
+    world: &mut WorldState,
+    competition_id: CompetitionId,
+    round: u16,
+    day: u32,
+    home: ClubId,
+    away: ClubId,
+) {
     let id = FixtureId::from_raw(next_fixture_serial(world));
     world.fixtures.push(Fixture {
         id,
@@ -905,7 +946,10 @@ pub fn maybe_advance_intercontinental(world: &mut WorldState) {
     let pair = intercontinental_even_odd_pair(i32::from(year));
     let start = day_index_of(year, 12, 10);
     let round_done = |round: u16| {
-        let rows: Vec<_> = fixtures.iter().filter(|fixture| fixture.round == round).collect();
+        let rows: Vec<_> = fixtures
+            .iter()
+            .filter(|fixture| fixture.round == round)
+            .collect();
         !rows.is_empty() && rows.iter().all(|fixture| fixture.played)
     };
     let has_round = |round: u16| fixtures.iter().any(|fixture| fixture.round == round);
@@ -930,7 +974,9 @@ pub fn maybe_advance_intercontinental(world: &mut WorldState) {
         .filter(|fixture| fixture.competition_id == id)
         .cloned()
         .collect();
-    if round_done(1) && fixtures.iter().any(|f| f.round == 2 && f.played) && !fixtures.iter().any(|f| f.round == 3)
+    if round_done(1)
+        && fixtures.iter().any(|f| f.round == 2 && f.played)
+        && !fixtures.iter().any(|f| f.round == 3)
     {
         let derby = fixtures.iter().find(|fixture| {
             fixture.round == 1
@@ -1104,7 +1150,11 @@ fn tie_winner_of(fixtures: &[&Fixture], club: ClubId) -> bool {
     scored > conceded || (scored == conceded && saw_pens && pens_for > pens_against)
 }
 
-fn stage_of_club(world: &WorldState, root: &str, club: ClubId) -> (u32, u32, u32, i32, u32, bool, bool, u32, u8) {
+fn stage_of_club(
+    world: &WorldState,
+    root: &str,
+    club: ClubId,
+) -> (u32, u32, u32, i32, u32, bool, bool, u32, u8) {
     let ids: Vec<(CompetitionId, String)> = world
         .competitions
         .iter()
@@ -1175,7 +1225,17 @@ fn stage_of_club(world: &WorldState, root: &str, club: ClubId) -> (u32, u32, u32
     }
     let stages = u32::from(!knockout_rounds.is_empty()) + knockout_wins;
     let _ = losses;
-    (wins, draws, stages, gd, gf, entered, reached_r16, subsequent, best)
+    (
+        wins,
+        draws,
+        stages,
+        gd,
+        gf,
+        entered,
+        reached_r16,
+        subsequent,
+        best,
+    )
 }
 
 /// Record four-year ranking rows for finished continental level-1 editions.
@@ -1255,7 +1315,11 @@ pub fn query_world_club_ranking(world: &WorldState) -> WorldClubRankingView {
 }
 
 /// Groups of the Club World Cup: fixed datapack groups when present, otherwise pots.
-pub fn club_world_cup_groups(world: &WorldState, clubs: &[ClubId], seed: u32) -> Result<Vec<Vec<ClubId>>, String> {
+pub fn club_world_cup_groups(
+    world: &WorldState,
+    clubs: &[ClubId],
+    seed: u32,
+) -> Result<Vec<Vec<ClubId>>, String> {
     if !world.world_fixed_groups.is_empty() {
         validate_fixed_groups(&world.world_fixed_groups, 8, 4).map_err(|err| err.to_string())?;
         let mut groups = Vec::new();
@@ -1263,7 +1327,10 @@ pub fn club_world_cup_groups(world: &WorldState, clubs: &[ClubId], seed: u32) ->
             let mut group = Vec::new();
             for team in &spec.team_ids {
                 let Some(club) = club_id_of(world, team) else {
-                    return Err(format!("fixed group {} is missing team {team}", spec.group_id));
+                    return Err(format!(
+                        "fixed group {} is missing team {team}",
+                        spec.group_id
+                    ));
                 };
                 group.push(club);
             }
@@ -1273,8 +1340,16 @@ pub fn club_world_cup_groups(world: &WorldState, clubs: &[ClubId], seed: u32) ->
     }
     let mut ordered = clubs.to_vec();
     ordered.sort_by(|left, right| {
-        let lr = world.clubs.get(left.index()).map(|c| c.reputation).unwrap_or(0);
-        let rr = world.clubs.get(right.index()).map(|c| c.reputation).unwrap_or(0);
+        let lr = world
+            .clubs
+            .get(left.index())
+            .map(|c| c.reputation)
+            .unwrap_or(0);
+        let rr = world
+            .clubs
+            .get(right.index())
+            .map(|c| c.reputation)
+            .unwrap_or(0);
         rr.cmp(&lr).then(left.raw().cmp(&right.raw()))
     });
     let mut groups = vec![Vec::new(); 8];
@@ -1347,7 +1422,10 @@ pub fn load_pack_fixed_groups(
             Ok(())
         };
     }
-    let teams = groups.first().map(|group| group.team_ids.len()).unwrap_or(0);
+    let teams = groups
+        .first()
+        .map(|group| group.team_ids.len())
+        .unwrap_or(0);
     if strict {
         validate_fixed_groups(&groups, groups.len(), teams).map_err(|err| err.to_string())?;
         if groups.iter().any(|group| group.team_ids.len() != teams) {
@@ -1377,7 +1455,7 @@ pub fn keep_active_club_world_cup(world: &mut WorldState) {
     }
 }
 
-fn group_fixtures<'a>(world: &'a WorldState, competition_id: CompetitionId) -> Vec<&'a Fixture> {
+fn group_fixtures(world: &WorldState, competition_id: CompetitionId) -> Vec<&Fixture> {
     world
         .fixtures
         .iter()
@@ -1385,11 +1463,7 @@ fn group_fixtures<'a>(world: &'a WorldState, competition_id: CompetitionId) -> V
         .collect()
 }
 
-fn head_to_head(
-    fixtures: &[&Fixture],
-    clubs: &HashSet<ClubId>,
-    club: ClubId,
-) -> (u16, i32, u32) {
+fn head_to_head(fixtures: &[&Fixture], clubs: &HashSet<ClubId>, club: ClubId) -> (u16, i32, u32) {
     let mut points = 0_u16;
     let mut gd = 0_i32;
     let mut gf = 0_u32;
@@ -1474,21 +1548,56 @@ mod tests {
 
     #[test]
     fn test_club_wc_4y_scoring() {
-        assert_eq!(club_wc_4y_score_milli(3, 1, 2, true, true, 0, false), 16_000);
+        assert_eq!(
+            club_wc_4y_score_milli(3, 1, 2, true, true, 0, false),
+            16_000
+        );
         assert_eq!(club_wc_4y_score_milli(4, 2, 0, true, true, 2, true), 21_000);
     }
 
     #[test]
     fn test_playoff_8_separation_2030_slots() {
         let teams = vec![
-            PlayoffTeam { team_id: 1, continent: ContinentId::Eu, world_ranking_milli: 90_000 },
-            PlayoffTeam { team_id: 2, continent: ContinentId::Sa, world_ranking_milli: 85_000 },
-            PlayoffTeam { team_id: 3, continent: ContinentId::Af, world_ranking_milli: 80_000 },
-            PlayoffTeam { team_id: 4, continent: ContinentId::Sa, world_ranking_milli: 75_000 },
-            PlayoffTeam { team_id: 5, continent: ContinentId::Af, world_ranking_milli: 70_000 },
-            PlayoffTeam { team_id: 6, continent: ContinentId::Na, world_ranking_milli: 65_000 },
-            PlayoffTeam { team_id: 7, continent: ContinentId::As, world_ranking_milli: 60_000 },
-            PlayoffTeam { team_id: 8, continent: ContinentId::Oc, world_ranking_milli: 50_000 },
+            PlayoffTeam {
+                team_id: 1,
+                continent: ContinentId::Eu,
+                world_ranking_milli: 90_000,
+            },
+            PlayoffTeam {
+                team_id: 2,
+                continent: ContinentId::Sa,
+                world_ranking_milli: 85_000,
+            },
+            PlayoffTeam {
+                team_id: 3,
+                continent: ContinentId::Af,
+                world_ranking_milli: 80_000,
+            },
+            PlayoffTeam {
+                team_id: 4,
+                continent: ContinentId::Sa,
+                world_ranking_milli: 75_000,
+            },
+            PlayoffTeam {
+                team_id: 5,
+                continent: ContinentId::Af,
+                world_ranking_milli: 70_000,
+            },
+            PlayoffTeam {
+                team_id: 6,
+                continent: ContinentId::Na,
+                world_ranking_milli: 65_000,
+            },
+            PlayoffTeam {
+                team_id: 7,
+                continent: ContinentId::As,
+                world_ranking_milli: 60_000,
+            },
+            PlayoffTeam {
+                team_id: 8,
+                continent: ContinentId::Oc,
+                world_ranking_milli: 50_000,
+            },
         ];
         let (a, b) = assign_playoff_8_paths(teams).expect("must separate cleanly");
         assert_eq!(a.len(), 4);
@@ -1504,13 +1613,29 @@ mod tests {
     #[test]
     fn test_fixed_groups_preservation() {
         let g = vec![
-            FixedGroupSpec { group_id: "A".into(), slot_order: 0, team_ids: vec!["T1".into(), "T2".into()] },
-            FixedGroupSpec { group_id: "B".into(), slot_order: 1, team_ids: vec!["T3".into(), "T4".into()] },
+            FixedGroupSpec {
+                group_id: "A".into(),
+                slot_order: 0,
+                team_ids: vec!["T1".into(), "T2".into()],
+            },
+            FixedGroupSpec {
+                group_id: "B".into(),
+                slot_order: 1,
+                team_ids: vec!["T3".into(), "T4".into()],
+            },
         ];
         assert_eq!(validate_fixed_groups(&g, 2, 2), Ok(()));
         let dup = vec![
-            FixedGroupSpec { group_id: "A".into(), slot_order: 0, team_ids: vec!["T1".into(), "T2".into()] },
-            FixedGroupSpec { group_id: "B".into(), slot_order: 1, team_ids: vec!["T1".into(), "T4".into()] },
+            FixedGroupSpec {
+                group_id: "A".into(),
+                slot_order: 0,
+                team_ids: vec!["T1".into(), "T2".into()],
+            },
+            FixedGroupSpec {
+                group_id: "B".into(),
+                slot_order: 1,
+                team_ids: vec!["T1".into(), "T4".into()],
+            },
         ];
         assert!(validate_fixed_groups(&dup, 2, 2).is_err());
     }
@@ -1582,7 +1707,12 @@ mod tests {
             assert!(clubs.len() >= 4, "{slug} needs clubs");
             for offset in 1..=4 {
                 let year = edition_year.saturating_sub(offset);
-                inject_honour(world, slug, year, clubs[(offset as usize - 1) % clubs.len()]);
+                inject_honour(
+                    world,
+                    slug,
+                    year,
+                    clubs[(offset as usize - 1) % clubs.len()],
+                );
             }
             inject_honour(world, slug, edition_year, clubs[0]);
         }
@@ -1668,7 +1798,10 @@ mod tests {
         for club in &field {
             *by_nation.entry(nation_of(&world, *club)).or_default() += 1;
         }
-        assert!(by_nation.values().all(|count| *count <= 2) || by_nation.values().any(|count| *count > 2));
+        assert!(
+            by_nation.values().all(|count| *count <= 2)
+                || by_nation.values().any(|count| *count > 2)
+        );
         let host = host_nation(&world);
         assert_eq!(host, "BRA");
         let host_champion = national_champion(&world, "BRA", 2025).expect("host champion");
@@ -1722,9 +1855,11 @@ mod tests {
         assert_eq!(root_fixture_count(&world, CLUB_WORLD_CUP_ID), 63);
         let start = day_index_of(2025, 6, 14);
         let end = day_index_of(2025, 7, 13);
-        for fixture in world.fixtures.iter().filter(|fixture| {
-            belongs_to_root(&world, fixture.competition_id, CLUB_WORLD_CUP_ID)
-        }) {
+        for fixture in world
+            .fixtures
+            .iter()
+            .filter(|fixture| belongs_to_root(&world, fixture.competition_id, CLUB_WORLD_CUP_ID))
+        {
             assert!(fixture.day_index >= start && fixture.day_index <= end);
         }
     }

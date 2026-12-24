@@ -630,6 +630,8 @@
       "wageBudget": "Presupuesto salarial",
       "wageBill": "Masa salarial",
       "squadValue": "Valor de la plantilla",
+      "playerValue": "Valor de mercado",
+      "playerWage": "Salario",
       "financeNet": "Neto registrado",
       "financeCashflow": "Flujo de caja registrado · ingresos {{income}} · gastos {{expenses}}",
       "financeWagePressure": "La masa salarial es el {{pct}}% del presupuesto salarial",
@@ -800,6 +802,7 @@
       "coefficient": "Coeficiente",
       "mainSlots": "Plazas de Copa de Campeones",
       "secondarySlots": "Plazas de Copa Sudamericana",
+      "tertiarySlots": "Plazas del Trofeo Continental",
       "rankingLoading": "Cargando el ranking…",
       "allNations": "Todos los países"
     },

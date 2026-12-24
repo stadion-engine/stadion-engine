@@ -527,12 +527,6 @@ pub(crate) fn zone_of(code: &str) -> &'static str {
         .is_some_and(|codes| listed(codes, code))
     {
         "west"
-    } else if membership()
-        .as_zones
-        .get("east")
-        .is_some_and(|codes| listed(codes, code))
-    {
-        "east"
     } else {
         "east"
     }
@@ -1452,7 +1446,7 @@ fn assign_north_america(rows: &mut [AccessNation]) {
                 let direct = region_bands
                     .direct
                     .iter()
-                    .find(|band| rank + 1 >= band.rank_from && rank + 1 <= band.rank_to)
+                    .find(|band| rank + 1 >= band.rank_from && rank < band.rank_to)
                     .map(|band| band.total)
                     .unwrap_or(0);
                 rows[index].main_slots = direct;

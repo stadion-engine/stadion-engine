@@ -632,8 +632,11 @@ pub(crate) fn archived_carried_date(
     Some(date)
 }
 
+type RebuiltDays = HashMap<u32, u32>;
+type RebuiltDaysCache = Option<(u16, u32, usize, RebuiltDays)>;
+
 thread_local! {
-    static REBUILT_DAYS: std::cell::RefCell<Option<(u16, u32, usize, HashMap<u32, u32>)>> =
+    static REBUILT_DAYS: std::cell::RefCell<RebuiltDaysCache> =
         const { std::cell::RefCell::new(None) };
 }
 
@@ -818,13 +821,13 @@ fn indexed_carried_finished(
     true
 }
 
-fn carried_finished_index(
-    world: &WorldState,
-) -> (
-    HashMap<&str, usize>,
+type CarriedFinishedIndex<'a> = (
+    HashMap<&'a str, usize>,
     HashMap<String, Vec<CompetitionId>>,
     HashMap<CompetitionId, Vec<usize>>,
-) {
+);
+
+fn carried_finished_index(world: &WorldState) -> CarriedFinishedIndex<'_> {
     let mut parents = HashMap::new();
     let mut ids_by_root: HashMap<String, Vec<CompetitionId>> = HashMap::new();
     for (position, competition) in world.competitions.iter().enumerate() {

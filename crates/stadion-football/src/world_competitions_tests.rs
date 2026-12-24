@@ -5,8 +5,8 @@ use crate::world::{HonourRecord, StandingRow, WorldState};
 use crate::world_competitions::{
     active_world_squads_block_rollover, club_world_cup_field, club_world_cup_groups,
     club_world_cup_ready, fill_club_world_cup, fill_intercontinental, intercontinental_field,
-    intercontinental_ready, load_pack_fixed_groups, world_entrants_ready, CLUB_WORLD_CUP_ID,
-    FixedGroupSpec, INTERCONTINENTAL_ID, WORLD_PYRAMID,
+    intercontinental_ready, load_pack_fixed_groups, world_entrants_ready, FixedGroupSpec,
+    CLUB_WORLD_CUP_ID, INTERCONTINENTAL_ID, WORLD_PYRAMID,
 };
 use stadion_core::{ClubId, CompetitionId};
 
@@ -206,16 +206,28 @@ fn six_continents_create_world_club_competitions() {
         &world.competition_slugs,
         world.season_year,
     );
-    assert_eq!(cwc_start, crate::world_competitions::day_index_of(2026, 6, 14));
-    assert_eq!(cwc_end, crate::world_competitions::day_index_of(2026, 7, 13));
+    assert_eq!(
+        cwc_start,
+        crate::world_competitions::day_index_of(2026, 6, 14)
+    );
+    assert_eq!(
+        cwc_end,
+        crate::world_competitions::day_index_of(2026, 7, 13)
+    );
     let (ic_start, ic_end) = crate::calendar::resolved_season_window(
         ic,
         &world.competitions,
         &world.competition_slugs,
         world.season_year,
     );
-    assert_eq!(ic_start, crate::world_competitions::day_index_of(2026, 12, 10));
-    assert_eq!(ic_end, crate::world_competitions::day_index_of(2026, 12, 19));
+    assert_eq!(
+        ic_start,
+        crate::world_competitions::day_index_of(2026, 12, 10)
+    );
+    assert_eq!(
+        ic_end,
+        crate::world_competitions::day_index_of(2026, 12, 19)
+    );
 }
 
 #[test]
@@ -253,7 +265,10 @@ fn country_cap_exception_keeps_three_continental_champions() {
     let mut world = start_six(2025);
     let brazilian: Vec<ClubId> = clubs_of_nation(&world, "BRA").into_iter().take(3).collect();
     assert_eq!(brazilian.len(), 3);
-    for (year, club) in [2022_u16, 2023, 2024].into_iter().zip(brazilian.iter().copied()) {
+    for (year, club) in [2022_u16, 2023, 2024]
+        .into_iter()
+        .zip(brazilian.iter().copied())
+    {
         world.honours.push(HonourRecord {
             season_year: year,
             competition_id: competition_id(&world, "sa_continental_cup"),
@@ -415,7 +430,8 @@ fn opening_history_plays_world_club_cups() {
     let ic = competition_id(&world, INTERCONTINENTAL_ID);
     assert!(
         world.honours.iter().any(|honour| {
-            honour.competition_id == ic && (honour.season_year == 2024 || honour.season_year == 2025)
+            honour.competition_id == ic
+                && (honour.season_year == 2024 || honour.season_year == 2025)
         }),
         "opening history should decide an Intercontinental Club Cup"
     );

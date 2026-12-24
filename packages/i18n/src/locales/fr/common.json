@@ -630,6 +630,8 @@
       "wageBudget": "Budget salaires",
       "wageBill": "Masse salariale",
       "squadValue": "Valeur de l’effectif",
+      "playerValue": "Valeur marchande",
+      "playerWage": "Salaire",
       "financeNet": "Net suivi",
       "financeCashflow": "Flux de trésorerie suivi · entrées {{income}} · sorties {{expenses}}",
       "financeWagePressure": "La masse salariale représente {{pct}} % du budget salaires",
@@ -800,6 +802,7 @@
       "coefficient": "Coefficient",
       "mainSlots": "Places en Coupe des champions",
       "secondarySlots": "Places en Coupe sud-américaine",
+      "tertiarySlots": "Places en Trophée continental",
       "rankingLoading": "Chargement du classement…",
       "allNations": "Tous les pays"
     },

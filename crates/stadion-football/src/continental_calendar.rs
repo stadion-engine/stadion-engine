@@ -834,7 +834,7 @@ fn compute_edition_days(
     };
 
     if slug == "na_subreg_caribbean_shield" {
-        return place_shield_edition(slug, &mapping, parent, legs, weekday, edition_year);
+        return place_shield_edition(slug, mapping, parent, legs, weekday, edition_year);
     }
 
     let mut groups = Vec::new();
@@ -1032,12 +1032,7 @@ fn place_shared_window(
                 .rev()
                 .copied()
                 .find(|&day| day + 3 <= final_day && weekday_of(edition_year, day) == weekday)
-                .or_else(|| {
-                    days.iter()
-                        .rev()
-                        .copied()
-                        .find(|&day| day + 3 <= final_day)
-                })?;
+                .or_else(|| days.iter().rev().copied().find(|&day| day + 3 <= final_day))?;
             placed[third_at] = vec![third_day];
             limit = third_day;
         }
@@ -1056,7 +1051,10 @@ fn place_shared_window(
                 placed[index] = round;
             }
         }
-        return placed.iter().all(|round| !round.is_empty()).then_some(placed);
+        return placed
+            .iter()
+            .all(|round| !round.is_empty())
+            .then_some(placed);
     }
     let legs: Vec<usize> = jobs.iter().map(|job| job.legs).collect();
     place_leg_sequence(edition_year, &days, &legs, weekday)
@@ -2019,11 +2017,13 @@ fn preferred_national_cup_final_day(
         return Some(sunday);
     }
     let earliest = continental_final.saturating_sub(28);
-    (earliest..=continental_final.saturating_sub(3)).rev().find(|&day| {
-        matches!(weekday_of(season_year, day), 0 | 2 | 3 | 4 | 6)
-            && !reserved.contains(&day)
-            && !world_blocks_domestic(season_year, day)
-    })
+    (earliest..=continental_final.saturating_sub(3))
+        .rev()
+        .find(|&day| {
+            matches!(weekday_of(season_year, day), 0 | 2 | 3 | 4 | 6)
+                && !reserved.contains(&day)
+                && !world_blocks_domestic(season_year, day)
+        })
 }
 
 /// Cup rounds before the final stay inside the cup window and finish before that final.
@@ -2062,7 +2062,9 @@ fn keep_national_cup_rounds_before_finals(world: &mut WorldState) {
         .iter()
         .filter(|comp| national_cup(comp))
         .filter_map(|comp| {
-            let nation = comp.nation_id.and_then(|id| nation_code(world, id.index()))?;
+            let nation = comp
+                .nation_id
+                .and_then(|id| nation_code(world, id.index()))?;
             let (_, limits) = limits_of(nation)?;
             let continental_final = limits.final_near(natural_end(world, comp))?;
             let preferred =
@@ -2101,7 +2103,11 @@ fn keep_national_cup_rounds_before_finals(world: &mut WorldState) {
         let mut ordered = indexes.clone();
         ordered.sort_by_key(|&index| {
             let fixture = &world.fixtures[index];
-            (fixture.round, fixture_leg(&pair_legs, fixture), fixture.id.raw())
+            (
+                fixture.round,
+                fixture_leg(&pair_legs, fixture),
+                fixture.id.raw(),
+            )
         });
         for index in ordered {
             if world.fixtures[index].played {
@@ -2117,12 +2123,7 @@ fn keep_national_cup_rounds_before_finals(world: &mut WorldState) {
             if day <= deadline && day <= cup_end {
                 continue;
             }
-            let earliest = cup_round_earliest(
-                &world.fixtures,
-                indexes,
-                &pair_legs,
-                index,
-            );
+            let earliest = cup_round_earliest(&world.fixtures, indexes, &pair_legs, index);
             if let Some(free) = free_cup_day_before(
                 &world.fixtures,
                 &by_club,

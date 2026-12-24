@@ -15,13 +15,10 @@ mod club_orders;
 mod coefficients;
 mod continental;
 mod continental_calendar;
-mod na_feeders;
 #[cfg(test)]
 mod continental_entrants_tests;
 #[cfg(test)]
 mod continental_revision_tests;
-#[cfg(test)]
-mod world_competitions_tests;
 mod cup_draw;
 mod cup_schedule;
 mod daily_cache;
@@ -34,6 +31,7 @@ mod knockout;
 mod league_phase;
 mod market;
 mod match_engine;
+mod na_feeders;
 mod next_season;
 mod pack;
 mod postponed;
@@ -48,6 +46,8 @@ mod universe;
 mod view;
 mod world;
 mod world_competitions;
+#[cfg(test)]
+mod world_competitions_tests;
 
 pub use calendar::{
     assign_fixture_days, calendar_date, schedule_new_cup_fixtures, ScheduleConstraints,
@@ -85,6 +85,7 @@ pub use match_engine::{
     compute_expected_goals, simulate_level1, simulate_match, ExpectedGoals, Level1Params,
     MatchResult, MatchSimulateInput, MatchWinner, SimulateOptions, TeamStrength,
 };
+pub use na_feeders::repair_unplayed as repair_unplayed_north_america;
 pub use next_season::{
     refresh_super_cups_after_carried, start_next_season, NextSeasonError, NextSeasonSummary,
 };
@@ -92,7 +93,6 @@ pub use pack::{
     overlay_pack_json, schedule_world_competitions, world_from_pack_json, world_from_pack_value,
     PackError, PackJson,
 };
-pub use na_feeders::repair_unplayed as repair_unplayed_north_america;
 pub use preliminary::{repair_preliminary_legs, repair_unfilled_preliminaries};
 pub use progression::{
     apply_match_fatigue, athlete_age_years, develop_athlete, recover_between_matchdays,

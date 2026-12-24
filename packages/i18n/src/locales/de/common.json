@@ -630,6 +630,8 @@
       "wageBudget": "Gehaltsbudget",
       "wageBill": "Gehaltskosten",
       "squadValue": "Kaderwert",
+      "playerValue": "Marktwert",
+      "playerWage": "Gehalt",
       "financeNet": "Erfasster Saldo",
       "financeCashflow": "Erfasster Cashflow · Ein {{income}} · Aus {{expenses}}",
       "financeWagePressure": "Gehaltskosten betragen {{pct}}% des Gehaltsbudgets",
@@ -800,6 +802,7 @@
       "coefficient": "Koeffizient",
       "mainSlots": "Champions-Cup-Plätze",
       "secondarySlots": "Südamerika-Cup-Plätze",
+      "tertiarySlots": "Continental-Trophy-Plätze",
       "rankingLoading": "Rangliste wird geladen…",
       "allNations": "Alle Länder"
     },

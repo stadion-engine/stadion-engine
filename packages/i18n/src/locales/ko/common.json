@@ -630,6 +630,8 @@
       "wageBudget": "주급 예산",
       "wageBill": "주급 총액",
       "squadValue": "스쿼드 가치",
+      "playerValue": "시장 가치",
+      "playerWage": "주급",
       "financeNet": "집계 순수익",
       "financeCashflow": "집계 현금 흐름 · 수입 {{income}} · 지출 {{expenses}}",
       "financeWagePressure": "주급 총액이 주급 예산의 {{pct}}%입니다",
@@ -800,6 +802,7 @@
       "coefficient": "계수",
       "mainSlots": "챔피언스컵 출전권",
       "secondarySlots": "남미컵 출전권",
+      "tertiarySlots": "대륙 트로피 출전권",
       "rankingLoading": "랭킹을 불러오는 중…",
       "allNations": "모든 국가"
     },

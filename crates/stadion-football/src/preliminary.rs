@@ -315,7 +315,7 @@ fn row_rank(row: &RankRow) -> usize {
     }
 }
 
-fn find_row<'a>(rows: &'a [RankRow], rank: usize) -> Option<&'a RankRow> {
+fn find_row(rows: &[RankRow], rank: usize) -> Option<&RankRow> {
     rows.iter().find(|row| row_rank(row) == rank)
 }
 
@@ -467,13 +467,7 @@ pub fn preliminary_round_day_span(
     if days.is_empty() {
         return None;
     }
-    let dates = preliminary_round_dates(
-        continent,
-        &round,
-        &days,
-        edition_year,
-        world.season_year,
-    );
+    let dates = preliminary_round_dates(continent, &round, &days, edition_year, world.season_year);
     Some((*dates.first()?, *dates.last()?))
 }
 
@@ -958,9 +952,9 @@ fn directs_for_round(
         return frozen;
     }
     let mut clubs = clubs_for_round(world, continent, round, edition_year, true);
-    if clubs.len() < 2 && round.format != "centralized_groups" {
-        clubs = clubs_for_round(world, continent, round, edition_year, false);
-    } else if clubs.len() < 3 && round.format == "centralized_groups" {
+    let retry = (clubs.len() < 2 && round.format != "centralized_groups")
+        || (clubs.len() < 3 && round.format == "centralized_groups");
+    if retry {
         clubs = clubs_for_round(world, continent, round, edition_year, false);
     }
     clubs
@@ -1028,7 +1022,7 @@ fn clubs_for_round(
     let zone = round
         .id
         .rsplit("__")
-        .nth(0)
+        .next()
         .filter(|zone| *zone == "west" || *zone == "east");
     let rows = crate::coefficients::access_rows_for(world, continent, edition_year);
     let fields = nation_fields(world, continent, edition_year, use_table);
@@ -1167,6 +1161,7 @@ fn africa_base_byes(
     byes
 }
 
+#[allow(clippy::too_many_arguments)]
 fn africa_title_holder_round(
     world: &WorldState,
     competition: &str,
@@ -1209,9 +1204,10 @@ fn africa_title_holder_round(
     }
     if holder_in_field {
         let nation = nation_of(world, holder);
-        if let Some(field) = fields.iter().find(|field| {
-            engine_code(&field.nation).eq_ignore_ascii_case(engine_code(&nation))
-        }) {
+        if let Some(field) = fields
+            .iter()
+            .find(|field| engine_code(&field.nation).eq_ignore_ascii_case(engine_code(&nation)))
+        {
             if let Some(extra) = field
                 .clubs
                 .iter()
@@ -2206,11 +2202,7 @@ pub fn repair_unfilled_preliminaries(world: &mut WorldState) {
         parents.sort_by_key(|slug| crate::continental::continental_level(slug));
     }
     if asian_flow_needs_rebuild(world) {
-        for parent in [
-            "as_continental_cup",
-            "as_club_cup",
-            "as_continental_trophy",
-        ] {
+        for parent in ["as_continental_cup", "as_club_cup", "as_continental_trophy"] {
             if world.competition_slugs.iter().any(|slug| slug == parent)
                 && !competition_tree_played(world, parent)
                 && !parents.iter().any(|item| item == parent)
@@ -2220,16 +2212,15 @@ pub fn repair_unfilled_preliminaries(world: &mut WorldState) {
         }
         parents.sort_by_key(|slug| crate::continental::continental_level(slug));
     }
-    if oceania_flow_needs_rebuild(world) {
-        if world
+    if oceania_flow_needs_rebuild(world)
+        && world
             .competition_slugs
             .iter()
             .any(|slug| slug == "oc_continental_cup")
-            && !competition_tree_played(world, "oc_continental_cup")
-            && !parents.iter().any(|item| item == "oc_continental_cup")
-        {
-            parents.push("oc_continental_cup".into());
-        }
+        && !competition_tree_played(world, "oc_continental_cup")
+        && !parents.iter().any(|item| item == "oc_continental_cup")
+    {
+        parents.push("oc_continental_cup".into());
     }
     if africa_flow_needs_rebuild(world) {
         for parent in ["af_continental_cup", "af_club_cup"] {
@@ -2425,7 +2416,11 @@ fn spaced(days: &[u32], count: usize) -> Vec<u32> {
 fn spaced_with_gap(days: &[u32], count: usize, gap: u32) -> Vec<u32> {
     let mut picked = Vec::new();
     for &day in days {
-        if picked.last().is_none_or(|previous| day >= previous + gap) {
+        if picked
+            .last()
+            .map(|previous| day >= previous + gap)
+            .unwrap_or(true)
+        {
             picked.push(day);
         }
         if picked.len() == count {

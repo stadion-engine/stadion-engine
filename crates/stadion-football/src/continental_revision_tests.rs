@@ -123,9 +123,11 @@ fn asia_trophy_uses_six_zonal_groups_and_zone_lookup() {
                 }
             }
             for _ in 0..200 {
-                if world.competition_slugs.iter().any(|slug| {
-                    slug.starts_with("as_continental_trophy__PHASE__Mata-mata")
-                }) {
+                if world
+                    .competition_slugs
+                    .iter()
+                    .any(|slug| slug.starts_with("as_continental_trophy__PHASE__Mata-mata"))
+                {
                     break;
                 }
                 crate::day::advance_days(&mut world, 1);
@@ -226,7 +228,11 @@ fn africa_keeps_fifty_eight_entries_and_two_legged_finals() {
             if !slug.contains(round) {
                 continue;
             }
-            if let Some(comp) = world.competitions.iter().find(|comp| comp.id.index() == index) {
+            if let Some(comp) = world
+                .competitions
+                .iter()
+                .find(|comp| comp.id.index() == index)
+            {
                 for club in &comp.club_ids {
                     if !seen.contains(club) {
                         seen.push(*club);
@@ -262,7 +268,10 @@ fn north_america_feeders_build_the_continental_field() {
         .iter()
         .filter(|club| crate::coefficients::sub_region_of(&nation_of(&world, **club)) == "north")
         .count();
-    assert!(north_r16 >= 2, "two northern clubs start in the round of 16");
+    assert!(
+        north_r16 >= 2,
+        "two northern clubs start in the round of 16"
+    );
     let r1_phase = world
         .competition_slugs
         .iter()
@@ -294,13 +303,20 @@ fn oceania_prelim_uses_eleven_countries_and_fixed_dates() {
         if !slug.starts_with("oc_continental_cup__PHASE__Prelim__") {
             continue;
         }
-        if let Some(comp) = world.competitions.iter().find(|comp| comp.id.index() == index) {
+        if let Some(comp) = world
+            .competitions
+            .iter()
+            .find(|comp| comp.id.index() == index)
+        {
             prelim_clubs += comp.club_ids.len();
             if slug.contains("__GROUP__") {
                 sizes.push(comp.club_ids.len());
             }
         }
-        for fixture in world.fixtures.iter().filter(|fixture| fixture.competition_id.index() == index)
+        for fixture in world
+            .fixtures
+            .iter()
+            .filter(|fixture| fixture.competition_id.index() == index)
         {
             days.push(date(&world, fixture.day_index));
         }

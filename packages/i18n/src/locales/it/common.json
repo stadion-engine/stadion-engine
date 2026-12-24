@@ -630,6 +630,8 @@
       "wageBudget": "Budget ingaggi",
       "wageBill": "Monte ingaggi",
       "squadValue": "Valore della rosa",
+      "playerValue": "Valore di mercato",
+      "playerWage": "Ingaggio",
       "financeNet": "Netto registrato",
       "financeCashflow": "Flusso di cassa registrato · entrate {{income}} · uscite {{expenses}}",
       "financeWagePressure": "Il monte ingaggi è il {{pct}}% del budget ingaggi",
@@ -800,6 +802,7 @@
       "coefficient": "Coefficiente",
       "mainSlots": "Posti in Champions Cup",
       "secondarySlots": "Posti in Coppa Sudamericana",
+      "tertiarySlots": "Posti nel Trofeo continentale",
       "rankingLoading": "Caricamento del ranking…",
       "allNations": "Tutti i paesi"
     },

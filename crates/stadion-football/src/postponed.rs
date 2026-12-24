@@ -501,7 +501,7 @@ mod tests {
             } else {
                 cup_winner
             };
-            let mut expected = vec![champion, opponent];
+            let mut expected = [champion, opponent];
             expected.sort_by_key(|club| club.index());
             let mut actual: Vec<_> = fixtures
                 .iter()
