@@ -5,7 +5,7 @@ import { ClubColorChips, ClubCrest } from "../components/ClubCrest";
 import { ReputationStars } from "../components/ReputationStars";
 import { ScreenHelp } from "../components/ScreenHelp";
 import { Select } from "../components/Select";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { formatMoney } from "../state/types";
 import type { ClubView, MarketEventView, SeasonView, SquadPlayerView } from "../worker/messages";
 

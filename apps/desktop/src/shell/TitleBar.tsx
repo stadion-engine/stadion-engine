@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { ClubCrest } from "../components/ClubCrest";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { seasonMetaParams } from "../state/types";
 import type { ClubView, SeasonView } from "../worker/messages";
 import { SettingsMenu } from "./SettingsMenu";

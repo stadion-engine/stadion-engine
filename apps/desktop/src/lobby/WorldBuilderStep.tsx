@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ValidationIssue } from "@stadion-engine/data";
 import { CONTINENT_DEFS, defaultWorldSelectionPaths } from "@stadion-engine/default-world";
 import type { ResolveProgressEvent } from "@stadion-engine/pack-resolver";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import type { UserDataPackEntry } from "../userData/listDataPacks";
 import { LobbyWizardShell } from "./LobbyWizardShell";
 import { PackChip, PackFlag, PackNationCard } from "./PackEntryCards";

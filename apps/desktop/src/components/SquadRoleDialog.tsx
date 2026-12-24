@@ -2,7 +2,7 @@
 import { FOOTBALL_BENCH_SIZE } from "@stadion-engine/football";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import type { SquadPlayerView } from "../worker/messages";
 import { PlayerStatChips } from "./PlayerStatChips";
 

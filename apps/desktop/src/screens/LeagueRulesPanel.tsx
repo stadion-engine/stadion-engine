@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { cupPhaseLabelForRound } from "../fixtures/cupPhaseLabel";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { formatFixtureDate } from "../state/types";
 import type { CompetitionRulesView, CompetitionView } from "../worker/messages";
 

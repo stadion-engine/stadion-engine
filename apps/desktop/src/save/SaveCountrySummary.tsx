@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { SaveMeta } from "@stadion-engine/kernel";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { saveCountryChips } from "./saveCountries";
 import { currentFlagSrc } from "../components/flagSrc";
 

@@ -4,7 +4,7 @@ import {
   formatFixturePens,
   formatFixtureScore,
 } from "../fixtures/formatScore";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import type { FixtureView } from "../worker/messages";
 
 interface FixtureScoreProps {

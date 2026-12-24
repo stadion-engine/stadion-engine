@@ -6,7 +6,7 @@ import { type SaveMeta } from "@stadion-engine/kernel";
 import type { ResolvedPacksResult, ResolveProgressEvent } from "@stadion-engine/pack-resolver";
 import { isDevBuild } from "./dev/isDevBuild";
 import { randomCampaignSeed } from "./dev/randomCampaignSeed";
-import { useLocale } from "./i18n/LocaleProvider";
+import { useLocale } from "./i18n/useLocale";
 import { clubOptionsFromDataPack, clubOptionsFromGenerated } from "./lobby/clubOptions";
 import {
   CAMPAIGN_BASE_YEAR,

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useEffect, useState } from "react";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { getWidgetCatalogEntry } from "../widgets/registry";
 import type { SeasonView } from "../worker/messages";
 import type { AnyWidgetInstance, WidgetConfigMap, WidgetSpan, WidgetTypeId } from "./types";

@@ -27,7 +27,7 @@ export class ErrorBoundary extends Component<Props, State> {
         <div className="error-boundary" role="alert" style={{ padding: "2rem", color: "#f5f5f5" }}>
           <h1>Something went wrong</h1>
           <pre style={{ whiteSpace: "pre-wrap" }}>{this.state.error.message}</pre>
-          <button type="button" onClick={() => this.setState({ error: null })}>
+          <button type="button" onClick={() => window.location.reload()}>
             Try again
           </button>
         </div>

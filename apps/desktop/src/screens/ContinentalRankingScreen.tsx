@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { ClubCountryFlag, countryNameForCode } from "../components/ClubCountryFlag";
 import { ClubNameCell } from "../components/ClubNameCell";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import type { SeasonView } from "../worker/messages";
 
 export type RankingView = "nations" | "clubs";

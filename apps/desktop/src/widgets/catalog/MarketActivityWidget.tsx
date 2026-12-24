@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { MarketActivityWidgetConfig } from "../../customScreens/types";
-import { useLocale } from "../../i18n/LocaleProvider";
+import { useLocale } from "../../i18n/useLocale";
 import { formatMoney } from "../../state/types";
 import type { WidgetRenderContext } from "../registry";
 

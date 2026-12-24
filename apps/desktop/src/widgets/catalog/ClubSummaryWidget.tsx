@@ -2,7 +2,7 @@
 import { ClubNameCell } from "../../components/ClubNameCell";
 import { ReputationStars } from "../../components/ReputationStars";
 import type { ClubSummaryWidgetConfig } from "../../customScreens/types";
-import { useLocale } from "../../i18n/LocaleProvider";
+import { useLocale } from "../../i18n/useLocale";
 import { formatMoney } from "../../state/types";
 import { resolveClubTarget, type WidgetRenderContext } from "../registry";
 

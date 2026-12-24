@@ -2,7 +2,7 @@
 import { FOOTBALL_BENCH_SIZE } from "@stadion-engine/football";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { formatFixtureDate } from "../state/types";
 import { competitionFieldSizes } from "../fixtures/cupPhaseLabel";
 import { formatFixtureFirstLeg, formatFixturePens } from "../fixtures/formatScore";

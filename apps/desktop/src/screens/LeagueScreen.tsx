@@ -2,10 +2,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ClubColorChips } from "../components/ClubCrest";
 import { CompetitionMark } from "../components/CompetitionMark";
-import { ClubNameCell } from "../components/ClubNameCell";
 import { ReputationStars } from "../components/ReputationStars";
 import { Select } from "../components/Select";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { LeagueScopePicker } from "../league/LeagueScopeBrowser";
 import {
   competitionBelongsToScope,
@@ -17,18 +16,14 @@ import {
 import { competitionIdentity } from "../league/competitionIdentity";
 import type { LeagueSubId } from "../state/types";
 import { HistoryScreen } from "./HistoryScreen";
-import { HistoryResultsCarousel, type CarouselFixture } from "./HistoryResultsCarousel";
+import { LeaguePhasesPanel } from "./LeaguePhasesPanel";
 import { LEAGUE_FIXTURES_KEY } from "../sim/seasonSlices";
 import { ContinentScreen, continentTitle, type ContinentTab } from "./ContinentScreen";
-import { StandingZoneLegend, StandingZoneMarker } from "../components/StandingZoneLegend";
-import { standingZones } from "../league/standingZones";
 import type { RankingView } from "./ContinentalRankingScreen";
 import { countryNameForCode } from "../components/ClubCountryFlag";
 import type { LeagueContinentKey } from "../league/competitionScope";
 import { LeagueRulesPanel } from "./LeagueRulesPanel";
-import { getCompetitionGroupEntries } from "../widgets/catalog/GroupSelector";
-import { Widget } from "../widgets/Widget";
-import type { CompetitionView, FixtureView, SeasonView, StandingView } from "../worker/messages";
+import type { CompetitionView, FixtureView, SeasonView } from "../worker/messages";
 
 interface LeagueScreenProps {
   season: SeasonView;
@@ -45,10 +40,13 @@ interface LeagueScreenProps {
 
 const ALL_SUB_KEYS: { id: LeagueSubId; key: string }[] = [
   { id: "table", key: "desktop.league.table" },
-  { id: "matches", key: "desktop.league.matches" },
-  { id: "history", key: "desktop.league.history" },
   { id: "rules", key: "desktop.league.rules" },
+  { id: "history", key: "desktop.league.history" },
 ];
+
+function visibleLeagueSub(sub: LeagueSubId | "matches"): LeagueSubId {
+  return sub === "matches" ? "table" : sub;
+}
 
 export function LeagueScreen({
   season,
@@ -62,92 +60,16 @@ export function LeagueScreen({
   onWatchCupDraw,
 }: LeagueScreenProps) {
   const { t } = useLocale();
-  const matchesListRef = useRef<HTMLDivElement | null>(null);
-  const groupTablesRef = useRef<HTMLDivElement | null>(null);
-  /** `"all"` shows every group; otherwise a group number string (`"1"`, `"2"`, …). */
-  const [selectedGroupFilter, setSelectedGroupFilter] = useState<string>("all");
-  /** Last group jumped to while in `"all"` view (subtle highlight on the pill bar). */
-  const [jumpedGroup, setJumpedGroup] = useState<string | null>(null);
-  /** Last tab the user explicitly chose — survives forced switches on cups without a table. */
-  const preferredSubRef = useRef<LeagueSubId>(sub);
+  const activeSub = visibleLeagueSub(sub);
+  /** Last tab the user explicitly chose. */
+  const preferredSubRef = useRef<LeagueSubId>(visibleLeagueSub(sub));
 
   const activeCompetition =
     season.competitions.find((competition) => competition.id === selectedCompetitionId) ??
     season.competitions[0] ??
     null;
 
-  // Group rows are stored under the parent competition, including when phase metadata is absent.
-  const groupEntries = useMemo(() => {
-    if (!activeCompetition) return [];
-    return getCompetitionGroupEntries(season, activeCompetition.id);
-  }, [activeCompetition, season]);
-
-  const hasGroupStage = groupEntries.length > 0;
-
-  const groupCompetitionIds = useMemo(() => groupEntries.map((entry) => entry.id), [groupEntries]);
-
-  const groupLabelByNumber = useMemo(
-    () =>
-      new Map(
-        groupEntries.map((entry) => [
-          entry.number,
-          entry.label ?? t("desktop.league.groupLabel", { group: entry.number }),
-        ]),
-      ),
-    [groupEntries, t],
-  );
-
-  // Managed club's group number in this competition (if any), for a quick "My group" shortcut.
-  const managedGroupNumber = useMemo(() => {
-    const clubId = season.managedClubId;
-    if (!clubId || groupEntries.length === 0) return null;
-    for (const entry of groupEntries) {
-      const rows = season.standingsByCompetitionId[entry.id] ?? [];
-      if (rows.some((row) => row.participantId === clubId)) return entry.number;
-    }
-    return null;
-  }, [groupEntries, season.managedClubId, season.standingsByCompetitionId]);
-
-  const visibleGroupEntries = useMemo(() => {
-    if (selectedGroupFilter === "all") return groupEntries;
-    const filtered = groupEntries.filter((entry) => entry.number === selectedGroupFilter);
-    return filtered.length > 0 ? filtered : groupEntries;
-  }, [groupEntries, selectedGroupFilter]);
-
-  // For group stage: use first group's standings as fallback for tableRows
-  // For regular leagues: use base competition standings
-  const tableRows = useMemo(() => {
-    if (hasGroupStage && groupCompetitionIds.length > 0) {
-      const firstGroupId = groupCompetitionIds[0];
-      if (firstGroupId) {
-        return season.standingsByCompetitionId[firstGroupId] ?? [];
-      }
-    }
-    if (activeCompetition) {
-      const baseRows = season.standingsByCompetitionId[activeCompetition.id];
-      if (baseRows && baseRows.some((r) => r.played > 0)) {
-        return baseRows;
-      }
-      const firstPhase = activeCompetition.calendar?.phases
-        ? [...activeCompetition.calendar.phases].sort((a, b) => a.order - b.order)[0]
-        : undefined;
-      if (firstPhase && firstPhase.format !== "groups") {
-        const phaseRows =
-          season.standingsByCompetitionId[`${activeCompetition.id}__PHASE__${firstPhase.name}`];
-        if (phaseRows) return phaseRows;
-      }
-      return baseRows ?? [];
-    }
-    return season.standings;
-  }, [
-    hasGroupStage,
-    groupCompetitionIds,
-    activeCompetition?.id,
-    season.standingsByCompetitionId,
-    season.standings,
-  ]);
-
-  const showTable = activeCompetition?.kind === "roundRobin" || hasGroupStage;
+  const showTable = Boolean(activeCompetition);
   const subKeys = showTable ? ALL_SUB_KEYS : ALL_SUB_KEYS.filter((item) => item.id !== "table");
   const identity = useMemo(
     () => (activeCompetition ? competitionIdentity(activeCompetition) : null),
@@ -190,26 +112,6 @@ export function LeagueScreen({
   const competitionIndex = activeCompetition
     ? scopedCompetitions.findIndex((competition) => competition.id === activeCompetition.id)
     : -1;
-  const groupZones = useMemo(
-    () =>
-      standingZones(
-        season,
-        activeCompetition,
-        Math.max(
-          0,
-          ...groupCompetitionIds.map((id) => season.standingsByCompetitionId[id]?.length ?? 0),
-        ),
-        { groupStage: true },
-      ),
-    [season, activeCompetition, groupCompetitionIds],
-  );
-  const leagueZones = useMemo(
-    () => standingZones(season, activeCompetition, tableRows.length),
-    [season, activeCompetition, tableRows.length],
-  );
-  const continentalCompetition = Boolean(
-    activeCompetition?.pyramidId?.trim().toLowerCase().startsWith("continental:"),
-  );
   const themeStyle = identity
     ? ({
         "--league-primary": identity.primary,
@@ -217,50 +119,6 @@ export function LeagueScreen({
         "--league-accent": identity.accent,
       } as CSSProperties)
     : undefined;
-
-  const filteredCompetitionFixtures = useMemo(() => {
-    if (!hasGroupStage || selectedGroupFilter === "all") return competitionFixtures;
-    const suffix = `__GROUP__${selectedGroupFilter}`;
-    return competitionFixtures.filter((fixture) => fixture.competitionId.endsWith(suffix));
-  }, [competitionFixtures, hasGroupStage, selectedGroupFilter]);
-
-  const sortedFixtures = useMemo(
-    () =>
-      [...filteredCompetitionFixtures].sort(
-        (a, b) =>
-          (a.scheduledOn ?? "").localeCompare(b.scheduledOn ?? "") ||
-          a.round - b.round ||
-          a.id.localeCompare(b.id),
-      ),
-    [filteredCompetitionFixtures],
-  );
-
-  const competitionDraws = useMemo(
-    () =>
-      (season.drawDays ?? []).filter(
-        (draw) => !activeCompetition || draw.competitionId === activeCompetition.id,
-      ),
-    [activeCompetition, season.drawDays],
-  );
-
-  const carouselFixtures = useMemo<CarouselFixture[]>(
-    () =>
-      sortedFixtures.map((fixture) => ({
-        competitionId: fixture.competitionId,
-        competitionName: fixture.competitionName,
-        round: fixture.round,
-        date: fixture.scheduledOn ?? "",
-        homeId: fixture.homeId,
-        homeName: fixture.homeName,
-        awayId: fixture.awayId,
-        awayName: fixture.awayName,
-        homeScore: fixture.homeScore,
-        awayScore: fixture.awayScore,
-        homePens: fixture.homePens ?? null,
-        awayPens: fixture.awayPens ?? null,
-      })),
-    [sortedFixtures],
-  );
 
   const allFixturesPending =
     season.fixturesDate !== undefined && season.fixturesDate !== LEAGUE_FIXTURES_KEY;
@@ -270,50 +128,15 @@ export function LeagueScreen({
     onSub(id);
   }
 
-  // On competition change: restore the user's preferred tab when possible.
-  // Auto-switching away from "table" on a cup does not overwrite that preference.
   useEffect(() => {
-    setSelectedGroupFilter("all");
-    setJumpedGroup(null);
-    if (!showTable) {
-      if (sub === "table") onSub("matches");
-      return;
-    }
+    if (sub !== activeSub) onSub(activeSub);
+  }, [activeSub, onSub, sub]);
+
+  // On competition change: restore the user's preferred tab when possible.
+  useEffect(() => {
     const preferred = preferredSubRef.current;
-    if (preferred !== sub) onSub(preferred);
+    if (preferred !== activeSub) onSub(preferred);
   }, [activeCompetition?.id]);
-
-  function jumpToGroup(groupNumber: string) {
-    setJumpedGroup(groupNumber);
-    if (selectedGroupFilter !== "all") {
-      setSelectedGroupFilter(groupNumber);
-      return;
-    }
-    if (sub === "table") {
-      const container = groupTablesRef.current;
-      if (!container) return;
-      const target = container.querySelector<HTMLElement>(`[data-group-section="${groupNumber}"]`);
-      if (!target) return;
-      const top =
-        target.getBoundingClientRect().top -
-        container.getBoundingClientRect().top +
-        container.scrollTop;
-      container.scrollTo({ top, behavior: "smooth" });
-      return;
-    }
-    const listEl = matchesListRef.current;
-    if (!listEl) return;
-    const target = listEl.querySelector<HTMLElement>(`[data-fixture-group="${groupNumber}"]`);
-    if (!target) return;
-    const top =
-      target.getBoundingClientRect().top - listEl.getBoundingClientRect().top + listEl.scrollTop;
-    listEl.scrollTo({ top, behavior: "smooth" });
-  }
-
-  function applyGroupFilter(value: string) {
-    setSelectedGroupFilter(value);
-    setJumpedGroup(value === "all" ? null : value);
-  }
 
   return (
     <div
@@ -440,7 +263,7 @@ export function LeagueScreen({
                       type="button"
                       className="tab"
                       role="tab"
-                      aria-selected={sub === item.id}
+                      aria-selected={activeSub === item.id}
                       onClick={() => selectSub(item.id)}
                     >
                       {t(item.key)}
@@ -520,7 +343,7 @@ export function LeagueScreen({
                 type="button"
                 className="tab"
                 role="tab"
-                aria-selected={sub === item.id}
+                aria-selected={activeSub === item.id}
                 onClick={() => selectSub(item.id)}
               >
                 {t(item.key)}
@@ -553,329 +376,29 @@ export function LeagueScreen({
           />
         </div>
       ) : (
-        <div className="view-body" key={`${sub}-${activeCompetition?.id ?? "all"}`}>
-          {sub !== "rules" && sub !== "history" && hasGroupStage && groupEntries.length > 1 ? (
-            <div className="group-stage-toolbar">
-              <div className="group-stage-filter">
-                <span className="group-stage-toolbar-label muted">
-                  {t("desktop.league.filterGroup")}
-                </span>
-                <Select
-                  id="league-group-filter"
-                  className="group-stage-filter-select"
-                  value={selectedGroupFilter}
-                  onChange={applyGroupFilter}
-                  aria-label={t("desktop.league.filterGroup")}
-                  options={[
-                    { value: "all", label: t("desktop.league.allGroups") },
-                    ...groupEntries.map((entry) => ({
-                      value: entry.number,
-                      label:
-                        groupLabelByNumber.get(entry.number) ??
-                        t("desktop.league.groupLabel", { group: entry.number }),
-                    })),
-                  ]}
-                />
-                {managedGroupNumber ? (
-                  <button
-                    type="button"
-                    className={`group-pill group-pill--mine${selectedGroupFilter === managedGroupNumber ? " is-active" : ""}`}
-                    onClick={() =>
-                      applyGroupFilter(
-                        selectedGroupFilter === managedGroupNumber ? "all" : managedGroupNumber,
-                      )
-                    }
-                    title={
-                      groupLabelByNumber.get(managedGroupNumber) ??
-                      t("desktop.league.groupLabel", { group: managedGroupNumber })
-                    }
-                  >
-                    {t("desktop.league.myGroup")} (
-                    {groupLabelByNumber.get(managedGroupNumber) ??
-                      t("desktop.league.groupShort", { group: managedGroupNumber })}
-                    )
-                  </button>
-                ) : null}
-                {selectedGroupFilter !== "all" ? (
-                  <button
-                    type="button"
-                    className="group-pill group-pill--reset"
-                    onClick={() => applyGroupFilter("all")}
-                  >
-                    {t("desktop.league.showAllGroups")}
-                  </button>
-                ) : null}
-              </div>
-              <div
-                className="group-jump-bar"
-                role="navigation"
-                aria-label={t("desktop.league.jumpToGroup")}
-              >
-                <span className="group-stage-toolbar-label muted">
-                  {selectedGroupFilter === "all"
-                    ? t("desktop.league.jumpToGroup")
-                    : (groupLabelByNumber.get(selectedGroupFilter) ??
-                      t("desktop.league.groupLabel", { group: selectedGroupFilter }))}
-                </span>
-                <div className="group-jump-pills">
-                  {groupEntries.map((entry) => {
-                    const isFiltered = selectedGroupFilter === entry.number;
-                    const isJumped = selectedGroupFilter === "all" && jumpedGroup === entry.number;
-                    const isMine = managedGroupNumber === entry.number;
-                    const fullLabel =
-                      groupLabelByNumber.get(entry.number) ??
-                      t("desktop.league.groupLabel", { group: entry.number });
-                    const shortLabel = entry.label
-                      ? entry.label.replace(/^Grupo\s+|^Group\s+/i, "")
-                      : t("desktop.league.groupShort", { group: entry.number });
-                    return (
-                      <button
-                        key={entry.id}
-                        type="button"
-                        className={`group-pill${isFiltered ? " is-active" : ""}${isJumped ? " is-jumped" : ""}${isMine ? " is-mine" : ""}`}
-                        onClick={() => jumpToGroup(entry.number)}
-                        title={fullLabel}
-                        aria-label={fullLabel}
-                        aria-pressed={isFiltered}
-                      >
-                        {shortLabel}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
+        <div className="view-body" key={`${activeSub}-${activeCompetition?.id ?? "all"}`}>
+          {activeSub === "table" && showTable && activeCompetition ? (
+            <LeaguePhasesPanel
+              season={season}
+              competition={activeCompetition}
+              fixtures={competitionFixtures}
+              fixturesPending={allFixturesPending}
+              campaignEnded={campaignEnded}
+              onOpenClub={onOpenClub}
+              {...(onWatchCupDraw ? { onWatchCupDraw } : {})}
+            />
           ) : null}
 
-          {sub === "table" && showTable ? (
-            <>
-              {hasGroupStage && groupCompetitionIds.length > 0 ? (
-                // Group stage: render a separate table for each visible group
-                <>
-                  <div className="group-stage-tables" ref={groupTablesRef}>
-                    {visibleGroupEntries.map((entry) => {
-                      const groupCompId = entry.id;
-                      const groupNumber = entry.number;
-                      const groupRows = season.standingsByCompetitionId[groupCompId] ?? [];
-                      const groupLabel =
-                        groupLabelByNumber.get(groupNumber) ??
-                        t("desktop.league.groupLabel", { group: groupNumber });
-                      const isSolo = selectedGroupFilter === groupNumber;
-                      return (
-                        <section
-                          key={groupCompId}
-                          className="group-table-section"
-                          data-group-section={groupNumber}
-                        >
-                          <div className="group-table-header">
-                            <h3 className="group-table-title">{groupLabel}</h3>
-                            {groupEntries.length > 1 ? (
-                              <button
-                                type="button"
-                                className="group-solo-btn"
-                                onClick={() => applyGroupFilter(isSolo ? "all" : groupNumber)}
-                              >
-                                {isSolo
-                                  ? t("desktop.league.showAllGroups")
-                                  : t("desktop.league.onlyThisGroup")}
-                              </button>
-                            ) : null}
-                          </div>
-                          <div className="table-wrap">
-                            <table className="table standings-table">
-                              <colgroup>
-                                <col className="col-pos" />
-                                <col className="col-club" />
-                                <col className="col-stat" />
-                                <col className="col-stat" />
-                                <col className="col-stat" />
-                                <col className="col-stat" />
-                                <col className="col-stat" />
-                                <col className="col-stat" />
-                                <col className="col-stat" />
-                                <col className="col-pts" />
-                              </colgroup>
-                              <thead>
-                                <tr>
-                                  <th>#</th>
-                                  <th>{t("desktop.table.club")}</th>
-                                  <th>{t("desktop.table.p")}</th>
-                                  <th>{t("desktop.table.w")}</th>
-                                  <th>{t("desktop.table.d")}</th>
-                                  <th>{t("desktop.table.l")}</th>
-                                  <th>{t("desktop.table.gf")}</th>
-                                  <th>{t("desktop.table.ga")}</th>
-                                  <th>{t("desktop.table.gd")}</th>
-                                  <th>{t("desktop.table.pts")}</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {groupRows.map((row, index) => {
-                                  const gd = row.scoreFor - row.scoreAgainst;
-                                  const club = season.clubs.find(
-                                    (item) => item.id === row.participantId,
-                                  );
-                                  return (
-                                    <tr key={row.participantId}>
-                                      <td className="standing-position">
-                                        <StandingZoneMarker zone={groupZones[index]} />
-                                        {index + 1}
-                                      </td>
-                                      <td>
-                                        <ClubNameCell
-                                          name={row.name}
-                                          crest={club?.graphics?.crest}
-                                          clubId={row.participantId}
-                                          onOpenClub={onOpenClub}
-                                          countryCode={
-                                            continentalCompetition ? club?.nationId : undefined
-                                          }
-                                        />
-                                      </td>
-                                      <td>{row.played}</td>
-                                      <td>{row.won}</td>
-                                      <td>{row.drawn}</td>
-                                      <td>{row.lost}</td>
-                                      <td>{row.scoreFor}</td>
-                                      <td>{row.scoreAgainst}</td>
-                                      <td>{gd}</td>
-                                      <td className="pts">{row.points}</td>
-                                    </tr>
-                                  );
-                                })}
-                              </tbody>
-                            </table>
-                          </div>
-                        </section>
-                      );
-                    })}
-                  </div>
-                  <StandingZoneLegend zones={groupZones} />
-                </>
-              ) : (
-                // Regular league: single table (existing behavior)
-                <>
-                  <div className="table-wrap">
-                    <table className="table standings-table">
-                      <colgroup>
-                        <col className="col-pos" />
-                        <col className="col-club" />
-                        <col className="col-stat" />
-                        <col className="col-stat" />
-                        <col className="col-stat" />
-                        <col className="col-stat" />
-                        <col className="col-stat" />
-                        <col className="col-stat" />
-                        <col className="col-stat" />
-                        <col className="col-pts" />
-                      </colgroup>
-                      <thead>
-                        <tr>
-                          <th>#</th>
-                          <th>{t("desktop.table.club")}</th>
-                          <th>{t("desktop.table.p")}</th>
-                          <th>{t("desktop.table.w")}</th>
-                          <th>{t("desktop.table.d")}</th>
-                          <th>{t("desktop.table.l")}</th>
-                          <th>{t("desktop.table.gf")}</th>
-                          <th>{t("desktop.table.ga")}</th>
-                          <th>{t("desktop.table.gd")}</th>
-                          <th>{t("desktop.table.pts")}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {tableRows.map((row: StandingView, index: number) => {
-                          const gd = row.scoreFor - row.scoreAgainst;
-                          const club = season.clubs.find((item) => item.id === row.participantId);
-                          return (
-                            <tr key={row.participantId}>
-                              <td className="standing-position">
-                                <StandingZoneMarker zone={leagueZones[index]} />
-                                {index + 1}
-                              </td>
-                              <td>
-                                <ClubNameCell
-                                  name={row.name}
-                                  crest={club?.graphics?.crest}
-                                  clubId={row.participantId}
-                                  onOpenClub={onOpenClub}
-                                  countryCode={continentalCompetition ? club?.nationId : undefined}
-                                />
-                              </td>
-                              <td>{row.played}</td>
-                              <td>{row.won}</td>
-                              <td>{row.drawn}</td>
-                              <td>{row.lost}</td>
-                              <td>{row.scoreFor}</td>
-                              <td>{row.scoreAgainst}</td>
-                              <td>{gd}</td>
-                              <td className="pts">{row.points}</td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                  <StandingZoneLegend zones={leagueZones} />
-                </>
-              )}
-            </>
-          ) : null}
-
-          {sub === "rules" && activeCompetition ? (
+          {activeSub === "rules" && activeCompetition ? (
             <LeagueRulesPanel competition={activeCompetition} />
           ) : null}
 
-          {sub === "history" ? (
+          {activeSub === "history" ? (
             <HistoryScreen
               season={season}
               competitionId={activeCompetition?.id ?? null}
               onOpenClub={onOpenClub}
             />
-          ) : null}
-
-          {sub === "matches" ? (
-            <Widget
-              id="league.matches"
-              className="league-matches-widget"
-              title={t("desktop.league.matches")}
-              hideHeader
-              state={
-                sortedFixtures.length === 0 && competitionDraws.length === 0 && !allFixturesPending
-                  ? "empty"
-                  : "normal"
-              }
-              emptyMessage={
-                campaignEnded
-                  ? t("desktop.league.seasonFinishedFixtures")
-                  : t("desktop.fixtureGrid.empty")
-              }
-            >
-              <div
-                className="league-matches-list"
-                ref={matchesListRef}
-                aria-busy={allFixturesPending}
-              >
-                {allFixturesPending ? (
-                  <p className="empty">{t("desktop.fixtureGrid.loading")}</p>
-                ) : (
-                  <HistoryResultsCarousel
-                    season={season}
-                    competitionId={activeCompetition?.id ?? ""}
-                    fixtures={carouselFixtures}
-                    draws={competitionDraws}
-                    focusCurrent
-                    emptyMessage={
-                      campaignEnded
-                        ? t("desktop.league.seasonFinishedFixtures")
-                        : t("desktop.fixtureGrid.empty")
-                    }
-                    onOpenClub={onOpenClub}
-                    {...(onWatchCupDraw ? { onWatchCupDraw } : {})}
-                  />
-                )}
-              </div>
-            </Widget>
           ) : null}
         </div>
       )}

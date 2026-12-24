@@ -4,7 +4,7 @@ import type { DataPack } from "@stadion-engine/data";
 import type { ResolvedPacksResult } from "@stadion-engine/pack-resolver";
 import { ClubNameCell } from "../components/ClubNameCell";
 import { currentFlagSrc } from "../components/flagSrc";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import type { LobbyCampaignMode } from "../screens/LobbyScreen";
 import {
   buildAdaptiveCampaignHierarchy,

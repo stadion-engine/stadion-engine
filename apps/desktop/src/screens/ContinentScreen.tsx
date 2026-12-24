@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { ClubCountryFlag } from "../components/ClubCountryFlag";
 import { CompetitionMark } from "../components/CompetitionMark";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import {
   buildLeagueScopeCatalog,
   competitionsForScope,

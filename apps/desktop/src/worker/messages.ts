@@ -39,7 +39,7 @@ export interface CompetitionPhaseView {
   /** Execution order. */
   order: number;
   /** Match format within this phase. */
-  format: "round_robin" | "groups" | "knockout" | "single_match";
+  format: string;
   /** Group stage configuration (if format === "groups"). */
   groupStage?: {
     groupCount: number;
@@ -53,8 +53,18 @@ export interface CompetitionPhaseView {
   teamsQualify: number;
   /** Whether points carry over to next phase. */
   pointsCarryOver: boolean;
+  /** Knockout rounds in this phase, including rounds not drawn yet. */
+  knockoutRounds?: number;
   /** Points multiplier for next phase. */
   pointsMultiplier?: number;
+  /** First reserved day of this phase, when the calendar already knows it. */
+  windowStart?: string;
+  /** Last reserved day of this phase, when the calendar already knows it. */
+  windowEnd?: string;
+  /** Day the draw of this phase is queued, when it is already on the calendar. */
+  definedOn?: string;
+  /** Last scheduled day of the previous phase, after which this one is defined. */
+  definedAfter?: string;
 }
 
 /** Simplified calendar view for competition. */

@@ -2,7 +2,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { competitionFieldSizes, cupPhaseId, cupPhaseMessageKey } from "../fixtures/cupPhaseLabel";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { clubDivisionById } from "../league/clubDivision";
 import { CUP_DRAW_TIE_MS } from "../sim/cupDraw";
 import { FixtureGrid } from "../widgets/FixtureGrid";

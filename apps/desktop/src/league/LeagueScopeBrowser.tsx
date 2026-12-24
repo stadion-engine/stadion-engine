@@ -3,7 +3,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "re
 import { createPortal } from "react-dom";
 import { flagSrcForCode } from "@stadion-engine/default-world";
 import { currentFlagSrc } from "../components/flagSrc";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import type { CompetitionView, SeasonView } from "../worker/messages";
 import {
   buildLeagueScopeCatalog,

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 
 export interface ScreenHelpProps {
   /** Dialog title; defaults to a generic “Tips” label. */

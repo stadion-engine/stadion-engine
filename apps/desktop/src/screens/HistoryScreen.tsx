@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ClubNameCell } from "../components/ClubNameCell";
 import { StandingZoneLegend, StandingZoneMarker } from "../components/StandingZoneLegend";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { standingZones, type StandingZoneInfo } from "../league/standingZones";
 import { rustQuerySeasonHistory } from "../sim/rustSimBridge";
 import { HistoryResultsCarousel } from "./HistoryResultsCarousel";

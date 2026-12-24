@@ -14,7 +14,8 @@ import type { ResolvedPacksResult, ResolveProgressEvent } from "@stadion-engine/
 import { BrandWallpaper } from "../components/BrandWallpaper";
 import { isDevBuild } from "../dev/isDevBuild";
 import { dateLocaleTag } from "../i18n/dateLocaleTag";
-import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
+import { LanguageSelect } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { CampaignSetupWizard } from "../lobby/CampaignSetupWizard";
 import { CampaignStartProgressModal } from "../lobby/CampaignStartProgressModal";
 import { HistoryOffsetFields } from "../lobby/HistoryOffsetFields";

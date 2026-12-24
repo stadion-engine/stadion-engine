@@ -7,7 +7,7 @@ import {
   AUTO_TARGET_ID,
   type LeagueStandingsWidgetConfig,
 } from "../../customScreens/types";
-import { useLocale } from "../../i18n/LocaleProvider";
+import { useLocale } from "../../i18n/useLocale";
 import { resolveCompetitionTarget, type WidgetRenderContext } from "../registry";
 import type { StandingView } from "../../worker/messages";
 import { getCompetitionGroupEntries } from "./GroupSelector";
@@ -66,7 +66,14 @@ export function LeagueStandingsWidgetBody({ config, ctx }: LeagueStandingsWidget
       const baseRows = season.standingsByCompetitionId[competition.id];
       if (baseRows && baseRows.some((r) => r.played > 0)) return baseRows;
       const firstPhase = competition.calendar?.phases
-        ? [...competition.calendar.phases].sort((a, b) => a.order - b.order)[0]
+        ? [...competition.calendar.phases]
+            .sort((a, b) => a.order - b.order)
+            .find(
+              (phase) =>
+                phase.format !== "preliminary_knockout" &&
+                phase.format !== "centralized_groups" &&
+                !/^[a-z]{2}_t\d_/.test(phase.name),
+            )
         : undefined;
       if (firstPhase && firstPhase.format !== "groups") {
         const phaseRows =

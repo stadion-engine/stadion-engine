@@ -2,7 +2,7 @@
 import { baseCompetitionIdOf, isFixtureOfCompetition } from "@stadion-engine/football";
 import { useMemo } from "react";
 import type { CalendarStripWidgetConfig } from "../../customScreens/types";
-import { useLocale } from "../../i18n/LocaleProvider";
+import { useLocale } from "../../i18n/useLocale";
 import { provisionalKnockoutDates } from "../../fixtures/estimateKnockoutPhaseDates";
 import { matchDaysForCompetition } from "../../fixtures/matchDaysForCompetition";
 import { CalendarStrip } from "../CalendarStrip";

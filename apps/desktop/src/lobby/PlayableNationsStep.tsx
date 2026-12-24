@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { HistoryOffsetFields } from "./HistoryOffsetFields";
 import type { HistoryOffsetDirection } from "./historyOffset";
 import { LobbyWizardShell } from "./LobbyWizardShell";

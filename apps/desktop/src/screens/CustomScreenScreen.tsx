@@ -12,7 +12,7 @@ import {
   type WidgetSpan,
 } from "../customScreens/types";
 import { WidgetConfigModal } from "../customScreens/WidgetConfigModal";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { CustomWidgetCard } from "../widgets/catalog/renderCustomWidget";
 import type { WidgetRenderContext } from "../widgets/registry";
 

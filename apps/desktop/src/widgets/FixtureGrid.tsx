@@ -11,7 +11,7 @@ import {
   withCupLegLabel,
 } from "../fixtures/cupPhaseLabel";
 import { FixtureScore } from "../components/FixtureScore";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { formatFixtureDate } from "../state/types";
 import type { ClubView, CompetitionView, FixtureView } from "../worker/messages";
 

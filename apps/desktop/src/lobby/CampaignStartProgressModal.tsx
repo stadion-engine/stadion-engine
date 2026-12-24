@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useRef } from "react";
 import type { CampaignInitProgressEvent, CampaignInitProgressPhase } from "../worker/messages";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { dateLocaleTag } from "../i18n/dateLocaleTag";
 
 const PREPARATION_PHASES: readonly CampaignInitProgressPhase[] = [

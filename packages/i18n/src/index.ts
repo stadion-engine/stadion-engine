@@ -43,6 +43,20 @@ export const localeDisplayNames: Record<SupportedLocale, string> = {
 
 export type { I18nInstance, TFunction };
 
+/** Locale catalogs bundled into each i18n instance. Identity changes when a catalog module reloads. */
+export const localeResources = {
+  en: { common: enCommon },
+  pt: { common: ptCommon },
+  ja: { common: jaCommon },
+  ar: { common: arCommon },
+  "zh-Hans": { common: zhHansCommon },
+  ko: { common: koCommon },
+  it: { common: itCommon },
+  de: { common: deCommon },
+  fr: { common: frCommon },
+  es: { common: esCommon },
+} as const;
+
 export interface CreateI18nOptions {
   /** BCP 47 language tag (`en`, `pt`, `pt-BR`, `ja`, `ja-JP`, `ar`, `zh-CN`, `ko`, `it`, `de`, `fr`, `es`, …). Falls back to `en` when unsupported. */
   locale?: string;
@@ -81,18 +95,7 @@ export async function createI18n(options: CreateI18nOptions = {}): Promise<I18nI
     lng,
     fallbackLng: defaultLocale,
     defaultNS: "common",
-    resources: {
-      en: { common: enCommon },
-      pt: { common: ptCommon },
-      ja: { common: jaCommon },
-      ar: { common: arCommon },
-      "zh-Hans": { common: zhHansCommon },
-      ko: { common: koCommon },
-      it: { common: itCommon },
-      de: { common: deCommon },
-      fr: { common: frCommon },
-      es: { common: esCommon },
-    },
+    resources: localeResources,
     interpolation: { escapeValue: false },
     returnNull: false,
     showSupportNotice: false,

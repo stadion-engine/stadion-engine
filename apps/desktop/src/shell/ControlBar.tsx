@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Select } from "../components/Select";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { formatFixtureDate } from "../state/types";
 import type { SeasonView } from "../worker/messages";
 import { AUTO_CONTINUE_SECOND_OPTIONS, clampAutoContinueSeconds } from "./autoContinue";

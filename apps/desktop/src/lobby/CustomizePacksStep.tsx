@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useMemo, useState } from "react";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import type { UserDataPackEntry } from "../userData/listDataPacks";
 import { LobbyWizardShell } from "./LobbyWizardShell";
 import { PackEntryCard } from "./PackEntryCards";

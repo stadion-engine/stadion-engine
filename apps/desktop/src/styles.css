@@ -5156,6 +5156,127 @@ body:has(.app-lobby-fullscreen) .select-panel--portal {
   max-height: none;
 }
 
+.league-phases {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.league-phases-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.4rem;
+  flex: 0 0 auto;
+}
+
+.league-phase-select {
+  width: auto;
+  min-width: 0;
+  max-width: min(28rem, 100%);
+}
+
+.league-phase-select .select-trigger {
+  width: auto;
+  gap: 0.4rem;
+  padding: 0.28rem 0.5rem;
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  font-weight: 650;
+  font-size: 1rem;
+}
+
+.league-phase-select .select-trigger:hover,
+.league-phase-select[data-open="true"] .select-trigger {
+  border-color: var(--line);
+  background: transparent;
+  box-shadow: none;
+}
+
+.league-phase-select .select-trigger:focus-visible {
+  border-color: var(--accent);
+}
+
+.league-screen--themed .league-phase-select .select-trigger:hover,
+.league-screen--themed .league-phase-select[data-open="true"] .select-trigger {
+  border-color: color-mix(in oklab, var(--league-accent) 50%, var(--line));
+}
+
+.league-screen--themed .league-phase-select .select-trigger:focus-visible {
+  border-color: var(--league-accent);
+  outline-color: color-mix(in oklab, var(--league-accent) 55%, transparent);
+}
+
+.league-screen--themed .league-phase-select .select-option.is-selected {
+  color: var(--league-accent);
+}
+
+.league-phases-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.league-phases-body > .table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+
+.league-phases-body--split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(18rem, 0.85fr);
+  gap: var(--space-4);
+  overflow: hidden;
+}
+
+.league-phases-standings,
+.league-phases-matches {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.league-phases-standings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.league-phases-standings > .table-wrap,
+.league-phases-matches .history-results-carousel {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.league-phases-standings .table,
+.league-phases-standings .group-table-section .table {
+  min-width: 34rem;
+}
+
+.league-phases-matches .history-carousel-nav {
+  margin-bottom: var(--space-2);
+}
+
+@media (max-width: 960px) {
+  .league-phases-body--split {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: auto;
+  }
+
+  .league-phases-standings,
+  .league-phases-matches {
+    overflow: visible;
+  }
+}
+
 .club-picker {
   margin-bottom: var(--space-4);
 }
@@ -10488,7 +10609,8 @@ body:has(.app-shell) .select-panel--portal {
       transparent 68%
     ),
     #121212;
-  border: 1px solid color-mix(in oklab, var(--club-primary, var(--line)) 25%, rgba(255, 255, 255, 0.06));
+  border: 1px solid
+    color-mix(in oklab, var(--club-primary, var(--line)) 25%, rgba(255, 255, 255, 0.06));
 }
 
 .player-profile-stage::after {
@@ -10553,4 +10675,26 @@ body:has(.app-shell) .select-panel--portal {
   .player-profile-modal {
     grid-template-columns: 1fr;
   }
+}
+
+/* Phase combo stays text-only until hover; shell glass styles must not box it. */
+.app-shell .league-phase-select .select-trigger {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.app-shell .league-phase-select .select-trigger:hover,
+.app-shell .league-phase-select[data-open="true"] .select-trigger {
+  border-color: var(--line);
+  background: transparent;
+  box-shadow: none;
+}
+
+.app-shell.league-screen--themed .league-phase-select .select-trigger:hover,
+.app-shell .league-screen--themed .league-phase-select .select-trigger:hover,
+.app-shell .league-screen--themed .league-phase-select[data-open="true"] .select-trigger {
+  border-color: color-mix(in oklab, var(--league-accent) 50%, var(--line));
 }

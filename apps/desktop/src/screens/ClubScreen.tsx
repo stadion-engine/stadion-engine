@@ -16,7 +16,7 @@ import { ClubFinancesPanel } from "../components/ClubFinancesPanel";
 import { ScreenHelp } from "../components/ScreenHelp";
 import { TacticsBoard } from "../components/TacticsBoard";
 import { ClubScopePicker } from "../club/ClubScopePicker";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import {
   clubHomeScope,
   clubsForDivision,

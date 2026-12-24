@@ -3,8 +3,9 @@ import { useEffect, useMemo, useState } from "react";
 import { ClubCountryFlag } from "../components/ClubCountryFlag";
 import { ClubNameCell } from "../components/ClubNameCell";
 import { cupPhaseId, cupPhaseMessageKey, cupPhaseTeamsRemaining } from "../fixtures/cupPhaseLabel";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { clubDivisionById } from "../league/clubDivision";
+import { isPrelimPhase } from "../league/competitionPhases";
 import { formatFixtureDate } from "../state/types";
 import { CupDrawPanel } from "../components/CupDrawPanel";
 import type {
@@ -30,6 +31,10 @@ interface HistoryResultsCarouselProps {
   /** Open on the round closest to the current date instead of the first round. */
   focusCurrent?: boolean;
   emptyMessage?: string;
+  /** Hide the round/phase arrows when a parent carousel already chose the slide. */
+  hideNav?: boolean;
+  /** Keep group-stage rounds as separate carousel slides. */
+  splitGroupRounds?: boolean;
 }
 
 interface ResultSubgroup {
@@ -125,6 +130,8 @@ export function HistoryResultsCarousel({
   onWatchCupDraw,
   focusCurrent = false,
   emptyMessage,
+  hideNav = false,
+  splitGroupRounds = false,
 }: HistoryResultsCarouselProps) {
   const { t, locale } = useLocale();
   const [index, setIndex] = useState<number | null>(null);
@@ -147,6 +154,8 @@ export function HistoryResultsCarousel({
         : undefined;
       const child = season.competitions.find((item) => item.id === fixture.competitionId);
       if (fixture.competitionId.includes("__GROUP__")) return false;
+      // Preliminary children stay off the competition list, so the phase name decides.
+      if (phaseName && isPrelimPhase(phaseName)) return true;
       if (configuredPhase) {
         return configuredPhase.format === "knockout" || configuredPhase.format === "single_match";
       }
@@ -165,7 +174,8 @@ export function HistoryResultsCarousel({
       const phaseKey = phaseName
         ? `${baseCompetitionId(fixture.competitionId)}__PHASE__${phaseName}`
         : fixture.competitionId;
-      const key = groupStageOf(fixture) ? phaseKey : `${phaseKey}:R${fixture.round}`;
+      const key =
+        groupStageOf(fixture) && !splitGroupRounds ? phaseKey : `${phaseKey}:R${fixture.round}`;
       const list = buckets.get(key) ?? [];
       list.push(fixture);
       buckets.set(key, list);
@@ -182,7 +192,12 @@ export function HistoryResultsCarousel({
 
       let label: string;
       if (groupStage) {
-        label = phaseName ?? "";
+        const roundText = t("desktop.fixtureGrid.round", { round: first.round });
+        label = splitGroupRounds
+          ? phaseName
+            ? `${phaseName} · ${roundText}`
+            : roundText
+          : (phaseName ?? "");
       } else if (knockout) {
         if (phaseName && !genericPhase) {
           label = phaseName;
@@ -331,7 +346,17 @@ export function HistoryResultsCarousel({
     }
 
     return result;
-  }, [competition, continental, draws, fixtures, focusCurrent, locale, season.competitions, t]);
+  }, [
+    competition,
+    continental,
+    draws,
+    fixtures,
+    focusCurrent,
+    locale,
+    season.competitions,
+    splitGroupRounds,
+    t,
+  ]);
 
   const initialIndex = useMemo(() => {
     if (!focusCurrent || groups.length === 0) return 0;
@@ -456,43 +481,45 @@ export function HistoryResultsCarousel({
 
   return (
     <div className="history-results-carousel">
-      <div className="history-carousel-nav">
-        <button
-          type="button"
-          className="history-carousel-arrow"
-          aria-label={t(
-            knockoutCarousel ? "desktop.history.previousPhase" : "desktop.history.previousRound",
-          )}
-          title={t(
-            knockoutCarousel ? "desktop.history.previousPhase" : "desktop.history.previousRound",
-          )}
-          disabled={currentIndex === 0}
-          onClick={() => setIndex(Math.max(0, currentIndex - 1))}
-        >
-          ‹
-        </button>
-        <div className="history-carousel-title">
-          <strong>{current.label}</strong>
-          <span className="meta">
-            {t("desktop.history.carouselPosition", {
-              current: currentIndex + 1,
-              total: groups.length,
-            })}
-          </span>
+      {hideNav ? null : (
+        <div className="history-carousel-nav">
+          <button
+            type="button"
+            className="history-carousel-arrow"
+            aria-label={t(
+              knockoutCarousel ? "desktop.history.previousPhase" : "desktop.history.previousRound",
+            )}
+            title={t(
+              knockoutCarousel ? "desktop.history.previousPhase" : "desktop.history.previousRound",
+            )}
+            disabled={currentIndex === 0}
+            onClick={() => setIndex(Math.max(0, currentIndex - 1))}
+          >
+            ‹
+          </button>
+          <div className="history-carousel-title">
+            <strong>{current.label}</strong>
+            <span className="meta">
+              {t("desktop.history.carouselPosition", {
+                current: currentIndex + 1,
+                total: groups.length,
+              })}
+            </span>
+          </div>
+          <button
+            type="button"
+            className="history-carousel-arrow"
+            aria-label={t(
+              knockoutCarousel ? "desktop.history.nextPhase" : "desktop.history.nextRound",
+            )}
+            title={t(knockoutCarousel ? "desktop.history.nextPhase" : "desktop.history.nextRound")}
+            disabled={currentIndex >= groups.length - 1}
+            onClick={() => setIndex(Math.min(groups.length - 1, currentIndex + 1))}
+          >
+            ›
+          </button>
         </div>
-        <button
-          type="button"
-          className="history-carousel-arrow"
-          aria-label={t(
-            knockoutCarousel ? "desktop.history.nextPhase" : "desktop.history.nextRound",
-          )}
-          title={t(knockoutCarousel ? "desktop.history.nextPhase" : "desktop.history.nextRound")}
-          disabled={currentIndex >= groups.length - 1}
-          onClick={() => setIndex(Math.min(groups.length - 1, currentIndex + 1))}
-        >
-          ›
-        </button>
-      </div>
+      )}
 
       {current.draws ? (
         <CupDrawPanel

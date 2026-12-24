@@ -5,7 +5,7 @@ import {
   AUTO_TARGET_ID,
   type AnyWidgetInstance,
 } from "../../customScreens/types";
-import { useLocale } from "../../i18n/LocaleProvider";
+import { useLocale } from "../../i18n/useLocale";
 import { Widget } from "../Widget";
 import {
   getWidgetCatalogEntry,

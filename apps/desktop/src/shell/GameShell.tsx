@@ -28,7 +28,7 @@ const CreateScreenModal = lazy(() =>
 import { customScreensForCampaign, type DefaultScreenNames } from "../customScreens/storage";
 import type { ScreenTemplateId } from "../customScreens/types";
 import { useCustomScreens } from "../customScreens/useCustomScreens";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { defaultLeagueCompetitionId } from "../league/competitionScope";
 import { deriveInbox } from "../news/deriveInbox";
 import { rustQueryFixtures } from "../sim/rustSimBridge";

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useLayoutEffect, useRef, useState } from "react";
 import { reorderItems } from "../customScreens/storage";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { GAME_NAV_IDS, type BuiltinGameScreenId, type GameScreenId } from "../state/types";
 
 export interface TopNavCustomScreenItem {
