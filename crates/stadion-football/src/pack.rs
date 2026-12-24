@@ -743,7 +743,9 @@ fn remember_definition_date(world: &mut WorldState, slug: &str, comp: &PackCompe
         return;
     }
     world.definition_dates.retain(|(known, _)| known != slug);
-    world.definition_dates.push((slug.to_string(), date.to_string()));
+    world
+        .definition_dates
+        .push((slug.to_string(), date.to_string()));
 }
 
 fn apply_calendar_anchors(row: &mut Competition, comp: &PackCompetitionJson) {

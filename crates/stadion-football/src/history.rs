@@ -37,33 +37,12 @@ pub fn record_decided_honours(world: &mut WorldState) {
             .push(fixture);
     }
     let positions = crate::daily_cache::competition_positions(world);
-    let year_of = |competition_id: CompetitionId| {
-        if let Some(year) = crate::carried::carried_season_year(world, competition_id) {
-            return year;
-        }
-        let slug = world
-            .competition_slugs
-            .get(competition_id.index())
-            .map(String::as_str)
-            .unwrap_or("");
-        let root = slug.split("__PHASE__").next().unwrap_or(slug);
-        if let Some((_, edition_year)) = world
-            .postponed_editions
-            .iter()
-            .find(|(postponed, _)| postponed == root)
-        {
-            return edition_year.saturating_sub(1);
-        }
-        world.season_year
-    };
+    let year_of = |competition_id: CompetitionId| live_edition_year(world, competition_id);
     let decided: Vec<(CompetitionId, ClubId, u16)> = world
         .competitions
         .iter()
         .filter(|competition| competition.parent_slug.is_empty())
-        .filter(|competition| {
-            !crate::carried::is_carried_id(world, competition.id)
-                || competition_finished_for_honour(world, competition.id)
-        })
+        .filter(|competition| competition_finished_for_honour(world, competition.id))
         .filter(|competition| {
             let year = year_of(competition.id);
             !world
@@ -93,7 +72,7 @@ pub fn record_decided_honours(world: &mut WorldState) {
     }
 }
 
-fn competition_finished_for_honour(world: &WorldState, id: CompetitionId) -> bool {
+pub(crate) fn competition_finished_for_honour(world: &WorldState, id: CompetitionId) -> bool {
     let Some(root) = world
         .competitions
         .iter()
@@ -420,6 +399,7 @@ fn reopen_live_season(world: &mut WorldState) {
     drop_phase_children(world);
     world.live_cup_draws = true;
     world.day_index = 0;
+    crate::coefficients::open_season_access_lists(world);
     let mut standings = Vec::new();
     for competition in &world.competitions {
         let rows: Vec<_> = competition
@@ -474,6 +454,11 @@ pub fn query_honours(world: &WorldState) -> Vec<HonourViewDto> {
         .honours
         .iter()
         .filter(|row| honour_visible(world, row.competition_id))
+        .filter(|row| {
+            let live_year = live_edition_year(world, row.competition_id);
+            row.season_year != live_year
+                || competition_finished_for_honour(world, row.competition_id)
+        })
         .map(|row| honour_view(world, row.season_year, row.competition_id, row.champion))
         .collect();
 
@@ -510,6 +495,9 @@ pub fn query_honours(world: &WorldState) -> Vec<HonourViewDto> {
 }
 
 fn competition_champion(world: &WorldState, competition_id: CompetitionId) -> Option<ClubId> {
+    if !competition_finished_for_honour(world, competition_id) {
+        return None;
+    }
     let competition = world
         .competitions
         .iter()
@@ -526,33 +514,8 @@ fn competition_champion(world: &WorldState, competition_id: CompetitionId) -> Op
         }
     }
     if !competition.phases.is_empty() {
-        let parent_slug = competition_slug(world, competition_id);
-        let knockout = world
-            .competitions
-            .iter()
-            .filter(|child| {
-                child.parent_slug == parent_slug
-                    && format_is_cup(&child.format)
-                    && world
-                        .competition_slugs
-                        .get(child.id.index())
-                        .is_some_and(|slug| !slug.contains("__GROUP__"))
-            })
-            .max_by_key(|child| {
-                let slug = world
-                    .competition_slugs
-                    .get(child.id.index())
-                    .map(String::as_str)
-                    .unwrap_or("");
-                competition
-                    .phases
-                    .iter()
-                    .find(|phase| slug.ends_with(&format!("__PHASE__{}", phase.name)))
-                    .map(|phase| phase.order)
-                    .unwrap_or(0)
-            });
-        if let Some(knockout) = knockout {
-            return cup_champion(world, knockout.id);
+        if let Some(knockout) = crate::season_archive::deciding_knockout_id(world, competition) {
+            return cup_champion(world, knockout);
         }
     }
     league_champion(world, competition_id)
@@ -603,33 +566,8 @@ fn indexed_champion(
         }
     }
     if !competition.phases.is_empty() {
-        let parent_slug = competition_slug(world, competition_id);
-        let knockout = world
-            .competitions
-            .iter()
-            .filter(|child| {
-                child.parent_slug == parent_slug
-                    && format_is_cup(&child.format)
-                    && world
-                        .competition_slugs
-                        .get(child.id.index())
-                        .is_some_and(|slug| !slug.contains("__GROUP__"))
-            })
-            .max_by_key(|child| {
-                let slug = world
-                    .competition_slugs
-                    .get(child.id.index())
-                    .map(String::as_str)
-                    .unwrap_or("");
-                competition
-                    .phases
-                    .iter()
-                    .find(|phase| slug.ends_with(&format!("__PHASE__{}", phase.name)))
-                    .map(|phase| phase.order)
-                    .unwrap_or(0)
-            });
-        if let Some(knockout) = knockout {
-            return indexed_cup_champion(knockout.id, fixtures_by_competition);
+        if let Some(knockout) = crate::season_archive::deciding_knockout_id(world, competition) {
+            return indexed_cup_champion(knockout, fixtures_by_competition);
         }
     }
     let fixtures = fixtures_by_competition
@@ -718,12 +656,100 @@ fn honour_view(
     }
 }
 
+fn live_edition_year(world: &WorldState, competition_id: CompetitionId) -> u16 {
+    if let Some(year) = crate::carried::carried_season_year(world, competition_id) {
+        return year;
+    }
+    let slug = world
+        .competition_slugs
+        .get(competition_id.index())
+        .map(String::as_str)
+        .unwrap_or("");
+    let root = slug.split("__PHASE__").next().unwrap_or(slug);
+    if let Some((_, year)) = world
+        .defined_editions
+        .iter()
+        .find(|(defined, _)| defined == root)
+    {
+        return *year;
+    }
+    if let Some((_, edition_year)) = world
+        .postponed_editions
+        .iter()
+        .find(|(postponed, _)| postponed == root)
+    {
+        return edition_year.saturating_sub(1);
+    }
+    world.season_year
+}
+
 fn honour_visible(world: &WorldState, competition_id: CompetitionId) -> bool {
     world
         .competitions
         .iter()
         .find(|competition| competition.id == competition_id)
         .is_some_and(|competition| competition_in_view(world, competition))
+}
+
+/// Correct champions and podiums stored from preliminary ties or unfinished editions.
+pub fn repair_honours_and_podiums(world: &mut WorldState) {
+    let keep: Vec<bool> = world
+        .honours
+        .iter()
+        .map(|honour| {
+            let live_year = live_edition_year(world, honour.competition_id);
+            honour.season_year != live_year
+                || competition_finished_for_honour(world, honour.competition_id)
+        })
+        .collect();
+    let mut index = 0;
+    world.honours.retain(|_| {
+        let kept = keep[index];
+        index += 1;
+        kept
+    });
+
+    let years: Vec<u16> = world
+        .season_archives
+        .iter()
+        .map(|archive| archive.season_year)
+        .collect();
+    let parents: Vec<(CompetitionId, String)> = world
+        .competitions
+        .iter()
+        .filter(|competition| competition.parent_slug.is_empty())
+        .map(|competition| (competition.id, competition_slug(world, competition.id)))
+        .collect();
+    for year in years {
+        for (competition_id, slug) in &parents {
+            let places = crate::season_archive::archived_places(world, year, slug);
+            if places.is_empty() {
+                continue;
+            }
+            if let Some(record) = world
+                .podiums
+                .iter_mut()
+                .find(|record| record.season_year == year && record.competition_slug == *slug)
+            {
+                let differs = record.places.first() != places.first()
+                    || record.places.get(1) != places.get(1);
+                if differs || record.places.len() < places.len() {
+                    record.places = places.clone();
+                }
+            } else {
+                world.podiums.push(crate::season_archive::PodiumRecord {
+                    season_year: year,
+                    competition_slug: slug.clone(),
+                    places: places.clone(),
+                });
+            }
+            if let Some(honour) = world.honours.iter_mut().find(|honour| {
+                honour.season_year == year && honour.competition_id == *competition_id
+            }) {
+                honour.champion = places[0];
+            }
+        }
+    }
 }
 
 fn competition_in_view(world: &WorldState, comp: &crate::world::Competition) -> bool {
@@ -982,5 +1008,127 @@ mod tests {
             "playable season should wait for the cup draw ceremony"
         );
         assert!(world.fixtures.iter().all(|fixture| !fixture.played));
+    }
+
+    fn club_name(world: &WorldState, id: ClubId) -> String {
+        world
+            .clubs
+            .get(id.index())
+            .map(|club| club.name.clone())
+            .unwrap_or_default()
+    }
+
+    #[test]
+    fn continental_honour_waits_for_the_final_and_matches_it() {
+        let mut world = crate::campaign::start_campaign(crate::campaign::StartCampaignRequest {
+            seed: 7,
+            season_year: 2026,
+            generate_nation_codes: vec![
+                "ARG".into(),
+                "BOL".into(),
+                "BRA".into(),
+                "CHI".into(),
+                "COL".into(),
+                "ECU".into(),
+                "GUY".into(),
+                "PAR".into(),
+                "PER".into(),
+                "SUR".into(),
+                "URU".into(),
+                "VEN".into(),
+            ],
+            playable_nation_slugs: vec!["BRA".into()],
+            continental_codes: vec!["SA".into()],
+            live_cup_draws: false,
+            ..Default::default()
+        })
+        .unwrap();
+
+        for _ in 0..80 {
+            let prelim_done = world
+                .competition_slugs
+                .iter()
+                .enumerate()
+                .any(|(index, slug)| {
+                    slug == "sa_continental_cup__PHASE__Prelim__sa_t1_qr1"
+                        && world
+                            .fixtures
+                            .iter()
+                            .filter(|fixture| fixture.competition_id.index() == index)
+                            .all(|fixture| fixture.played)
+                        && world
+                            .fixtures
+                            .iter()
+                            .any(|fixture| fixture.competition_id.index() == index)
+                });
+            if prelim_done {
+                break;
+            }
+            crate::day::advance_days(&mut world, 1);
+        }
+        assert!(
+            !query_honours(&world)
+                .iter()
+                .any(|row| row.competition_id == "sa_continental_cup"),
+            "a finished preliminary round is not the continental title"
+        );
+
+        for _ in 0..400 {
+            if crate::next_season::season_ended(&world) {
+                break;
+            }
+            crate::day::advance_days(&mut world, 1);
+        }
+        assert!(crate::next_season::season_ended(&world));
+
+        let knockout = world
+            .competition_slugs
+            .iter()
+            .position(|slug| slug == "sa_continental_cup__PHASE__Mata-mata")
+            .expect("mata-mata");
+        let last_round = world
+            .fixtures
+            .iter()
+            .filter(|fixture| fixture.competition_id.index() == knockout)
+            .map(|fixture| fixture.round)
+            .max()
+            .expect("final round");
+        let final_tie: Vec<_> = world
+            .fixtures
+            .iter()
+            .filter(|fixture| {
+                fixture.competition_id.index() == knockout && fixture.round == last_round
+            })
+            .collect();
+        let first = final_tie[0];
+        let indices: Vec<usize> = (0..final_tie.len()).collect();
+        let champion = crate::knockout::tie_winner(&final_tie, first.home, first.away, &indices);
+        let honour = query_honours(&world)
+            .into_iter()
+            .find(|row| row.competition_id == "sa_continental_cup" && row.season_year == 2026)
+            .expect("continental honour");
+        assert_eq!(honour.champion_name, club_name(&world, champion));
+        assert_ne!(
+            honour.podium.first().map(|club| club.name.as_str()),
+            Some(honour.champion_name.as_str())
+        );
+    }
+
+    #[test]
+    fn carried_history_shows_the_live_edition() {
+        let world = campaign_with_reference("BRA", 1);
+        assert!(world
+            .carried_competitions
+            .iter()
+            .any(|item| item.slug == "eng_div_1" && item.season_year == 2026));
+        let history = crate::season_archive::query_season_history(&world, 2026, "eng_div_1");
+        assert!(history.available);
+        assert!(
+            !history.tables.is_empty() || !history.fixtures.is_empty(),
+            "carried 2026 results should still be visible"
+        );
+        assert!(!query_honours(&world)
+            .iter()
+            .any(|row| row.competition_id == "eng_div_1" && row.season_year == 2026));
     }
 }

@@ -243,6 +243,12 @@ fn advance_one_cup(
             if slug.contains("__PHASE__Prelim__") {
                 return;
             }
+            if slug.contains("na_subreg_")
+                && !comp.round_legs.is_empty()
+                && usize::from(max_round) >= comp.round_legs.len()
+            {
+                return;
+            }
             let playoff = playoff_children.contains(slug)
                 && world.competitions.iter().any(|parent| {
                     world

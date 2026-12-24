@@ -172,10 +172,10 @@ fn south_american_super_cup_is_played_by_the_champions_of_the_generated_year() {
     assert_ne!(main, secondary);
     let expected = sorted_pair(main, secondary);
 
-    // Both champions were known before the season started, so the two legs are defined.
+    // Both champions were known before the season started, so the single match is defined.
     assert_eq!(club_ids(&world, "sa_continental_supercup"), expected);
     let games = fixtures(&world, "sa_continental_supercup");
-    assert_eq!(games.len(), 2, "two legs on {}", date(&world));
+    assert_eq!(games.len(), 1, "one match on {}", date(&world));
     assert!(games.iter().all(|(pair, _)| *pair == expected));
 
     let mut played_days = 0;
@@ -189,7 +189,7 @@ fn south_american_super_cup_is_played_by_the_champions_of_the_generated_year() {
             date(&world)
         );
         let games = fixtures(&world, "sa_continental_supercup");
-        assert_eq!(games.len(), 2, "two legs on {}", date(&world));
+        assert_eq!(games.len(), 1, "one match on {}", date(&world));
         assert!(
             games.iter().all(|(pair, _)| *pair == expected),
             "fixture changed on {}",
@@ -201,7 +201,7 @@ fn south_american_super_cup_is_played_by_the_champions_of_the_generated_year() {
         fixtures(&world, "sa_continental_supercup")
             .iter()
             .all(|(_, played)| *played),
-        "both legs are played by March"
+        "the single match is played by March"
     );
 }
 

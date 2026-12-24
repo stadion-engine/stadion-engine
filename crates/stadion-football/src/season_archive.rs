@@ -195,11 +195,65 @@ fn belongs_to(slug: &str, parent_slug: &str, competition: &str) -> bool {
         || slug.starts_with(&format!("{competition}__"))
 }
 
+fn is_side_phase_slug(slug: &str) -> bool {
+    slug.contains("__GROUP__") || slug.contains("__PHASE__Prelim")
+}
+
+/// Knockout child that decides the competition, ignoring groups and preliminaries.
+pub(crate) fn deciding_knockout_id(
+    world: &WorldState,
+    parent: &crate::world::Competition,
+) -> Option<CompetitionId> {
+    let parent_slug = slug_of(world, parent.id);
+    world
+        .competitions
+        .iter()
+        .filter(|child| {
+            child.parent_slug == parent_slug && format_is_cup(&child.format) && {
+                let slug = slug_of(world, child.id);
+                !is_side_phase_slug(&slug)
+            }
+        })
+        .max_by_key(|child| {
+            let slug = slug_of(world, child.id);
+            parent
+                .phases
+                .iter()
+                .find(|phase| {
+                    slug == format!("{parent_slug}__PHASE__{}", phase.name)
+                        || slug.starts_with(&format!("{parent_slug}__PHASE__{}__", phase.name))
+                })
+                .map(|phase| phase.order)
+                .unwrap_or_else(|| {
+                    if slug.ends_with("__PHASE__Final") {
+                        u16::MAX
+                    } else if slug.contains("__PHASE__Mata-mata") && !slug.contains("Turno") {
+                        u16::MAX - 1
+                    } else {
+                        0
+                    }
+                })
+        })
+        .map(|child| child.id)
+}
+
 fn tie_result(fixtures: &[&Fixture], home: ClubId, away: ClubId) -> (ClubId, ClubId) {
     let indices: Vec<usize> = (0..fixtures.len()).collect();
     let winner = crate::knockout::tie_winner(fixtures, home, away, &indices);
     let loser = if winner == home { away } else { home };
     (winner, loser)
+}
+
+fn unique_tie_count(fixtures: &[&Fixture]) -> usize {
+    let mut ties: Vec<(u32, u32)> = Vec::new();
+    for fixture in fixtures {
+        let a = fixture.home.raw().min(fixture.away.raw());
+        let b = fixture.home.raw().max(fixture.away.raw());
+        if !ties.iter().any(|(home, away)| *home == a && *away == b) {
+            ties.push((a, b));
+        }
+    }
+    ties.len()
 }
 
 fn knockout_places(fixtures: &[&Fixture]) -> Vec<ClubId> {
@@ -212,6 +266,10 @@ fn knockout_places(fixtures: &[&Fixture]) -> Vec<ClubId> {
         .filter(|fixture| fixture.round == last_round)
         .collect();
     if final_fixtures.is_empty() || final_fixtures.iter().any(|fixture| !fixture.played) {
+        return Vec::new();
+    }
+    // A preliminary round still has several ties. Only a single deciding tie is a final.
+    if unique_tie_count(&final_fixtures) != 1 {
         return Vec::new();
     }
     let first = final_fixtures[0];
@@ -288,13 +346,8 @@ fn podium_for(world: &WorldState, competition_id: CompetitionId) -> Vec<ClubId> 
     }
     if !competition.phases.is_empty() {
         let parent_slug = slug_of(world, competition_id);
-        let knockout = world.competitions.iter().find(|child| {
-            child.parent_slug == parent_slug
-                && format_is_cup(&child.format)
-                && !slug_of(world, child.id).contains("__GROUP__")
-        });
-        if let Some(knockout) = knockout {
-            let places = knockout_places(&fixtures_of(knockout.id));
+        if let Some(knockout) = deciding_knockout_id(world, competition) {
+            let places = knockout_places(&fixtures_of(knockout));
             if !places.is_empty() {
                 return places;
             }
@@ -336,7 +389,9 @@ pub fn archive_finished_season(world: &mut WorldState) {
     let mut archive = capture(world);
     // Editions defined ahead of the season change belong to the next season.
     archive.tables.retain(|table| !defined_ahead(&table.slug));
-    archive.fixtures.retain(|fixture| !defined_ahead(&fixture.slug));
+    archive
+        .fixtures
+        .retain(|fixture| !defined_ahead(&fixture.slug));
     if let Some(existing) = existing {
         // Editions archived when their next edition was defined keep those results.
         let kept: std::collections::HashSet<String> = existing
@@ -347,10 +402,15 @@ pub fn archive_finished_season(world: &mut WorldState) {
             .filter(|slug| defined_ahead(slug))
             .collect();
         archive.tables.retain(|table| !kept.contains(&table.slug));
-        archive.fixtures.retain(|fixture| !kept.contains(&fixture.slug));
         archive
-            .tables
-            .extend(existing.tables.into_iter().filter(|table| kept.contains(&table.slug)));
+            .fixtures
+            .retain(|fixture| !kept.contains(&fixture.slug));
+        archive.tables.extend(
+            existing
+                .tables
+                .into_iter()
+                .filter(|table| kept.contains(&table.slug)),
+        );
         archive.fixtures.extend(
             existing
                 .fixtures
@@ -690,13 +750,124 @@ pub fn merge_carried_into_archive(world: &mut WorldState) {
     }
 }
 
+fn decode_archive(world: &WorldState, season_year: u16) -> Option<SeasonArchive> {
+    let blob = world
+        .season_archives
+        .iter()
+        .find(|archive| archive.season_year == season_year)?;
+    let payload = zstd::decode_all(blob.compressed.as_slice()).ok()?;
+    postcard::from_bytes::<SeasonArchive>(&payload).ok()
+}
+
+fn archive_belongs(slug: &str, competition: &str) -> bool {
+    slug == competition || slug.starts_with(&format!("{competition}__"))
+}
+
+fn deciding_archive_slug(archive: &SeasonArchive, competition: &str) -> Option<String> {
+    let final_slug = format!("{competition}__PHASE__Final");
+    if archive
+        .fixtures
+        .iter()
+        .any(|fixture| fixture.slug == final_slug)
+    {
+        return Some(final_slug);
+    }
+    let knockout = format!("{competition}__PHASE__Mata-mata");
+    if archive
+        .fixtures
+        .iter()
+        .any(|fixture| fixture.slug == knockout)
+    {
+        return Some(knockout);
+    }
+    let parent_has_table = archive.tables.iter().any(|table| table.slug == competition);
+    if !parent_has_table
+        && archive
+            .fixtures
+            .iter()
+            .any(|fixture| fixture.slug == competition)
+    {
+        return Some(competition.to_owned());
+    }
+    None
+}
+
+fn archived_fixture_as_live(fixture: &ArchivedFixture) -> Fixture {
+    Fixture {
+        id: stadion_core::FixtureId::from_raw(0),
+        competition_id: CompetitionId::from_raw(0),
+        round: fixture.round,
+        day_index: fixture.day_index,
+        home: fixture.home,
+        away: fixture.away,
+        played: true,
+        home_goals: fixture.home_goals,
+        away_goals: fixture.away_goals,
+        home_pens: fixture.home_pens,
+        away_pens: fixture.away_pens,
+    }
+}
+
+/// Top four of an archived competition, taken from the final or the league table.
+pub(crate) fn archived_places(
+    world: &WorldState,
+    season_year: u16,
+    competition: &str,
+) -> Vec<ClubId> {
+    let Some(archive) = decode_archive(world, season_year) else {
+        return Vec::new();
+    };
+    if let Some(slug) = deciding_archive_slug(&archive, competition) {
+        let owned: Vec<Fixture> = archive
+            .fixtures
+            .iter()
+            .filter(|fixture| fixture.slug == slug)
+            .map(archived_fixture_as_live)
+            .collect();
+        let fixtures: Vec<&Fixture> = owned.iter().collect();
+        let places = knockout_places(&fixtures);
+        if !places.is_empty() {
+            return places;
+        }
+    }
+    let mut tables: Vec<&ArchivedTable> = archive
+        .tables
+        .iter()
+        .filter(|table| archive_belongs(&table.slug, competition))
+        .filter(|table| !is_side_phase_slug(&table.slug) || table.slug == competition)
+        .collect();
+    tables.sort_by_key(|table| table.slug != competition);
+    if let Some(table) = tables.first() {
+        let mut rows = table.rows.clone();
+        if rows.is_empty() || rows.iter().any(|row| row.played == 0) {
+            return Vec::new();
+        }
+        sort_rows(&mut rows);
+        return rows.iter().take(4).map(|row| row.club_id).collect();
+    }
+    Vec::new()
+}
+
 /// Standings and results of one competition in one season.
 pub fn query_season_history(
     world: &WorldState,
     season_year: u16,
     competition: &str,
 ) -> SeasonHistoryDto {
-    if season_year == world.season_year {
+    let carried_year = world
+        .competitions
+        .iter()
+        .enumerate()
+        .find_map(|(index, parent)| {
+            (parent.parent_slug.is_empty()
+                && world
+                    .competition_slugs
+                    .get(index)
+                    .is_some_and(|slug| slug == competition))
+            .then(|| crate::carried::carried_season_year(world, parent.id))
+            .flatten()
+        });
+    if season_year == world.season_year || carried_year == Some(season_year) {
         return present(world, season_year, competition, &capture(world));
     }
     let unavailable = || SeasonHistoryDto {

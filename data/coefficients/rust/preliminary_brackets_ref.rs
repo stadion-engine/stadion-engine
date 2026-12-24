@@ -92,8 +92,10 @@ mod tests {
             RoundConservationSpec { id: "eu_t3_qr2_m", direct_entrants: 35, from_winners: 37, from_drops: 8, expected_entrants: 80, expected_winners: 40, expected_losers: 40, is_two_way_knockout: true },
             RoundConservationSpec { id: "eu_t3_po_m", direct_entrants: 5, from_winners: 24, from_drops: 7, expected_entrants: 36, expected_winners: 18, expected_losers: 18, is_two_way_knockout: true },
             // SA
-            RoundConservationSpec { id: "sa_t1_pre_po", direct_entrants: 12, from_winners: 0, from_drops: 0, expected_entrants: 12, expected_winners: 6, expected_losers: 6, is_two_way_knockout: true },
-            RoundConservationSpec { id: "sa_t2_qr1", direct_entrants: 28, from_winners: 0, from_drops: 0, expected_entrants: 28, expected_winners: 14, expected_losers: 14, is_two_way_knockout: true },
+            RoundConservationSpec { id: "sa_t1_qr1", direct_entrants: 8, from_winners: 0, from_drops: 0, expected_entrants: 8, expected_winners: 4, expected_losers: 4, is_two_way_knockout: true },
+            RoundConservationSpec { id: "sa_t1_qr2", direct_entrants: 12, from_winners: 4, from_drops: 0, expected_entrants: 16, expected_winners: 8, expected_losers: 8, is_two_way_knockout: true },
+            RoundConservationSpec { id: "sa_t1_qr3", direct_entrants: 0, from_winners: 8, from_drops: 0, expected_entrants: 8, expected_winners: 4, expected_losers: 4, is_two_way_knockout: true },
+            RoundConservationSpec { id: "sa_t2_qr1", direct_entrants: 32, from_winners: 0, from_drops: 0, expected_entrants: 32, expected_winners: 16, expected_losers: 16, is_two_way_knockout: true },
             // AF
             RoundConservationSpec { id: "af_t1_prelim_1", direct_entrants: 52, from_winners: 0, from_drops: 0, expected_entrants: 52, expected_winners: 26, expected_losers: 26, is_two_way_knockout: true },
             RoundConservationSpec { id: "af_t1_prelim_2", direct_entrants: 6, from_winners: 26, from_drops: 0, expected_entrants: 32, expected_winners: 16, expected_losers: 16, is_two_way_knockout: true },

@@ -614,10 +614,24 @@ const EXTRA_CONTINENTS: &[(&str, ContinentId)] = &[
     ("ATG", ContinentId::NorthAmerica),
     ("SKN", ContinentId::NorthAmerica),
     ("VIN", ContinentId::NorthAmerica),
+    ("CUW", ContinentId::NorthAmerica),
+    ("PUR", ContinentId::NorthAmerica),
+    ("BER", ContinentId::NorthAmerica),
+    ("CAY", ContinentId::NorthAmerica),
+    ("ARU", ContinentId::NorthAmerica),
+    ("AIA", ContinentId::NorthAmerica),
+    ("MSR", ContinentId::NorthAmerica),
+    ("TCA", ContinentId::NorthAmerica),
     ("CAF", ContinentId::Africa),
     ("EQG", ContinentId::Africa),
     ("STP", ContinentId::Africa),
+    ("FSM", ContinentId::Oceania),
     ("MHL", ContinentId::Oceania),
+    ("NRU", ContinentId::Oceania),
+    ("PLW", ContinentId::Oceania),
+    ("TUV", ContinentId::Oceania),
+    ("NCL", ContinentId::Oceania),
+    ("TAH", ContinentId::Oceania),
 ];
 
 /// Engine code of a country code written in the calendar files.
@@ -1578,7 +1592,7 @@ mod tests {
         let stack = stack();
         let nations = catalog_calendars();
         assert_eq!(nations.len(), crate::universe::catalog_nation_codes().len());
-        assert_eq!(nations.len(), 199);
+        assert_eq!(nations.len(), 209);
 
         let overrides: Vec<&NationalCalendar> = nations
             .iter()

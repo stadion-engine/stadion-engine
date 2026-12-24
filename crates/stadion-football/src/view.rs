@@ -171,6 +171,57 @@ pub struct CompetitionViewDto {
     pub nation_code: Option<String>,
     /// Pack and engine rules shown on the competition rules tab.
     pub rules: CompetitionRulesDto,
+    /// Planned phases of a multi-stage competition, including those not yet drawn.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub calendar: Option<CompetitionCalendarDto>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CompetitionCalendarDto {
+    pub r#type: String,
+    pub start_month: u8,
+    pub end_month: u8,
+    pub phases: Vec<CompetitionPhaseViewDto>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CompetitionPhaseViewDto {
+    pub r#type: String,
+    pub name: String,
+    pub order: u16,
+    pub format: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub group_stage: Option<CompetitionPhaseGroupStageDto>,
+    pub teams_qualify: u16,
+    pub points_carry_over: bool,
+    /// Knockout rounds in this phase, including rounds not drawn yet.
+    #[serde(default)]
+    pub knockout_rounds: u8,
+    /// First reserved day of this phase, when the calendar already knows it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub window_start: Option<String>,
+    /// Last reserved day of this phase, when the calendar already knows it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub window_end: Option<String>,
+    /// Day the draw of this phase is queued, when it is already on the calendar.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub defined_on: Option<String>,
+    /// Last scheduled day of the previous phase, after which this one is defined.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub defined_after: Option<String>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CompetitionPhaseGroupStageDto {
+    pub group_count: u8,
+    pub teams_per_group: u8,
+    pub advance_per_group: u8,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub best_runners_up: Option<u8>,
+    pub format: String,
 }
 
 #[derive(Serialize)]
@@ -705,6 +756,269 @@ fn calendar_date(season_year: u16, day_index: u32) -> String {
     crate::calendar::calendar_date(season_year, day_index)
 }
 
+fn phase_is_groups(format: &str) -> bool {
+    matches!(
+        format,
+        "groups" | "split_groups" | "all_groups" | "regional_leagues"
+    )
+}
+
+fn phase_is_table(format: &str) -> bool {
+    matches!(format, "league_phase" | "round_robin" | "league")
+}
+
+fn prelim_competition_ids(
+    world: &WorldState,
+    parent_slug: &str,
+) -> Vec<stadion_core::CompetitionId> {
+    let prefix = format!("{parent_slug}__PHASE__Prelim__");
+    world
+        .competition_slugs
+        .iter()
+        .enumerate()
+        .filter(|(_, slug)| slug.starts_with(&prefix))
+        .map(|(index, _)| stadion_core::CompetitionId::from_raw(index as u32))
+        .collect()
+}
+
+fn phase_competition_ids(
+    world: &WorldState,
+    parent: &crate::world::Competition,
+    parent_slug: &str,
+    phase: &crate::world::CompetitionPhase,
+    first_phase: bool,
+) -> Vec<stadion_core::CompetitionId> {
+    let prefix = format!("{parent_slug}__PHASE__{}", phase.name);
+    let mut ids = Vec::new();
+    if first_phase {
+        ids.push(parent.id);
+    }
+    for (index, slug) in world.competition_slugs.iter().enumerate() {
+        if slug == &prefix || slug.starts_with(&format!("{prefix}__")) {
+            ids.push(stadion_core::CompetitionId::from_raw(index as u32));
+        }
+    }
+    ids
+}
+
+fn last_fixture_day(world: &WorldState, ids: &[stadion_core::CompetitionId]) -> Option<u32> {
+    world
+        .fixtures
+        .iter()
+        .filter(|fixture| ids.contains(&fixture.competition_id))
+        .map(|fixture| fixture.day_index)
+        .max()
+}
+
+fn pending_draw_day(world: &WorldState, ids: &[stadion_core::CompetitionId]) -> Option<u32> {
+    world
+        .cup_draws
+        .iter()
+        .filter(|slot| !slot.done && ids.contains(&slot.competition_id))
+        .map(|slot| slot.day_index)
+        .min()
+}
+
+fn days_in_month(year: i32, month: u8) -> u8 {
+    match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) => 29,
+        2 => 28,
+        _ => 30,
+    }
+}
+
+fn month_span_dates(
+    season_year: u16,
+    competition: &crate::world::Competition,
+    months: &[u8],
+) -> Option<(String, String)> {
+    let first = *months.first()?;
+    let last = *months.last()?;
+    if first == 0 || last == 0 || first > 12 || last > 12 {
+        return None;
+    }
+    let start_year =
+        if competition.end_month < competition.start_month && first < competition.start_month {
+            i32::from(season_year) + 1
+        } else {
+            i32::from(season_year)
+        };
+    let end_year =
+        if competition.end_month < competition.start_month && last < competition.start_month {
+            i32::from(season_year) + 1
+        } else {
+            i32::from(season_year)
+        };
+    Some((
+        format!("{start_year:04}-{first:02}-01"),
+        format!(
+            "{end_year:04}-{last:02}-{:02}",
+            days_in_month(end_year, last)
+        ),
+    ))
+}
+
+fn prelim_round_ids(
+    world: &WorldState,
+    parent_slug: &str,
+    round_id: &str,
+) -> Vec<stadion_core::CompetitionId> {
+    let slug = format!("{parent_slug}__PHASE__Prelim__{round_id}");
+    world
+        .competition_slugs
+        .iter()
+        .enumerate()
+        .filter(|(_, item)| *item == &slug || item.starts_with(&format!("{slug}__")))
+        .map(|(index, _)| stadion_core::CompetitionId::from_raw(index as u32))
+        .collect()
+}
+
+fn prelim_round_end_day(world: &WorldState, parent_slug: &str, round_id: &str) -> Option<u32> {
+    let ids = prelim_round_ids(world, parent_slug, round_id);
+    last_fixture_day(world, &ids).or_else(|| {
+        crate::preliminary::preliminary_round_day_span(world, parent_slug, round_id)
+            .map(|(_, end)| end)
+    })
+}
+
+fn preliminary_phase_views(world: &WorldState, parent_slug: &str) -> Vec<CompetitionPhaseViewDto> {
+    let rounds = crate::preliminary::preliminary_rounds_for(parent_slug);
+    rounds
+        .iter()
+        .enumerate()
+        .map(|(index, round)| {
+            let ids = prelim_round_ids(world, parent_slug, &round.id);
+            let span =
+                crate::preliminary::preliminary_round_day_span(world, parent_slug, &round.id);
+            let (window_start, window_end) = span
+                .map(|(start, end)| {
+                    (
+                        Some(calendar_date(world.season_year, start)),
+                        Some(calendar_date(world.season_year, end)),
+                    )
+                })
+                .unwrap_or((None, None));
+            let defined_on =
+                pending_draw_day(world, &ids).map(|day| calendar_date(world.season_year, day));
+            let defined_after = index.checked_sub(1).and_then(|previous| {
+                prelim_round_end_day(world, parent_slug, &rounds[previous].id)
+                    .map(|day| calendar_date(world.season_year, day))
+            });
+            let groups = round.format == "centralized_groups";
+            let format = if groups {
+                "groups".to_string()
+            } else {
+                "preliminary_knockout".to_string()
+            };
+            CompetitionPhaseViewDto {
+                r#type: format.clone(),
+                name: round.id.clone(),
+                order: index as u16,
+                format,
+                group_stage: None,
+                teams_qualify: u16::try_from(round.winners).unwrap_or(u16::MAX),
+                points_carry_over: false,
+                knockout_rounds: u8::from(!groups),
+                window_start,
+                window_end,
+                defined_on,
+                defined_after,
+            }
+        })
+        .collect()
+}
+
+fn competition_calendar(
+    world: &WorldState,
+    competition: &crate::world::Competition,
+    slug: &str,
+) -> Option<CompetitionCalendarDto> {
+    if competition.phases.is_empty() {
+        return None;
+    }
+    let mut phases = competition.phases.clone();
+    phases.sort_by_key(|phase| phase.order);
+    let prelims = preliminary_phase_views(world, slug);
+    let last_prelim_end = prelims
+        .last()
+        .and_then(|phase| prelim_round_end_day(world, slug, &phase.name))
+        .map(|day| calendar_date(world.season_year, day));
+    let mut views = phases
+        .iter()
+        .enumerate()
+        .map(|(index, phase)| {
+            let first_phase = index == 0;
+            let ids = phase_competition_ids(world, competition, slug, phase, first_phase);
+            let reserved = crate::continental_calendar::phase_reserved_span(
+                competition,
+                slug,
+                phase,
+                world.season_year,
+            );
+            let month_span = if reserved.is_none()
+                && !phase_is_groups(&phase.format)
+                && !phase_is_table(&phase.format)
+            {
+                month_span_dates(world.season_year, competition, &competition.round_months)
+            } else {
+                None
+            };
+            let (window_start, window_end) = reserved
+                .or(month_span)
+                .map(|(start, end)| (Some(start), Some(end)))
+                .unwrap_or((None, None));
+            let defined_on =
+                pending_draw_day(world, &ids).map(|day| calendar_date(world.season_year, day));
+            let defined_after = if first_phase {
+                last_prelim_end.clone().or_else(|| {
+                    let prelim_ids = prelim_competition_ids(world, slug);
+                    last_fixture_day(world, &prelim_ids)
+                        .map(|day| calendar_date(world.season_year, day))
+                })
+            } else {
+                let previous = &phases[index - 1];
+                let previous_ids =
+                    phase_competition_ids(world, competition, slug, previous, index == 1);
+                last_fixture_day(world, &previous_ids)
+                    .map(|day| calendar_date(world.season_year, day))
+            };
+            CompetitionPhaseViewDto {
+                r#type: phase.format.clone(),
+                name: phase.name.clone(),
+                order: phase.order,
+                format: phase.format.clone(),
+                group_stage: phase_is_groups(&phase.format).then_some(
+                    CompetitionPhaseGroupStageDto {
+                        group_count: phase.group_count,
+                        teams_per_group: phase.teams_per_group,
+                        advance_per_group: phase.advance_per_group,
+                        best_runners_up: (phase.best_runners_up > 0)
+                            .then_some(phase.best_runners_up),
+                        format: "round_robin".into(),
+                    },
+                ),
+                teams_qualify: phase.teams_qualify,
+                points_carry_over: false,
+                knockout_rounds: phase.knockout_rounds,
+                window_start,
+                window_end,
+                defined_on,
+                defined_after,
+            }
+        })
+        .collect::<Vec<_>>();
+    let mut ordered = prelims;
+    ordered.append(&mut views);
+    Some(CompetitionCalendarDto {
+        r#type: "phased".into(),
+        start_month: competition.start_month,
+        end_month: competition.end_month,
+        phases: ordered,
+    })
+}
+
 struct CupTieIndex {
     legs: HashMap<u32, u8>,
     first_leg_of: HashMap<u32, u32>,
@@ -1023,6 +1337,7 @@ fn build_season_document(world: &WorldState, detailed: bool) -> SeasonViewDto {
                     .nation_id
                     .and_then(|id| world.nation_slugs.get(id.index()).cloned()),
                 rules: competition_rules(world, c),
+                calendar: competition_calendar(world, c, competition_slug(world, c.id).as_str()),
             }
         })
         .collect();
@@ -1533,6 +1848,103 @@ mod tests {
         assert!(!view.fixtures.is_empty());
         assert_eq!(view.phase, "playing");
         assert_eq!(view.engine_backend, "rust");
+    }
+
+    #[test]
+    fn south_american_continental_calendar_lists_three_preliminary_rounds() {
+        let nations = [
+            "ARG", "BOL", "BRA", "CHI", "COL", "ECU", "GUY", "PAR", "PER", "SUR", "URU", "VEN",
+        ];
+        let world = start_campaign(StartCampaignRequest {
+            seed: 7,
+            season_year: 2026,
+            generate_nation_codes: nations.iter().map(|code| (*code).to_string()).collect(),
+            playable_nation_slugs: vec!["BRA".into()],
+            continental_codes: vec!["SA".into()],
+            live_cup_draws: false,
+            ..Default::default()
+        })
+        .unwrap();
+        let shell = build_season_shell(&world);
+        let cup = shell
+            .competitions
+            .iter()
+            .find(|competition| competition.id == "sa_continental_cup")
+            .expect("south american continental cup");
+        let phases = &cup.calendar.as_ref().expect("calendar").phases;
+        let names: Vec<&str> = phases.iter().map(|phase| phase.name.as_str()).collect();
+        assert_eq!(
+            names,
+            [
+                "sa_t1_qr1",
+                "sa_t1_qr2",
+                "sa_t1_qr3",
+                "Fase de Grupos",
+                "Mata-mata"
+            ]
+        );
+        assert_eq!(phases[0].format, "preliminary_knockout");
+        assert_eq!(phases[1].format, "preliminary_knockout");
+        assert_eq!(phases[2].format, "preliminary_knockout");
+        let qr1 = crate::preliminary::preliminary_round_day_span(
+            &world,
+            "sa_continental_cup",
+            "sa_t1_qr1",
+        )
+        .expect("qr1 window");
+        let qr2 = crate::preliminary::preliminary_round_day_span(
+            &world,
+            "sa_continental_cup",
+            "sa_t1_qr2",
+        )
+        .expect("qr2 window");
+        let qr3 = crate::preliminary::preliminary_round_day_span(
+            &world,
+            "sa_continental_cup",
+            "sa_t1_qr3",
+        )
+        .expect("qr3 window");
+        assert_eq!(
+            phases[0].window_start.as_deref(),
+            Some(calendar_date(world.season_year, qr1.0).as_str())
+        );
+        assert_eq!(
+            phases[0].window_end.as_deref(),
+            Some(calendar_date(world.season_year, qr1.1).as_str())
+        );
+        assert_eq!(
+            phases[1].window_start.as_deref(),
+            Some(calendar_date(world.season_year, qr2.0).as_str())
+        );
+        assert_eq!(
+            phases[2].window_end.as_deref(),
+            Some(calendar_date(world.season_year, qr3.1).as_str())
+        );
+        assert!(qr1.1 < qr2.0);
+        assert!(qr2.1 < qr3.0);
+        assert_eq!(
+            phases[1].defined_after.as_deref(),
+            Some(calendar_date(world.season_year, qr1.1).as_str())
+        );
+        assert_eq!(
+            phases[3].defined_after.as_deref(),
+            Some(calendar_date(world.season_year, qr3.1).as_str())
+        );
+        let club_cup = shell
+            .competitions
+            .iter()
+            .find(|competition| competition.id == "sa_club_cup")
+            .expect("south american club cup");
+        let club_names: Vec<&str> = club_cup
+            .calendar
+            .as_ref()
+            .expect("club cup calendar")
+            .phases
+            .iter()
+            .map(|phase| phase.name.as_str())
+            .collect();
+        assert_eq!(club_names[0], "sa_t2_qr1");
+        assert!(!club_names.iter().any(|name| name.starts_with("sa_t1_")));
     }
 
     #[test]

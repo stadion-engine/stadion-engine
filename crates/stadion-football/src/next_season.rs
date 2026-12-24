@@ -20,7 +20,10 @@ pub struct NextSeasonSummary {
     pub market_deals: usize,
 }
 
-fn belongs_to_defined_ahead(world: &WorldState, competition_id: stadion_core::CompetitionId) -> bool {
+fn belongs_to_defined_ahead(
+    world: &WorldState,
+    competition_id: stadion_core::CompetitionId,
+) -> bool {
     if world.defined_editions.is_empty() {
         return false;
     }
@@ -100,14 +103,11 @@ fn start_next_season_inner(
                     || crate::carried::is_carried_id(world, fixture.competition_id)
                     || belongs_to_defined_ahead(world, fixture.competition_id)
             })
-            && world
-                .cup_draws
-                .iter()
-                .all(|slot| {
-                    slot.done
-                        || crate::carried::is_carried_id(world, slot.competition_id)
-                        || belongs_to_defined_ahead(world, slot.competition_id)
-                })
+            && world.cup_draws.iter().all(|slot| {
+                slot.done
+                    || crate::carried::is_carried_id(world, slot.competition_id)
+                    || belongs_to_defined_ahead(world, slot.competition_id)
+            })
     } else {
         season_ended(world)
     };
@@ -132,6 +132,9 @@ fn start_next_season_inner(
 
     let market_deals = run_transfer_window(world, &mut rng, 24).len();
 
+    // Continental preliminaries read the access list of the new season year.
+    // Campaign start already freezes that list; the season change must do the same.
+    crate::coefficients::open_season_access_lists(world);
     crate::continental::refresh_continental_qualifiers(world);
     let defined_pyramids = crate::definition::pyramids_defined_ahead(world);
     if defined_pyramids.is_empty() {

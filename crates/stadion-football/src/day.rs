@@ -588,11 +588,13 @@ fn run_daily_stages(world: &mut WorldState) {
     crate::carried::keep_carried_dates(world);
     let defined_dates = crate::definition::snapshot_defined_dates(world);
     crate::preliminary::maybe_advance_preliminaries(world);
+    crate::na_feeders::maybe_advance(world);
     run_if_changed(
         world,
         Stage::LeaguePhases,
         crate::league_phase::maybe_advance_league_phases,
     );
+    crate::na_feeders::maybe_advance(world);
     run_if_changed(
         world,
         Stage::Knockouts,

@@ -48,21 +48,21 @@
       "windowId": "SA_PRE_F1_F3",
       "continent": "SA",
       "currentDates": {
-        "start": "02-03",
+        "start": "01-27",
         "end": "03-13"
       },
       "slotType": "midweek_tue_thu",
-      "totalDays": 39,
+      "totalDays": 46,
       "wednesdaysAcross20Years": {
-        "min": 5,
-        "max": 6
+        "min": 6,
+        "max": 7
       },
-      "roundsMapped": ["sa_t1_pre_po", "sa_t2_qr1"],
-      "totalLegsNeededIfAllTwoLegged": 2,
-      "auditResult": "fits_comfortably_min_gap_14d",
+      "roundsMapped": ["sa_t1_qr1", "sa_t1_qr2", "sa_t1_qr3", "sa_t2_qr1"],
+      "totalLegsNeededIfAllTwoLegged": 6,
+      "auditResult": "fits_with_7d_gap_after_start_01_27",
       "recommendedOptions": [
-        "Modelo principal (pre_po + qr1 = 2 datas) encaixa com folga de 14 dias em 2026–2045.",
-        "Se ativar SA_EXPANDED_3_ROUND_T1 (6 datas), nos anos 2034 e 2045 um par de datas fica com espaçamento reduzido (ou antecipar início para 01-27)."
+        "Três prévias N1 e a prévia N2 em ida e volta pedem 6 datas; início em 01-27 fecha 2026–2045 com folga de 7 dias e termina antes de SA_GS_1_3.",
+        "A Supercopa continental de 18/02 permanece na mesma janela."
       ]
     },
     {

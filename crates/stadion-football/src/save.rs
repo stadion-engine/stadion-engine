@@ -280,6 +280,11 @@ pub fn encode_save(world: &WorldState) -> Result<Vec<u8>, SaveError> {
     Ok(out)
 }
 
+fn repaired(mut world: WorldState) -> WorldState {
+    crate::history::repair_honours_and_podiums(&mut world);
+    world
+}
+
 /// Decode a binary save into `WorldState`.
 pub fn decode_save(bytes: &[u8]) -> Result<WorldState, SaveError> {
     if bytes.len() < 6 {
@@ -293,24 +298,25 @@ pub fn decode_save(bytes: &[u8]) -> Result<WorldState, SaveError> {
     if schema == SAVE_SCHEMA_VERSION_WITHOUT_ARCHIVE {
         let old: WorldStateWithoutArchive =
             postcard::from_bytes(&raw).map_err(SaveError::Decode)?;
-        return Ok(old.into());
+        return Ok(repaired(old.into()));
     }
     if schema == SAVE_SCHEMA_VERSION_WITH_ARCHIVE {
         let old: WorldStateWithArchive = postcard::from_bytes(&raw).map_err(SaveError::Decode)?;
-        return Ok(old.into());
+        return Ok(repaired(old.into()));
     }
     if schema == SAVE_SCHEMA_VERSION_WITH_CARRIED {
         let old: WorldStateWithCarried = postcard::from_bytes(&raw).map_err(SaveError::Decode)?;
-        return Ok(old.into());
+        return Ok(repaired(old.into()));
     }
     if schema == SAVE_SCHEMA_VERSION_WITH_POSTPONED {
         let old: WorldStateWithPostponed = postcard::from_bytes(&raw).map_err(SaveError::Decode)?;
-        return Ok(old.into());
+        return Ok(repaired(old.into()));
     }
     if schema != SAVE_SCHEMA_VERSION {
         return Err(SaveError::BadSchema(schema));
     }
-    postcard::from_bytes(&raw).map_err(SaveError::Decode)
+    let world = postcard::from_bytes(&raw).map_err(SaveError::Decode)?;
+    Ok(repaired(world))
 }
 
 #[cfg(test)]

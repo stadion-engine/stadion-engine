@@ -15,8 +15,11 @@ mod club_orders;
 mod coefficients;
 mod continental;
 mod continental_calendar;
+mod na_feeders;
 #[cfg(test)]
 mod continental_entrants_tests;
+#[cfg(test)]
+mod continental_revision_tests;
 mod cup_draw;
 mod cup_schedule;
 mod daily_cache;
@@ -31,8 +34,8 @@ mod market;
 mod match_engine;
 mod next_season;
 mod pack;
-mod preliminary;
 mod postponed;
+mod preliminary;
 mod progression;
 mod report;
 mod save;
@@ -60,13 +63,13 @@ pub use club_orders::{
 pub use coefficients::{
     query_coefficient_ranking, ClubCoefficientView, CoefficientRankingView, NationCoefficientView,
 };
-pub use continental::apply_continental_competition_names;
+pub use continental::{align_continental_super_cup_format, apply_continental_competition_names};
 pub use cup_schedule::{
     complete_background_cup_draws, complete_due_cup_draws, prepare_pending_cup_draws,
 };
 pub use day::advance_days_with_parallelism;
 pub use history::{
-    query_honours, record_decided_honours, simulate_opening_history,
+    query_honours, record_decided_honours, repair_honours_and_podiums, simulate_opening_history,
     simulate_opening_history_with_progress, HistoryProgress, HonourViewDto,
 };
 pub use knockout::maybe_advance_knockouts;
@@ -86,6 +89,8 @@ pub use pack::{
     overlay_pack_json, schedule_world_competitions, world_from_pack_json, world_from_pack_value,
     PackError, PackJson,
 };
+pub use na_feeders::repair_unplayed as repair_unplayed_north_america;
+pub use preliminary::{repair_preliminary_legs, repair_unfilled_preliminaries};
 pub use progression::{
     apply_match_fatigue, athlete_age_years, develop_athlete, recover_between_matchdays,
 };

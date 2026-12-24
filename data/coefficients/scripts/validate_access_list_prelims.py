@@ -160,8 +160,8 @@ def main() -> int:
         for t, key in [("t1", "t1Slots"), ("t2", "t2Slots")]:
             for s in row[key]:
                 sa_cnt[(t, s["entryRound"])] += 1
-    assert sa_cnt[("t1", "group_stage")] == 24 and sa_cnt[("t1", "pre_po")] == 12
-    assert sa_cnt[("t2", "group_stage")] == 12 and sa_cnt[("t2", "qr1")] == 28
+    assert sa_cnt[("t1", "group_stage")] == 26 and sa_cnt[("t1", "qr2")] == 12 and sa_cnt[("t1", "qr1")] == 8
+    assert sa_cnt[("t2", "group_stage")] == 12 and sa_cnt[("t2", "qr1")] == 32
     print("SA per-rank counts MATCH preliminary_flows.json 1:1!")
 
     # AS west & east
@@ -177,13 +177,13 @@ def main() -> int:
     print("AS west & east per-rank counts MATCH preliminary_flows.json 1:1!")
 
     # AF
-    afc = Counter()
+    af_cnt = Counter()
     for row in per_rank["continents"]["AF"]["rows"]:
         for t, key in [("t1", "t1Slots"), ("t2", "t2Slots")]:
             for s in row[key]:
-                afc[(t, s["entryRound"])] += 1
-    assert afc[("t1", "prelim_1")] == 52 and afc[("t1", "prelim_2")] == 6
-    assert afc[("t2", "prelim_1")] == 52 and afc[("t2", "prelim_2")] == 6
+                af_cnt[(t, s["entryRound"])] += 1
+    assert af_cnt[("t1", "prelim_1")] == 52 and af_cnt[("t1", "prelim_2")] == 6
+    assert af_cnt[("t2", "prelim_1")] == 52 and af_cnt[("t2", "prelim_2")] == 6
     print("AF per-rank counts MATCH preliminary_flows.json 1:1!")
 
     # NA

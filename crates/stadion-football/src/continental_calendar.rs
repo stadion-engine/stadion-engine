@@ -14,7 +14,8 @@
 //! year keep their own calendar.
 
 use crate::calendar::weekday_of;
-use crate::world::{Competition, Fixture, WorldState};
+use crate::calendar_stack::{CalendarStack, ContinentId};
+use crate::world::{Competition, CompetitionPhase, Fixture, WorldState};
 use stadion_core::{ClubId, CompetitionId};
 use std::collections::{HashMap, HashSet};
 
@@ -155,7 +156,8 @@ fn definition_countries(code: &str) -> &'static [&'static str] {
         ],
         "NA" => &[
             "ATG", "BAH", "BRB", "BLZ", "CAN", "CRC", "CUB", "DMA", "DOM", "SLV", "GRN", "GUA",
-            "HAI", "HON", "JAM", "MEX", "NCA", "PAN", "SKN", "LCA", "TRI", "USA", "VIN",
+            "HAI", "HON", "JAM", "MEX", "NCA", "PAN", "SKN", "LCA", "TRI", "USA", "VIN", "CUW",
+            "PUR", "BER", "CAY", "ARU", "AIA", "MSR", "TCA",
         ],
         "AS" => &[
             "AFG", "KSA", "BHR", "BAN", "BRU", "BTN", "CAM", "QAT", "KAZ", "CHN", "SGP", "KOR",
@@ -171,8 +173,7 @@ fn definition_countries(code: &str) -> &'static [&'static str] {
             "TAN", "TOG", "TUN", "UGA", "ZAM", "ZIM",
         ],
         "OC" => &[
-            "AUS", "FIJ", "KIR", "MHL", "FSM", "NRU", "NZL", "PLW", "PNG", "SAM", "SOL", "TGA",
-            "TUV", "VAN",
+            "AUS", "NZL", "NCL", "FIJ", "TAH", "PNG", "SOL", "VAN", "SAM", "TGA", "KIR",
         ],
         _ => &[],
     }
@@ -200,6 +201,8 @@ struct ContinentalPlan {
     /// Final of the previous, the current and the next edition, counted from the
     /// current season year. National competitions follow the final nearest to their end.
     finals: [Option<u32>; 3],
+    /// Sub-regional cups reserve their dates. The national season follows the continental cup.
+    season_final: bool,
 }
 
 impl ContinentalPlan {
@@ -233,7 +236,15 @@ struct EditionDays {
 
 impl EditionDays {
     fn final_day(&self) -> Option<u32> {
-        self.phases.last()?.rounds.last()?.last().copied()
+        self.phases
+            .iter()
+            .rev()
+            .find(|phase| phase.name == "Final")
+            .or_else(|| self.phases.last())?
+            .rounds
+            .last()?
+            .last()
+            .copied()
     }
 
     fn shift(&mut self, days: i64) {
@@ -251,6 +262,12 @@ impl EditionDays {
 struct PhaseDays {
     name: &'static str,
     rounds: Vec<Vec<u32>>,
+}
+
+struct KnockoutJob {
+    phase: &'static str,
+    window: &'static str,
+    legs: usize,
 }
 
 /// Calendar windows of one knockout phase, in round order. The last entry holds the
@@ -320,6 +337,94 @@ fn competition_windows(slug: &str) -> Option<CompetitionWindows> {
                 "EU_LP_MD5_6",
             ],
             knockout: EU_KNOCKOUT,
+        },
+        "na_subreg_north_cup" => CompetitionWindows {
+            groups: &["NA_SUBREG_SUMMER", "NA_SUBREG_SUMMER", "NA_SUBREG_SUMMER"],
+            knockout: &[
+                PhaseWindows {
+                    phase: "Quartas",
+                    rounds: &["NA_SUBREG_FALL_1"],
+                },
+                PhaseWindows {
+                    phase: "Semi",
+                    rounds: &["NA_SUBREG_FALL_2"],
+                },
+                PhaseWindows {
+                    phase: "Disputa de 3º",
+                    rounds: &["NA_SUBREG_FINALS"],
+                },
+                PhaseWindows {
+                    phase: "Final",
+                    rounds: &["NA_SUBREG_FINALS"],
+                },
+            ],
+        },
+        "na_subreg_central_cup" => CompetitionWindows {
+            groups: &[
+                "NA_SUBREG_SUMMER",
+                "NA_SUBREG_SUMMER",
+                "NA_SUBREG_SUMMER",
+                "NA_SUBREG_SUMMER",
+                "NA_SUBREG_SUMMER",
+            ],
+            knockout: &[
+                PhaseWindows {
+                    phase: "Quartas",
+                    rounds: &["NA_SUBREG_FALL_1"],
+                },
+                PhaseWindows {
+                    phase: "Semi",
+                    rounds: &["NA_SUBREG_FALL_2"],
+                },
+                PhaseWindows {
+                    phase: "Repescagem",
+                    rounds: &["NA_SUBREG_FALL_2"],
+                },
+                PhaseWindows {
+                    phase: "Final",
+                    rounds: &["NA_SUBREG_FINALS"],
+                },
+            ],
+        },
+        "na_subreg_caribbean_cup" => CompetitionWindows {
+            groups: &[
+                "NA_SUBREG_FALL_1",
+                "NA_SUBREG_FALL_1",
+                "NA_SUBREG_FALL_1",
+                "NA_SUBREG_FALL_1",
+                "NA_SUBREG_FALL_1",
+            ],
+            knockout: &[
+                PhaseWindows {
+                    phase: "Semi",
+                    rounds: &["NA_SUBREG_FALL_2"],
+                },
+                PhaseWindows {
+                    phase: "Disputa de 3º",
+                    rounds: &["NA_SUBREG_FINALS"],
+                },
+                PhaseWindows {
+                    phase: "Final",
+                    rounds: &["NA_SUBREG_FINALS"],
+                },
+            ],
+        },
+        "na_subreg_caribbean_shield" => CompetitionWindows {
+            groups: &["NA_SUBREG_SUMMER", "NA_SUBREG_SUMMER", "NA_SUBREG_SUMMER"],
+            knockout: &[
+                PhaseWindows {
+                    phase: "Quartas",
+                    rounds: &["NA_SUBREG_SUMMER"],
+                },
+                PhaseWindows {
+                    phase: "Semi",
+                    rounds: &["NA_SUBREG_SUMMER"],
+                },
+                PhaseWindows {
+                    phase: "Final",
+                    rounds: &["NA_SUBREG_SUMMER"],
+                },
+            ],
         },
         "na_continental_cup" => CompetitionWindows {
             groups: &[],
@@ -421,6 +526,62 @@ pub(crate) fn knockout_window_ids(slug: &str, phase: &str) -> Option<&'static [&
 #[cfg(test)]
 pub(crate) fn group_window_ids(slug: &str) -> Option<&'static [&'static str]> {
     competition_windows(slug).map(|windows| windows.groups)
+}
+
+fn phase_uses_group_windows(phase: &CompetitionPhase) -> bool {
+    matches!(
+        phase.format.as_str(),
+        "groups" | "split_groups" | "all_groups" | "regional_leagues" | "league_phase"
+    )
+}
+
+/// First and last civil dates of the reserved windows of `phase` on `parent`.
+pub(crate) fn phase_reserved_span(
+    parent: &Competition,
+    parent_slug: &str,
+    phase: &CompetitionPhase,
+    season_year: u16,
+) -> Option<(String, String)> {
+    let windows = competition_windows(parent_slug)?;
+    let ids: Vec<&str> = if phase_uses_group_windows(phase) {
+        windows.groups.to_vec()
+    } else {
+        windows
+            .knockout
+            .iter()
+            .find(|item| item.phase == phase.name)
+            .map(|item| item.rounds.to_vec())?
+    };
+    if ids.is_empty() {
+        return None;
+    }
+    let continent = continent_of(parent).and_then(ContinentId::from_code)?;
+    let stack = CalendarStack::embedded();
+    let config = stack.continent(continent)?;
+    let mut first_day: Option<u32> = None;
+    let mut last_day: Option<u32> = None;
+    for id in ids {
+        let window = config
+            .reserved_match_windows
+            .iter()
+            .find(|window| window.id == id)?;
+        let year = u16::try_from(civil_year(
+            season_year,
+            parent,
+            u32::from(window.start.month),
+        ))
+        .ok()?;
+        let offset = day_index_of(season_year, i32::from(year), 1, 1);
+        let (first, last) = stack.club_window_span(config, window, year);
+        let start = offset + first as u32;
+        let end = offset + last as u32;
+        first_day = Some(first_day.map_or(start, |day| day.min(start)));
+        last_day = Some(last_day.map_or(end, |day| day.max(end)));
+    }
+    Some((
+        crate::calendar::calendar_date(season_year, first_day?),
+        crate::calendar::calendar_date(season_year, last_day?),
+    ))
 }
 
 /// Days of the legs of a round inside the days of its window. The last leg is played
@@ -672,6 +833,10 @@ fn compute_edition_days(
         )
     };
 
+    if slug == "na_subreg_caribbean_shield" {
+        return place_shield_edition(slug, &mapping, parent, legs, weekday, edition_year);
+    }
+
     let mut groups = Vec::new();
     let mut position = 0;
     while position < mapping.groups.len() {
@@ -688,25 +853,130 @@ fn compute_edition_days(
         position += count;
     }
 
-    let mut phases = Vec::new();
+    let mut jobs = Vec::new();
     let mut legs = legs.iter().copied();
-    for (phase_index, item) in mapping.knockout.iter().enumerate() {
-        let mut rounds = Vec::new();
-        for round_index in 0..item.rounds.len() {
-            let days = part_days(position, 1)?;
-            position += 1;
-            let legs = usize::from(legs.next()?);
-            let last_round =
-                phase_index + 1 == mapping.knockout.len() && round_index + 1 == item.rounds.len();
-            let round_days = if last_round && legs == 1 {
-                vec![final_day_in(edition_year, &days, level)?]
-            } else {
-                leg_days(edition_year, &days, legs, weekday)
-            };
-            if round_days.is_empty() {
-                return None;
+    for item in mapping.knockout {
+        for &window in item.rounds {
+            jobs.push(KnockoutJob {
+                phase: item.phase,
+                window,
+                legs: usize::from(legs.next()?),
+            });
+        }
+    }
+
+    let mut placed = vec![Vec::new(); jobs.len()];
+    let mut job_index = 0;
+    let mut previous = groups.last().copied();
+    while job_index < jobs.len() {
+        let window = jobs[job_index].window;
+        let mut end = job_index + 1;
+        while end < jobs.len() && jobs[end].window == window {
+            end += 1;
+        }
+        let block = end - job_index;
+        if slug.starts_with("na_subreg_") && block > 1 {
+            let days = part_days(position, block)?;
+            position += block;
+            let round_days = place_shared_window(
+                edition_year,
+                &days,
+                &jobs[job_index..end],
+                weekday,
+                level,
+                previous,
+            )?;
+            for (offset, days) in round_days.into_iter().enumerate() {
+                previous = days.last().copied().or(previous);
+                placed[job_index + offset] = days;
             }
-            rounds.push(round_days);
+        } else {
+            for index in job_index..end {
+                let days = part_days(position, 1)?;
+                position += 1;
+                let job = &jobs[index];
+                let last_round = index + 1 == jobs.len();
+                let final_round =
+                    job.phase != "Disputa de 3º" && (job.phase == "Final" || last_round);
+                let round_days = if final_round && job.legs == 1 {
+                    vec![final_day_in(edition_year, &days, level)?]
+                } else {
+                    let placed_days = leg_days(edition_year, &days, job.legs, weekday);
+                    if last_round && job.legs == 2 && placed_days.len() < 2 {
+                        days.iter().copied().take(2).collect()
+                    } else {
+                        placed_days
+                    }
+                };
+                if round_days.is_empty() {
+                    return None;
+                }
+                previous = round_days.last().copied().or(previous);
+                placed[index] = round_days;
+            }
+        }
+        job_index = end;
+    }
+
+    let mut phases = Vec::new();
+    let mut cursor = 0;
+    for item in mapping.knockout {
+        let count = item.rounds.len();
+        phases.push(PhaseDays {
+            name: item.phase,
+            rounds: placed[cursor..cursor + count].to_vec(),
+        });
+        cursor += count;
+    }
+    Some(EditionDays { groups, phases })
+}
+
+/// The shield plays groups and knockout in `NA_SUBREG_SUMMER`. The eight matchdays are
+/// spread over the whole window so the two-legged rounds and the final all fit.
+fn place_shield_edition(
+    _slug: &str,
+    mapping: &CompetitionWindows,
+    parent: &Competition,
+    legs: &[u8],
+    weekday: u8,
+    edition_year: u16,
+) -> Option<EditionDays> {
+    let stack = crate::calendar_stack::CalendarStack::embedded();
+    let config = continent_of(parent)
+        .and_then(crate::calendar_stack::ContinentId::from_code)
+        .and_then(|id| stack.continent(id))?;
+    let window = config
+        .reserved_match_windows
+        .iter()
+        .find(|window| window.id == "NA_SUBREG_SUMMER")?;
+    let year = u16::try_from(civil_year(
+        edition_year,
+        parent,
+        u32::from(window.start.month),
+    ))
+    .ok()?;
+    let year_start = day_index_of(edition_year, i32::from(year), 1, 1);
+    let days: Vec<u32> = stack
+        .club_window_days(config, window, year)
+        .into_iter()
+        .map(|day| year_start + day as u32)
+        .collect();
+    let group_rounds = mapping.groups.len();
+    let knockout_legs: usize = legs.iter().map(|&count| usize::from(count)).sum();
+    let picked = matchdays_in(edition_year, &days, group_rounds + knockout_legs, weekday);
+    if picked.len() != group_rounds + knockout_legs {
+        return None;
+    }
+    let groups = picked[..group_rounds].to_vec();
+    let mut cursor = group_rounds;
+    let mut phases = Vec::new();
+    let mut leg_iter = legs.iter().copied();
+    for item in mapping.knockout {
+        let mut rounds = Vec::new();
+        for _ in item.rounds {
+            let count = usize::from(leg_iter.next()?);
+            rounds.push(picked[cursor..cursor + count].to_vec());
+            cursor += count;
         }
         phases.push(PhaseDays {
             name: item.phase,
@@ -714,6 +984,102 @@ fn compute_edition_days(
         });
     }
     Some(EditionDays { groups, phases })
+}
+
+/// Places every round that shares one club window, keeping three days between matchdays.
+/// A third-place match is played before the final of the same window.
+fn place_shared_window(
+    edition_year: u16,
+    days: &[u32],
+    jobs: &[KnockoutJob],
+    weekday: u8,
+    _level: u8,
+    previous: Option<u32>,
+) -> Option<Vec<Vec<u32>>> {
+    let days: Vec<u32> = days
+        .iter()
+        .copied()
+        .filter(|day| previous.map_or(true, |before| *day >= before + 3))
+        .collect();
+    if days.is_empty() {
+        return None;
+    }
+    let mut placed = vec![Vec::new(); jobs.len()];
+    let final_at = jobs
+        .iter()
+        .position(|job| job.phase == "Final" && job.legs == 1);
+    if let Some(final_at) = final_at {
+        // These windows hold only this competition, so the final stays at the end of the
+        // window and the earlier rounds keep the days before it.
+        let third_at = jobs.iter().position(|job| job.phase == "Disputa de 3º");
+        let final_day = days.iter().rev().copied().find(|&day| {
+            third_at.map_or(true, |_| days.iter().any(|&earlier| earlier + 3 <= day))
+        })?;
+        let final_day = days
+            .iter()
+            .rev()
+            .copied()
+            .find(|&day| {
+                weekday_of(edition_year, day) == 3
+                    && third_at.map_or(true, |_| days.iter().any(|&earlier| earlier + 3 <= day))
+            })
+            .unwrap_or(final_day);
+        placed[final_at] = vec![final_day];
+        let mut limit = final_day;
+        if let Some(third_at) = third_at {
+            let third_day = days
+                .iter()
+                .rev()
+                .copied()
+                .find(|&day| day + 3 <= final_day && weekday_of(edition_year, day) == weekday)
+                .or_else(|| {
+                    days.iter()
+                        .rev()
+                        .copied()
+                        .find(|&day| day + 3 <= final_day)
+                })?;
+            placed[third_at] = vec![third_day];
+            limit = third_day;
+        }
+        let early: Vec<usize> = (0..jobs.len())
+            .filter(|&index| index != final_at && jobs[index].phase != "Disputa de 3º")
+            .collect();
+        if !early.is_empty() {
+            let early_days: Vec<u32> = days
+                .iter()
+                .copied()
+                .filter(|&day| day + 3 <= limit)
+                .collect();
+            let legs: Vec<usize> = early.iter().map(|&index| jobs[index].legs).collect();
+            let rounds = place_leg_sequence(edition_year, &early_days, &legs, weekday)?;
+            for (index, round) in early.into_iter().zip(rounds) {
+                placed[index] = round;
+            }
+        }
+        return placed.iter().all(|round| !round.is_empty()).then_some(placed);
+    }
+    let legs: Vec<usize> = jobs.iter().map(|job| job.legs).collect();
+    place_leg_sequence(edition_year, &days, &legs, weekday)
+}
+
+fn place_leg_sequence(
+    edition_year: u16,
+    days: &[u32],
+    legs: &[usize],
+    weekday: u8,
+) -> Option<Vec<Vec<u32>>> {
+    let total: usize = legs.iter().sum();
+    let picked = matchdays_in(edition_year, days, total, weekday);
+    if picked.len() != total {
+        return None;
+    }
+    let mut cursor = 0;
+    let mut rounds = Vec::new();
+    for &count in legs {
+        rounds.push(picked[cursor..cursor + count].to_vec());
+        cursor += count;
+    }
+    Some(rounds)
 }
 
 fn knockout_round_count(teams: usize) -> usize {
@@ -753,7 +1119,8 @@ fn build_plan(world: &WorldState, parent: &Competition) -> Option<ContinentalPla
         } else {
             let teams = usize::from(phase.teams_per_group.max(2));
             let legs = if parent.legs > 1 { 2 } else { 1 };
-            (teams - 1) * legs
+            let rounds = if teams % 2 == 0 { teams - 1 } else { teams };
+            rounds * legs
         }
     } else {
         0
@@ -938,6 +1305,7 @@ fn build_plan(world: &WorldState, parent: &Competition) -> Option<ContinentalPla
         other_edition,
         final_day,
         finals,
+        season_final: !slug.starts_with("na_subreg_"),
     })
 }
 
@@ -950,8 +1318,10 @@ pub(crate) struct ContinentalLimits {
 
 impl ContinentalLimits {
     fn add(&mut self, plan: &ContinentalPlan) {
-        for (known, day) in self.finals.iter_mut().zip(plan.finals) {
-            *known = (*known).max(day);
+        if plan.season_final {
+            for (known, day) in self.finals.iter_mut().zip(plan.finals) {
+                *known = (*known).max(day);
+            }
         }
         self.reserved.extend(plan.reserved_days());
     }
@@ -1223,12 +1593,15 @@ fn move_off_reserved(
     index: usize,
     reserved: &HashSet<u32>,
     season_year: u16,
+    latest: Option<u32>,
 ) {
     let original = fixtures[index].day_index;
     let home = fixtures[index].home;
     let away = fixtures[index].away;
     let mut candidates = Vec::new();
-    for distance in 1..=21_u32 {
+    // A continental date beside a world window can need more than three weeks
+    // before the next free weekend.
+    for distance in 1..=42_u32 {
         candidates.push(original.saturating_sub(distance));
         candidates.push(original + distance);
     }
@@ -1238,7 +1611,10 @@ fn move_off_reserved(
         (weekend, day.abs_diff(original))
     });
     for day in candidates {
-        if reserved.contains(&day) {
+        if latest.is_some_and(|latest| day > latest) {
+            continue;
+        }
+        if reserved.contains(&day) || world_blocks_domestic(season_year, day) {
             continue;
         }
         if club_busy(fixtures, by_club, home, day, index)
@@ -1265,7 +1641,9 @@ pub fn apply_continental_calendar(world: &mut WorldState) {
     );
     crate::definition::restore_defined_dates(world, &defined_dates);
     // Restoring puts a cup defined ahead back on the day its scheduler chose.
-    // The final still follows the continental final of the cup's own year.
+    // Earlier rounds stay before the final, and the final still follows the
+    // continental final of the cup's own year.
+    keep_national_cup_rounds_before_finals(world);
     place_national_cup_finals(world, true);
 }
 
@@ -1396,7 +1774,7 @@ fn apply_continental_calendar_now(world: &mut WorldState) {
         let Some(comp) = competition_of(fixture.competition_id) else {
             continue;
         };
-        if !top_division(comp) || multiphase_national(world, comp) {
+        if !(top_division(comp) || national_cup(comp)) || multiphase_national(world, comp) {
             continue;
         }
         let Some(nation) = comp.nation_id.and_then(|id| nation_code(world, id.index())) else {
@@ -1409,7 +1787,17 @@ fn apply_continental_calendar_now(world: &mut WorldState) {
         }
     }
     for (index, reserved) in league_moves {
-        move_off_reserved(&mut world.fixtures, &by_club, index, reserved, season_year);
+        let latest = competition_of(world.fixtures[index].competition_id)
+            .filter(|comp| national_cup(comp))
+            .map(|comp| natural_end(world, comp));
+        move_off_reserved(
+            &mut world.fixtures,
+            &by_club,
+            index,
+            reserved,
+            season_year,
+            latest,
+        );
     }
     // Continental participants need rest around their continental match.
     let mut continental_by_club: HashMap<ClubId, Vec<u32>> = HashMap::new();
@@ -1454,12 +1842,16 @@ fn apply_continental_calendar_now(world: &mut WorldState) {
         .flat_map(|limits| limits.reserved.iter().copied())
         .collect();
     for index in rest_moves {
+        let latest = competition_of(world.fixtures[index].competition_id)
+            .filter(|comp| national_cup(comp))
+            .map(|comp| natural_end(world, comp));
         move_off_reserved(
             &mut world.fixtures,
             &by_club,
             index,
             &all_reserved,
             season_year,
+            latest,
         );
     }
     // A national division finishes one week before the continental final, on the
@@ -1603,13 +1995,202 @@ fn apply_continental_calendar_now(world: &mut WorldState) {
                             index,
                             reserved,
                             season_year,
+                            None,
                         );
                     }
                 }
             }
         }
     }
+    keep_national_cup_rounds_before_finals(world);
     place_national_cup_finals(world, false);
+    keep_national_cup_rounds_before_finals(world);
+}
+
+/// Day of a national cup final that follows a nearby continental final.
+/// Sunday, one week later, unless the world calendar takes that Sunday.
+fn preferred_national_cup_final_day(
+    season_year: u16,
+    continental_final: u32,
+    reserved: &HashSet<u32>,
+) -> Option<u32> {
+    let sunday = first_weekday_on_or_after(season_year, continental_final.saturating_add(7), 0);
+    if !world_blocks_domestic(season_year, sunday) {
+        return Some(sunday);
+    }
+    let earliest = continental_final.saturating_sub(28);
+    (earliest..=continental_final.saturating_sub(3)).rev().find(|&day| {
+        matches!(weekday_of(season_year, day), 0 | 2 | 3 | 4 | 6)
+            && !reserved.contains(&day)
+            && !world_blocks_domestic(season_year, day)
+    })
+}
+
+/// Cup rounds before the final stay inside the cup window and finish before that final.
+/// A reserved continental date beside a blocked world window would otherwise push a
+/// second leg past the final.
+fn keep_national_cup_rounds_before_finals(world: &mut WorldState) {
+    let plans = plans(world);
+    if plans.is_empty() {
+        return;
+    }
+    let season_year = world.season_year;
+    let limits = limits_by_continent(&plans);
+    let limits_of = |nation: &str| {
+        limits.iter().find(|(continent, _)| {
+            definition_countries(continent)
+                .iter()
+                .any(|code| code.eq_ignore_ascii_case(nation))
+        })
+    };
+    let pair_legs = leg_index(&world.fixtures);
+    let mut by_club: HashMap<ClubId, Vec<usize>> = HashMap::new();
+    let mut by_competition: HashMap<CompetitionId, Vec<usize>> = HashMap::new();
+    for (index, fixture) in world.fixtures.iter().enumerate() {
+        by_club.entry(fixture.home).or_default().push(index);
+        if fixture.away != fixture.home {
+            by_club.entry(fixture.away).or_default().push(index);
+        }
+        by_competition
+            .entry(fixture.competition_id)
+            .or_default()
+            .push(index);
+    }
+
+    let cups: Vec<(CompetitionId, u32, HashSet<u32>, u32)> = world
+        .competitions
+        .iter()
+        .filter(|comp| national_cup(comp))
+        .filter_map(|comp| {
+            let nation = comp.nation_id.and_then(|id| nation_code(world, id.index()))?;
+            let (_, limits) = limits_of(nation)?;
+            let continental_final = limits.final_near(natural_end(world, comp))?;
+            let preferred =
+                preferred_national_cup_final_day(season_year, continental_final, &limits.reserved)?;
+            Some((
+                comp.id,
+                preferred,
+                limits.reserved.clone(),
+                natural_end(world, comp),
+            ))
+        })
+        .collect();
+
+    for (competition_id, preferred_final, reserved, cup_end) in cups {
+        let Some(indexes) = by_competition.get(&competition_id) else {
+            continue;
+        };
+        let last_round = indexes
+            .iter()
+            .map(|&index| world.fixtures[index].round)
+            .max()
+            .unwrap_or(0);
+        let planned_last = world
+            .competitions
+            .iter()
+            .find(|comp| comp.id == competition_id)
+            .map(|comp| cup_round_count(comp.club_ids.len()))
+            .unwrap_or(last_round);
+        let final_round = last_round >= planned_last;
+        let placed_final = indexes.iter().find_map(|&index| {
+            let fixture = &world.fixtures[index];
+            (final_round && fixture.round == last_round).then_some(fixture.day_index)
+        });
+        let final_day = placed_final.unwrap_or(preferred_final);
+        let deadline = final_day.saturating_sub(3).min(cup_end);
+        let mut ordered = indexes.clone();
+        ordered.sort_by_key(|&index| {
+            let fixture = &world.fixtures[index];
+            (fixture.round, fixture_leg(&pair_legs, fixture), fixture.id.raw())
+        });
+        for index in ordered {
+            if world.fixtures[index].played {
+                continue;
+            }
+            let round = world.fixtures[index].round;
+            if final_round && round == last_round {
+                continue;
+            }
+            let day = world.fixtures[index].day_index;
+            // Reserved dates in the middle of the season are moved nearby. Pulling
+            // those rounds back from the final would pile the whole cup into May.
+            if day <= deadline && day <= cup_end {
+                continue;
+            }
+            let earliest = cup_round_earliest(
+                &world.fixtures,
+                indexes,
+                &pair_legs,
+                index,
+            );
+            if let Some(free) = free_cup_day_before(
+                &world.fixtures,
+                &by_club,
+                index,
+                earliest,
+                deadline,
+                &reserved,
+                season_year,
+            ) {
+                world.fixtures[index].day_index = free;
+            }
+        }
+    }
+}
+
+fn cup_round_earliest(
+    fixtures: &[Fixture],
+    indexes: &[usize],
+    legs: &LegIndex,
+    index: usize,
+) -> u32 {
+    let fixture = &fixtures[index];
+    let leg = fixture_leg(legs, fixture);
+    if leg == 2 {
+        let first = indexes.iter().find_map(|&other| {
+            let candidate = &fixtures[other];
+            (candidate.round == fixture.round
+                && candidate.home == fixture.away
+                && candidate.away == fixture.home)
+                .then_some(candidate.day_index)
+        });
+        return first.unwrap_or(0).saturating_add(3);
+    }
+    indexes
+        .iter()
+        .filter(|&&other| fixtures[other].round < fixture.round)
+        .map(|&other| fixtures[other].day_index)
+        .max()
+        .unwrap_or(0)
+        .saturating_add(3)
+}
+
+fn free_cup_day_before(
+    fixtures: &[Fixture],
+    by_club: &HashMap<ClubId, Vec<usize>>,
+    index: usize,
+    earliest: u32,
+    latest: u32,
+    reserved: &HashSet<u32>,
+    season_year: u16,
+) -> Option<u32> {
+    if earliest > latest {
+        return None;
+    }
+    let home = fixtures[index].home;
+    let away = fixtures[index].away;
+    let mut days: Vec<u32> = (earliest..=latest).collect();
+    days.sort_by_key(|day| {
+        let weekday = weekday_of(season_year, *day);
+        let weekend = if weekday == 0 || weekday == 6 { 0 } else { 1 };
+        (weekend, std::cmp::Reverse(*day))
+    });
+    days.into_iter().find(|&day| {
+        !reserved.contains(&day)
+            && !world_blocks_domestic(season_year, day)
+            && !club_busy(fixtures, by_club, home, day, index)
+            && !club_busy(fixtures, by_club, away, day, index)
+    })
 }
 
 /// National cup finals, when the continental final is played near the natural end
@@ -1782,7 +2363,6 @@ pub(crate) fn world_blocks_domestic(season_year: u16, day: u32) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::calendar_stack::{CalendarStack, ContinentId};
     use crate::campaign::{start_campaign, StartCampaignRequest};
 
     /// Days of a club window in `year`, on the weekdays the window allows.
@@ -2151,5 +2731,81 @@ mod tests {
         assert_eq!(asian[6..], ["2027-02-10", "2027-02-24"]);
         let asian = group_dates(&world, "as_continental_cup", 2027);
         assert_eq!(asian[6..], ["2028-02-02", "2028-02-16"]);
+    }
+
+    #[test]
+    fn north_american_feeders_stay_inside_their_windows() {
+        let nations = crate::continental_calendar::continent_countries("NA");
+        let world = start_campaign(StartCampaignRequest {
+            seed: 11,
+            season_year: 2026,
+            generate_nation_codes: nations.iter().map(|code| (*code).to_string()).collect(),
+            playable_nation_slugs: vec!["MEX".into()],
+            continental_codes: vec!["NA".into()],
+            live_cup_draws: false,
+            ..Default::default()
+        })
+        .expect("campaign");
+        for slug in [
+            "na_subreg_north_cup",
+            "na_subreg_central_cup",
+            "na_subreg_caribbean_cup",
+            "na_subreg_caribbean_shield",
+            "na_continental_cup",
+        ] {
+            let parent = continental_parents(&world)
+                .into_iter()
+                .find(|parent| slug_of(&world, parent.id) == slug)
+                .unwrap_or_else(|| panic!("{slug} is missing"));
+            let weekday = play_weekday(&world, parent);
+            for year in 2026..2046_u16 {
+                let edition = edition_days(&world, parent, weekday, year)
+                    .unwrap_or_else(|| panic!("{slug} {year}: a window cannot hold its rounds"));
+                let mut previous: Option<u32> = None;
+                let group_ids = group_window_ids(slug).unwrap();
+                assert_eq!(edition.groups.len(), group_ids.len(), "{slug} {year}");
+                for (round, &day) in edition.groups.iter().enumerate() {
+                    let (days, first, last) = edition_window(parent, group_ids[round], year);
+                    assert!(
+                        (first..=last).contains(&day) && days.contains(&day),
+                        "{slug} group {}: {} is outside {}",
+                        round + 1,
+                        date(year, day),
+                        group_ids[round]
+                    );
+                    assert!(
+                        previous.map_or(true, |before| day >= before + 3),
+                        "{slug} group {} is too close",
+                        round + 1
+                    );
+                    previous = Some(day);
+                }
+                for phase in &edition.phases {
+                    let ids = knockout_window_ids(slug, phase.name).unwrap();
+                    for (round, days) in phase.rounds.iter().enumerate() {
+                        for &day in days {
+                            let (window_days, first, last) =
+                                edition_window(parent, ids[round], year);
+                            assert!(
+                                (first..=last).contains(&day) && window_days.contains(&day),
+                                "{slug} {} {} is outside {}",
+                                phase.name,
+                                date(year, day),
+                                ids[round]
+                            );
+                            assert!(
+                                previous.map_or(true, |before| day >= before + 3),
+                                "{slug} {} on {} is too close to {}",
+                                phase.name,
+                                date(year, day),
+                                date(year, previous.unwrap_or(0))
+                            );
+                            previous = Some(day);
+                        }
+                    }
+                }
+                assert_eq!(edition.final_day(), previous, "{slug} {year}");
+            }
+        }
     }
 }

@@ -302,6 +302,19 @@ fn shuffle_clubs_indices(indices: &mut [usize], rng: &mut Rng) {
     }
 }
 
+fn club_nation_code(world: &WorldState, club: ClubId) -> &str {
+    world
+        .clubs
+        .get(club.index())
+        .and_then(|item| world.nation_slugs.get(item.nation_id.index()))
+        .map(String::as_str)
+        .unwrap_or("")
+}
+
+fn club_asian_zone(world: &WorldState, club: ClubId) -> &'static str {
+    crate::coefficients::zone_of(club_nation_code(world, club))
+}
+
 /// Groups of an Asian competition, split between the West and East regions.
 fn asian_regional_groups(
     world: &WorldState,
@@ -330,61 +343,41 @@ fn asian_regional_groups(
     groups
 }
 
+/// Trophy groups: one group of 4 and two groups of 3 in each zone.
+fn asian_trophy_groups(world: &WorldState, clubs: &[ClubId]) -> Vec<Vec<ClubId>> {
+    let regions = asian_regions_unbalanced(world, clubs);
+    let mut groups = snake_groups(&regions[0], 3);
+    groups.extend(snake_groups(&regions[1], 3));
+    groups
+}
+
 fn asian_regions_unbalanced(world: &WorldState, clubs: &[ClubId]) -> Vec<Vec<ClubId>> {
-    const EAST: &[&str] = &[
-        "CHN", "JPN", "KOR", "PRK", "MNG", "TPE", "THA", "VIE", "MAS", "IDN", "SGP", "PHI", "CAM",
-        "LAO", "MYA", "BRU", "TLS", "AUS",
-    ];
     let mut west = Vec::new();
     let mut east = Vec::new();
     for &club in clubs {
-        let code = world
-            .clubs
-            .get(club.index())
-            .and_then(|club| world.nation_slugs.get(club.nation_id.index()))
-            .map(String::as_str)
-            .unwrap_or("");
-        if EAST.iter().any(|item| item.eq_ignore_ascii_case(code)) {
-            east.push(club);
-        } else {
+        if club_asian_zone(world, club) == "west" {
             west.push(club);
+        } else {
+            east.push(club);
         }
     }
     vec![west, east]
 }
 
 fn asian_regions(world: &WorldState, clubs: &[ClubId]) -> Vec<Vec<ClubId>> {
-    const EAST: &[&str] = &[
-        "CHN", "JPN", "KOR", "PRK", "MNG", "TPE", "THA", "VIE", "MAS", "IDN", "SGP", "PHI", "CAM",
-        "LAO", "MYA", "BRU", "TLS", "AUS",
-    ];
-    let mut west = Vec::new();
-    let mut east = Vec::new();
-    for &club in clubs {
-        let code = world
-            .clubs
-            .get(club.index())
-            .and_then(|club| world.nation_slugs.get(club.nation_id.index()))
-            .map(String::as_str)
-            .unwrap_or("");
-        if EAST.iter().any(|item| item.eq_ignore_ascii_case(code)) {
-            east.push(club);
-        } else {
-            west.push(club);
-        }
-    }
+    let mut regions = asian_regions_unbalanced(world, clubs);
     // Keep both regional leagues at 12 clubs when qualification is uneven.
-    while west.len() > 12 && east.len() < 12 {
-        if let Some(club) = west.pop() {
-            east.push(club);
+    while regions[0].len() > 12 && regions[1].len() < 12 {
+        if let Some(club) = regions[0].pop() {
+            regions[1].push(club);
         }
     }
-    while east.len() > 12 && west.len() < 12 {
-        if let Some(club) = east.pop() {
-            west.push(club);
+    while regions[1].len() > 12 && regions[0].len() < 12 {
+        if let Some(club) = regions[1].pop() {
+            regions[0].push(club);
         }
     }
-    vec![west, east]
+    regions
 }
 
 fn child_shell(
@@ -440,7 +433,15 @@ pub fn schedule_opening_phase(
     next_id: &mut u32,
     seed: u32,
 ) -> OpeningPlan {
-    if crate::preliminary::defers_main_phase(world, parent_slug) {
+    if crate::preliminary::defers_main_phase(world, parent_slug)
+        || crate::na_feeders::defers_opening(world, parent_slug)
+    {
+        if crate::na_feeders::defers_opening(world, parent_slug) {
+            return OpeningPlan {
+                fixtures: Vec::new(),
+                children: Vec::new(),
+            };
+        }
         return crate::preliminary::opening_plan(world, parent, parent_slug, next_id);
     }
     let phases = sorted_phases(parent);
@@ -463,8 +464,8 @@ pub fn schedule_opening_phase(
             asian_regions(world, &clubs)
         } else if parent.pyramid_id == "continental:AS" && group_count == 8 {
             asian_regional_groups(world, &clubs, 4, 4)
-        } else if parent.pyramid_id == "continental:AS" && group_count == 5 {
-            asian_regional_groups(world, &clubs, 3, 2)
+        } else if parent.pyramid_id == "continental:AS" && group_count == 6 {
+            asian_trophy_groups(world, &clubs)
         } else {
             snake_groups(&clubs, group_count)
         };
@@ -505,14 +506,7 @@ pub fn schedule_opening_phase(
         *next_id = next_id.saturating_add(1);
         let legs = if first.two_legged { 2 } else { 1 };
         let opening_clubs = if first.format == "preliminary_knockout" {
-            let mut ranked = parent.club_ids.clone();
-            ranked.sort_by(|left, right| {
-                crate::coefficients::club_sport_milli(world, *right)
-                    .cmp(&crate::coefficients::club_sport_milli(world, *left))
-                    .then(left.raw().cmp(&right.raw()))
-            });
-            // Five seeded clubs skip the first round; the other 22 play it.
-            ranked.into_iter().skip(5).collect::<Vec<_>>()
+            parent.club_ids.iter().copied().skip(5).collect::<Vec<_>>()
         } else {
             parent.club_ids.clone()
         };
@@ -656,6 +650,9 @@ fn qualifiers(
             sort_rows(&mut at_place);
             out.extend(at_place.into_iter().map(|row| row.club_id));
         }
+        if parent_slug == "as_continental_trophy" {
+            return asian_trophy_qualifiers(world, &groups, &tables, advance);
+        }
         if phase.best_runners_up > 0 {
             let mut extra: Vec<StandingRow> = tables
                 .iter()
@@ -767,13 +764,54 @@ fn table_order(world: &WorldState, parent_id: CompetitionId) -> Vec<ClubId> {
     rows.into_iter().map(|row| row.club_id).collect()
 }
 
+fn asian_trophy_qualifiers(
+    world: &WorldState,
+    groups: &[(u32, CompetitionId)],
+    tables: &[Vec<StandingRow>],
+    advance: usize,
+) -> Vec<ClubId> {
+    let mut out = Vec::new();
+    for zone_groups in [0..3, 3..6] {
+        let mut winners = Vec::new();
+        let mut runners = Vec::new();
+        for (index, _) in groups.iter().enumerate() {
+            let number = groups[index].0 as usize;
+            if !zone_groups.contains(&(number.saturating_sub(1))) {
+                continue;
+            }
+            if let Some(row) = tables.get(index).and_then(|table| table.first()).cloned() {
+                winners.push(row);
+            }
+            if let Some(row) = tables
+                .get(index)
+                .and_then(|table| table.get(advance))
+                .cloned()
+            {
+                runners.push(row);
+            }
+        }
+        sort_rows(&mut winners);
+        sort_rows(&mut runners);
+        out.extend(winners.into_iter().map(|row| row.club_id));
+        if let Some(best) = runners.into_iter().next() {
+            out.push(best.club_id);
+        }
+    }
+    let _ = world;
+    out
+}
+
 fn entrant_limit(current: &CompetitionPhase, next: &CompetitionPhase, available: usize) -> usize {
     let mut count = available;
     if current.teams_qualify > 0 {
         count = count.min(current.teams_qualify as usize);
     }
     if phase_is_groups(next) {
-        let slots = next.group_count as usize * next.teams_per_group as usize;
+        let slots = if next.group_count == 6 && next.teams_per_group == 4 {
+            20
+        } else {
+            next.group_count as usize * next.teams_per_group as usize
+        };
         if slots > 0 {
             count = count.min(slots);
         }
@@ -849,7 +887,7 @@ fn materialize_fixtures(
     world.fixtures.extend(new_fixtures);
 }
 
-fn spawn_next_phase(
+pub(crate) fn spawn_next_phase(
     world: &mut WorldState,
     parent: &Competition,
     parent_slug: &str,
@@ -1016,11 +1054,9 @@ pub fn open_prepared_phase(world: &mut WorldState, parent_slug: &str) {
     };
     let mut next_id = world.competitions.len() as u32;
     let plan = schedule_opening_phase(world, &parent, parent_slug, &mut next_id, world.seed);
-    if parent
-        .phases
-        .iter()
-        .any(|phase| phase.order == 1 && (phase.format == "league_phase" || phase.format == "regional_leagues"))
-    {
+    if parent.phases.iter().any(|phase| {
+        phase.order == 1 && (phase.format == "league_phase" || phase.format == "regional_leagues")
+    }) {
         let rows: Vec<StandingRow> = parent
             .club_ids
             .iter()
@@ -1083,6 +1119,9 @@ pub fn maybe_advance_league_phases(world: &mut WorldState) {
             continue;
         };
         let parent_slug = slug_of(world, parent_id).to_string();
+        if crate::na_feeders::handles(&parent_slug) {
+            continue;
+        }
         let phases = sorted_phases(&parent);
         if phases.is_empty() {
             continue;
@@ -1168,13 +1207,7 @@ pub fn maybe_advance_league_phases(world: &mut WorldState) {
             }
             "seeded_knockout" => {
                 let winners = entrants;
-                let mut ranked = parent.club_ids.clone();
-                ranked.sort_by(|left, right| {
-                    club_reputation(world, *right)
-                        .cmp(&club_reputation(world, *left))
-                        .then(left.raw().cmp(&right.raw()))
-                });
-                let mut merged: Vec<ClubId> = ranked.into_iter().take(5).collect();
+                let mut merged: Vec<ClubId> = parent.club_ids.iter().copied().take(5).collect();
                 for club in winners {
                     if !merged.contains(&club) {
                         merged.push(club);
@@ -1938,6 +1971,25 @@ fn fit_multiphase_calendar_now(world: &mut WorldState) {
                                 && day.saturating_sub(1) >= window_start
                         })
                         .min_by_key(|&day| day.abs_diff(chosen))
+                        .unwrap_or(chosen)
+                } else {
+                    chosen
+                };
+                // The last matchday stays inside the final week of the season when a
+                // preferred weekend is taken by another match of the same clubs.
+                let chosen = if phase_index + 1 == phases.len()
+                    && slot_position + 1 >= expected_slots
+                    && chosen.saturating_add(7) < phase_end
+                {
+                    pool.iter()
+                        .copied()
+                        .filter(|&day| {
+                            day >= lower
+                                && day <= phase_end
+                                && day.saturating_add(7) >= phase_end
+                                && conflicts(day) == 0
+                        })
+                        .max()
                         .unwrap_or(chosen)
                 } else {
                     chosen

@@ -415,40 +415,76 @@
       ],
       "rounds": [
         {
-          "id": "sa_t1_pre_po",
+          "id": "sa_t1_qr1",
+          "competitionId": "sa_continental_cup",
+          "path": "main",
+          "format": "two_legged_ko",
+          "directEntrants": 8,
+          "fromWinners": [],
+          "fromDrops": [],
+          "entrants": 8,
+          "ties": 4,
+          "winners": 4,
+          "winnersTo": "sa_t1_qr2",
+          "losers": 4,
+          "losersTo": "eliminated",
+          "calendarWindowId": "SA_PRE_F1_F3",
+          "seedingSource": "clubSportRanking",
+          "note": "Primeira fase prévia da Copa Continental: 8 clubes, 4 avançam e os perdedores saem."
+        },
+        {
+          "id": "sa_t1_qr2",
           "competitionId": "sa_continental_cup",
           "path": "main",
           "format": "two_legged_ko",
           "directEntrants": 12,
-          "fromWinners": [],
+          "fromWinners": ["sa_t1_qr1"],
           "fromDrops": [],
-          "entrants": 12,
-          "ties": 6,
-          "winners": 6,
+          "entrants": 16,
+          "ties": 8,
+          "winners": 8,
+          "winnersTo": "sa_t1_qr3",
+          "losers": 8,
+          "losersTo": "eliminated",
+          "calendarWindowId": "SA_PRE_F1_F3",
+          "seedingSource": "clubSportRanking",
+          "note": "Segunda fase prévia: 12 diretos + 4 vencedores da 1ª prévia; 8 avançam e os perdedores saem."
+        },
+        {
+          "id": "sa_t1_qr3",
+          "competitionId": "sa_continental_cup",
+          "path": "main",
+          "format": "two_legged_ko",
+          "directEntrants": 0,
+          "fromWinners": ["sa_t1_qr2"],
+          "fromDrops": [],
+          "entrants": 8,
+          "ties": 4,
+          "winners": 4,
           "winnersTo": "sa_continental_cup:group_stage",
-          "losers": 6,
+          "losers": 4,
           "losersTo": "sa_club_cup:group_stage",
           "calendarWindowId": "SA_PRE_F1_F3",
           "seedingSource": "clubSportRanking",
-          "note": "Confronto ida e volta entre os 12 clubes preliminares; quem cai entra direto nos grupos de sa_club_cup."
+          "note": "Terceira fase prévia: 8 vencedores; 4 entram nos grupos N1 e 4 perdedores descem aos grupos N2."
         },
         {
           "id": "sa_t2_qr1",
           "competitionId": "sa_club_cup",
           "path": "main",
           "format": "two_legged_ko",
-          "directEntrants": 28,
+          "directEntrants": 32,
           "fromWinners": [],
           "fromDrops": [],
-          "entrants": 28,
-          "ties": 14,
-          "winners": 14,
+          "entrants": 32,
+          "ties": 16,
+          "winners": 16,
           "winnersTo": "sa_club_cup:group_stage",
-          "losers": 14,
+          "losers": 16,
           "losersTo": "eliminated",
           "calendarWindowId": "SA_PRE_F1_F3",
           "seedingSource": "clubSportRanking",
-          "note": "Pode usar proteção intra-país (ex.: clubes de mesmo país em potes opostos) nas chaves 3..12."
+          "note": "Única fase prévia da Copa de Clubes: 32 clubes, 16 avançam aos grupos e os perdedores saem."
         }
       ],
       "postGroupCrossovers": [
@@ -466,11 +502,11 @@
       ],
       "finalMainFields": {
         "sa_continental_cup:group_stage": {
-          "directBase": 24,
+          "directBase": 26,
           "perfSpots": 0,
           "titleHolders": 2,
           "fromRounds": {
-            "sa_t1_pre_po": 6
+            "sa_t1_qr3": 4
           },
           "total": 32
         },
@@ -479,18 +515,13 @@
           "perfSpots": 0,
           "titleHolders": 0,
           "fromDrops": {
-            "sa_t1_pre_po": 6
+            "sa_t1_qr3": 4
           },
           "fromRounds": {
-            "sa_t2_qr1": 14
+            "sa_t2_qr1": 16
           },
           "total": 32
         }
-      },
-      "optionalExpandedPreset": {
-        "id": "SA_EXPANDED_3_ROUND_T1",
-        "description": "Variante opcional com 3 fases prévias em T1 (requer +4 vagas preliminares nos ranks 7..12 ou início de SA_PRE_F1_F3 em 01-27 nos anos 2034 e 2045 para manter 7d de descanso).",
-        "t1Flow": "qr1 (4->2, ranks 11..12 vs 9..10) -> qr2 (16->8) -> qr3 (8->4 para grupos, 4 caem para T2)."
       }
     },
     "AS": {

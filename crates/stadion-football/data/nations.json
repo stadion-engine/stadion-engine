@@ -79661,6 +79661,2076 @@
           "startOffsetDays": 7
         }
       ]
+    },
+    {
+      "code": "NCL",
+      "name": "Nova Caledônia",
+      "packId": "default-country-ncl",
+      "culture": "french",
+      "clubs": [
+        {
+          "id": "ncl_noumea",
+          "name": "Nouméa",
+          "reputation": 7200,
+          "balance": 8640000,
+          "primary": "#991E4D",
+          "secondary": "#223A2A",
+          "accent": "#D46235"
+        },
+        {
+          "id": "ncl_mont_dore",
+          "name": "Mont-Dore",
+          "reputation": 7182,
+          "balance": 8618400,
+          "primary": "#A71AE3",
+          "secondary": "#DBE9D8",
+          "accent": "#D4359A"
+        },
+        {
+          "id": "ncl_dumbea",
+          "name": "Dumbéa",
+          "reputation": 7164,
+          "balance": 8596800,
+          "primary": "#677D16",
+          "secondary": "#DAD8E8",
+          "accent": "#48D435"
+        },
+        {
+          "id": "ncl_paita",
+          "name": "Païta",
+          "reputation": 7146,
+          "balance": 8575200,
+          "primary": "#64BB3B",
+          "secondary": "#E3D3EE",
+          "accent": "#35D46D"
+        },
+        {
+          "id": "ncl_we",
+          "name": "Wé",
+          "reputation": 7128,
+          "balance": 8553600,
+          "primary": "#A15630",
+          "secondary": "#D8E3E9",
+          "accent": "#D4D435"
+        },
+        {
+          "id": "ncl_vallee_des_colons",
+          "name": "Vallée des Colons",
+          "reputation": 7110,
+          "balance": 8532000,
+          "primary": "#841828",
+          "secondary": "#1F353D",
+          "accent": "#D48735"
+        },
+        {
+          "id": "ncl_tadine",
+          "name": "Tadine",
+          "reputation": 7092,
+          "balance": 8510400,
+          "primary": "#23903B",
+          "secondary": "#E3D4ED",
+          "accent": "#35D4C2"
+        }
+      ],
+      "competitions": [
+        {
+          "id": "ncl_supercopa",
+          "name": "Supercopa Nacional · Nova Caledônia",
+          "format": "super_cup",
+          "legs": 1,
+          "tier": 1,
+          "teamIds": ["ncl_noumea", "ncl_mont_dore"],
+          "phases": [
+            {
+              "name": "Final",
+              "order": 1,
+              "format": "knockout",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 1,
+              "twoLegged": false,
+              "roundLegs": [1],
+              "teamsQualify": 1
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:NCL",
+          "startMonth": 3,
+          "endMonth": 3,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 0,
+          "maxMatchesPerWeek": 1,
+          "cupDraw": {
+            "shuffle": false,
+            "avoidSameRegionUntilTeams": 0,
+            "avoidSameDivisionUntilTeams": 0,
+            "oppositeDivisions": false,
+            "penaltiesOnDraw": true,
+            "drawDelayDays": 0
+          },
+          "roundLegs": [1],
+          "startDay": 1,
+          "startWeekday": 0
+        },
+        {
+          "id": "ncl_div_1",
+          "name": "Divisão 1 · Nova Caledônia",
+          "format": "league_round_robin",
+          "legs": 2,
+          "tier": 1,
+          "teamIds": [
+            "ncl_noumea",
+            "ncl_mont_dore",
+            "ncl_dumbea",
+            "ncl_paita",
+            "ncl_we",
+            "ncl_vallee_des_colons",
+            "ncl_tadine"
+          ],
+          "phases": [
+            {
+              "name": "Fase Regular",
+              "order": 1,
+              "format": "round_robin",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 0,
+              "twoLegged": false,
+              "roundLegs": [],
+              "teamsQualify": 7
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:NCL",
+          "startMonth": 3,
+          "endMonth": 11,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 2,
+          "maxMatchesPerWeek": 12,
+          "roundLegs": [],
+          "startAfter": "ncl_supercopa",
+          "startOffsetDays": 7
+        },
+        {
+          "id": "ncl_cup",
+          "name": "Copa Nacional · Nova Caledônia",
+          "format": "pure_knockout",
+          "legs": 2,
+          "tier": 1,
+          "teamIds": [
+            "ncl_noumea",
+            "ncl_mont_dore",
+            "ncl_dumbea",
+            "ncl_paita",
+            "ncl_we",
+            "ncl_vallee_des_colons",
+            "ncl_tadine"
+          ],
+          "phases": [
+            {
+              "name": "Mata-mata",
+              "order": 1,
+              "format": "knockout",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 3,
+              "twoLegged": true,
+              "roundLegs": [2, 2, 1],
+              "teamsQualify": 1
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:NCL",
+          "startMonth": 3,
+          "endMonth": 11,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 2,
+          "maxMatchesPerWeek": 24,
+          "cupDraw": {
+            "shuffle": true,
+            "avoidSameRegionUntilTeams": 32,
+            "avoidSameDivisionUntilTeams": 32,
+            "oppositeDivisions": true,
+            "penaltiesOnDraw": true,
+            "drawDelayDays": 3
+          },
+          "roundLegs": [2, 2, 1],
+          "startAfter": "ncl_supercopa",
+          "startOffsetDays": 7
+        }
+      ]
+    },
+    {
+      "code": "TAH",
+      "name": "Taiti",
+      "packId": "default-country-tah",
+      "culture": "french",
+      "clubs": [
+        {
+          "id": "tah_faaa",
+          "name": "Faaa",
+          "reputation": 7200,
+          "balance": 8640000,
+          "primary": "#991E4D",
+          "secondary": "#223A2A",
+          "accent": "#D46235"
+        },
+        {
+          "id": "tah_papeete",
+          "name": "Papeete",
+          "reputation": 7182,
+          "balance": 8618400,
+          "primary": "#A71AE3",
+          "secondary": "#DBE9D8",
+          "accent": "#D4359A"
+        },
+        {
+          "id": "tah_punaauia",
+          "name": "Punaauia",
+          "reputation": 7164,
+          "balance": 8596800,
+          "primary": "#677D16",
+          "secondary": "#DAD8E8",
+          "accent": "#48D435"
+        },
+        {
+          "id": "tah_pirae",
+          "name": "Pirae",
+          "reputation": 7146,
+          "balance": 8575200,
+          "primary": "#64BB3B",
+          "secondary": "#E3D3EE",
+          "accent": "#35D46D"
+        },
+        {
+          "id": "tah_mahina",
+          "name": "Mahina",
+          "reputation": 7128,
+          "balance": 8553600,
+          "primary": "#A15630",
+          "secondary": "#D8E3E9",
+          "accent": "#D4D435"
+        },
+        {
+          "id": "tah_paea",
+          "name": "Paea",
+          "reputation": 7110,
+          "balance": 8532000,
+          "primary": "#841828",
+          "secondary": "#1F353D",
+          "accent": "#D48735"
+        },
+        {
+          "id": "tah_papao",
+          "name": "Papao",
+          "reputation": 7092,
+          "balance": 8510400,
+          "primary": "#23903B",
+          "secondary": "#E3D4ED",
+          "accent": "#35D4C2"
+        }
+      ],
+      "competitions": [
+        {
+          "id": "tah_supercopa",
+          "name": "Supercopa Nacional · Taiti",
+          "format": "super_cup",
+          "legs": 1,
+          "tier": 1,
+          "teamIds": ["tah_faaa", "tah_papeete"],
+          "phases": [
+            {
+              "name": "Final",
+              "order": 1,
+              "format": "knockout",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 1,
+              "twoLegged": false,
+              "roundLegs": [1],
+              "teamsQualify": 1
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TAH",
+          "startMonth": 3,
+          "endMonth": 3,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 0,
+          "maxMatchesPerWeek": 1,
+          "cupDraw": {
+            "shuffle": false,
+            "avoidSameRegionUntilTeams": 0,
+            "avoidSameDivisionUntilTeams": 0,
+            "oppositeDivisions": false,
+            "penaltiesOnDraw": true,
+            "drawDelayDays": 0
+          },
+          "roundLegs": [1],
+          "startDay": 1,
+          "startWeekday": 0
+        },
+        {
+          "id": "tah_div_1",
+          "name": "Divisão 1 · Taiti",
+          "format": "league_round_robin",
+          "legs": 2,
+          "tier": 1,
+          "teamIds": [
+            "tah_faaa",
+            "tah_papeete",
+            "tah_punaauia",
+            "tah_pirae",
+            "tah_mahina",
+            "tah_paea",
+            "tah_papao"
+          ],
+          "phases": [
+            {
+              "name": "Fase Regular",
+              "order": 1,
+              "format": "round_robin",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 0,
+              "twoLegged": false,
+              "roundLegs": [],
+              "teamsQualify": 7
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TAH",
+          "startMonth": 3,
+          "endMonth": 11,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 2,
+          "maxMatchesPerWeek": 12,
+          "roundLegs": [],
+          "startAfter": "tah_supercopa",
+          "startOffsetDays": 7
+        },
+        {
+          "id": "tah_cup",
+          "name": "Copa Nacional · Taiti",
+          "format": "pure_knockout",
+          "legs": 2,
+          "tier": 1,
+          "teamIds": [
+            "tah_faaa",
+            "tah_papeete",
+            "tah_punaauia",
+            "tah_pirae",
+            "tah_mahina",
+            "tah_paea",
+            "tah_papao"
+          ],
+          "phases": [
+            {
+              "name": "Mata-mata",
+              "order": 1,
+              "format": "knockout",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 3,
+              "twoLegged": true,
+              "roundLegs": [2, 2, 1],
+              "teamsQualify": 1
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TAH",
+          "startMonth": 3,
+          "endMonth": 11,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 2,
+          "maxMatchesPerWeek": 24,
+          "cupDraw": {
+            "shuffle": true,
+            "avoidSameRegionUntilTeams": 32,
+            "avoidSameDivisionUntilTeams": 32,
+            "oppositeDivisions": true,
+            "penaltiesOnDraw": true,
+            "drawDelayDays": 3
+          },
+          "roundLegs": [2, 2, 1],
+          "startAfter": "tah_supercopa",
+          "startOffsetDays": 7
+        }
+      ]
+    },
+    {
+      "code": "CUW",
+      "name": "Curaçao",
+      "packId": "default-country-cuw",
+      "culture": "dutch",
+      "clubs": [
+        {
+          "id": "cuw_willemstad",
+          "name": "Willemstad",
+          "reputation": 7200,
+          "balance": 8640000,
+          "primary": "#991E4D",
+          "secondary": "#223A2A",
+          "accent": "#D46235"
+        },
+        {
+          "id": "cuw_bandariba",
+          "name": "Bandariba",
+          "reputation": 7182,
+          "balance": 8618400,
+          "primary": "#A71AE3",
+          "secondary": "#DBE9D8",
+          "accent": "#D4359A"
+        },
+        {
+          "id": "cuw_bandabou",
+          "name": "Bandabou",
+          "reputation": 7164,
+          "balance": 8596800,
+          "primary": "#677D16",
+          "secondary": "#DAD8E8",
+          "accent": "#48D435"
+        },
+        {
+          "id": "cuw_st__michiel",
+          "name": "St. Michiel",
+          "reputation": 7146,
+          "balance": 8575200,
+          "primary": "#64BB3B",
+          "secondary": "#E3D3EE",
+          "accent": "#35D46D"
+        },
+        {
+          "id": "cuw_santa_rosa",
+          "name": "Santa Rosa",
+          "reputation": 7128,
+          "balance": 8553600,
+          "primary": "#A15630",
+          "secondary": "#D8E3E9",
+          "accent": "#D4D435"
+        },
+        {
+          "id": "cuw_sint_michiel_liber",
+          "name": "Sint Michiel Liber",
+          "reputation": 7110,
+          "balance": 8532000,
+          "primary": "#841828",
+          "secondary": "#1F353D",
+          "accent": "#D48735"
+        },
+        {
+          "id": "cuw_brievengat",
+          "name": "Brievengat",
+          "reputation": 7092,
+          "balance": 8510400,
+          "primary": "#23903B",
+          "secondary": "#E3D4ED",
+          "accent": "#35D4C2"
+        }
+      ],
+      "competitions": [
+        {
+          "id": "cuw_supercopa",
+          "name": "Supercopa Nacional · Curaçao",
+          "format": "super_cup",
+          "legs": 1,
+          "tier": 1,
+          "teamIds": ["cuw_willemstad", "cuw_bandariba"],
+          "phases": [
+            {
+              "name": "Final",
+              "order": 1,
+              "format": "knockout",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 1,
+              "twoLegged": false,
+              "roundLegs": [1],
+              "teamsQualify": 1
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CUW",
+          "startMonth": 3,
+          "endMonth": 3,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 0,
+          "maxMatchesPerWeek": 1,
+          "cupDraw": {
+            "shuffle": false,
+            "avoidSameRegionUntilTeams": 0,
+            "avoidSameDivisionUntilTeams": 0,
+            "oppositeDivisions": false,
+            "penaltiesOnDraw": true,
+            "drawDelayDays": 0
+          },
+          "roundLegs": [1],
+          "startDay": 1,
+          "startWeekday": 0
+        },
+        {
+          "id": "cuw_div_1",
+          "name": "Divisão 1 · Curaçao",
+          "format": "league_round_robin",
+          "legs": 2,
+          "tier": 1,
+          "teamIds": [
+            "cuw_willemstad",
+            "cuw_bandariba",
+            "cuw_bandabou",
+            "cuw_st__michiel",
+            "cuw_santa_rosa",
+            "cuw_sint_michiel_liber",
+            "cuw_brievengat"
+          ],
+          "phases": [
+            {
+              "name": "Fase Regular",
+              "order": 1,
+              "format": "round_robin",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 0,
+              "twoLegged": false,
+              "roundLegs": [],
+              "teamsQualify": 7
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CUW",
+          "startMonth": 3,
+          "endMonth": 11,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 2,
+          "maxMatchesPerWeek": 12,
+          "roundLegs": [],
+          "startAfter": "cuw_supercopa",
+          "startOffsetDays": 7
+        },
+        {
+          "id": "cuw_cup",
+          "name": "Copa Nacional · Curaçao",
+          "format": "pure_knockout",
+          "legs": 2,
+          "tier": 1,
+          "teamIds": [
+            "cuw_willemstad",
+            "cuw_bandariba",
+            "cuw_bandabou",
+            "cuw_st__michiel",
+            "cuw_santa_rosa",
+            "cuw_sint_michiel_liber",
+            "cuw_brievengat"
+          ],
+          "phases": [
+            {
+              "name": "Mata-mata",
+              "order": 1,
+              "format": "knockout",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 3,
+              "twoLegged": true,
+              "roundLegs": [2, 2, 1],
+              "teamsQualify": 1
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CUW",
+          "startMonth": 3,
+          "endMonth": 11,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 2,
+          "maxMatchesPerWeek": 24,
+          "cupDraw": {
+            "shuffle": true,
+            "avoidSameRegionUntilTeams": 32,
+            "avoidSameDivisionUntilTeams": 32,
+            "oppositeDivisions": true,
+            "penaltiesOnDraw": true,
+            "drawDelayDays": 3
+          },
+          "roundLegs": [2, 2, 1],
+          "startAfter": "cuw_supercopa",
+          "startOffsetDays": 7
+        }
+      ]
+    },
+    {
+      "code": "PUR",
+      "name": "Porto Rico",
+      "packId": "default-country-pur",
+      "culture": "hispanic_latam",
+      "clubs": [
+        {
+          "id": "pur_san_juan",
+          "name": "San Juan",
+          "reputation": 7200,
+          "balance": 8640000,
+          "primary": "#991E4D",
+          "secondary": "#223A2A",
+          "accent": "#D46235"
+        },
+        {
+          "id": "pur_bayamon",
+          "name": "Bayamón",
+          "reputation": 7182,
+          "balance": 8618400,
+          "primary": "#A71AE3",
+          "secondary": "#DBE9D8",
+          "accent": "#D4359A"
+        },
+        {
+          "id": "pur_carolina",
+          "name": "Carolina",
+          "reputation": 7164,
+          "balance": 8596800,
+          "primary": "#677D16",
+          "secondary": "#DAD8E8",
+          "accent": "#48D435"
+        },
+        {
+          "id": "pur_ponce",
+          "name": "Ponce",
+          "reputation": 7146,
+          "balance": 8575200,
+          "primary": "#64BB3B",
+          "secondary": "#E3D3EE",
+          "accent": "#35D46D"
+        },
+        {
+          "id": "pur_arecibo",
+          "name": "Arecibo",
+          "reputation": 7128,
+          "balance": 8553600,
+          "primary": "#A15630",
+          "secondary": "#D8E3E9",
+          "accent": "#D4D435"
+        },
+        {
+          "id": "pur_caguas",
+          "name": "Caguas",
+          "reputation": 7110,
+          "balance": 8532000,
+          "primary": "#841828",
+          "secondary": "#1F353D",
+          "accent": "#D48735"
+        },
+        {
+          "id": "pur_guaynabo",
+          "name": "Guaynabo",
+          "reputation": 7092,
+          "balance": 8510400,
+          "primary": "#23903B",
+          "secondary": "#E3D4ED",
+          "accent": "#35D4C2"
+        }
+      ],
+      "competitions": [
+        {
+          "id": "pur_supercopa",
+          "name": "Supercopa Nacional · Porto Rico",
+          "format": "super_cup",
+          "legs": 1,
+          "tier": 1,
+          "teamIds": ["pur_san_juan", "pur_bayamon"],
+          "phases": [
+            {
+              "name": "Final",
+              "order": 1,
+              "format": "knockout",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 1,
+              "twoLegged": false,
+              "roundLegs": [1],
+              "teamsQualify": 1
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:PUR",
+          "startMonth": 3,
+          "endMonth": 3,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 0,
+          "maxMatchesPerWeek": 1,
+          "cupDraw": {
+            "shuffle": false,
+            "avoidSameRegionUntilTeams": 0,
+            "avoidSameDivisionUntilTeams": 0,
+            "oppositeDivisions": false,
+            "penaltiesOnDraw": true,
+            "drawDelayDays": 0
+          },
+          "roundLegs": [1],
+          "startDay": 1,
+          "startWeekday": 0
+        },
+        {
+          "id": "pur_div_1",
+          "name": "Divisão 1 · Porto Rico",
+          "format": "league_round_robin",
+          "legs": 2,
+          "tier": 1,
+          "teamIds": [
+            "pur_san_juan",
+            "pur_bayamon",
+            "pur_carolina",
+            "pur_ponce",
+            "pur_arecibo",
+            "pur_caguas",
+            "pur_guaynabo"
+          ],
+          "phases": [
+            {
+              "name": "Fase Regular",
+              "order": 1,
+              "format": "round_robin",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 0,
+              "twoLegged": false,
+              "roundLegs": [],
+              "teamsQualify": 7
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:PUR",
+          "startMonth": 3,
+          "endMonth": 11,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 2,
+          "maxMatchesPerWeek": 12,
+          "roundLegs": [],
+          "startAfter": "pur_supercopa",
+          "startOffsetDays": 7
+        },
+        {
+          "id": "pur_cup",
+          "name": "Copa Nacional · Porto Rico",
+          "format": "pure_knockout",
+          "legs": 2,
+          "tier": 1,
+          "teamIds": [
+            "pur_san_juan",
+            "pur_bayamon",
+            "pur_carolina",
+            "pur_ponce",
+            "pur_arecibo",
+            "pur_caguas",
+            "pur_guaynabo"
+          ],
+          "phases": [
+            {
+              "name": "Mata-mata",
+              "order": 1,
+              "format": "knockout",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 3,
+              "twoLegged": true,
+              "roundLegs": [2, 2, 1],
+              "teamsQualify": 1
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:PUR",
+          "startMonth": 3,
+          "endMonth": 11,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 2,
+          "maxMatchesPerWeek": 24,
+          "cupDraw": {
+            "shuffle": true,
+            "avoidSameRegionUntilTeams": 32,
+            "avoidSameDivisionUntilTeams": 32,
+            "oppositeDivisions": true,
+            "penaltiesOnDraw": true,
+            "drawDelayDays": 3
+          },
+          "roundLegs": [2, 2, 1],
+          "startAfter": "pur_supercopa",
+          "startOffsetDays": 7
+        }
+      ]
+    },
+    {
+      "code": "BER",
+      "name": "Bermudas",
+      "packId": "default-country-ber",
+      "culture": "english",
+      "clubs": [
+        {
+          "id": "ber_pembroke_parish",
+          "name": "Pembroke Parish",
+          "reputation": 7200,
+          "balance": 8640000,
+          "primary": "#991E4D",
+          "secondary": "#223A2A",
+          "accent": "#D46235"
+        },
+        {
+          "id": "ber_warwick_parish",
+          "name": "Warwick Parish",
+          "reputation": 7182,
+          "balance": 8618400,
+          "primary": "#A71AE3",
+          "secondary": "#DBE9D8",
+          "accent": "#D4359A"
+        },
+        {
+          "id": "ber_sandys_parish",
+          "name": "Sandys Parish",
+          "reputation": 7164,
+          "balance": 8596800,
+          "primary": "#677D16",
+          "secondary": "#DAD8E8",
+          "accent": "#48D435"
+        },
+        {
+          "id": "ber_devonshire_parish",
+          "name": "Devonshire Parish",
+          "reputation": 7146,
+          "balance": 8575200,
+          "primary": "#64BB3B",
+          "secondary": "#E3D3EE",
+          "accent": "#35D46D"
+        },
+        {
+          "id": "ber_southampton_parish",
+          "name": "Southampton Parish",
+          "reputation": 7128,
+          "balance": 8553600,
+          "primary": "#A15630",
+          "secondary": "#D8E3E9",
+          "accent": "#D4D435"
+        },
+        {
+          "id": "ber_hamilton_parish",
+          "name": "Hamilton Parish",
+          "reputation": 7110,
+          "balance": 8532000,
+          "primary": "#841828",
+          "secondary": "#1F353D",
+          "accent": "#D48735"
+        },
+        {
+          "id": "ber_paget_parish",
+          "name": "Paget Parish",
+          "reputation": 7092,
+          "balance": 8510400,
+          "primary": "#23903B",
+          "secondary": "#E3D4ED",
+          "accent": "#35D4C2"
+        }
+      ],
+      "competitions": [
+        {
+          "id": "ber_supercopa",
+          "name": "Supercopa Nacional · Bermudas",
+          "format": "super_cup",
+          "legs": 1,
+          "tier": 1,
+          "teamIds": ["ber_pembroke_parish", "ber_warwick_parish"],
+          "phases": [
+            {
+              "name": "Final",
+              "order": 1,
+              "format": "knockout",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 1,
+              "twoLegged": false,
+              "roundLegs": [1],
+              "teamsQualify": 1
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BER",
+          "startMonth": 3,
+          "endMonth": 3,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 0,
+          "maxMatchesPerWeek": 1,
+          "cupDraw": {
+            "shuffle": false,
+            "avoidSameRegionUntilTeams": 0,
+            "avoidSameDivisionUntilTeams": 0,
+            "oppositeDivisions": false,
+            "penaltiesOnDraw": true,
+            "drawDelayDays": 0
+          },
+          "roundLegs": [1],
+          "startDay": 1,
+          "startWeekday": 0
+        },
+        {
+          "id": "ber_div_1",
+          "name": "Divisão 1 · Bermudas",
+          "format": "league_round_robin",
+          "legs": 2,
+          "tier": 1,
+          "teamIds": [
+            "ber_pembroke_parish",
+            "ber_warwick_parish",
+            "ber_sandys_parish",
+            "ber_devonshire_parish",
+            "ber_southampton_parish",
+            "ber_hamilton_parish",
+            "ber_paget_parish"
+          ],
+          "phases": [
+            {
+              "name": "Fase Regular",
+              "order": 1,
+              "format": "round_robin",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 0,
+              "twoLegged": false,
+              "roundLegs": [],
+              "teamsQualify": 7
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BER",
+          "startMonth": 3,
+          "endMonth": 11,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 2,
+          "maxMatchesPerWeek": 12,
+          "roundLegs": [],
+          "startAfter": "ber_supercopa",
+          "startOffsetDays": 7
+        },
+        {
+          "id": "ber_cup",
+          "name": "Copa Nacional · Bermudas",
+          "format": "pure_knockout",
+          "legs": 2,
+          "tier": 1,
+          "teamIds": [
+            "ber_pembroke_parish",
+            "ber_warwick_parish",
+            "ber_sandys_parish",
+            "ber_devonshire_parish",
+            "ber_southampton_parish",
+            "ber_hamilton_parish",
+            "ber_paget_parish"
+          ],
+          "phases": [
+            {
+              "name": "Mata-mata",
+              "order": 1,
+              "format": "knockout",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 3,
+              "twoLegged": true,
+              "roundLegs": [2, 2, 1],
+              "teamsQualify": 1
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:BER",
+          "startMonth": 3,
+          "endMonth": 11,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 2,
+          "maxMatchesPerWeek": 24,
+          "cupDraw": {
+            "shuffle": true,
+            "avoidSameRegionUntilTeams": 32,
+            "avoidSameDivisionUntilTeams": 32,
+            "oppositeDivisions": true,
+            "penaltiesOnDraw": true,
+            "drawDelayDays": 3
+          },
+          "roundLegs": [2, 2, 1],
+          "startAfter": "ber_supercopa",
+          "startOffsetDays": 7
+        }
+      ]
+    },
+    {
+      "code": "CAY",
+      "name": "Ilhas Cayman",
+      "packId": "default-country-cay",
+      "culture": "english",
+      "clubs": [
+        {
+          "id": "cay_george_town",
+          "name": "George Town",
+          "reputation": 7200,
+          "balance": 8640000,
+          "primary": "#991E4D",
+          "secondary": "#223A2A",
+          "accent": "#D46235"
+        },
+        {
+          "id": "cay_west_bay",
+          "name": "West Bay",
+          "reputation": 7182,
+          "balance": 8618400,
+          "primary": "#A71AE3",
+          "secondary": "#DBE9D8",
+          "accent": "#D4359A"
+        },
+        {
+          "id": "cay_bodden_town",
+          "name": "Bodden Town",
+          "reputation": 7164,
+          "balance": 8596800,
+          "primary": "#677D16",
+          "secondary": "#DAD8E8",
+          "accent": "#48D435"
+        },
+        {
+          "id": "cay_channel_land",
+          "name": "Channel Land",
+          "reputation": 7146,
+          "balance": 8575200,
+          "primary": "#64BB3B",
+          "secondary": "#E3D3EE",
+          "accent": "#35D46D"
+        },
+        {
+          "id": "cay_midland_acres",
+          "name": "Midland Acres",
+          "reputation": 7128,
+          "balance": 8553600,
+          "primary": "#A15630",
+          "secondary": "#D8E3E9",
+          "accent": "#D4D435"
+        },
+        {
+          "id": "cay_the_mountain",
+          "name": "The Mountain",
+          "reputation": 7110,
+          "balance": 8532000,
+          "primary": "#841828",
+          "secondary": "#1F353D",
+          "accent": "#D48735"
+        },
+        {
+          "id": "cay_further_ground",
+          "name": "Further Ground",
+          "reputation": 7092,
+          "balance": 8510400,
+          "primary": "#23903B",
+          "secondary": "#E3D4ED",
+          "accent": "#35D4C2"
+        }
+      ],
+      "competitions": [
+        {
+          "id": "cay_supercopa",
+          "name": "Supercopa Nacional · Ilhas Cayman",
+          "format": "super_cup",
+          "legs": 1,
+          "tier": 1,
+          "teamIds": ["cay_george_town", "cay_west_bay"],
+          "phases": [
+            {
+              "name": "Final",
+              "order": 1,
+              "format": "knockout",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 1,
+              "twoLegged": false,
+              "roundLegs": [1],
+              "teamsQualify": 1
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CAY",
+          "startMonth": 3,
+          "endMonth": 3,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 0,
+          "maxMatchesPerWeek": 1,
+          "cupDraw": {
+            "shuffle": false,
+            "avoidSameRegionUntilTeams": 0,
+            "avoidSameDivisionUntilTeams": 0,
+            "oppositeDivisions": false,
+            "penaltiesOnDraw": true,
+            "drawDelayDays": 0
+          },
+          "roundLegs": [1],
+          "startDay": 1,
+          "startWeekday": 0
+        },
+        {
+          "id": "cay_div_1",
+          "name": "Divisão 1 · Ilhas Cayman",
+          "format": "league_round_robin",
+          "legs": 2,
+          "tier": 1,
+          "teamIds": [
+            "cay_george_town",
+            "cay_west_bay",
+            "cay_bodden_town",
+            "cay_channel_land",
+            "cay_midland_acres",
+            "cay_the_mountain",
+            "cay_further_ground"
+          ],
+          "phases": [
+            {
+              "name": "Fase Regular",
+              "order": 1,
+              "format": "round_robin",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 0,
+              "twoLegged": false,
+              "roundLegs": [],
+              "teamsQualify": 7
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CAY",
+          "startMonth": 3,
+          "endMonth": 11,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 2,
+          "maxMatchesPerWeek": 12,
+          "roundLegs": [],
+          "startAfter": "cay_supercopa",
+          "startOffsetDays": 7
+        },
+        {
+          "id": "cay_cup",
+          "name": "Copa Nacional · Ilhas Cayman",
+          "format": "pure_knockout",
+          "legs": 2,
+          "tier": 1,
+          "teamIds": [
+            "cay_george_town",
+            "cay_west_bay",
+            "cay_bodden_town",
+            "cay_channel_land",
+            "cay_midland_acres",
+            "cay_the_mountain",
+            "cay_further_ground"
+          ],
+          "phases": [
+            {
+              "name": "Mata-mata",
+              "order": 1,
+              "format": "knockout",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 3,
+              "twoLegged": true,
+              "roundLegs": [2, 2, 1],
+              "teamsQualify": 1
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:CAY",
+          "startMonth": 3,
+          "endMonth": 11,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 2,
+          "maxMatchesPerWeek": 24,
+          "cupDraw": {
+            "shuffle": true,
+            "avoidSameRegionUntilTeams": 32,
+            "avoidSameDivisionUntilTeams": 32,
+            "oppositeDivisions": true,
+            "penaltiesOnDraw": true,
+            "drawDelayDays": 3
+          },
+          "roundLegs": [2, 2, 1],
+          "startAfter": "cay_supercopa",
+          "startOffsetDays": 7
+        }
+      ]
+    },
+    {
+      "code": "ARU",
+      "name": "Aruba",
+      "packId": "default-country-aru",
+      "culture": "dutch",
+      "clubs": [
+        {
+          "id": "aru_oranjestad",
+          "name": "Oranjestad",
+          "reputation": 7200,
+          "balance": 8640000,
+          "primary": "#991E4D",
+          "secondary": "#223A2A",
+          "accent": "#D46235"
+        },
+        {
+          "id": "aru_noord",
+          "name": "Noord",
+          "reputation": 7182,
+          "balance": 8618400,
+          "primary": "#A71AE3",
+          "secondary": "#DBE9D8",
+          "accent": "#D4359A"
+        },
+        {
+          "id": "aru_tanki_leendert",
+          "name": "Tanki Leendert",
+          "reputation": 7164,
+          "balance": 8596800,
+          "primary": "#677D16",
+          "secondary": "#DAD8E8",
+          "accent": "#48D435"
+        },
+        {
+          "id": "aru_santa_cruz",
+          "name": "Santa Cruz",
+          "reputation": 7146,
+          "balance": 8575200,
+          "primary": "#64BB3B",
+          "secondary": "#E3D3EE",
+          "accent": "#35D46D"
+        },
+        {
+          "id": "aru_san_nicolas",
+          "name": "San Nicolas",
+          "reputation": 7128,
+          "balance": 8553600,
+          "primary": "#A15630",
+          "secondary": "#D8E3E9",
+          "accent": "#D4D435"
+        },
+        {
+          "id": "aru_butucu",
+          "name": "Butucu",
+          "reputation": 7110,
+          "balance": 8532000,
+          "primary": "#841828",
+          "secondary": "#1F353D",
+          "accent": "#D48735"
+        },
+        {
+          "id": "aru_paradera",
+          "name": "Paradera",
+          "reputation": 7092,
+          "balance": 8510400,
+          "primary": "#23903B",
+          "secondary": "#E3D4ED",
+          "accent": "#35D4C2"
+        }
+      ],
+      "competitions": [
+        {
+          "id": "aru_supercopa",
+          "name": "Supercopa Nacional · Aruba",
+          "format": "super_cup",
+          "legs": 1,
+          "tier": 1,
+          "teamIds": ["aru_oranjestad", "aru_noord"],
+          "phases": [
+            {
+              "name": "Final",
+              "order": 1,
+              "format": "knockout",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 1,
+              "twoLegged": false,
+              "roundLegs": [1],
+              "teamsQualify": 1
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ARU",
+          "startMonth": 3,
+          "endMonth": 3,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 0,
+          "maxMatchesPerWeek": 1,
+          "cupDraw": {
+            "shuffle": false,
+            "avoidSameRegionUntilTeams": 0,
+            "avoidSameDivisionUntilTeams": 0,
+            "oppositeDivisions": false,
+            "penaltiesOnDraw": true,
+            "drawDelayDays": 0
+          },
+          "roundLegs": [1],
+          "startDay": 1,
+          "startWeekday": 0
+        },
+        {
+          "id": "aru_div_1",
+          "name": "Divisão 1 · Aruba",
+          "format": "league_round_robin",
+          "legs": 2,
+          "tier": 1,
+          "teamIds": [
+            "aru_oranjestad",
+            "aru_noord",
+            "aru_tanki_leendert",
+            "aru_santa_cruz",
+            "aru_san_nicolas",
+            "aru_butucu",
+            "aru_paradera"
+          ],
+          "phases": [
+            {
+              "name": "Fase Regular",
+              "order": 1,
+              "format": "round_robin",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 0,
+              "twoLegged": false,
+              "roundLegs": [],
+              "teamsQualify": 7
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ARU",
+          "startMonth": 3,
+          "endMonth": 11,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 2,
+          "maxMatchesPerWeek": 12,
+          "roundLegs": [],
+          "startAfter": "aru_supercopa",
+          "startOffsetDays": 7
+        },
+        {
+          "id": "aru_cup",
+          "name": "Copa Nacional · Aruba",
+          "format": "pure_knockout",
+          "legs": 2,
+          "tier": 1,
+          "teamIds": [
+            "aru_oranjestad",
+            "aru_noord",
+            "aru_tanki_leendert",
+            "aru_santa_cruz",
+            "aru_san_nicolas",
+            "aru_butucu",
+            "aru_paradera"
+          ],
+          "phases": [
+            {
+              "name": "Mata-mata",
+              "order": 1,
+              "format": "knockout",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 3,
+              "twoLegged": true,
+              "roundLegs": [2, 2, 1],
+              "teamsQualify": 1
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:ARU",
+          "startMonth": 3,
+          "endMonth": 11,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 2,
+          "maxMatchesPerWeek": 24,
+          "cupDraw": {
+            "shuffle": true,
+            "avoidSameRegionUntilTeams": 32,
+            "avoidSameDivisionUntilTeams": 32,
+            "oppositeDivisions": true,
+            "penaltiesOnDraw": true,
+            "drawDelayDays": 3
+          },
+          "roundLegs": [2, 2, 1],
+          "startAfter": "aru_supercopa",
+          "startOffsetDays": 7
+        }
+      ]
+    },
+    {
+      "code": "AIA",
+      "name": "Anguila",
+      "packId": "default-country-aia",
+      "culture": "english",
+      "clubs": [
+        {
+          "id": "aia_the_valley",
+          "name": "The Valley",
+          "reputation": 7200,
+          "balance": 8640000,
+          "primary": "#991E4D",
+          "secondary": "#223A2A",
+          "accent": "#D46235"
+        },
+        {
+          "id": "aia_blowing_point_village",
+          "name": "Blowing Point Village",
+          "reputation": 7182,
+          "balance": 8618400,
+          "primary": "#A71AE3",
+          "secondary": "#DBE9D8",
+          "accent": "#D4359A"
+        },
+        {
+          "id": "aia_east_end_village",
+          "name": "East End Village",
+          "reputation": 7164,
+          "balance": 8596800,
+          "primary": "#677D16",
+          "secondary": "#DAD8E8",
+          "accent": "#48D435"
+        },
+        {
+          "id": "aia_sandy_hill",
+          "name": "Sandy Hill",
+          "reputation": 7146,
+          "balance": 8575200,
+          "primary": "#64BB3B",
+          "secondary": "#E3D3EE",
+          "accent": "#35D46D"
+        },
+        {
+          "id": "aia_sandy_ground_village",
+          "name": "Sandy Ground Village",
+          "reputation": 7128,
+          "balance": 8553600,
+          "primary": "#A15630",
+          "secondary": "#D8E3E9",
+          "accent": "#D4D435"
+        },
+        {
+          "id": "aia_west_end_village",
+          "name": "West End Village",
+          "reputation": 7110,
+          "balance": 8532000,
+          "primary": "#841828",
+          "secondary": "#1F353D",
+          "accent": "#D48735"
+        },
+        {
+          "id": "aia_the_quarter",
+          "name": "The Quarter",
+          "reputation": 7092,
+          "balance": 8510400,
+          "primary": "#23903B",
+          "secondary": "#E3D4ED",
+          "accent": "#35D4C2"
+        }
+      ],
+      "competitions": [
+        {
+          "id": "aia_supercopa",
+          "name": "Supercopa Nacional · Anguila",
+          "format": "super_cup",
+          "legs": 1,
+          "tier": 1,
+          "teamIds": ["aia_the_valley", "aia_blowing_point_village"],
+          "phases": [
+            {
+              "name": "Final",
+              "order": 1,
+              "format": "knockout",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 1,
+              "twoLegged": false,
+              "roundLegs": [1],
+              "teamsQualify": 1
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:AIA",
+          "startMonth": 3,
+          "endMonth": 3,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 0,
+          "maxMatchesPerWeek": 1,
+          "cupDraw": {
+            "shuffle": false,
+            "avoidSameRegionUntilTeams": 0,
+            "avoidSameDivisionUntilTeams": 0,
+            "oppositeDivisions": false,
+            "penaltiesOnDraw": true,
+            "drawDelayDays": 0
+          },
+          "roundLegs": [1],
+          "startDay": 1,
+          "startWeekday": 0
+        },
+        {
+          "id": "aia_div_1",
+          "name": "Divisão 1 · Anguila",
+          "format": "league_round_robin",
+          "legs": 2,
+          "tier": 1,
+          "teamIds": [
+            "aia_the_valley",
+            "aia_blowing_point_village",
+            "aia_east_end_village",
+            "aia_sandy_hill",
+            "aia_sandy_ground_village",
+            "aia_west_end_village",
+            "aia_the_quarter"
+          ],
+          "phases": [
+            {
+              "name": "Fase Regular",
+              "order": 1,
+              "format": "round_robin",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 0,
+              "twoLegged": false,
+              "roundLegs": [],
+              "teamsQualify": 7
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:AIA",
+          "startMonth": 3,
+          "endMonth": 11,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 2,
+          "maxMatchesPerWeek": 12,
+          "roundLegs": [],
+          "startAfter": "aia_supercopa",
+          "startOffsetDays": 7
+        },
+        {
+          "id": "aia_cup",
+          "name": "Copa Nacional · Anguila",
+          "format": "pure_knockout",
+          "legs": 2,
+          "tier": 1,
+          "teamIds": [
+            "aia_the_valley",
+            "aia_blowing_point_village",
+            "aia_east_end_village",
+            "aia_sandy_hill",
+            "aia_sandy_ground_village",
+            "aia_west_end_village",
+            "aia_the_quarter"
+          ],
+          "phases": [
+            {
+              "name": "Mata-mata",
+              "order": 1,
+              "format": "knockout",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 3,
+              "twoLegged": true,
+              "roundLegs": [2, 2, 1],
+              "teamsQualify": 1
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:AIA",
+          "startMonth": 3,
+          "endMonth": 11,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 2,
+          "maxMatchesPerWeek": 24,
+          "cupDraw": {
+            "shuffle": true,
+            "avoidSameRegionUntilTeams": 32,
+            "avoidSameDivisionUntilTeams": 32,
+            "oppositeDivisions": true,
+            "penaltiesOnDraw": true,
+            "drawDelayDays": 3
+          },
+          "roundLegs": [2, 2, 1],
+          "startAfter": "aia_supercopa",
+          "startOffsetDays": 7
+        }
+      ]
+    },
+    {
+      "code": "MSR",
+      "name": "Montserrat",
+      "packId": "default-country-msr",
+      "culture": "english",
+      "clubs": [
+        {
+          "id": "msr_brades",
+          "name": "Brades",
+          "reputation": 7200,
+          "balance": 8640000,
+          "primary": "#991E4D",
+          "secondary": "#223A2A",
+          "accent": "#D46235"
+        },
+        {
+          "id": "msr_lookout",
+          "name": "Lookout",
+          "reputation": 7182,
+          "balance": 8618400,
+          "primary": "#A71AE3",
+          "secondary": "#DBE9D8",
+          "accent": "#D4359A"
+        },
+        {
+          "id": "msr_saint_peters",
+          "name": "Saint Peters",
+          "reputation": 7164,
+          "balance": 8596800,
+          "primary": "#677D16",
+          "secondary": "#DAD8E8",
+          "accent": "#48D435"
+        },
+        {
+          "id": "msr_plymouth",
+          "name": "Plymouth",
+          "reputation": 7146,
+          "balance": 8575200,
+          "primary": "#64BB3B",
+          "secondary": "#E3D3EE",
+          "accent": "#35D46D"
+        },
+        {
+          "id": "msr_look_out",
+          "name": "Look Out",
+          "reputation": 7128,
+          "balance": 8553600,
+          "primary": "#A15630",
+          "secondary": "#D8E3E9",
+          "accent": "#D4D435"
+        },
+        {
+          "id": "msr_davy_hill",
+          "name": "Davy Hill",
+          "reputation": 7110,
+          "balance": 8532000,
+          "primary": "#841828",
+          "secondary": "#1F353D",
+          "accent": "#D48735"
+        },
+        {
+          "id": "msr_gerald_s",
+          "name": "Gerald's",
+          "reputation": 7092,
+          "balance": 8510400,
+          "primary": "#23903B",
+          "secondary": "#E3D4ED",
+          "accent": "#35D4C2"
+        }
+      ],
+      "competitions": [
+        {
+          "id": "msr_supercopa",
+          "name": "Supercopa Nacional · Montserrat",
+          "format": "super_cup",
+          "legs": 1,
+          "tier": 1,
+          "teamIds": ["msr_brades", "msr_lookout"],
+          "phases": [
+            {
+              "name": "Final",
+              "order": 1,
+              "format": "knockout",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 1,
+              "twoLegged": false,
+              "roundLegs": [1],
+              "teamsQualify": 1
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MSR",
+          "startMonth": 3,
+          "endMonth": 3,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 0,
+          "maxMatchesPerWeek": 1,
+          "cupDraw": {
+            "shuffle": false,
+            "avoidSameRegionUntilTeams": 0,
+            "avoidSameDivisionUntilTeams": 0,
+            "oppositeDivisions": false,
+            "penaltiesOnDraw": true,
+            "drawDelayDays": 0
+          },
+          "roundLegs": [1],
+          "startDay": 1,
+          "startWeekday": 0
+        },
+        {
+          "id": "msr_div_1",
+          "name": "Divisão 1 · Montserrat",
+          "format": "league_round_robin",
+          "legs": 2,
+          "tier": 1,
+          "teamIds": [
+            "msr_brades",
+            "msr_lookout",
+            "msr_saint_peters",
+            "msr_plymouth",
+            "msr_look_out",
+            "msr_davy_hill",
+            "msr_gerald_s"
+          ],
+          "phases": [
+            {
+              "name": "Fase Regular",
+              "order": 1,
+              "format": "round_robin",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 0,
+              "twoLegged": false,
+              "roundLegs": [],
+              "teamsQualify": 7
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MSR",
+          "startMonth": 3,
+          "endMonth": 11,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 2,
+          "maxMatchesPerWeek": 12,
+          "roundLegs": [],
+          "startAfter": "msr_supercopa",
+          "startOffsetDays": 7
+        },
+        {
+          "id": "msr_cup",
+          "name": "Copa Nacional · Montserrat",
+          "format": "pure_knockout",
+          "legs": 2,
+          "tier": 1,
+          "teamIds": [
+            "msr_brades",
+            "msr_lookout",
+            "msr_saint_peters",
+            "msr_plymouth",
+            "msr_look_out",
+            "msr_davy_hill",
+            "msr_gerald_s"
+          ],
+          "phases": [
+            {
+              "name": "Mata-mata",
+              "order": 1,
+              "format": "knockout",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 3,
+              "twoLegged": true,
+              "roundLegs": [2, 2, 1],
+              "teamsQualify": 1
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:MSR",
+          "startMonth": 3,
+          "endMonth": 11,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 2,
+          "maxMatchesPerWeek": 24,
+          "cupDraw": {
+            "shuffle": true,
+            "avoidSameRegionUntilTeams": 32,
+            "avoidSameDivisionUntilTeams": 32,
+            "oppositeDivisions": true,
+            "penaltiesOnDraw": true,
+            "drawDelayDays": 3
+          },
+          "roundLegs": [2, 2, 1],
+          "startAfter": "msr_supercopa",
+          "startOffsetDays": 7
+        }
+      ]
+    },
+    {
+      "code": "TCA",
+      "name": "Ilhas Turcas e Caicos",
+      "packId": "default-country-tca",
+      "culture": "english",
+      "clubs": [
+        {
+          "id": "tca_providenciales",
+          "name": "Providenciales",
+          "reputation": 7200,
+          "balance": 8640000,
+          "primary": "#991E4D",
+          "secondary": "#223A2A",
+          "accent": "#D46235"
+        },
+        {
+          "id": "tca_cockburn_town",
+          "name": "Cockburn Town",
+          "reputation": 7182,
+          "balance": 8618400,
+          "primary": "#A71AE3",
+          "secondary": "#DBE9D8",
+          "accent": "#D4359A"
+        },
+        {
+          "id": "tca_five_cays_settlement",
+          "name": "Five Cays Settlement",
+          "reputation": 7164,
+          "balance": 8596800,
+          "primary": "#677D16",
+          "secondary": "#DAD8E8",
+          "accent": "#48D435"
+        },
+        {
+          "id": "tca_wheeland",
+          "name": "Wheeland",
+          "reputation": 7146,
+          "balance": 8575200,
+          "primary": "#64BB3B",
+          "secondary": "#E3D3EE",
+          "accent": "#35D46D"
+        },
+        {
+          "id": "tca_the_bight_settlements",
+          "name": "The Bight Settlements",
+          "reputation": 7128,
+          "balance": 8553600,
+          "primary": "#A15630",
+          "secondary": "#D8E3E9",
+          "accent": "#D4D435"
+        },
+        {
+          "id": "tca_kew",
+          "name": "Kew",
+          "reputation": 7110,
+          "balance": 8532000,
+          "primary": "#841828",
+          "secondary": "#1F353D",
+          "accent": "#D48735"
+        },
+        {
+          "id": "tca_blue_hills_settlements",
+          "name": "Blue Hills Settlements",
+          "reputation": 7092,
+          "balance": 8510400,
+          "primary": "#23903B",
+          "secondary": "#E3D4ED",
+          "accent": "#35D4C2"
+        }
+      ],
+      "competitions": [
+        {
+          "id": "tca_supercopa",
+          "name": "Supercopa Nacional · Ilhas Turcas e Caicos",
+          "format": "super_cup",
+          "legs": 1,
+          "tier": 1,
+          "teamIds": ["tca_providenciales", "tca_cockburn_town"],
+          "phases": [
+            {
+              "name": "Final",
+              "order": 1,
+              "format": "knockout",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 1,
+              "twoLegged": false,
+              "roundLegs": [1],
+              "teamsQualify": 1
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TCA",
+          "startMonth": 3,
+          "endMonth": 3,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 0,
+          "maxMatchesPerWeek": 1,
+          "cupDraw": {
+            "shuffle": false,
+            "avoidSameRegionUntilTeams": 0,
+            "avoidSameDivisionUntilTeams": 0,
+            "oppositeDivisions": false,
+            "penaltiesOnDraw": true,
+            "drawDelayDays": 0
+          },
+          "roundLegs": [1],
+          "startDay": 1,
+          "startWeekday": 0
+        },
+        {
+          "id": "tca_div_1",
+          "name": "Divisão 1 · Ilhas Turcas e Caicos",
+          "format": "league_round_robin",
+          "legs": 2,
+          "tier": 1,
+          "teamIds": [
+            "tca_providenciales",
+            "tca_cockburn_town",
+            "tca_five_cays_settlement",
+            "tca_wheeland",
+            "tca_the_bight_settlements",
+            "tca_kew",
+            "tca_blue_hills_settlements"
+          ],
+          "phases": [
+            {
+              "name": "Fase Regular",
+              "order": 1,
+              "format": "round_robin",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 0,
+              "twoLegged": false,
+              "roundLegs": [],
+              "teamsQualify": 7
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TCA",
+          "startMonth": 3,
+          "endMonth": 11,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 2,
+          "maxMatchesPerWeek": 12,
+          "roundLegs": [],
+          "startAfter": "tca_supercopa",
+          "startOffsetDays": 7
+        },
+        {
+          "id": "tca_cup",
+          "name": "Copa Nacional · Ilhas Turcas e Caicos",
+          "format": "pure_knockout",
+          "legs": 2,
+          "tier": 1,
+          "teamIds": [
+            "tca_providenciales",
+            "tca_cockburn_town",
+            "tca_five_cays_settlement",
+            "tca_wheeland",
+            "tca_the_bight_settlements",
+            "tca_kew",
+            "tca_blue_hills_settlements"
+          ],
+          "phases": [
+            {
+              "name": "Mata-mata",
+              "order": 1,
+              "format": "knockout",
+              "groupCount": 0,
+              "teamsPerGroup": 0,
+              "advancePerGroup": 0,
+              "bestRunnersUp": 0,
+              "knockoutRounds": 3,
+              "twoLegged": true,
+              "roundLegs": [2, 2, 1],
+              "teamsQualify": 1
+            }
+          ],
+          "promotionSlots": 0,
+          "relegationSlots": 0,
+          "pyramidId": "country:TCA",
+          "startMonth": 3,
+          "endMonth": 11,
+          "preferredWeekday": "sunday",
+          "weekdaySpread": 2,
+          "maxMatchesPerWeek": 24,
+          "cupDraw": {
+            "shuffle": true,
+            "avoidSameRegionUntilTeams": 32,
+            "avoidSameDivisionUntilTeams": 32,
+            "oppositeDivisions": true,
+            "penaltiesOnDraw": true,
+            "drawDelayDays": 3
+          },
+          "roundLegs": [2, 2, 1],
+          "startAfter": "tca_supercopa",
+          "startOffsetDays": 7
+        }
+      ]
     }
   ]
 }

@@ -156,13 +156,15 @@ def main() -> int:
     sa_b = bands["continents"]["SA"]["bands"]
     sa_cov = sum(b["rankTo"] - b["rankFrom"] + 1 for b in sa_b)
     sa_t1_dir = sum((b["rankTo"] - b["rankFrom"] + 1) * b["t1Direct"] for b in sa_b)
-    sa_t1_pre = sum((b["rankTo"] - b["rankFrom"] + 1) * b["t1Entry"].count("pre_po") for b in sa_b)
+    sa_t1_qr1 = sum((b["rankTo"] - b["rankFrom"] + 1) * b["t1Entry"].count("qr1") for b in sa_b)
+    sa_t1_qr2 = sum((b["rankTo"] - b["rankFrom"] + 1) * b["t1Entry"].count("qr2") for b in sa_b)
     sa_t2_dir = sum((b["rankTo"] - b["rankFrom"] + 1) * b["t2Entry"].count("group_stage") for b in sa_b)
     sa_t2_qr1 = sum((b["rankTo"] - b["rankFrom"] + 1) * b["t2Entry"].count("qr1") for b in sa_b)
     assert sa_cov == 12
-    assert sa_t1_dir + 2 + sa_t1_pre // 2 == 32, f"SA T1 mismatch: {sa_t1_dir}, pre={sa_t1_pre}"
-    assert sa_t2_dir + sa_t1_pre // 2 + sa_t2_qr1 // 2 == 32, f"SA T2 mismatch: {sa_t2_dir}, qr1={sa_t2_qr1}"
-    print(f"SA: {sa_cov} countries, T1={sa_t1_dir}+2TH+{sa_t1_pre//2}pre=32, T2={sa_t2_dir}+{sa_t1_pre//2}drop+{sa_t2_qr1//2}qr1=32")
+    assert sa_t1_qr1 == 8 and sa_t1_qr2 == 12
+    assert sa_t1_dir + 2 + 4 == 32, f"SA T1 mismatch: {sa_t1_dir}"
+    assert sa_t2_dir + sa_t2_qr1 // 2 + 4 == 32, f"SA T2 mismatch: {sa_t2_dir}, qr1={sa_t2_qr1}"
+    print(f"SA: {sa_cov} countries, T1={sa_t1_dir}+2TH+4qr3=32, T2={sa_t2_dir}+{sa_t2_qr1//2}qr1+4drop=32")
 
     # AS
     as_b = bands["continents"]["AS"]["perZoneBands"]

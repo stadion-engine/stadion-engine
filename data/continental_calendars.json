@@ -35,7 +35,7 @@
       "reservedMatchWindows": [
         {
           "id": "SA_PRE_F1_F3",
-          "start": "02-03",
+          "start": "01-27",
           "end": "03-13",
           "slotType": "midweek_tue_thu",
           "description": "Fases preliminares Copa Continental (nível 1) + Supercopa Continental"
@@ -203,14 +203,14 @@
           "id": "NA_SUBREG_FALL_1",
           "start": "09-16",
           "end": "10-02",
-          "slotType": "midweek_tue_thu",
+          "slotType": "midweek_and_block",
           "description": "Sub-regional Central / Copas Sub-regionais do Caribe QF"
         },
         {
           "id": "NA_SUBREG_FALL_2",
           "start": "10-21",
           "end": "11-05",
-          "slotType": "midweek_tue_thu",
+          "slotType": "midweek_and_block",
           "description": "Sub-regionais SF"
         },
         {

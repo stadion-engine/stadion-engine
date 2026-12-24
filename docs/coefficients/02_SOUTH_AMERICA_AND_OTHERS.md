@@ -31,17 +31,19 @@ Combina a **dinâmica de ranking de países em 5 anos** (permitindo que qualquer
 - **Transferência de 3º colocado:** o 3º de cada grupo de `sa_continental_cup` desce para a repescagem de `sa_club_cup` e **não** entra duas vezes no divisor `N` do país.
 - **Lista de Acesso (`SA` — chaves fechando em 32/32 exatos):**
 
-|                    Posição                    | Nível 1 (`sa_continental_cup`) | Nível 2 (`sa_club_cup`) |
-| :-------------------------------------------: | :----------------------------- | :---------------------- |
-|                  **1º e 2º**                  | **6** (5 diretos + 1 `pre_po`) | **6** (6 diretos)       |
-|                  **3º e 4º**                  | **4** (3 diretos + 1 `pre_po`) | **4** (4 `qr1`)         |
-|                  **5º e 6º**                  | **3** (2 diretos + 1 `pre_po`) | **4** (4 `qr1`)         |
-|                 **7º ao 10º**                 | **2** (1 direto + 1 `pre_po`)  | **2** (2 `qr1`)         |
-| **11º e 12º** _(`GUY`/`SUR` no seed inicial)_ | **1** (`pre_po`)               | **2** (2 `qr1`)         |
+|                    Posição                    | Nível 1 (`sa_continental_cup`)       | Nível 2 (`sa_club_cup`) |
+| :-------------------------------------------: | :----------------------------------- | :---------------------- |
+|                    **1º**                     | **7** (5 grupos + 2 `qr2`)           | **6** (6 diretos)       |
+|                    **2º**                     | **6** (5 grupos + 1 `qr2`)           | **6** (6 diretos)       |
+|                  **3º e 4º**                  | **4** (2 grupos + 2 `qr2`)           | **4** (4 `qr1`)         |
+|                 **5º ao 7º**                  | **4** (2 grupos + 1 `qr2` + 1 `qr1`) | **4** (4 `qr1`)         |
+|                    **8º**                     | **3** (2 grupos + 1 `qr1`)           | **4** (4 `qr1`)         |
+|                 **9º e 10º**                  | **3** (2 grupos + 1 `qr1`)           | **3** (3 `qr1`)         |
+| **11º e 12º** _(`GUY`/`SUR` no seed inicial)_ | **2** (1 `qr2` + 1 `qr1`)            | **1** (1 `qr1`)         |
 
 - **Balancete exato:**
-  - **Nível 1:** `24` diretos + `2` detentores de título (níveis 1 e 2) = `26` + `6` vencedores do playoff preliminar (`12` clubes -> `6` avançam) = **`32` clubes** nos grupos.
-  - **Nível 2:** `12` diretos (`1º–2º`) + `6` eliminados do `pre_po` do nível 1 + `14` vencedores da `qr1` (`28` clubes -> `14` avançam) = **`32` clubes** nos grupos.
+  - **Nível 1:** `26` diretos + `2` detentores de título (níveis 1 e 2) = `28` + `4` vencedores da 3ª prévia (`qr1` 8→4, `qr2` 16→8, `qr3` 8→4) = **`32` clubes** nos grupos. Perdedores da 1ª e 2ª prévias saem; os 4 perdedores da 3ª prévia descem aos grupos do nível 2.
+  - **Nível 2:** `12` diretos (`1º–2º`) + `16` vencedores da `qr1` (`32` clubes → `16` avançam) + `4` perdedores da 3ª prévia do nível 1 = **`32` clubes** nos grupos.
 - **Vagas extras:** sem vagas de desempenho sazonal (`0`); apenas os 2 detentores de título com cascata doméstica.
 
 ---
@@ -61,10 +63,11 @@ Combina a **dinâmica de ranking de países em 5 anos** (permitindo que qualquer
   - `2º`: 2 nível 1 diretos (+1 playoff) + 1 nível 2 direto
   - `3º`: 2 nível 1 diretos + 1 nível 2 direto
   - `4º`: 1 nível 1 direto (+1 playoff) + 1 nível 2 direto
-  - `5º–6º`: 1 nível 1 direto + 1 nível 2 direto
-  - `7º–10º`: 1 nível 2 direto (+1 pré)
-  - `11º–12º`: 1 nível 2 pré + 1 nível 3 direto
-  - `13º–22º`: 1 nível 3 pré
+  - `5º–6º`: 1 nível 1 direto + 1 playoff N1 + 1 nível 2 direto
+  - `7º–10º`: 1 nível 2 direto + 1 playoff N2
+  - `11º–12º`: 1 playoff N2 + 1 nível 3 direto
+  - `13º–14º`: 1 playoff N2
+  - `15º–22º`: 1 preliminar N3
 
 ---
 
@@ -94,7 +97,7 @@ Modelo híbrido em árvore com **3 sub-regiões** (`north`: 3, `central`: 7, `ca
 - **Vagas na `na_continental_cup` (27 clubes exatos):**
   - **Norte (diretas pelas ligas):** `1º` = 6 (`1` oitavas + `5` R1), `2º` = 5 (`1` oitavas + `4` R1), `3º` = 4 (`4` R1) → `15` vagas.
   - **Copa Sub-regional do Norte:** `3` vagas (`1` oitavas + `2` R1).
-  - **Copa Sub-regional Central:** `6` vagas (`1` oitavas + `5` R1). As vagas _dentro_ da Copa Central seguem o sub-ranking dos 7 países (`1º–2º`: 4, `3º–5º`: 3, `6º–7º`: 2).
+  - **Copa Sub-regional Central:** `6` vagas (`1` oitavas + `5` R1). As vagas _dentro_ da Copa Central seguem o sub-ranking dos 7 países (`1º–6º`: 3, `7º`: 2), total `20` clubes.
   - **Copa Sub-regional do Caribe:** `3` vagas (`1` oitavas + `2` R1). Países `6º–21º` do Caribe disputam o Escudo Sub-regional do Caribe como degrau prévio.
   - **Chave fechada:** `5` direto nas oitavas + `22` na 1ª rodada (`11` vencedores) = **`16` clubes nas oitavas**.
 

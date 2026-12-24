@@ -16,8 +16,6 @@ use std::sync::OnceLock;
 
 const PER_RANK_JSON: &str = include_str!("../../../data/coefficients/access_list_per_rank.json");
 const FLOWS_JSON: &str = include_str!("../../../data/coefficients/preliminary_flows.json");
-const WINDOWS_JSON: &str =
-    include_str!("../../../data/coefficients/preliminary_window_schedule_notes.json");
 
 thread_local! {
     static OPENING_MAIN: Cell<bool> = const { Cell::new(false) };
@@ -208,25 +206,6 @@ struct FlowRound {
     calendar_window_id: String,
 }
 
-#[derive(Deserialize)]
-struct WindowNotes {
-    windows: Vec<WindowNote>,
-}
-
-#[derive(Deserialize)]
-struct WindowNote {
-    #[serde(rename = "windowId")]
-    window_id: String,
-    #[serde(rename = "currentDates")]
-    current_dates: WindowDates,
-}
-
-#[derive(Deserialize)]
-struct WindowDates {
-    start: String,
-    end: String,
-}
-
 fn per_rank() -> &'static PerRankFile {
     static DATA: OnceLock<PerRankFile> = OnceLock::new();
     DATA.get_or_init(|| serde_json::from_str(PER_RANK_JSON).expect("access_list_per_rank.json"))
@@ -235,13 +214,6 @@ fn per_rank() -> &'static PerRankFile {
 fn flows() -> &'static FlowsFile {
     static DATA: OnceLock<FlowsFile> = OnceLock::new();
     DATA.get_or_init(|| serde_json::from_str(FLOWS_JSON).expect("preliminary_flows.json"))
-}
-
-fn window_notes() -> &'static WindowNotes {
-    static DATA: OnceLock<WindowNotes> = OnceLock::new();
-    DATA.get_or_init(|| {
-        serde_json::from_str(WINDOWS_JSON).expect("preliminary_window_schedule_notes.json")
-    })
 }
 
 fn rounds_of(continent: &str) -> Vec<FlowRound> {
@@ -448,6 +420,95 @@ fn clear_slots(row: &mut AccessNation) {
     row.main_direct = 0;
     row.secondary_direct = 0;
     row.tertiary_direct = 0;
+}
+
+/// One preliminary round of a continental parent, in flow order.
+#[derive(Clone, Debug)]
+pub struct PreliminaryRoundView {
+    pub id: String,
+    pub format: String,
+    pub winners: u32,
+}
+
+/// Preliminary rounds that belong to `parent_slug`, including rounds not drawn yet.
+pub fn preliminary_rounds_for(parent_slug: &str) -> Vec<PreliminaryRoundView> {
+    let Some(continent) = continent_of_slug(parent_slug) else {
+        return Vec::new();
+    };
+    rounds_of(continent)
+        .into_iter()
+        .filter(|round| round.competition_id == parent_slug)
+        .map(|round| PreliminaryRoundView {
+            id: round.id,
+            format: round.format,
+            winners: round.winners,
+        })
+        .collect()
+}
+
+/// First and last reserved match days of a preliminary round.
+pub fn preliminary_round_day_span(
+    world: &WorldState,
+    parent_slug: &str,
+    round_id: &str,
+) -> Option<(u32, u32)> {
+    let continent = continent_of_slug(parent_slug)?;
+    let round = round_by_id(continent, round_id)?;
+    if round.competition_id != parent_slug {
+        return None;
+    }
+    let edition_year = edition_year_of(world, parent_slug);
+    let days = window_days(
+        continent,
+        &round.calendar_window_id,
+        edition_year,
+        world.season_year,
+    );
+    if days.is_empty() {
+        return None;
+    }
+    let dates = preliminary_round_dates(
+        continent,
+        &round,
+        &days,
+        edition_year,
+        world.season_year,
+    );
+    Some((*dates.first()?, *dates.last()?))
+}
+
+fn oc_prelim_dates(season_year: u16, edition_year: u16) -> Vec<u32> {
+    let jan24 = day_index_from_season(season_year, edition_year, 23);
+    vec![jan24 + 2, jan24 + 6, jan24 + 10]
+}
+
+fn preliminary_round_dates(
+    continent: &str,
+    round: &FlowRound,
+    days: &[u32],
+    edition_year: u16,
+    season_year: u16,
+) -> Vec<u32> {
+    if continent == "OC" && round.format == "centralized_groups" {
+        return oc_prelim_dates(season_year, edition_year);
+    }
+    if round.format == "centralized_groups" {
+        return spaced(days, 3);
+    }
+    let legs = round_legs(round);
+    let indexes = round_date_indexes(&round.id, legs);
+    let stage = if continent == "EU" {
+        eu_stage_dates(days)
+    } else if continent == "SA" {
+        sa_stage_dates(days)
+    } else {
+        let count = indexes.iter().copied().max().unwrap_or(0) + 1;
+        spaced(days, count.max(1))
+    };
+    indexes
+        .iter()
+        .filter_map(|index| stage.get(*index).copied())
+        .collect()
 }
 
 pub fn uses_preliminaries(parent_slug: &str) -> bool {
@@ -882,7 +943,9 @@ fn hold_slug(parent: &str, round_id: &str) -> String {
 
 /// Direct entrants chosen when the edition was defined. Later league tables do not replace them.
 fn frozen_directs(world: &WorldState, parent: &str, round_id: &str) -> Option<Vec<ClubId>> {
-    parent_competition(world, &hold_slug(parent, round_id)).map(|comp| comp.club_ids.clone())
+    parent_competition(world, &hold_slug(parent, round_id))
+        .map(|comp| comp.club_ids.clone())
+        .filter(|clubs| !clubs.is_empty())
 }
 
 fn directs_for_round(
@@ -1045,7 +1108,141 @@ fn clubs_for_round(
         }
     }
     let _ = starters;
+    if continent == "AF" {
+        return africa_title_holder_round(
+            world,
+            competition,
+            level,
+            edition_year,
+            entry,
+            chosen,
+            &rows,
+            &fields,
+        );
+    }
     chosen
+}
+
+fn africa_champion(world: &WorldState, competition: &str, edition_year: u16) -> Option<ClubId> {
+    let previous = edition_year.saturating_sub(1);
+    world.honours.iter().rev().find_map(|honour| {
+        let slug = slug_of(world, honour.competition_id);
+        (honour.season_year == previous && slug == competition).then_some(honour.champion)
+    })
+}
+
+fn africa_base_byes(
+    world: &WorldState,
+    level: u8,
+    _edition_year: u16,
+    fields: &[NationField],
+    rows: &[AccessNation],
+) -> Vec<ClubId> {
+    let Some(table) = per_rank().continents.get("AF") else {
+        return Vec::new();
+    };
+    let mut used = BTreeSet::new();
+    let mut byes = Vec::new();
+    let mut nations: Vec<&AccessNation> = rows.iter().collect();
+    nations.sort_by_key(|row| row.rank);
+    for nation in nations.into_iter().take(6) {
+        let Some(field) = fields.iter().find(|field| {
+            engine_code(&field.nation).eq_ignore_ascii_case(engine_code(&nation.nation))
+        }) else {
+            continue;
+        };
+        let Some(found) = find_row(&table.rows, nation.rank) else {
+            continue;
+        };
+        for slot in slots_for_level(found, level) {
+            let Some(club) = take_source(field, &slot.source, &mut used) else {
+                continue;
+            };
+            if slot.entry_round == "prelim_2" {
+                byes.push(club);
+            }
+        }
+    }
+    let _ = world;
+    byes
+}
+
+fn africa_title_holder_round(
+    world: &WorldState,
+    competition: &str,
+    level: u8,
+    edition_year: u16,
+    entry: &str,
+    chosen: Vec<ClubId>,
+    rows: &[AccessNation],
+    fields: &[NationField],
+) -> Vec<ClubId> {
+    let _ = rows;
+    let Some(holder) = africa_champion(world, competition, edition_year) else {
+        return chosen;
+    };
+    let byes = africa_base_byes(world, level, edition_year, fields, rows);
+    let _ = edition_year;
+    let _ = competition;
+    if byes.contains(&holder) {
+        return chosen;
+    }
+    let Some(&demoted) = byes.last() else {
+        return chosen;
+    };
+    if entry == "prelim_2" {
+        let mut next: Vec<ClubId> = byes.into_iter().filter(|club| *club != demoted).collect();
+        if !next.contains(&holder) {
+            next.push(holder);
+        }
+        next.truncate(6);
+        return next;
+    }
+    if entry != "prelim_1" {
+        return chosen;
+    }
+    let mut next = chosen;
+    let holder_in_field = next.contains(&holder) || byes.contains(&holder);
+    next.retain(|club| *club != holder);
+    if !next.contains(&demoted) {
+        next.push(demoted);
+    }
+    if holder_in_field {
+        let nation = nation_of(world, holder);
+        if let Some(field) = fields.iter().find(|field| {
+            engine_code(&field.nation).eq_ignore_ascii_case(engine_code(&nation))
+        }) {
+            if let Some(extra) = field
+                .clubs
+                .iter()
+                .copied()
+                .find(|club| *club != holder && !next.contains(club) && !byes.contains(club))
+            {
+                next.push(extra);
+            }
+        }
+    } else if level == 1 {
+        let nation = nation_of(world, holder);
+        let count = next
+            .iter()
+            .chain(byes.iter())
+            .filter(|club| nation_of(world, **club).eq_ignore_ascii_case(&nation))
+            .count();
+        if count >= 3 {
+            if let Some(pos) = next.iter().rposition(|club| {
+                nation_of(world, *club).eq_ignore_ascii_case(&nation) && *club != demoted
+            }) {
+                next.remove(pos);
+            }
+        } else if next.len() > 52 {
+            next.pop();
+        }
+        let _ = rows;
+    } else if next.len() > 52 {
+        next.pop();
+    }
+    next.truncate(52);
+    next
 }
 
 fn entry_round_of(round_id: &str) -> &'static str {
@@ -1063,6 +1260,9 @@ fn entry_round_of(round_id: &str) -> &'static str {
         "eu_t3_qr1_m" => "qr1_main",
         "eu_t3_qr2_m" => "qr2_main",
         "eu_t3_po_m" => "po",
+        "sa_t1_qr1" => "qr1",
+        "sa_t1_qr2" => "qr2",
+        "sa_t1_qr3" => "qr3",
         "sa_t1_pre_po" => "pre_po",
         "sa_t2_qr1" => "qr1",
         "as_t1_po_zone" | "as_t2_po_zone" => "po_zone",
@@ -1106,23 +1306,7 @@ fn even_field(mut clubs: Vec<ClubId>) -> Vec<ClubId> {
     clubs
 }
 
-fn eu_qr1_single() -> bool {
-    window_notes().windows.iter().any(|window| {
-        window.window_id == "EU_QUALIFIERS"
-            && window.current_dates.start == "07-08"
-            && window.current_dates.end == "08-28"
-    })
-}
-
 fn round_legs(round: &FlowRound) -> u8 {
-    if eu_qr1_single()
-        && matches!(
-            round.id.as_str(),
-            "eu_t1_qr1_c" | "eu_t2_qr1_m" | "eu_t3_qr1_m"
-        )
-    {
-        return 1;
-    }
     if round.format == "single_leg_ko" || round.format == "centralized_groups" {
         1
     } else {
@@ -1868,11 +2052,286 @@ fn open_main(world: &mut WorldState, parent_slug: &str, mut field: Vec<ClubId>) 
     OPENING_MAIN.with(|flag| flag.set(false));
 }
 
+fn competition_tree_played(world: &WorldState, parent: &str) -> bool {
+    world.fixtures.iter().any(|fixture| {
+        let slug = slug_of(world, fixture.competition_id);
+        fixture.played && (slug == parent || slug.starts_with(&format!("{parent}__")))
+    })
+}
+
+fn first_wave_missing(world: &WorldState, parent: &str, continent: &str) -> bool {
+    rounds_of(continent).into_iter().any(|round| {
+        round.competition_id == parent
+            && first_wave(&round)
+            && round_child(world, parent, &round.id).is_none()
+    })
+}
+
+fn prelim_opening_failed(world: &WorldState, parent: &str) -> bool {
+    if !uses_preliminaries(parent) || competition_tree_played(world, parent) {
+        return false;
+    }
+    let Some(continent) = continent_of_slug(parent) else {
+        return false;
+    };
+    let obsolete_sa = continent == "SA"
+        && world
+            .competition_slugs
+            .iter()
+            .any(|slug| slug.contains("sa_t1_pre_po"));
+    if !obsolete_sa && !first_wave_missing(world, parent, continent) {
+        return false;
+    }
+    let edition_year = edition_year_of(world, parent);
+    if !crate::coefficients::access_list_ready(world, continent, edition_year) {
+        return false;
+    }
+    rounds_of(continent).into_iter().any(|round| {
+        if round.competition_id != parent || !first_wave(&round) {
+            return false;
+        }
+        clubs_for_round(world, continent, &round, edition_year, true).len() >= 2
+            || clubs_for_round(world, continent, &round, edition_year, false).len() >= 2
+    })
+}
+
+/// Rebuild unplayed knockout preliminaries whose stored legs no longer match the flow.
+/// Played rounds stay as they were recorded.
+pub fn repair_preliminary_legs(world: &mut WorldState) {
+    if validate_loaded_flows().is_err() {
+        return;
+    }
+    let mut rebuilds = Vec::new();
+    for (index, slug) in world.competition_slugs.iter().enumerate() {
+        let Some((parent, rest)) = slug.split_once("__PHASE__Prelim__") else {
+            continue;
+        };
+        let round_id = rest.split("__GROUP__").next().unwrap_or(rest);
+        let Some(continent) = continent_of_slug(parent) else {
+            continue;
+        };
+        let Some(round) = round_by_id(continent, round_id) else {
+            continue;
+        };
+        if !knockout_format(&round.format) {
+            continue;
+        }
+        let expected = round_legs(&round);
+        let Some(comp) = world
+            .competitions
+            .iter()
+            .find(|comp| comp.id.raw() as usize == index)
+        else {
+            continue;
+        };
+        let fixtures: Vec<&Fixture> = world
+            .fixtures
+            .iter()
+            .filter(|fixture| fixture.competition_id == comp.id)
+            .collect();
+        if fixtures.is_empty() || fixtures.iter().any(|fixture| fixture.played) {
+            continue;
+        }
+        let ties = unique_ties(&fixtures);
+        let expected_fixtures = ties.len().saturating_mul(usize::from(expected));
+        if comp.legs == expected && fixtures.len() == expected_fixtures {
+            continue;
+        }
+        rebuilds.push((comp.id, expected, ties));
+    }
+    if rebuilds.is_empty() {
+        return;
+    }
+    for (competition_id, legs, ties) in rebuilds {
+        if let Some(comp) = world
+            .competitions
+            .iter_mut()
+            .find(|comp| comp.id == competition_id)
+        {
+            comp.legs = legs;
+            comp.round_legs = vec![legs];
+        }
+        world
+            .fixtures
+            .retain(|fixture| fixture.competition_id != competition_id);
+        let scheduled = tie_fixtures(competition_id, &ties, legs);
+        materialize(world, competition_id, scheduled);
+    }
+}
+
+fn unique_ties(fixtures: &[&Fixture]) -> Vec<KnockoutTie> {
+    let mut ties = Vec::new();
+    let mut seen = BTreeSet::new();
+    for fixture in fixtures {
+        let home = fixture.home.raw();
+        let away = fixture.away.raw();
+        let key = if home < away {
+            (home, away)
+        } else {
+            (away, home)
+        };
+        if seen.insert(key) {
+            ties.push(KnockoutTie {
+                seeded_club_id: home,
+                unseeded_club_id: away,
+            });
+        }
+    }
+    ties
+}
+
+/// Rebuild continental preliminaries that opened empty because the new season
+/// access list was not frozen yet. Safe while no match of that competition has been played.
+pub fn repair_unfilled_preliminaries(world: &mut WorldState) {
+    if validate_loaded_flows().is_err() {
+        return;
+    }
+    crate::coefficients::open_season_access_lists(world);
+    let mut parents: Vec<String> = world
+        .competition_slugs
+        .iter()
+        .filter(|slug| uses_preliminaries(slug))
+        .cloned()
+        .collect();
+    parents.sort_by_key(|slug| crate::continental::continental_level(slug));
+    parents.retain(|parent| prelim_opening_failed(world, parent));
+    if south_american_flow_needs_rebuild(world) {
+        for parent in ["sa_continental_cup", "sa_club_cup"] {
+            if world.competition_slugs.iter().any(|slug| slug == parent)
+                && !parents.iter().any(|item| item == parent)
+            {
+                parents.push(parent.to_string());
+            }
+        }
+        parents.sort_by_key(|slug| crate::continental::continental_level(slug));
+    }
+    if asian_flow_needs_rebuild(world) {
+        for parent in [
+            "as_continental_cup",
+            "as_club_cup",
+            "as_continental_trophy",
+        ] {
+            if world.competition_slugs.iter().any(|slug| slug == parent)
+                && !competition_tree_played(world, parent)
+                && !parents.iter().any(|item| item == parent)
+            {
+                parents.push(parent.to_string());
+            }
+        }
+        parents.sort_by_key(|slug| crate::continental::continental_level(slug));
+    }
+    if oceania_flow_needs_rebuild(world) {
+        if world
+            .competition_slugs
+            .iter()
+            .any(|slug| slug == "oc_continental_cup")
+            && !competition_tree_played(world, "oc_continental_cup")
+            && !parents.iter().any(|item| item == "oc_continental_cup")
+        {
+            parents.push("oc_continental_cup".into());
+        }
+    }
+    if africa_flow_needs_rebuild(world) {
+        for parent in ["af_continental_cup", "af_club_cup"] {
+            if world.competition_slugs.iter().any(|slug| slug == parent)
+                && !competition_tree_played(world, parent)
+                && !parents.iter().any(|item| item == parent)
+            {
+                parents.push(parent.to_string());
+            }
+        }
+        parents.sort_by_key(|slug| crate::continental::continental_level(slug));
+    }
+    if parents.is_empty() {
+        return;
+    }
+    crate::continental::refresh_continental_qualifiers(world);
+    crate::carried::schedule_selected(world, &parents);
+}
+
+fn south_american_flow_needs_rebuild(world: &WorldState) -> bool {
+    let parents = ["sa_continental_cup", "sa_club_cup"];
+    if parents
+        .iter()
+        .any(|parent| competition_tree_played(world, parent))
+    {
+        return false;
+    }
+    let edition_year = edition_year_of(world, "sa_continental_cup");
+    if !crate::coefficients::access_list_ready(world, "SA", edition_year) {
+        return false;
+    }
+    let obsolete = world
+        .competition_slugs
+        .iter()
+        .any(|slug| slug.contains("sa_t1_pre_po"));
+    let missing_new = parents.iter().any(|parent| {
+        world.competition_slugs.iter().any(|slug| slug == parent)
+            && first_wave_missing(world, parent, "SA")
+    });
+    obsolete || missing_new
+}
+
+fn asian_flow_needs_rebuild(world: &WorldState) -> bool {
+    let trophy_groups = world
+        .competition_slugs
+        .iter()
+        .filter(|slug| slug.starts_with("as_continental_trophy__PHASE__Fase de Grupos__GROUP__"))
+        .count();
+    let obsolete_trophy = world.competitions.iter().any(|comp| {
+        world
+            .competition_slugs
+            .get(comp.id.index())
+            .is_some_and(|slug| slug == "as_continental_trophy")
+            && comp
+                .phases
+                .iter()
+                .any(|phase| phase.format == "groups" && phase.group_count == 5)
+    }) || (trophy_groups > 0 && trophy_groups != 6);
+    obsolete_trophy && !competition_tree_played(world, "as_continental_trophy")
+}
+
+fn oceania_flow_needs_rebuild(world: &WorldState) -> bool {
+    if competition_tree_played(world, "oc_continental_cup") {
+        return false;
+    }
+    let edition_year = edition_year_of(world, "oc_continental_cup");
+    let expected = oc_prelim_dates(world.season_year, edition_year);
+    world.fixtures.iter().any(|fixture| {
+        let slug = slug_of(world, fixture.competition_id);
+        slug.starts_with("oc_continental_cup__PHASE__Prelim__")
+            && fixture.round >= 1
+            && expected
+                .get(usize::from(fixture.round.saturating_sub(1)))
+                .is_some_and(|day| fixture.day_index != *day)
+    })
+}
+
+fn africa_flow_needs_rebuild(world: &WorldState) -> bool {
+    ["af_continental_cup", "af_club_cup"].iter().any(|parent| {
+        if competition_tree_played(world, parent) {
+            return false;
+        }
+        world.competitions.iter().any(|comp| {
+            world
+                .competition_slugs
+                .get(comp.id.index())
+                .is_some_and(|slug| slug == parent)
+                && comp
+                    .phases
+                    .iter()
+                    .any(|phase| phase.format == "knockout" && phase.round_legs.last() == Some(&1))
+        })
+    })
+}
+
 /// Advance finished preliminary rounds, propagate drops and open the main phase.
 pub fn maybe_advance_preliminaries(world: &mut WorldState) {
     if validate_loaded_flows().is_err() {
         return;
     }
+    repair_unfilled_preliminaries(world);
+    repair_preliminary_legs(world);
     for continent in ["SA", "EU", "AS", "AF", "OC"] {
         for round in rounds_of(continent) {
             if first_wave(&round) {
@@ -1956,39 +2415,81 @@ fn leap(year: u16) -> bool {
 }
 
 fn spaced(days: &[u32], count: usize) -> Vec<u32> {
-    let mut picked = Vec::new();
-    for &day in days {
-        if picked.last().is_none_or(|previous| day >= previous + 7) {
-            picked.push(day);
-        }
-        if picked.len() == count {
-            break;
-        }
-    }
+    let picked = spaced_with_gap(days, count, 7);
     if picked.len() < count {
         return days.iter().copied().take(count).collect();
     }
     picked
 }
 
+fn spaced_with_gap(days: &[u32], count: usize, gap: u32) -> Vec<u32> {
+    let mut picked = Vec::new();
+    for &day in days {
+        if picked.last().is_none_or(|previous| day >= previous + gap) {
+            picked.push(day);
+        }
+        if picked.len() == count {
+            break;
+        }
+    }
+    picked
+}
+
+fn spread(days: &[u32], count: usize) -> Vec<u32> {
+    if count == 0 || days.is_empty() {
+        return Vec::new();
+    }
+    if days.len() <= count {
+        return days.to_vec();
+    }
+    if count == 1 {
+        return vec![days[0]];
+    }
+    let mut picked = Vec::with_capacity(count);
+    for index in 0..count {
+        let slot = index * (days.len() - 1) / (count - 1);
+        let day = days[slot];
+        if picked.last() != Some(&day) {
+            picked.push(day);
+        }
+    }
+    picked
+}
+
 fn eu_stage_dates(days: &[u32]) -> Vec<u32> {
-    spaced(days, 7)
+    let preferred = spaced_with_gap(days, 8, 7);
+    if preferred.len() == 8 {
+        preferred
+    } else {
+        spread(days, 8)
+    }
+}
+
+fn sa_stage_dates(days: &[u32]) -> Vec<u32> {
+    let preferred = spaced_with_gap(days, 6, 7);
+    if preferred.len() == 6 {
+        preferred
+    } else {
+        spread(days, 6)
+    }
 }
 
 fn round_date_indexes(round_id: &str, legs: u8) -> Vec<usize> {
     let id = round_id.split("__").next().unwrap_or(round_id);
-    if eu_qr1_single() {
-        match id {
-            "eu_t1_qr1_c" | "eu_t2_qr1_m" | "eu_t3_qr1_m" => return vec![0],
-            "eu_t1_qr2_l" => return vec![0, 1],
-            "eu_t1_qr2_c" | "eu_t2_qr2_m" | "eu_t3_qr2_c" | "eu_t3_qr2_m" => return vec![1, 2],
-            "eu_t1_qr3_c" | "eu_t1_qr3_l" | "eu_t2_qr3_m" | "eu_t2_qr3_c" | "eu_t3_qr3_c"
-            | "eu_t3_qr3_m" => return vec![3, 4],
-            "eu_t1_po_c" | "eu_t1_po_l" | "eu_t2_po" | "eu_t3_po_c" | "eu_t3_po_m" => {
-                return vec![5, 6]
-            }
-            _ => {}
+    match id {
+        "eu_t1_qr1_c" | "eu_t2_qr1_m" | "eu_t3_qr1_m" => return vec![0, 1],
+        "eu_t1_qr2_l" | "eu_t1_qr2_c" | "eu_t2_qr2_m" | "eu_t3_qr2_c" | "eu_t3_qr2_m" => {
+            return vec![2, 3]
         }
+        "eu_t1_qr3_c" | "eu_t1_qr3_l" | "eu_t2_qr3_m" | "eu_t2_qr3_c" | "eu_t3_qr3_c"
+        | "eu_t3_qr3_m" => return vec![4, 5],
+        "eu_t1_po_c" | "eu_t1_po_l" | "eu_t2_po" | "eu_t3_po_c" | "eu_t3_po_m" => {
+            return vec![6, 7]
+        }
+        "sa_t1_qr1" | "sa_t2_qr1" | "sa_t1_pre_po" => return vec![0, 1],
+        "sa_t1_qr2" => return vec![2, 3],
+        "sa_t1_qr3" => return vec![4, 5],
+        _ => {}
     }
     if legs <= 1 {
         vec![0]
@@ -2015,15 +2516,21 @@ pub fn fixture_day(world: &WorldState, fixture: &Fixture) -> Option<u32> {
         return None;
     }
     if round.format == "centralized_groups" {
-        let dates = spaced(&days, 3);
+        let dates = if continent == "OC" {
+            oc_prelim_dates(world.season_year, edition_year)
+        } else {
+            spaced(&days, 3)
+        };
         let index = usize::from(fixture.round.saturating_sub(1)).min(dates.len().saturating_sub(1));
         return dates.get(index).copied();
     }
     let legs = round_legs(&round);
     let leg = fixture_leg(world, fixture);
     let indexes = round_date_indexes(round_key, legs);
-    let dates = if continent == "EU" && eu_qr1_single() {
+    let dates = if continent == "EU" {
         eu_stage_dates(&days)
+    } else if continent == "SA" {
+        sa_stage_dates(&days)
     } else {
         spaced(&days, indexes.len().max(1))
     };
@@ -2132,10 +2639,22 @@ mod tests {
     }
 
     #[test]
-    fn europe_qr1_is_a_single_match_inside_the_current_window() {
-        assert!(eu_qr1_single());
-        assert_eq!(round_date_indexes("eu_t1_qr1_c", 1), vec![0]);
-        assert_eq!(round_date_indexes("eu_t1_po_c", 2), vec![5, 6]);
+    fn europe_qualifiers_are_two_legged_across_eight_dates() {
+        assert_eq!(round_date_indexes("eu_t1_qr1_c", 2), vec![0, 1]);
+        assert_eq!(round_date_indexes("eu_t1_qr2_l", 2), vec![2, 3]);
+        assert_eq!(round_date_indexes("eu_t1_po_c", 2), vec![6, 7]);
+        let days: Vec<u32> = (0..18).map(|index| 200 + index * 2).collect();
+        assert_eq!(eu_stage_dates(&days).len(), 8);
+    }
+
+    #[test]
+    fn south_american_qualifiers_are_two_legged_across_six_dates() {
+        assert_eq!(round_date_indexes("sa_t1_qr1", 2), vec![0, 1]);
+        assert_eq!(round_date_indexes("sa_t2_qr1", 2), vec![0, 1]);
+        assert_eq!(round_date_indexes("sa_t1_qr2", 2), vec![2, 3]);
+        assert_eq!(round_date_indexes("sa_t1_qr3", 2), vec![4, 5]);
+        let days: Vec<u32> = (0..18).map(|index| 26 + index * 2).collect();
+        assert_eq!(sa_stage_dates(&days).len(), 6);
     }
 
     #[test]
@@ -2153,7 +2672,7 @@ mod tests {
             tertiary_direct: 0,
         }];
         apply_rank_slots("SA", &mut rows);
-        assert_eq!(rows[0].main_slots, 6);
+        assert_eq!(rows[0].main_slots, 7);
         assert_eq!(rows[0].secondary_slots, 6);
         assert_eq!(rows[0].main_direct, 5);
     }

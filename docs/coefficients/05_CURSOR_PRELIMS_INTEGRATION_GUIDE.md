@@ -41,7 +41,7 @@ SEM sobrescrever nenhum arquivo existente de calendarização ou coeficientes:
    como referência rust/preliminary_brackets_ref.rs.
 3) Sorteie as chaves prévias usando clubSportRanking com proteção de mesmo país
    (evitar confrontos domésticos quando possível).
-4) Propague descidas entre níveis (EU N1->N2->N3, SA pre_po->N2, AS po_zone N1->N2->N3)
+4) Propague descidas entre níveis (EU N1->N2->N3, SA qr3 N1->N2, AS po_zone N1->N2->N3)
    sem contar o clube duas vezes no divisor do país.
 5) Encaixe as prévias nas janelas já definidas em continental_calendars.json; para
    EU_QUALIFIERS, aplique QR1 em jogo único caso a janela permaneça em 07-08->08-28

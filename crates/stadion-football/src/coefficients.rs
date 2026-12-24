@@ -273,6 +273,7 @@ struct SubRegionAllocation {
     #[serde(default, rename = "directToContinentalBySubRank")]
     direct: Vec<DirectBand>,
     #[serde(default, rename = "feederQualifiedSlots")]
+    #[allow(dead_code)]
     feeder: FeederSlots,
     #[serde(default, rename = "subCupSlotsBySubRank")]
     sub_cup: Vec<SubCupBand>,
@@ -300,6 +301,7 @@ struct DirectBand {
 }
 
 #[derive(Default, Deserialize)]
+#[allow(dead_code)]
 struct FeederSlots {
     #[serde(default, rename = "r16Direct")]
     r16_direct: usize,
@@ -380,7 +382,8 @@ fn seeds() -> &'static SeedFile {
 
 fn membership() -> &'static MembershipFile {
     static MEMBERSHIP: OnceLock<MembershipFile> = OnceLock::new();
-    MEMBERSHIP.get_or_init(|| serde_json::from_str(MEMBERSHIP_JSON).expect("coefficient membership"))
+    MEMBERSHIP
+        .get_or_init(|| serde_json::from_str(MEMBERSHIP_JSON).expect("coefficient membership"))
 }
 
 fn engine_code(code: &str) -> String {
@@ -442,7 +445,11 @@ pub fn lookup_league_phase_bonus(
     bonus_table[idx.min(last)]
 }
 
-pub fn access_list_window_years(target_season: i32, window_years: usize, lag_years: usize) -> Vec<i32> {
+pub fn access_list_window_years(
+    target_season: i32,
+    window_years: usize,
+    lag_years: usize,
+) -> Vec<i32> {
     let newest = target_season - 1 - lag_years as i32;
     (0..window_years)
         .map(|index| newest - index as i32)
@@ -501,9 +508,9 @@ pub fn continent_of_country(code: &str) -> Option<&'static str> {
 
 fn listed(codes: &[String], code: &str) -> bool {
     let engine = engine_code(code);
-    codes
-        .iter()
-        .any(|item| engine_code(item).eq_ignore_ascii_case(&engine) || item.eq_ignore_ascii_case(code))
+    codes.iter().any(|item| {
+        engine_code(item).eq_ignore_ascii_case(&engine) || item.eq_ignore_ascii_case(code)
+    })
 }
 
 pub(crate) fn zone_of(code: &str) -> &'static str {
@@ -520,6 +527,12 @@ pub(crate) fn zone_of(code: &str) -> &'static str {
         .is_some_and(|codes| listed(codes, code))
     {
         "west"
+    } else if membership()
+        .as_zones
+        .get("east")
+        .is_some_and(|codes| listed(codes, code))
+    {
+        "east"
     } else {
         "east"
     }
@@ -607,7 +620,11 @@ pub fn seed_coefficients(world: &mut WorldState) {
                 if year == 0 {
                     continue;
                 }
-                let season = if year == newest { base + remainder } else { base };
+                let season = if year == newest {
+                    base + remainder
+                } else {
+                    base
+                };
                 world.coefficient_history.push(CoefficientRecord {
                     season_year: year,
                     club_slug: String::new(),
@@ -637,9 +654,10 @@ pub fn open_season_access_lists(world: &mut WorldState) {
 }
 
 pub fn access_list_ready(world: &WorldState, continent: &str, season_year: u16) -> bool {
-    world.coefficient_access.iter().any(|snapshot| {
-        snapshot.continent == continent && snapshot.season_year == season_year
-    })
+    world
+        .coefficient_access
+        .iter()
+        .any(|snapshot| snapshot.continent == continent && snapshot.season_year == season_year)
 }
 
 /// Snapshot and rebalance a continent only on its own rollover date.
@@ -789,11 +807,7 @@ pub fn record_edition(world: &mut WorldState, root: &str, season_year: u16) {
         } else {
             score.country.saturating_mul(rule.country_weight_milli) / 1000
         };
-        let club_points = if africa {
-            score.country
-        } else {
-            score.club
-        };
+        let club_points = if africa { score.country } else { score.club };
         let prize_points = if prize { score.country } else { 0 };
         if let Some(record) = world.coefficient_history.iter_mut().find(|record| {
             record.season_year == season_year && record.club_slug == club_slug && !record.seed
@@ -1016,7 +1030,9 @@ fn award_league_phase(
             lookup_league_phase_bonus(&rule.league_phase_position_bonus_milli, index + 1, field);
         let entry = clubs.entry(row.club_id).or_default();
         entry.country = entry.country.saturating_add(bonus);
-        entry.club = entry.club.saturating_add(bonus.max(rule.club_only_floor_milli));
+        entry.club = entry
+            .club
+            .saturating_add(bonus.max(rule.club_only_floor_milli));
     }
 }
 
@@ -1244,7 +1260,9 @@ fn country_window(
     nation: &str,
     target_season: u16,
 ) -> (u32, Vec<u32>) {
-    let rule = &rules_for(continent).expect("continent rules").country_ranking;
+    let rule = &rules_for(continent)
+        .expect("continent rules")
+        .country_ranking;
     let years = access_list_window_years(
         i32::from(target_season),
         usize::from(rule.window_years),
@@ -1295,15 +1313,19 @@ fn ranked_countries(world: &WorldState, continent: &str, target_season: u16) -> 
 }
 
 fn cmp_country(left: &AccessNation, right: &AccessNation) -> Ordering {
-    right.total_milli.cmp(&left.total_milli).then_with(|| {
-        for (left_season, right_season) in left.window_milli.iter().zip(&right.window_milli) {
-            let order = right_season.cmp(left_season);
-            if order != Ordering::Equal {
-                return order;
+    right
+        .total_milli
+        .cmp(&left.total_milli)
+        .then_with(|| {
+            for (left_season, right_season) in left.window_milli.iter().zip(&right.window_milli) {
+                let order = right_season.cmp(left_season);
+                if order != Ordering::Equal {
+                    return order;
+                }
             }
-        }
-        Ordering::Equal
-    }).then_with(|| left.nation.cmp(&right.nation))
+            Ordering::Equal
+        })
+        .then_with(|| left.nation.cmp(&right.nation))
 }
 
 fn band_for(bands: &[Band], rank: usize) -> Option<&Band> {
@@ -1356,7 +1378,10 @@ fn apply_band(row: &mut AccessNation, bands: &[Band], rank: usize) {
 
 fn assign_band_slots(continent: &str, rows: &mut [AccessNation]) {
     crate::preliminary::apply_rank_slots(continent, rows);
-    if rows.iter().any(|row| row.main_slots + row.secondary_slots + row.tertiary_slots > 0) {
+    if rows
+        .iter()
+        .any(|row| row.main_slots + row.secondary_slots + row.tertiary_slots > 0)
+    {
         return;
     }
     if continent == "AS" {
@@ -1432,6 +1457,11 @@ fn assign_north_america(rows: &mut [AccessNation]) {
                     .unwrap_or(0);
                 rows[index].main_slots = direct;
                 rows[index].main_direct = direct;
+                rows[index].secondary_slots = match rank + 1 {
+                    1 | 2 => 6,
+                    3 => 4,
+                    _ => 0,
+                };
             } else {
                 let (slots, shield) = sub_cup_slots(&region_bands.sub_cup, rank + 1);
                 rows[index].secondary_slots = slots;
@@ -1464,10 +1494,7 @@ fn apply_performance_spots(
         })
         .collect();
     scored.sort_by(|left, right| right.1.cmp(&left.1).then(left.0.cmp(&right.0)));
-    for (nation, _) in scored
-        .into_iter()
-        .take(rule.extra_spots.performance.count)
-    {
+    for (nation, _) in scored.into_iter().take(rule.extra_spots.performance.count) {
         if let Some(row) = rows.iter_mut().find(|row| row.nation == nation) {
             row.main_slots += 1;
             row.main_direct += 1;
@@ -1504,6 +1531,9 @@ fn apply_title_holders(
         let target_tier = competition_rules(continent, &holder.target)
             .map(|item| item.tier)
             .unwrap_or(1);
+        if continent == "AF" {
+            continue;
+        }
         match target_tier {
             1 => {
                 row.main_slots += 1;
@@ -1540,7 +1570,11 @@ pub fn snapshot_and_rebalance(world: &mut WorldState, continent: &str, season_ye
     });
 }
 
-pub(crate) fn access_rows_for(world: &WorldState, continent: &str, season_year: u16) -> Vec<AccessNation> {
+pub(crate) fn access_rows_for(
+    world: &WorldState,
+    continent: &str,
+    season_year: u16,
+) -> Vec<AccessNation> {
     access_rows(world, continent, season_year)
 }
 
@@ -1601,8 +1635,14 @@ fn nation_access<'a>(rows: &'a [AccessNation], nation: &str) -> Option<&'a Acces
 fn slot_pair(row: &AccessNation, level: u8) -> (usize, usize) {
     match level {
         1 => (row.main_slots, row.main_direct.min(row.main_slots)),
-        2 => (row.secondary_slots, row.secondary_direct.min(row.secondary_slots)),
-        _ => (row.tertiary_slots, row.tertiary_direct.min(row.tertiary_slots)),
+        2 => (
+            row.secondary_slots,
+            row.secondary_direct.min(row.secondary_slots),
+        ),
+        _ => (
+            row.tertiary_slots,
+            row.tertiary_direct.min(row.tertiary_slots),
+        ),
     }
 }
 
@@ -1655,11 +1695,7 @@ pub fn slots_for_leagues(
     let mut capacity = Vec::new();
     let mut codes = Vec::new();
     for (nation, league) in leagues {
-        let code = world
-            .nation_slugs
-            .get(*nation)
-            .cloned()
-            .unwrap_or_default();
+        let code = world.nation_slugs.get(*nation).cloned().unwrap_or_default();
         let (total, ready) = nation_access(&rows, &code)
             .map(|row| slot_pair(row, level))
             .unwrap_or((0, 0));
@@ -1684,7 +1720,7 @@ pub fn slots_for_leagues(
     });
     let ranked_capacity: Vec<usize> = order.iter().map(|&index| capacity[index]).collect();
     let ranked = if continent == "NA" && level == 1 {
-        north_america_field(&rows, &order, &codes, &ranked_capacity, field)
+        north_america_direct_field(&rows, &order, &codes, &ranked_capacity)
     } else {
         let ranked_access: Vec<usize> = order.iter().map(|&index| access[index]).collect();
         let ranked_direct: Vec<usize> = order.iter().map(|&index| direct[index]).collect();
@@ -1697,12 +1733,11 @@ pub fn slots_for_leagues(
     fitted
 }
 
-fn north_america_field(
+fn north_america_direct_field(
     rows: &[AccessNation],
     order: &[usize],
     codes: &[String],
     capacity: &[usize],
-    field: usize,
 ) -> Vec<usize> {
     let mut taken = vec![0usize; order.len()];
     for (rank, &index) in order.iter().enumerate() {
@@ -1713,47 +1748,6 @@ fn north_america_field(
             .map(|row| row.main_slots)
             .unwrap_or(0);
         taken[rank] = slots.min(capacity[rank]);
-    }
-    let allocation = bands().continents.get("NA").map(|item| &item.sub_regions);
-    for region in ["north", "central", "caribbean"] {
-        let feeder = allocation
-            .and_then(|item| item.get(region))
-            .map(|item| item.feeder.r16_direct + item.feeder.r1)
-            .unwrap_or(0);
-        let mut members: Vec<usize> = (0..order.len())
-            .filter(|&rank| sub_region_of(&codes[order[rank]]) == region)
-            .collect();
-        members.sort_by(|&left, &right| {
-            let left_row = nation_access(rows, &codes[order[left]]);
-            let right_row = nation_access(rows, &codes[order[right]]);
-            match (left_row, right_row) {
-                (Some(left_row), Some(right_row)) => cmp_country(left_row, right_row),
-                _ => left.cmp(&right),
-            }
-        });
-        if members.is_empty() {
-            continue;
-        }
-        let mut left = feeder;
-        let mut cursor = 0;
-        let mut guard = 0;
-        while left > 0 && guard < feeder.saturating_mul(members.len()).max(1) {
-            guard += 1;
-            let rank = members[cursor % members.len()];
-            cursor += 1;
-            if taken[rank] < capacity[rank] {
-                taken[rank] += 1;
-                left -= 1;
-            }
-        }
-    }
-    let mut total: usize = taken.iter().sum();
-    while total > field {
-        let Some(rank) = (0..taken.len()).rev().find(|&rank| taken[rank] > 0) else {
-            break;
-        };
-        taken[rank] -= 1;
-        total -= 1;
     }
     taken
 }
@@ -1804,7 +1798,9 @@ fn club_window_total(world: &WorldState, continent: &str, club_slug: &str, prize
         let points = world
             .coefficient_history
             .iter()
-            .find(|record| record.season_year == year && record.club_slug == club_slug && !record.seed)
+            .find(|record| {
+                record.season_year == year && record.club_slug == club_slug && !record.seed
+            })
             .map(|record| {
                 if prize {
                     record.prize_points_milli
@@ -1959,9 +1955,7 @@ pub fn query_coefficient_ranking(world: &WorldState) -> CoefficientRankingView {
         .collect();
     let south = continents.iter().find(|item| item.continent == "SA");
     CoefficientRankingView {
-        nations: south
-            .map(|view| view.nations.clone())
-            .unwrap_or_default(),
+        nations: south.map(|view| view.nations.clone()).unwrap_or_default(),
         clubs: south.map(|view| view.clubs.clone()).unwrap_or_default(),
         continents,
     }
@@ -2042,14 +2036,14 @@ mod tests {
             .iter()
             .find(|row| row.nation == "GUY")
             .expect("guyana");
-        assert_eq!(brazil.main_slots, 6);
+        assert_eq!(brazil.main_slots, 7);
         assert_eq!(brazil.secondary_slots, 6);
-        assert_eq!(guyana.main_slots, 1);
-        assert_eq!(guyana.secondary_slots, 2);
+        assert_eq!(guyana.main_slots, 2);
+        assert_eq!(guyana.secondary_slots, 1);
         let main: usize = ranking.nations.iter().map(|row| row.main_slots).sum();
         let secondary: usize = ranking.nations.iter().map(|row| row.secondary_slots).sum();
-        assert_eq!(main, 36);
-        assert_eq!(secondary, 40);
+        assert_eq!(main, 46);
+        assert_eq!(secondary, 44);
         assert_eq!(
             ranking
                 .continents
@@ -2077,7 +2071,8 @@ mod tests {
             .find(|snapshot| snapshot.continent == "SA" && snapshot.season_year == 2026)
             .map(|snapshot| snapshot.nations[0].total_milli);
         assert_eq!(before, still);
-        while crate::calendar::calendar_date(world.season_year, world.day_index).as_str() < "2026-01-05"
+        while crate::calendar::calendar_date(world.season_year, world.day_index).as_str()
+            < "2026-01-05"
         {
             crate::day::advance_days(&mut world, 1);
         }
@@ -2136,9 +2131,12 @@ mod tests {
         assert_eq!(europe.nations[0].nation, "ENG");
         assert!(!europe.clubs.is_empty());
         assert_eq!(europe.prize_clubs.len(), europe.clubs.len());
-        assert!(europe
-            .clubs
-            .iter()
-            .all(|club| club.coefficient_milli >= europe.nations.iter().find(|nation| nation.nation == club.nation).map(|nation| nation.coefficient_milli / 5).unwrap_or(0)));
+        assert!(europe.clubs.iter().all(|club| club.coefficient_milli
+            >= europe
+                .nations
+                .iter()
+                .find(|nation| nation.nation == club.nation)
+                .map(|nation| nation.coefficient_milli / 5)
+                .unwrap_or(0)));
     }
 }

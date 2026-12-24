@@ -103,27 +103,27 @@ Nível 3 (eu_continental_trophy) -> 36 na Fase de Liga:
 ## 3. América do Sul (`SA` — 12 países, inclui `GUY` e `SUR`, virada `01-05`)
 
 ```text
-Nível 1 (sa_continental_cup): 24 diretos + 2 DT (N1/N2) + pre_po (12->6) = 32 nos grupos
-                                                              |L:6 descem p/ grupos N2
+Nível 1 (sa_continental_cup): 26 diretos + 2 DT (N1/N2) + qr1 (8->4) + qr2 (16->8) + qr3 (8->4) = 32 nos grupos
+                                                              |L:4 da qr3 descem p/ grupos N2
                                                               v
-Nível 2 (sa_club_cup):        12 diretos + 6 descidos pre_po + qr1 (28->14) = 32 nos grupos
+Nível 2 (sa_club_cup):        12 diretos + 4 descidos qr3 + qr1 (32->16) = 32 nos grupos
 Pós-grupos: 8 terceiros de N1 -> repescagem (16 clubes -> 8) vs 8 segundos de N2 -> oitavas N2!
 ```
 
-| Pos. | Seed ilustrativo |  Total   | N1 (`sa_continental_cup`)  | N2 (`sa_club_cup`) |
-| :--: | :--------------: | :------: | :------------------------- | :----------------- |
-|  1   |       BRA        | 12 (6+6) | 5×`group_stage` + `pre_po` | 6×`group_stage`    |
-|  2   |       ARG        | 12 (6+6) | 5×`group_stage` + `pre_po` | 6×`group_stage`    |
-|  3   |       ECU        | 8 (4+4)  | 3×`group_stage` + `pre_po` | 4×`qr1`            |
-|  4   |       COL        | 8 (4+4)  | 3×`group_stage` + `pre_po` | 4×`qr1`            |
-|  5   |       URY        | 7 (3+4)  | 2×`group_stage` + `pre_po` | 4×`qr1`            |
-|  6   |       PRY        | 7 (3+4)  | 2×`group_stage` + `pre_po` | 4×`qr1`            |
-|  7   |       CHL        | 4 (2+2)  | `group_stage` + `pre_po`   | 2×`qr1`            |
-|  8   |       PER        | 4 (2+2)  | `group_stage` + `pre_po`   | 2×`qr1`            |
-|  9   |       BOL        | 4 (2+2)  | `group_stage` + `pre_po`   | 2×`qr1`            |
-|  10  |       VEN        | 4 (2+2)  | `group_stage` + `pre_po`   | 2×`qr1`            |
-|  11  |       SUR        | 3 (1+2)  | `pre_po`                   | 2×`qr1`            |
-|  12  |       GUY        | 3 (1+2)  | `pre_po`                   | 2×`qr1`            |
+| Pos. | Seed ilustrativo |  Total   | N1 (`sa_continental_cup`)       | N2 (`sa_club_cup`) |
+| :--: | :--------------: | :------: | :------------------------------ | :----------------- |
+|  1   |       BRA        | 13 (7+6) | 5×`group_stage` + 2×`qr2`       | 6×`group_stage`    |
+|  2   |       ARG        | 12 (6+6) | 5×`group_stage` + `qr2`         | 6×`group_stage`    |
+|  3   |       ECU        | 8 (4+4)  | 2×`group_stage` + 2×`qr2`       | 4×`qr1`            |
+|  4   |       COL        | 8 (4+4)  | 2×`group_stage` + 2×`qr2`       | 4×`qr1`            |
+|  5   |       URY        | 8 (4+4)  | 2×`group_stage` + `qr2` + `qr1` | 4×`qr1`            |
+|  6   |       PRY        | 8 (4+4)  | 2×`group_stage` + `qr2` + `qr1` | 4×`qr1`            |
+|  7   |       CHL        | 8 (4+4)  | 2×`group_stage` + `qr2` + `qr1` | 4×`qr1`            |
+|  8   |       PER        | 7 (3+4)  | 2×`group_stage` + `qr1`         | 4×`qr1`            |
+|  9   |       BOL        | 6 (3+3)  | 2×`group_stage` + `qr1`         | 3×`qr1`            |
+|  10  |       VEN        | 6 (3+3)  | 2×`group_stage` + `qr1`         | 3×`qr1`            |
+|  11  |       SUR        | 3 (2+1)  | `qr2` + `qr1`                   | `qr1`              |
+|  12  |       GUY        | 3 (2+1)  | `qr2` + `qr1`                   | `qr1`              |
 
 ## 4. Ásia (`AS` — 44 países: 22 `west` + 22 `east`, inclui `KAZ` em `west`, exclui `AUS`, virada `06-25`)
 
@@ -303,7 +303,7 @@ TOTAL oc_continental_cup: 8 clubes nos grupos (2 grupos de 4)
 | Janela          | Cont. |  Datas Atuais   | Tipo                 | Datas Necessárias | Resultado (20 edições)                     |
 | :-------------- | :---: | :-------------: | :------------------- | :---------------: | :----------------------------------------- |
 | `EU_QUALIFIERS` | `EU`  | `07-08`→`08-28` | `midweek_tue_thu`    |         8         | `tight_in_6_of_20_years_for_7d_gap`        |
-| `SA_PRE_F1_F3`  | `SA`  | `02-03`→`03-13` | `midweek_tue_thu`    |         2         | `fits_comfortably_min_gap_14d`             |
+| `SA_PRE_F1_F3`  | `SA`  | `01-27`→`03-13` | `midweek_tue_thu`    |         6         | `fits_with_7d_gap_after_start_01_27`       |
 | `AS_PRELIM`     | `AS`  | `08-04`→`08-22` | `midweek_tue_thu`    |         2         | `fits_comfortably_min_gap_14d`             |
 | `AF_PRELIM_1`   | `AF`  | `08-15`→`08-28` | `weekend_or_midweek` |         2         | `fits_min_gap_9d_midweek_or_7d_weekend`    |
 | `AF_PRELIM_2`   | `AF`  | `09-14`→`09-29` | `weekend_or_midweek` |         2         | `fits_min_gap_9d_midweek_or_7d_weekend`    |

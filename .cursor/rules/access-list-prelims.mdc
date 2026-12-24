@@ -16,7 +16,7 @@ Este arquivo **complementa** `.cursor/rules/continental-coefficients.mdc` sem ed
 ## Invariantes de Chaveamento e Conservação
 1. **Nomenclatura geográfica estrita:** apenas `SA`, `EU`, `NA`, `AS`, `AF`, `OC` e os IDs de competição já existentes em `crates/stadion-football/src/continental_calendar.rs`. Nenhum nome com direitos de marca.
 2. **Paridade e conservação de times:** em toda rodada eliminatória (`two_legged_ko` / `single_leg_ko`), `entrants == directEntrants + sum(fromWinners) + sum(fromDrops)`, `entrants % 2 == 0` e `winners == entrants / 2`.
-3. **Sem descida dupla no divisor do país:** clubes que descem de fase prévia (ex.: `EU` nível 1 → nível 2 → nível 3; `SA` `pre_po` nível 1 → grupos nível 2; `AS` `po_zone` nível 1 → nível 2 → nível 3) **não** entram duas vezes em `divisorClubs`.
+3. **Sem descida dupla no divisor do país:** clubes que descem de fase prévia (ex.: `EU` nível 1 → nível 2 → nível 3; `SA` 3ª prévia nível 1 → grupos nível 2; `AS` `po_zone` nível 1 → nível 2 → nível 3) **não** entram duas vezes em `divisorClubs`.
 4. **Sorteio e proteção:** use `clubSportRanking` para dividir cabeças de chave e não-cabeças de chave; evite confrontos entre clubes do mesmo país na mesma chave quando houver opção viável.
 5. **Reequilíbrio antes do sorteio:** na `EU`, primeiro aplique as 2 vagas de desempenho sazonal (`T-1`) e os detentores de título (níveis 1, 2 e 3), depois preencha `qr1`/`qr2`/`qr3`/`po` seguindo as prioridades de `preliminary_flows.json`.
 6. **Janelas de 20 edições (2026–2045):**

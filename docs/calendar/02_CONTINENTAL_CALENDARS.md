@@ -32,7 +32,7 @@ _(Observação validada para 2029: a `Copa de Seleções da América do Norte` (
 
 | ID da Janela   | Início  |   Fim   | Tipo de Slot      | Descrição                                                             |
 | :------------- | :-----: | :-----: | :---------------- | :-------------------------------------------------------------------- |
-| `SA_PRE_F1_F3` | `02-03` | `03-13` | `midweek_tue_thu` | Fases preliminares Copa Continental (nível 1) + Supercopa Continental |
+| `SA_PRE_F1_F3` | `01-27` | `03-13` | `midweek_tue_thu` | Fases preliminares Copa Continental (nível 1) + Supercopa Continental |
 | `SA_GS_1_3`    | `04-02` | `04-24` | `midweek_tue_thu` | Fase de grupos MD1-MD3                                                |
 | `SA_GS_4_6`    | `04-28` | `05-28` | `midweek_tue_thu` | Fase de grupos MD4-MD6 (antes da janela internacional jun)            |
 | `SA_KO_PO_R16` | `07-15` | `08-22` | `midweek_tue_thu` | Playoffs Copa Continental (nível 2) + Oitavas                         |
@@ -52,8 +52,8 @@ _(Observação validada para 2029: a `Copa de Seleções da América do Norte` (
 | ID da Janela       | Início  |   Fim   | Tipo de Slot        | Descrição                                                                                |
 | :----------------- | :-----: | :-----: | :------------------ | :--------------------------------------------------------------------------------------- |
 | `NA_SUBREG_SUMMER` | `07-24` | `08-26` | `midweek_and_block` | Copa Sub-regional do Norte / início Sub-regional Central & Escudo Sub-regional do Caribe |
-| `NA_SUBREG_FALL_1` | `09-16` | `10-02` | `midweek_tue_thu`   | Sub-regional Central / Copas Sub-regionais do Caribe QF                                  |
-| `NA_SUBREG_FALL_2` | `10-21` | `11-05` | `midweek_tue_thu`   | Sub-regionais SF                                                                         |
+| `NA_SUBREG_FALL_1` | `09-16` | `10-02` | `midweek_and_block` | Sub-regional Central / grupos da Copa do Caribe                                          |
+| `NA_SUBREG_FALL_2` | `10-21` | `11-05` | `midweek_and_block` | Sub-regionais SF e repescagem da Copa Central                                            |
 | `NA_SUBREG_FINALS` | `11-24` | `12-06` | `midweek_tue_thu`   | Finais regionais (Sub-regional Central / Caribbean)                                      |
 | `NA_CUP_R1`        | `02-03` | `02-28` | `midweek_tue_thu`   | Copa Continental Round 1                                                                 |
 | `NA_CUP_R16`       | `03-03` | `03-14` | `midweek_tue_thu`   | Copa Continental Oitavas (antes da janela internacional de março)                        |

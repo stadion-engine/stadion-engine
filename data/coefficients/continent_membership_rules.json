@@ -67,9 +67,7 @@
       "MYS",
       "SGP",
       "PHL",
-      "HKG",
       "TPE",
-      "MAC",
       "PRK",
       "MNG",
       "KHM",
@@ -78,13 +76,37 @@
       "TLS",
       "MMR",
       "BTN",
-      "GUM",
-      "NMI"
+      "AFG",
+      "YEM",
+      "ISR",
+      "PLE"
     ]
   },
   "naSubRegionExamples": {
     "north": ["MEX", "USA", "CAN"],
     "central": ["CRI", "HND", "GTM", "SLV", "NIC", "PAN", "BLZ"],
-    "caribbean": ["JAM", "DOM", "HTI", "TTO", "CUB", "BRB", "GRD", "LCA", "CUW"]
+    "caribbean": [
+      "JAM",
+      "DOM",
+      "HTI",
+      "TTO",
+      "CUB",
+      "BRB",
+      "GRD",
+      "LCA",
+      "CUW",
+      "ATG",
+      "BAH",
+      "DMA",
+      "SKN",
+      "VIN",
+      "PUR",
+      "BER",
+      "CAY",
+      "ARU",
+      "AIA",
+      "MSR",
+      "TCA"
+    ]
   }
 }

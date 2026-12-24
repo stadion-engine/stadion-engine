@@ -217,8 +217,22 @@ export const ATLAS_COUNTRIES: readonly AtlasCountryDef[] = [
     { kind: "diag", colors: ["#CE1126", "#111111", "#CE1126"] },
     "Trinidad",
   ),
+  c("CUW", "Curaçao", "NA", { kind: "h2", colors: ["#002B7F", "#F9E814"] }),
+  c("PUR", "Porto Rico", "NA", { kind: "h3", colors: ["#ED0000", "#FFFFFF", "#0050F0"] }),
+  c("BER", "Bermudas", "NA", { kind: "disc", bg: "#CF142B", fg: "#FFFFFF" }),
+  c("CAY", "Ilhas Cayman", "NA", { kind: "disc", bg: "#012169", fg: "#FFFFFF" }),
+  c("ARU", "Aruba", "NA", { kind: "h2", colors: ["#418FDE", "#F9D616"] }),
+  c("AIA", "Anguila", "NA", { kind: "disc", bg: "#012169", fg: "#FFFFFF" }),
+  c("MSR", "Montserrat", "NA", { kind: "disc", bg: "#012169", fg: "#FFFFFF" }),
+  c(
+    "TCA",
+    "Ilhas Turcas e Caicos",
+    "NA",
+    { kind: "disc", bg: "#012169", fg: "#FFFFFF" },
+    "Turcas e Caicos",
+  ),
 
-  // Asia (45 + Australia under Asia or Oceania; let's list sovereign geography accurately while keeping AUS linked cleanly)
+  // Asia
   c("AFG", "Afeganistão", "AS", { kind: "v3", colors: ["#111111", "#D32011", "#007A36"] }),
   c("KSA", "Arábia Saudita", "AS", { kind: "disc", bg: "#006C35", fg: "#FFFFFF" }, "Arábia Saud."),
   c("BHR", "Bahrein", "AS", { kind: "v2", colors: ["#FFFFFF", "#CE1126"] }),
@@ -502,4 +516,6 @@ export const ATLAS_COUNTRIES: readonly AtlasCountryDef[] = [
     top: "#D21034",
     bottom: "#009543",
   }),
+  c("NCL", "Nova Caledônia", "OC", { kind: "h3", colors: ["#0035AD", "#ED4135", "#009543"] }),
+  c("TAH", "Taiti", "OC", { kind: "h3", colors: ["#D21034", "#FFFFFF", "#D21034"] }),
 ];
