@@ -1,5 +1,14 @@
 # @stadion-engine/default-world
 
+## 0.12.0
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @stadion-engine/data@0.12.0
+  - @stadion-engine/kernel@0.12.0
+  - @stadion-engine/pack-resolver@0.12.0
+
 ## 0.11.0
 
 ### Patch Changes
