@@ -1,5 +1,11 @@
 # @stadion-engine/i18n
 
+## 0.12.0
+
+### Minor Changes
+
+- [#81](https://github.com/stadion-engine/stadion-engine/pull/81) [`9f8b972`](https://github.com/stadion-engine/stadion-engine/commit/9f8b972ca87b0c19ebb4d1388320c7396808a6ebf6b22e6b03308f4cf066ea91) Thanks [@adrianoanschau](https://github.com/adrianoanschau)! - Add Spanish (`es`), French (`fr`), German (`de`), Italian (`it`), Korean (`ko`), Simplified Chinese (`zh-Hans`), and Arabic (`ar`) UI locales to `@stadion-engine/i18n` and map their BCP 47 tags in the desktop app.
+
 ## 0.11.0
 
 No changes in this release.
