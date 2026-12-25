@@ -129,11 +129,11 @@ describe("observer campaign", () => {
     // 124 teams across 4 divisions (20+20+20+64) + cup
     expect(campaign.teams).toBe(124);
     expect(campaign.universe.participants).toHaveLength(124);
-    // 4 divisions (Serie A, B, C, D) + Copa do Brasil
+    // 4 divisions (Serie A, B, C, D) + national cup
     expect(campaign.universe.competitions).toHaveLength(5);
     expect(campaign.fixtures.every((fixture) => fixture.result === undefined)).toBe(true);
 
-    // First matchday is the Copa opening round in February; advance until Serie A kicks off in April.
+    // First matchday is the Copa opening round in February; advance until the first division kicks off in April.
     advanceFootballMatchday(campaign);
     expect(campaign.fixtures.some((fixture) => fixture.result !== undefined)).toBe(true);
 

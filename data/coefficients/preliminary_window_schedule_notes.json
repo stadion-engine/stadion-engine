@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "auditRangeYears": [2026, 2045],
+  "doesNotModifyContinentalCalendarsJson": true,
+  "windows": [
+    {
+      "windowId": "EU_QUALIFIERS",
+      "continent": "EU",
+      "currentDates": {
+        "start": "07-08",
+        "end": "08-28"
+      },
+      "slotType": "midweek_tue_thu",
+      "totalDays": 52,
+      "wednesdaysAcross20Years": {
+        "min": 7,
+        "max": 8
+      },
+      "roundsMapped": [
+        "eu_t1_qr1_c",
+        "eu_t1_qr2_c",
+        "eu_t1_qr3_c",
+        "eu_t1_po_c",
+        "eu_t1_qr2_l",
+        "eu_t1_qr3_l",
+        "eu_t1_po_l",
+        "eu_t2_qr1_m",
+        "eu_t2_qr2_m",
+        "eu_t2_qr3_m",
+        "eu_t2_qr3_c",
+        "eu_t2_po",
+        "eu_t3_qr1_m",
+        "eu_t3_qr2_m",
+        "eu_t3_qr3_m",
+        "eu_t3_po_m",
+        "eu_t3_qr2_c",
+        "eu_t3_qr3_c",
+        "eu_t3_po_c"
+      ],
+      "totalLegsNeededIfAllTwoLegged": 8,
+      "auditResult": "tight_in_6_of_20_years_for_7d_gap",
+      "recommendedOptions": [
+        "Sem editar continental_calendars.json: rodar QR1 em jogo único (7 datas de quarta-feira, gap mínimo garantido de 7 dias em todos os 20 anos 2026–2045).",
+        "Alternativa com 4 fases ida e volta (8 datas, gap de 7d em 100% dos anos): opcionalmente antecipar início de EU_QUALIFIERS de 07-08 para 07-02 (continua livre da janela internacional de junho e de 07-01)."
+      ]
+    },
+    {
+      "windowId": "SA_PRE_F1_F3",
+      "continent": "SA",
+      "currentDates": {
+        "start": "01-27",
+        "end": "03-13"
+      },
+      "slotType": "midweek_tue_thu",
+      "totalDays": 46,
+      "wednesdaysAcross20Years": {
+        "min": 6,
+        "max": 7
+      },
+      "roundsMapped": ["sa_t1_qr1", "sa_t1_qr2", "sa_t1_qr3", "sa_t2_qr1"],
+      "totalLegsNeededIfAllTwoLegged": 6,
+      "auditResult": "fits_with_7d_gap_after_start_01_27",
+      "recommendedOptions": [
+        "Três prévias N1 e a prévia N2 em ida e volta pedem 6 datas; início em 01-27 fecha 2026–2045 com folga de 7 dias e termina antes de SA_GS_1_3.",
+        "A Supercopa continental de 18/02 permanece na mesma janela."
+      ]
+    },
+    {
+      "windowId": "AS_PRELIM",
+      "continent": "AS",
+      "currentDates": {
+        "start": "08-04",
+        "end": "08-22"
+      },
+      "slotType": "midweek_tue_thu",
+      "totalDays": 19,
+      "wednesdaysAcross20Years": {
+        "min": 2,
+        "max": 3
+      },
+      "roundsMapped": ["as_t1_po_zone", "as_t2_po_zone", "as_t3_pre_zone"],
+      "totalLegsNeededIfAllTwoLegged": 2,
+      "auditResult": "fits_comfortably_min_gap_14d",
+      "recommendedOptions": [
+        "Como as 3 fases rodam em paralelo sem cascata entre si dentro da prévia, 2 datas (ida e volta) ou 1 data (jogo único) cabem com folga em 2026–2045."
+      ]
+    },
+    {
+      "windowId": "AF_PRELIM_1",
+      "continent": "AF",
+      "currentDates": {
+        "start": "08-15",
+        "end": "08-28"
+      },
+      "slotType": "weekend_or_midweek",
+      "totalDays": 14,
+      "roundsMapped": ["af_t1_prelim_1", "af_t2_prelim_1"],
+      "totalLegsNeededIfAllTwoLegged": 2,
+      "auditResult": "fits_min_gap_9d_midweek_or_7d_weekend"
+    },
+    {
+      "windowId": "AF_PRELIM_2",
+      "continent": "AF",
+      "currentDates": {
+        "start": "09-14",
+        "end": "09-29"
+      },
+      "slotType": "weekend_or_midweek",
+      "totalDays": 16,
+      "roundsMapped": ["af_t1_prelim_2", "af_t2_prelim_2"],
+      "totalLegsNeededIfAllTwoLegged": 2,
+      "auditResult": "fits_min_gap_9d_midweek_or_7d_weekend"
+    },
+    {
+      "windowId": "NA_CUP_R1",
+      "continent": "NA",
+      "currentDates": {
+        "start": "02-03",
+        "end": "02-28"
+      },
+      "slotType": "midweek_tue_thu",
+      "totalDays": 26,
+      "roundsMapped": ["na_t1_r1"],
+      "totalLegsNeededIfAllTwoLegged": 2,
+      "auditResult": "fits_comfortably_min_gap_14d"
+    },
+    {
+      "windowId": "OC_PRELIM",
+      "continent": "OC",
+      "currentDates": {
+        "start": "01-24",
+        "end": "02-08"
+      },
+      "slotType": "centralized_block",
+      "totalDays": 16,
+      "roundsMapped": ["oc_t1_prelim"],
+      "totalMatchdays": 3,
+      "auditResult": "fits_comfortably_centralized_3_matchdays"
+    }
+  ]
+}

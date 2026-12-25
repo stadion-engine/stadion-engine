@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { DataPack, ValidationIssue } from "@stadion-engine/data";
 import { FOOTBALL_ENGINE_VERSION, type SavePackSnapshot } from "@stadion-engine/football";
 import { type SaveMeta } from "@stadion-engine/kernel";
 import type { ResolvedPacksResult, ResolveProgressEvent } from "@stadion-engine/pack-resolver";
 import { isDevBuild } from "./dev/isDevBuild";
 import { randomCampaignSeed } from "./dev/randomCampaignSeed";
-import { useLocale } from "./i18n/LocaleProvider";
+import { useLocale } from "./i18n/useLocale";
 import { clubOptionsFromDataPack, clubOptionsFromGenerated } from "./lobby/clubOptions";
 import {
+  CAMPAIGN_BASE_YEAR,
   DEFAULT_HISTORY_YEARS,
   historyStartPayload,
   simulatesHistory,
@@ -34,7 +35,9 @@ import {
   type SavePackStatusEntry,
 } from "./save/packSnapshots";
 import { isCampaignFile, suggestCampaignFileName } from "./save/campaignFile";
-import { SaveFileDialog } from "./save/SaveFileDialog";
+const SaveFileDialog = lazy(() =>
+  import("./save/SaveFileDialog").then((module) => ({ default: module.SaveFileDialog })),
+);
 import {
   campaignDownloadName,
   deleteCampaignFile,
@@ -46,9 +49,16 @@ import {
 } from "./save/rustCampaignSave";
 import { LobbyScreen, type LobbyCampaignMode } from "./screens/LobbyScreen";
 import { SplashScreen, SPLASH_MIN_MS } from "./screens/SplashScreen";
-import { CupDrawCeremony } from "./components/CupDrawCeremony";
-import { DayAdvanceModal } from "./components/DayAdvanceModal";
-import { GameShell } from "./shell/GameShell";
+const loadGameShell = () => import("./shell/GameShell");
+const loadCupDrawCeremony = () => import("./components/CupDrawCeremony");
+const loadDayAdvanceModal = () => import("./components/DayAdvanceModal");
+const GameShell = lazy(() => loadGameShell().then((module) => ({ default: module.GameShell })));
+const CupDrawCeremony = lazy(() =>
+  loadCupDrawCeremony().then((module) => ({ default: module.CupDrawCeremony })),
+);
+const DayAdvanceModal = lazy(() =>
+  loadDayAdvanceModal().then((module) => ({ default: module.DayAdvanceModal })),
+);
 import { applySkinPack, clearPersistedSkin, restorePersistedSkin } from "./skin/applySkin";
 import { pickSkinFolder, skinPackFromFileList } from "./skin/loadSkinFolder";
 import { seasonMetaParams, type AppScreenId, type LobbyStepId } from "./state/types";
@@ -81,8 +91,12 @@ import {
   rustQueryClub,
   rustQueryFixtures,
   rustQueryHonours,
+  rustQueryCoefficientRanking,
+  rustQueryWorldClubRanking,
   rustQueryMarket,
   rustQueryStandings,
+  rustQueryStandingsMany,
+  listenHistoryProgress,
   rustStartCampaign,
   rustStartNextSeason,
   withFullClubGraphics,
@@ -94,7 +108,8 @@ import {
   applyFixtures,
   applyMarketBoard,
   applyStandings,
-  customFixturesKey,
+  allFixturesKey,
+  usesAllFixtures,
   sliceClubKey,
   sliceRefetchNeeds,
   type SeasonSliceQuery,
@@ -104,6 +119,7 @@ import {
   dayAdvanceMinMs,
   dayHasMatches,
   daysToAdvance,
+  fixturesForClubCountry,
   fixturesOnDate,
   revealStepMs,
   sleep,
@@ -127,6 +143,8 @@ export function App() {
   const { t, ready: localeReady } = useLocale();
   const activeSaveIdRef = useRef<string | null>(null);
   const [campaignUserPacks, setCampaignUserPacks] = useState<DataPack[]>([]);
+  const [campaignNationCodes, setCampaignNationCodes] = useState<string[]>([]);
+  const [campaignContinentalCodes, setCampaignContinentalCodes] = useState<string[]>([]);
   const [saveNameOpen, setSaveNameOpen] = useState(false);
   const [saveNameDraft, setSaveNameDraft] = useState("");
   const [sliceQuery, setSliceQuery] = useState<SeasonSliceQuery | null>(null);
@@ -177,7 +195,6 @@ export function App() {
   seasonRef.current = season;
   const [focusedClubId, setFocusedClubId] = useState<string | null>(null);
   const [strategyByClubId, setStrategyByClubId] = useState<Record<string, string>>({});
-  const [selectedFixtureId, setSelectedFixtureId] = useState<string | null>(null);
   const [saves, setSaves] = useState<SaveMeta[]>([]);
   const [dataPack, setDataPack] = useState<DataPack | null>(null);
   const [resolvedPacks, setResolvedPacks] = useState<ResolvedPacksResult | null>(null);
@@ -197,6 +214,7 @@ export function App() {
   const [campaignMode, setCampaignMode] = useState<LobbyCampaignMode>("manager");
   const [managedClubId, setManagedClubId] = useState<string | null>(null);
   const [historyDirection, setHistoryDirection] = useState<HistoryOffsetDirection>("now");
+  const [observerSeasonNation, setObserverSeasonNation] = useState<string | null>(null);
   const [historyYears, setHistoryYears] = useState(DEFAULT_HISTORY_YEARS);
   const [playableNationSlugs, setPlayableNationSlugs] = useState<string[]>([]);
   const [userData, setUserData] = useState<UserDataFolderInfo | null>(null);
@@ -273,16 +291,6 @@ export function App() {
     }
     setStrategyByClubId(nextStrategies);
 
-    const focusRound = nextSeason.lastPlayedRound;
-    const focusFixture =
-      nextSeason.fixtures.find(
-        (fixture) => fixture.round === focusRound && fixture.homeScore !== null,
-      ) ??
-      nextSeason.fixtures.find(
-        (fixture) => nextSeason.phase === "playing" && fixture.round === nextSeason.nextRound,
-      ) ??
-      nextSeason.fixtures.find((fixture) => fixture.homeScore !== null);
-
     const managed = nextSeason.managedClubId;
     if (managed) {
       setManagedClubId(managed);
@@ -293,7 +301,6 @@ export function App() {
     if (options?.resetSelection) {
       const firstClub = nextSeason.clubs[0];
       setFocusedClubId(managed ?? firstClub?.id ?? null);
-      setSelectedFixtureId(focusFixture?.id ?? null);
       return;
     }
 
@@ -301,7 +308,6 @@ export function App() {
       if (current && nextSeason.clubs.some((club) => club.id === current)) return current;
       return managed ?? nextSeason.clubs[0]?.id ?? null;
     });
-    setSelectedFixtureId(focusFixture?.id ?? null);
   }
 
   async function applyRustSeason(options?: { resetSelection?: boolean }) {
@@ -327,17 +333,26 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void loadGameShell();
+      void loadCupDrawCeremony();
+      void loadDayAdvanceModal();
+      void import("./save/SaveFileDialog");
+    }, 8000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
     if (!season || dayAdvance || busy || cupDrawBusy) return;
     const clubId = followedClubId(season, focusedClubId);
     if (pendingClubCupDraws(season, clubId).length > 0) {
       setCupDrawOpen(true);
-      return;
     }
     if (pendingBackgroundCupDraws(season, clubId).length === 0) return;
     let cancelled = false;
     void (async () => {
       try {
-        await rustCompleteCupDraws();
+        await rustCompleteCupDraws(clubId);
         if (cancelled) return;
         applySeasonState(await rustGetSeasonView());
       } catch (err) {
@@ -372,7 +387,7 @@ export function App() {
           const club = clubId ? currentSeason.clubs.find((item) => item.id === clubId) : null;
           if (
             clubId &&
-            (query.screen === "club" || query.screen === "match" || query.screen === "custom") &&
+            (query.screen === "club" || query.screen === "custom") &&
             (!club || club.squad.length === 0)
           ) {
             needs.club = true;
@@ -384,10 +399,10 @@ export function App() {
             .some((competition) => !currentSeason.standingsByCompetitionId[competition.id]);
           if (missingTable) needs.standings = true;
         }
-        if (needs.fixtures && query.screen === "custom") {
+        if (needs.fixtures && usesAllFixtures(query)) {
           const fixtures = await rustQueryAllFixtures();
           if (cancelled) return;
-          const fixturesKey = customFixturesKey(query);
+          const fixturesKey = allFixturesKey(query);
           setSeason((current) =>
             current ? applyFixtures(current, fixtures, fixturesKey) : current,
           );
@@ -420,14 +435,19 @@ export function App() {
           }
         }
         if (needs.standings && query.screen === "custom" && currentSeason) {
-          for (const competition of currentSeason.competitions) {
-            if (competition.kind !== "roundRobin") continue;
-            const tables = await rustQueryStandings(competition.id);
-            if (cancelled) return;
-            setSeason((current) =>
-              current ? applyStandings(current, competition.id, tables) : current,
-            );
-          }
+          const competitionIds = currentSeason.competitions
+            .filter((competition) => competition.kind === "roundRobin")
+            .map((competition) => competition.id);
+          const tablesByCompetition = await rustQueryStandingsMany(competitionIds);
+          if (cancelled) return;
+          setSeason((current) => {
+            if (!current) return current;
+            let next = current;
+            for (const [competitionId, tables] of Object.entries(tablesByCompetition)) {
+              next = applyStandings(next, competitionId, tables);
+            }
+            return next;
+          });
           sliceLoadedRef.current = {
             ...sliceLoadedRef.current,
             competitionId: query.competitionId,
@@ -469,8 +489,12 @@ export function App() {
         }
         if (needs.honours) {
           const honours = await rustQueryHonours();
+          const coefficientRanking = await rustQueryCoefficientRanking();
+          const worldClubRanking = await rustQueryWorldClubRanking();
           if (cancelled) return;
-          setSeason((current) => (current ? { ...current, honours } : current));
+          setSeason((current) =>
+            current ? { ...current, honours, coefficientRanking, worldClubRanking } : current,
+          );
           sliceLoadedRef.current = {
             ...sliceLoadedRef.current,
             honoursLoaded: true,
@@ -709,11 +733,15 @@ export function App() {
       const snapshots: SavePackSnapshot[] = [];
       const diskPaths: string[] = [];
       const nationCodes: string[] = [];
+      const continentalCodes: string[] = [];
       for (const path of paths) {
         if (isBuiltinDefaultWorldPath(path)) {
           const id = packIdFromBuiltinPath(path);
           if (id?.startsWith("default-country-")) {
             nationCodes.push(id.slice("default-country-".length).toUpperCase());
+          }
+          if (id?.startsWith("default-continental-")) {
+            continentalCodes.push(id.slice("default-continental-".length).toUpperCase());
           }
           if (id) {
             const catalog = catalogItemByPath(path);
@@ -766,6 +794,18 @@ export function App() {
       }
       const packs = [...manualPacks, ...diskLoaded.map((item) => item.pack)];
       setCampaignUserPacks(packs);
+      for (const pack of packs) {
+        if (pack.manifest.type === "continental") {
+          const code = pack.manifest.scope?.continentCode ?? pack.manifest.scope?.code;
+          if (code) continentalCodes.push(code.toUpperCase());
+        }
+        for (const nation of playableNationsFromPack(pack)) {
+          if (pack.manifest.type === "continental") continue;
+          nationCodes.push(nation.slug);
+        }
+      }
+      setCampaignNationCodes([...new Set(nationCodes)]);
+      setCampaignContinentalCodes([...new Set(continentalCodes)]);
       setActivePackSnapshots(snapshots);
       const catalog =
         nationCodes.length > 0
@@ -822,6 +862,24 @@ export function App() {
     setError(null);
     setStatus(null);
     void (async () => {
+      const historyProgress: { current: Partial<CampaignInitProgressEvent> | null } = {
+        current: null,
+      };
+      const unlistenHistory = await listenHistoryProgress((progress) => {
+        historyProgress.current = {
+          historyMonth: progress.month,
+          historyYear: progress.year,
+          historySeasonYear: progress.seasonYear,
+          historySeason: progress.seasonIndex,
+          historySeasonCount: progress.seasonCount,
+          historyFraction: progress.fraction,
+        };
+        setStartProgress((current) =>
+          current?.phase === "simulating_history"
+            ? { ...current, ...historyProgress.current }
+            : current,
+        );
+      });
       try {
         await presentCampaignStart(
           (event) => setStartProgress(event),
@@ -840,16 +898,26 @@ export function App() {
             activeSaveIdRef.current = null;
             await rustStartCampaign({
               seed: nextSeed,
-              season_year: 2026,
-              generate_nation_codes: nations,
+              season_year: CAMPAIGN_BASE_YEAR,
+              generate_nation_codes: campaignNationCodes.length > 0 ? campaignNationCodes : nations,
               ...(campaignUserPacks.length > 0 ? { user_packs: campaignUserPacks } : {}),
               playable_nation_slugs: nations,
+              continental_codes: campaignContinentalCodes,
+              history_reference_nation:
+                campaignMode === "observer"
+                  ? observerSeasonNation && nations.includes(observerSeasonNation)
+                    ? observerSeasonNation
+                    : nations.length === 1
+                      ? nations[0]
+                      : null
+                  : (lockedPlayableNationSlug ?? nations[0] ?? null),
               ...historyStartPayload(historyDirection, historyYears),
             });
             await applyRustSeason({ resetSelection: true });
           },
           undefined,
           simulateHistory,
+          { historyProgress: () => historyProgress.current },
         );
         setStartingCampaign(false);
         setStartProgress(null);
@@ -860,6 +928,7 @@ export function App() {
         setStartProgress(null);
         setError(err instanceof Error ? err.message : String(err));
       } finally {
+        unlistenHistory();
         setBusy(false);
         pendingEnterGame.current = false;
       }
@@ -884,6 +953,24 @@ export function App() {
     setError(null);
     setStatus(null);
     void (async () => {
+      const historyProgress: { current: Partial<CampaignInitProgressEvent> | null } = {
+        current: null,
+      };
+      const unlistenHistory = await listenHistoryProgress((progress) => {
+        historyProgress.current = {
+          historyMonth: progress.month,
+          historyYear: progress.year,
+          historySeasonYear: progress.seasonYear,
+          historySeason: progress.seasonIndex,
+          historySeasonCount: progress.seasonCount,
+          historyFraction: progress.fraction,
+        };
+        setStartProgress((current) =>
+          current?.phase === "simulating_history"
+            ? { ...current, ...historyProgress.current }
+            : current,
+        );
+      });
       try {
         await presentCampaignStart(
           (event) => setStartProgress(event),
@@ -902,19 +989,29 @@ export function App() {
             activeSaveIdRef.current = null;
             await rustStartCampaign({
               seed,
-              season_year: 2026,
-              generate_nation_codes: nations,
+              season_year: CAMPAIGN_BASE_YEAR,
+              generate_nation_codes: campaignNationCodes.length > 0 ? campaignNationCodes : nations,
+              continental_codes: campaignContinentalCodes,
               ...(campaignUserPacks.length > 0 ? { user_packs: campaignUserPacks } : {}),
               ...(campaignMode === "manager" && managedClubId
                 ? { managed_club_slug: managedClubId }
                 : {}),
               playable_nation_slugs: nations,
+              history_reference_nation:
+                campaignMode === "observer"
+                  ? observerSeasonNation && nations.includes(observerSeasonNation)
+                    ? observerSeasonNation
+                    : nations.length === 1
+                      ? nations[0]
+                      : null
+                  : (lockedPlayableNationSlug ?? nations[0] ?? null),
               ...historyStartPayload(historyDirection, historyYears),
             });
             await applyRustSeason({ resetSelection: true });
           },
           undefined,
           simulateHistory,
+          { historyProgress: () => historyProgress.current },
         );
         setStartingCampaign(false);
         setStartProgress(null);
@@ -925,6 +1022,7 @@ export function App() {
         setStartProgress(null);
         setError(err instanceof Error ? err.message : String(err));
       } finally {
+        unlistenHistory();
         setBusy(false);
         pendingEnterGame.current = false;
       }
@@ -1072,7 +1170,7 @@ export function App() {
         setBusy(true);
         setError(null);
         try {
-          await rustCompleteCupDraws();
+          await rustCompleteCupDraws(clubId);
           current = await rustGetSeasonView();
           applySeasonState(current);
         } catch (err) {
@@ -1096,18 +1194,27 @@ export function App() {
       setDayAdvance({ date: playedDate, fixtures: [], revealedCount: 0, days });
       try {
         const sim = rustAdvanceDays(days);
-        let pending = fixturesOnDate(current.fixtures, playedDate);
+        let pending = fixturesForClubCountry(
+          current,
+          fixturesOnDate(current.fixtures, playedDate),
+          clubId,
+        );
         if (pending.length === 0 && dayHasMatches(current, playedDate)) {
-          pending = fixturesOnDate(await rustQueryFixtures(playedDate), playedDate);
+          pending = fixturesForClubCountry(
+            current,
+            fixturesOnDate(await rustQueryFixtures(playedDate), playedDate),
+            clubId,
+          );
         }
         setDayAdvance({ date: playedDate, fixtures: pending, revealedCount: 0, days });
 
         await sim;
-        const results =
+        const queried =
           pending.length > 0 || dayHasMatches(current, playedDate)
             ? fixturesOnDate(await rustQueryFixtures(playedDate), playedDate)
             : [];
-        setPlayedFixtures(results);
+        const results = fixturesForClubCountry(current, queried, clubId);
+        setPlayedFixtures(queried);
         setDayAdvance({ date: playedDate, fixtures: results, revealedCount: 0, days });
 
         const step = revealStepMs(results.length);
@@ -1406,6 +1513,8 @@ export function App() {
         managedClubId={managedClubId}
         historyDirection={historyDirection}
         historyYears={historyYears}
+        seasonStartNation={observerSeasonNation}
+        onSeasonStartNationChange={setObserverSeasonNation}
         playableNationOptions={playableNationOptions}
         playableNationSlugs={playableNationSlugs}
         lockedPlayableNationSlug={lockedPlayableNationSlug}
@@ -1454,7 +1563,13 @@ export function App() {
         onStartNewCampaign={startNewCampaignFromMenu}
         onStartDevCampaign={startNewCampaignKeepingDevSeed}
         onStartObserver={startObserverCampaign}
-        onConfirmClubStart={startCampaign}
+        onConfirmClubStart={() => {
+          if (playableNationSlugs.length === 0 && playableNationOptions.length > 1) {
+            setError(t("desktop.wizard.playableNationsRequired"));
+            return;
+          }
+          startCampaign();
+        }}
         onOpenUserDataFolder={() => void openUserDataFolder("dataPacks")}
         onRefreshUserDataPacks={() => void refreshUserDataPacks()}
         onPickDataPack={() => void handlePickDataPack()}
@@ -1486,78 +1601,97 @@ export function App() {
 
   return (
     <>
-      <GameShell
-        season={season}
-        busy={busy}
-        error={error}
-        status={status}
-        focusedClubId={focusedClubId}
-        onFocusClub={handleFocusClub}
-        strategyByClubId={strategyByClubId}
-        selectedFixtureId={selectedFixtureId}
-        onSelectFixture={setSelectedFixtureId}
-        onContinue={advanceDay}
-        dayAdvanceOpen={dayAdvance !== null}
-        cupDrawOpen={cupDrawOpen}
-        onWatchCupDraw={() => setCupDrawOpen(true)}
-        playedFixtures={playedFixtures}
-        onStartNextSeason={startNextSeason}
-        onSave={openSaveDialog}
-        onExport={() => void handleExport()}
-        onLobby={returnToLobby}
-        onSetClubTactics={setClubTactics}
-        onSetClubMatchdaySquad={setClubMatchdaySquad}
-        onBuyAthlete={buyAthlete}
-        onSellAthlete={sellAthlete}
-        onPlayableNationsChange={(slugs) => void handleSetPlayableNationsInSave(slugs)}
-        onSliceQuery={reportSliceQuery}
-        onEnsureMatchDayReady={ensureMatchDayReady}
-      />
-      {dayAdvance ? (
-        <DayAdvanceModal
-          date={dayAdvance.date}
-          fixtures={dayAdvance.fixtures}
-          revealedCount={dayAdvance.revealedCount}
-          days={dayAdvance.days}
-          clubs={season.clubs}
-          competitions={season.competitions}
-          draws={clubDrawsOnDate(
-            season,
-            dayAdvance.date,
-            followedClubId(season, focusedClubId),
-          ).map((draw) => draw.competitionName)}
+      <Suspense fallback={null}>
+        <GameShell
+          season={season}
+          busy={busy}
+          error={error}
+          status={status}
+          focusedClubId={focusedClubId}
+          onFocusClub={handleFocusClub}
+          strategyByClubId={strategyByClubId}
+          onContinue={advanceDay}
+          dayAdvanceOpen={dayAdvance !== null}
+          cupDrawOpen={cupDrawOpen}
+          onWatchCupDraw={() => setCupDrawOpen(true)}
+          playedFixtures={playedFixtures}
+          onStartNextSeason={startNextSeason}
+          onSave={openSaveDialog}
+          onExport={() => void handleExport()}
+          onLobby={returnToLobby}
+          onSetClubTactics={setClubTactics}
+          onSetClubMatchdaySquad={setClubMatchdaySquad}
+          onBuyAthlete={buyAthlete}
+          onSellAthlete={sellAthlete}
+          onPlayableNationsChange={(slugs) => void handleSetPlayableNationsInSave(slugs)}
+          onSliceQuery={reportSliceQuery}
+          onEnsureMatchDayReady={ensureMatchDayReady}
         />
+      </Suspense>
+      {dayAdvance ? (
+        <Suspense fallback={null}>
+          <DayAdvanceModal
+            date={dayAdvance.date}
+            fixtures={dayAdvance.fixtures}
+            revealedCount={dayAdvance.revealedCount}
+            days={dayAdvance.days}
+            clubs={season.clubs}
+            competitions={season.competitions}
+            draws={clubDrawsOnDate(
+              season,
+              dayAdvance.date,
+              followedClubId(season, focusedClubId),
+            ).map((draw) => draw.competitionName)}
+          />
+        </Suspense>
       ) : null}
       {cupDrawOpen && season && !dayAdvance ? (
-        <CupDrawCeremony
-          season={season}
-          draws={
-            pendingClubCupDraws(season, followedClubId(season, focusedClubId)).length > 0
-              ? pendingClubCupDraws(season, followedClubId(season, focusedClubId))
-              : clubDrawsOnDate(season, season.currentDate, followedClubId(season, focusedClubId))
-          }
-          busy={cupDrawBusy}
-          onRunDraw={async () => {
-            setCupDrawBusy(true);
-            try {
-              await rustCompleteCupDraws();
-              const nextSeason = await rustGetSeasonView();
-              applySeasonState(nextSeason);
-            } finally {
-              setCupDrawBusy(false);
+        <Suspense fallback={null}>
+          <CupDrawCeremony
+            season={season}
+            draws={
+              pendingClubCupDraws(season, followedClubId(season, focusedClubId)).length > 0
+                ? pendingClubCupDraws(season, followedClubId(season, focusedClubId))
+                : clubDrawsOnDate(season, season.currentDate, followedClubId(season, focusedClubId))
             }
-          }}
-          onClose={() => setCupDrawOpen(false)}
-        />
+            busy={cupDrawBusy}
+            onRunDraw={async () => {
+              setCupDrawBusy(true);
+              try {
+                await rustCompleteCupDraws();
+                const nextSeason = await rustGetSeasonView();
+                applySeasonState(nextSeason);
+              } finally {
+                setCupDrawBusy(false);
+              }
+            }}
+            onClose={() => {
+              setCupDrawOpen(false);
+              setCupDrawBusy(true);
+              void (async () => {
+                try {
+                  await rustCompleteCupDraws();
+                  applySeasonState(await rustGetSeasonView());
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : String(err));
+                } finally {
+                  setCupDrawBusy(false);
+                }
+              })();
+            }}
+          />
+        </Suspense>
       ) : null}
       {saveNameOpen ? (
-        <SaveFileDialog
-          fileName={saveNameDraft}
-          busy={busy}
-          onFileNameChange={setSaveNameDraft}
-          onCancel={() => setSaveNameOpen(false)}
-          onConfirm={() => void confirmSave()}
-        />
+        <Suspense fallback={null}>
+          <SaveFileDialog
+            fileName={saveNameDraft}
+            busy={busy}
+            onFileNameChange={setSaveNameDraft}
+            onCancel={() => setSaveNameOpen(false)}
+            onConfirm={() => void confirmSave()}
+          />
+        </Suspense>
       ) : null}
     </>
   );

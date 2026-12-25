@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useEffect, useMemo, useState } from "react";
 import { BrandWallpaper } from "../components/BrandWallpaper";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 
 /** Minimum time on splash so humorous lines can cycle. */
 export const SPLASH_MIN_MS = 7500;

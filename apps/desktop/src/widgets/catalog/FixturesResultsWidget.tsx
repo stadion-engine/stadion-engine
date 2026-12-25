@@ -6,7 +6,7 @@ import {
   AUTO_TARGET_ID,
   type FixturesResultsWidgetConfig,
 } from "../../customScreens/types";
-import { useLocale } from "../../i18n/LocaleProvider";
+import { useLocale } from "../../i18n/useLocale";
 import { competitionFieldSizes } from "../../fixtures/cupPhaseLabel";
 import { clubDivisionById } from "../../league/clubDivision";
 import { CompetitionMark } from "../../components/CompetitionMark";

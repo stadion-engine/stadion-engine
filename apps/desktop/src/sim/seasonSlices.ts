@@ -37,7 +37,7 @@ export function sliceNeeds(query: SeasonSliceQuery): SliceNeeds {
         club: false,
         market: false,
         opponent: false,
-        honours: query.leagueSub === "history",
+        honours: true,
       };
     case "club":
       return {
@@ -55,15 +55,6 @@ export function sliceNeeds(query: SeasonSliceQuery): SliceNeeds {
         club: false,
         market: true,
         opponent: false,
-        honours: false,
-      };
-    case "match":
-      return {
-        standings: false,
-        fixtures: true,
-        club: true,
-        market: false,
-        opponent: true,
         honours: false,
       };
     case "inbox":
@@ -135,14 +126,23 @@ export interface SliceLoadedState {
 }
 
 export function sliceClubKey(query: SeasonSliceQuery): string | null {
-  return query.screen === "match" || query.screen === "custom"
-    ? (query.managedClubId ?? query.clubId)
-    : query.clubId;
+  return query.screen === "custom" ? (query.managedClubId ?? query.clubId) : query.clubId;
 }
 
 /** Custom dashboards keep a season-wide fixture list instead of one match day. */
 export function customFixturesKey(query: SeasonSliceQuery): string {
   return `custom:${query.managedClubId ?? query.clubId ?? "all"}`;
+}
+
+/** The league matches carousel needs every fixture of the season. */
+export const LEAGUE_FIXTURES_KEY = "league:all";
+
+export function usesAllFixtures(query: SeasonSliceQuery): boolean {
+  return query.screen === "custom" || query.screen === "league";
+}
+
+export function allFixturesKey(query: SeasonSliceQuery): string {
+  return query.screen === "league" ? LEAGUE_FIXTURES_KEY : customFixturesKey(query);
 }
 
 /** Skip slices that are already on the shell when only the browsed date changed. */
@@ -162,8 +162,7 @@ export function sliceRefetchNeeds(
       needs.fixtures &&
       Boolean(query.date) &&
       (!sameEpoch ||
-        loaded.fixturesDate !==
-          (query.screen === "custom" ? customFixturesKey(query) : query.date)),
+        loaded.fixturesDate !== (usesAllFixtures(query) ? allFixturesKey(query) : query.date)),
     club:
       needs.club &&
       Boolean(sliceClubKey(query)) &&

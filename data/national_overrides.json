@@ -1,0 +1,1533 @@
+{
+  "schemaVersion": 2,
+  "layer": "national_overrides",
+  "overrideCount": 60,
+  "note": "Países obrigatórios com janela e rollover fixados. Qualquer país ausente deste arquivo resolve sua agenda através de national_fallback_ranges.json.",
+  "countries": [
+    {
+      "countryCode": "BRA",
+      "name": "Brasil",
+      "continent": "SA",
+      "cycleType": "calendar_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 20,
+      "rolloverDate": "12-26",
+      "seasonWindow": {
+        "start": "01-12",
+        "end": "12-08"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": true,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Estaduais jan-mar + divisões 1 a 4 + copa nacional. Rollover em 12-26 prepara o ano civil seguinte (Y+1)."
+    },
+    {
+      "countryCode": "ARG",
+      "name": "Argentina",
+      "continent": "SA",
+      "cycleType": "apertura_clausura_civil",
+      "primaryLeagueFormat": "apertura_clausura",
+      "topTierClubs": 30,
+      "rolloverDate": "01-03",
+      "seasonWindow": {
+        "start": "01-22",
+        "end": "12-14"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "multi_year_average",
+        "splitPointRule": "none",
+        "dualChampion": true,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Apertura jan-jun + Clausura jul-dez + Tabla Anual/Promedios"
+    },
+    {
+      "countryCode": "URY",
+      "name": "Uruguai",
+      "continent": "SA",
+      "cycleType": "calendar_year",
+      "primaryLeagueFormat": "apertura_clausura",
+      "topTierClubs": 16,
+      "rolloverDate": "01-07",
+      "seasonWindow": {
+        "start": "02-01",
+        "end": "12-06"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "multi_year_average",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Apertura + Intermedio (grupos) + Clausura + Finais"
+    },
+    {
+      "countryCode": "COL",
+      "name": "Colômbia",
+      "continent": "SA",
+      "cycleType": "apertura_clausura_civil",
+      "primaryLeagueFormat": "apertura_clausura",
+      "topTierClubs": 20,
+      "rolloverDate": "01-08",
+      "seasonWindow": {
+        "start": "01-24",
+        "end": "12-12"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "multi_year_average",
+        "splitPointRule": "none",
+        "dualChampion": true,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Apertura & Finalización com cuadrangulares"
+    },
+    {
+      "countryCode": "CHL",
+      "name": "Chile",
+      "continent": "SA",
+      "cycleType": "calendar_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 16,
+      "rolloverDate": "01-12",
+      "seasonWindow": {
+        "start": "02-06",
+        "end": "12-04"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Pontos corridos 30 rodadas"
+    },
+    {
+      "countryCode": "PRY",
+      "name": "Paraguai",
+      "continent": "SA",
+      "cycleType": "apertura_clausura_civil",
+      "primaryLeagueFormat": "apertura_clausura",
+      "topTierClubs": 12,
+      "rolloverDate": "01-04",
+      "seasonWindow": {
+        "start": "01-20",
+        "end": "12-05"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "multi_year_average",
+        "splitPointRule": "none",
+        "dualChampion": true,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Apertura + Clausura pontos corridos curtos"
+    },
+    {
+      "countryCode": "ECU",
+      "name": "Equador",
+      "continent": "SA",
+      "cycleType": "calendar_year",
+      "primaryLeagueFormat": "league_split",
+      "topTierClubs": 16,
+      "rolloverDate": "01-14",
+      "seasonWindow": {
+        "start": "02-14",
+        "end": "12-10"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "keep_full",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Fase inicial + hexagonais/grupo de queda"
+    },
+    {
+      "countryCode": "PER",
+      "name": "Peru",
+      "continent": "SA",
+      "cycleType": "apertura_clausura_civil",
+      "primaryLeagueFormat": "apertura_clausura",
+      "topTierClubs": 18,
+      "rolloverDate": "01-16",
+      "seasonWindow": {
+        "start": "01-30",
+        "end": "11-28"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Apertura & Clausura + playoffs nacionais"
+    },
+    {
+      "countryCode": "BOL",
+      "name": "Bolívia",
+      "continent": "SA",
+      "cycleType": "calendar_year",
+      "primaryLeagueFormat": "group_knockout",
+      "topTierClubs": 16,
+      "rolloverDate": "01-18",
+      "seasonWindow": {
+        "start": "02-15",
+        "end": "12-12"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Alterna anual/curtos com grupos"
+    },
+    {
+      "countryCode": "VEN",
+      "name": "Venezuela",
+      "continent": "SA",
+      "cycleType": "apertura_clausura_civil",
+      "primaryLeagueFormat": "apertura_clausura",
+      "topTierClubs": 14,
+      "rolloverDate": "01-06",
+      "seasonWindow": {
+        "start": "01-28",
+        "end": "12-01"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Apertura & Clausura + cuadrangulares + Final Absoluta"
+    },
+    {
+      "countryCode": "ENG",
+      "name": "Inglaterra",
+      "continent": "EU",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 20,
+      "rolloverDate": "06-22",
+      "seasonWindow": {
+        "start": "08-08",
+        "end": "05-24"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Código ENG. Sem pausa longa; divisões inferiores com 46 rodadas + playoffs."
+    },
+    {
+      "countryCode": "ESP",
+      "name": "Espanha",
+      "continent": "EU",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 20,
+      "rolloverDate": "06-23",
+      "seasonWindow": {
+        "start": "08-14",
+        "end": "05-25"
+      },
+      "blackoutWindows": [
+        {
+          "start": "12-22",
+          "end": "01-02"
+        }
+      ],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "DEU",
+      "name": "Alemanha",
+      "continent": "EU",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 18,
+      "rolloverDate": "06-24",
+      "seasonWindow": {
+        "start": "08-21",
+        "end": "05-16"
+      },
+      "blackoutWindows": [
+        {
+          "start": "12-21",
+          "end": "01-14"
+        }
+      ],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Segunda divisão inicia antes (~fim de jul); Winterpause + playoff 16º vs 3º."
+    },
+    {
+      "countryCode": "ITA",
+      "name": "Itália",
+      "continent": "EU",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 20,
+      "rolloverDate": "06-26",
+      "seasonWindow": {
+        "start": "08-16",
+        "end": "05-25"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Segunda divisão com playoffs/playout."
+    },
+    {
+      "countryCode": "FRA",
+      "name": "França",
+      "continent": "EU",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 18,
+      "rolloverDate": "06-27",
+      "seasonWindow": {
+        "start": "08-15",
+        "end": "05-17"
+      },
+      "blackoutWindows": [
+        {
+          "start": "12-21",
+          "end": "01-04"
+        }
+      ],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Repescagem entre o 16º da primeira divisão e a segunda divisão."
+    },
+    {
+      "countryCode": "PRT",
+      "name": "Portugal",
+      "continent": "EU",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 18,
+      "rolloverDate": "06-29",
+      "seasonWindow": {
+        "start": "08-09",
+        "end": "05-18"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "NLD",
+      "name": "Países Baixos",
+      "continent": "EU",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 18,
+      "rolloverDate": "06-30",
+      "seasonWindow": {
+        "start": "08-08",
+        "end": "05-18"
+      },
+      "blackoutWindows": [
+        {
+          "start": "12-22",
+          "end": "01-08"
+        }
+      ],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Playoffs internos vaga europeia e acesso."
+    },
+    {
+      "countryCode": "TUR",
+      "name": "Turquia",
+      "continent": "EU",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 18,
+      "rolloverDate": "07-02",
+      "seasonWindow": {
+        "start": "08-09",
+        "end": "05-24"
+      },
+      "blackoutWindows": [
+        {
+          "start": "12-26",
+          "end": "01-05"
+        }
+      ],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "BEL",
+      "name": "Bélgica",
+      "continent": "EU",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 18,
+      "rolloverDate": "07-03",
+      "seasonWindow": {
+        "start": "07-26",
+        "end": "05-24"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Retorno a 18 clubes em pontos corridos a partir de 2026-27."
+    },
+    {
+      "countryCode": "SCO",
+      "name": "Escócia",
+      "continent": "EU",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_split",
+      "topTierClubs": 12,
+      "rolloverDate": "07-08",
+      "seasonWindow": {
+        "start": "08-02",
+        "end": "05-18"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "keep_full",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Código SCO. 33 + 5 rodadas."
+    },
+    {
+      "countryCode": "DNK",
+      "name": "Dinamarca",
+      "continent": "EU",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_split",
+      "topTierClubs": 12,
+      "rolloverDate": "07-04",
+      "seasonWindow": {
+        "start": "07-19",
+        "end": "05-25"
+      },
+      "blackoutWindows": [
+        {
+          "start": "12-08",
+          "end": "02-12"
+        }
+      ],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "keep_full",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "AUT",
+      "name": "Áustria",
+      "continent": "EU",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_split",
+      "topTierClubs": 12,
+      "rolloverDate": "07-05",
+      "seasonWindow": {
+        "start": "07-25",
+        "end": "05-23"
+      },
+      "blackoutWindows": [
+        {
+          "start": "12-10",
+          "end": "02-07"
+        }
+      ],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "halve_points",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Corta pontos pela metade no split."
+    },
+    {
+      "countryCode": "CHE",
+      "name": "Suíça",
+      "continent": "EU",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_split",
+      "topTierClubs": 12,
+      "rolloverDate": "06-15",
+      "seasonWindow": {
+        "start": "07-19",
+        "end": "05-24"
+      },
+      "blackoutWindows": [
+        {
+          "start": "12-18",
+          "end": "01-19"
+        }
+      ],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "keep_full",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "GRC",
+      "name": "Grécia",
+      "continent": "EU",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_split",
+      "topTierClubs": 14,
+      "rolloverDate": "07-07",
+      "seasonWindow": {
+        "start": "08-16",
+        "end": "05-17"
+      },
+      "blackoutWindows": [
+        {
+          "start": "12-23",
+          "end": "01-03"
+        }
+      ],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "keep_full",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Split em 3 grupos."
+    },
+    {
+      "countryCode": "POL",
+      "name": "Polônia",
+      "continent": "EU",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 18,
+      "rolloverDate": "06-14",
+      "seasonWindow": {
+        "start": "07-19",
+        "end": "05-24"
+      },
+      "blackoutWindows": [
+        {
+          "start": "12-10",
+          "end": "01-30"
+        }
+      ],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "RUS",
+      "name": "Rússia",
+      "continent": "EU",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 16,
+      "rolloverDate": "06-13",
+      "seasonWindow": {
+        "start": "07-20",
+        "end": "05-25"
+      },
+      "blackoutWindows": [
+        {
+          "start": "12-08",
+          "end": "03-01"
+        }
+      ],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Pausa longa de inverno."
+    },
+    {
+      "countryCode": "UKR",
+      "name": "Ucrânia",
+      "continent": "EU",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 16,
+      "rolloverDate": "07-10",
+      "seasonWindow": {
+        "start": "07-27",
+        "end": "05-25"
+      },
+      "blackoutWindows": [
+        {
+          "start": "12-10",
+          "end": "02-22"
+        }
+      ],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "SWE",
+      "name": "Suécia",
+      "continent": "EU",
+      "cycleType": "calendar_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 16,
+      "rolloverDate": "01-22",
+      "seasonWindow": {
+        "start": "03-30",
+        "end": "11-08"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Ano civil (nórdico)."
+    },
+    {
+      "countryCode": "NOR",
+      "name": "Noruega",
+      "continent": "EU",
+      "cycleType": "calendar_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 16,
+      "rolloverDate": "01-25",
+      "seasonWindow": {
+        "start": "03-30",
+        "end": "11-30"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Ano civil (nórdico)."
+    },
+    {
+      "countryCode": "FIN",
+      "name": "Finlândia",
+      "continent": "EU",
+      "cycleType": "calendar_year",
+      "primaryLeagueFormat": "league_split",
+      "topTierClubs": 12,
+      "rolloverDate": "01-27",
+      "seasonWindow": {
+        "start": "04-04",
+        "end": "11-02"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "keep_full",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Ano civil + split."
+    },
+    {
+      "countryCode": "ISL",
+      "name": "Islândia",
+      "continent": "EU",
+      "cycleType": "calendar_year",
+      "primaryLeagueFormat": "league_split",
+      "topTierClubs": 12,
+      "rolloverDate": "01-29",
+      "seasonWindow": {
+        "start": "04-12",
+        "end": "10-25"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "keep_full",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Temporada curta (~7 meses)."
+    },
+    {
+      "countryCode": "IRL",
+      "name": "Irlanda",
+      "continent": "EU",
+      "cycleType": "calendar_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 10,
+      "rolloverDate": "01-13",
+      "seasonWindow": {
+        "start": "02-14",
+        "end": "11-02"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "4 turnos (36 rodadas), ano civil."
+    },
+    {
+      "countryCode": "MEX",
+      "name": "México",
+      "continent": "NA",
+      "cycleType": "apertura_clausura_cross",
+      "primaryLeagueFormat": "apertura_clausura",
+      "topTierClubs": 18,
+      "rolloverDate": "06-17",
+      "seasonWindow": {
+        "start": "07-05",
+        "end": "05-26"
+      },
+      "blackoutWindows": [
+        {
+          "start": "12-16",
+          "end": "01-08"
+        }
+      ],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": true,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Apertura jul-dez + Clausura jan-mai com Liguilla."
+    },
+    {
+      "countryCode": "USA",
+      "name": "Estados Unidos",
+      "continent": "NA",
+      "cycleType": "calendar_year",
+      "primaryLeagueFormat": "league_with_playoffs",
+      "topTierClubs": 30,
+      "rolloverDate": "01-15",
+      "seasonWindow": {
+        "start": "02-22",
+        "end": "12-06"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Conferências + Playoffs. Exceção civil em continente cross_year."
+    },
+    {
+      "countryCode": "CAN",
+      "name": "Canadá",
+      "continent": "NA",
+      "cycleType": "calendar_year",
+      "primaryLeagueFormat": "league_with_playoffs",
+      "topTierClubs": 8,
+      "rolloverDate": "01-24",
+      "seasonWindow": {
+        "start": "04-05",
+        "end": "11-08"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Liga nacional própria; clubes canadenses da liga dos EUA seguem o calendário dos EUA."
+    },
+    {
+      "countryCode": "CRI",
+      "name": "Costa Rica",
+      "continent": "NA",
+      "cycleType": "apertura_clausura_cross",
+      "primaryLeagueFormat": "apertura_clausura",
+      "topTierClubs": 12,
+      "rolloverDate": "06-18",
+      "seasonWindow": {
+        "start": "07-20",
+        "end": "05-25"
+      },
+      "blackoutWindows": [
+        {
+          "start": "12-20",
+          "end": "01-10"
+        }
+      ],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": true,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "HND",
+      "name": "Honduras",
+      "continent": "NA",
+      "cycleType": "apertura_clausura_cross",
+      "primaryLeagueFormat": "apertura_clausura",
+      "topTierClubs": 10,
+      "rolloverDate": "06-19",
+      "seasonWindow": {
+        "start": "07-26",
+        "end": "05-24"
+      },
+      "blackoutWindows": [
+        {
+          "start": "12-20",
+          "end": "01-12"
+        }
+      ],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": true,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "GTM",
+      "name": "Guatemala",
+      "continent": "NA",
+      "cycleType": "apertura_clausura_cross",
+      "primaryLeagueFormat": "apertura_clausura",
+      "topTierClubs": 12,
+      "rolloverDate": "06-21",
+      "seasonWindow": {
+        "start": "07-20",
+        "end": "05-24"
+      },
+      "blackoutWindows": [
+        {
+          "start": "12-20",
+          "end": "01-12"
+        }
+      ],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": true,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "JAM",
+      "name": "Jamaica",
+      "continent": "NA",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_with_playoffs",
+      "topTierClubs": 14,
+      "rolloverDate": "07-11",
+      "seasonWindow": {
+        "start": "09-14",
+        "end": "05-24"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "JPN",
+      "name": "Japão",
+      "continent": "AS",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 20,
+      "rolloverDate": "07-12",
+      "seasonWindow": {
+        "start": "08-08",
+        "end": "05-24"
+      },
+      "blackoutWindows": [
+        {
+          "start": "12-14",
+          "end": "02-14"
+        }
+      ],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Pós-transição para padrão cruzado (2026-27+) com pausa de inverno."
+    },
+    {
+      "countryCode": "KOR",
+      "name": "Coreia do Sul",
+      "continent": "AS",
+      "cycleType": "calendar_year",
+      "primaryLeagueFormat": "league_split",
+      "topTierClubs": 12,
+      "rolloverDate": "01-20",
+      "seasonWindow": {
+        "start": "02-26",
+        "end": "11-30"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "keep_full",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Ano civil + Final A / Final B."
+    },
+    {
+      "countryCode": "CHN",
+      "name": "China",
+      "continent": "AS",
+      "cycleType": "calendar_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 16,
+      "rolloverDate": "01-23",
+      "seasonWindow": {
+        "start": "02-28",
+        "end": "11-08"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Ano civil clássico."
+    },
+    {
+      "countryCode": "SAU",
+      "name": "Arábia Saudita",
+      "continent": "AS",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 18,
+      "rolloverDate": "07-13",
+      "seasonWindow": {
+        "start": "08-15",
+        "end": "05-25"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "QAT",
+      "name": "Catar",
+      "continent": "AS",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 12,
+      "rolloverDate": "07-14",
+      "seasonWindow": {
+        "start": "08-10",
+        "end": "05-15"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "ARE",
+      "name": "Emirados Árabes Unidos",
+      "continent": "AS",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 14,
+      "rolloverDate": "07-15",
+      "seasonWindow": {
+        "start": "08-16",
+        "end": "05-22"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "IRN",
+      "name": "Irã",
+      "continent": "AS",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 16,
+      "rolloverDate": "07-16",
+      "seasonWindow": {
+        "start": "08-15",
+        "end": "05-18"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "THA",
+      "name": "Tailândia",
+      "continent": "AS",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 16,
+      "rolloverDate": "07-17",
+      "seasonWindow": {
+        "start": "08-08",
+        "end": "05-10"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "IDN",
+      "name": "Indonésia",
+      "continent": "AS",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 18,
+      "rolloverDate": "07-18",
+      "seasonWindow": {
+        "start": "08-09",
+        "end": "05-22"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "AUS",
+      "name": "Austrália",
+      "continent": "OC",
+      "cycleType": "southern_hemisphere",
+      "primaryLeagueFormat": "league_with_playoffs",
+      "topTierClubs": 12,
+      "rolloverDate": "08-10",
+      "seasonWindow": {
+        "start": "10-16",
+        "end": "05-24"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Liga fechada; fase regular + fase final."
+    },
+    {
+      "countryCode": "IND",
+      "name": "Índia",
+      "continent": "AS",
+      "cycleType": "southern_hemisphere",
+      "primaryLeagueFormat": "league_with_playoffs",
+      "topTierClubs": 13,
+      "rolloverDate": "08-05",
+      "seasonWindow": {
+        "start": "09-14",
+        "end": "04-20"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Liga fechada; título da fase regular + copa da fase final."
+    },
+    {
+      "countryCode": "NZL",
+      "name": "Nova Zelândia",
+      "continent": "OC",
+      "cycleType": "calendar_year",
+      "primaryLeagueFormat": "group_knockout",
+      "topTierClubs": 10,
+      "rolloverDate": "01-11",
+      "seasonWindow": {
+        "start": "03-15",
+        "end": "12-08"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Regionais mar-set -> Nacional set-dez."
+    },
+    {
+      "countryCode": "EGY",
+      "name": "Egito",
+      "continent": "AF",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 18,
+      "rolloverDate": "07-19",
+      "seasonWindow": {
+        "start": "08-15",
+        "end": "05-30"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "MAR",
+      "name": "Marrocos",
+      "continent": "AF",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 16,
+      "rolloverDate": "07-20",
+      "seasonWindow": {
+        "start": "08-22",
+        "end": "05-28"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "TUN",
+      "name": "Tunísia",
+      "continent": "AF",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 16,
+      "rolloverDate": "07-21",
+      "seasonWindow": {
+        "start": "08-20",
+        "end": "05-25"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "DZA",
+      "name": "Argélia",
+      "continent": "AF",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 16,
+      "rolloverDate": "07-22",
+      "seasonWindow": {
+        "start": "08-28",
+        "end": "05-30"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "ZAF",
+      "name": "África do Sul",
+      "continent": "AF",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 16,
+      "rolloverDate": "07-23",
+      "seasonWindow": {
+        "start": "08-08",
+        "end": "05-24"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "NGA",
+      "name": "Nigéria",
+      "continent": "AF",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 20,
+      "rolloverDate": "07-24",
+      "seasonWindow": {
+        "start": "08-25",
+        "end": "05-28"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "GHA",
+      "name": "Gana",
+      "continent": "AF",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 18,
+      "rolloverDate": "07-25",
+      "seasonWindow": {
+        "start": "09-02",
+        "end": "05-30"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    },
+    {
+      "countryCode": "MOZ",
+      "name": "Moçambique",
+      "continent": "AF",
+      "cycleType": "calendar_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 16,
+      "rolloverDate": "02-04",
+      "seasonWindow": {
+        "start": "04-05",
+        "end": "11-22"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": "Exceção em ano civil na África Austral."
+    },
+    {
+      "countryCode": "AGO",
+      "name": "Angola",
+      "continent": "AF",
+      "cycleType": "cross_year",
+      "primaryLeagueFormat": "league_round_robin",
+      "topTierClubs": 16,
+      "rolloverDate": "07-26",
+      "seasonWindow": {
+        "start": "08-28",
+        "end": "05-25"
+      },
+      "blackoutWindows": [],
+      "preferredMatchDays": ["sat", "sun", "wed"],
+      "rules": {
+        "relegationMethod": "season_points",
+        "splitPointRule": "none",
+        "dualChampion": false,
+        "hasStateChampionships": false,
+        "avoidWorldAndContinentalMasks": true,
+        "allowDomesticOnContinentalMidweekForNonParticipants": true
+      },
+      "notes": ""
+    }
+  ]
+}

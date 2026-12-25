@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import {
   DAY_ADVANCE_VISIBLE_MATCHES,
   dayAdvanceFocusIndex,
@@ -10,7 +10,9 @@ import {
 import { FixtureScore } from "./FixtureScore";
 import { formatFixtureDate } from "../state/types";
 import type { ClubView, CompetitionView, FixtureView } from "../worker/messages";
+import { baseCompetitionIdOf } from "@stadion-engine/football";
 import { ClubCrest } from "./ClubCrest";
+import { ClubCountryFlag } from "./ClubCountryFlag";
 import { CompetitionMark } from "./CompetitionMark";
 
 export interface DayAdvanceModalProps {
@@ -165,7 +167,14 @@ export function DayAdvanceModal({
               {fixtures.map((fixture, index) => {
                 const revealed = index < revealedCount && fixture.homeScore !== null;
                 const current = index === focusIndex;
-                const competition = competitionById.get(fixture.competitionId);
+                const competition =
+                  competitionById.get(fixture.competitionId) ??
+                  competitionById.get(baseCompetitionIdOf(fixture.competitionId));
+                const continental = Boolean(
+                  competition?.pyramidId?.trim().toLowerCase().startsWith("continental:"),
+                );
+                const countryOf = (clubId: string) =>
+                  continental ? clubs.find((club) => club.id === clubId)?.nationId : undefined;
                 const homeCrest = clubCrest(clubs, fixture.homeId);
                 const awayCrest = clubCrest(clubs, fixture.awayId);
                 return (
@@ -180,6 +189,7 @@ export function DayAdvanceModal({
                         <span className="day-advance-mark-slot" aria-hidden="true" />
                       )}
                       <span>{fixture.homeName}</span>
+                      <ClubCountryFlag code={countryOf(fixture.homeId)} />
                       {homeCrest ? (
                         <ClubCrest crest={homeCrest} name={fixture.homeName} size="sm" />
                       ) : null}
@@ -192,6 +202,7 @@ export function DayAdvanceModal({
                         <ClubCrest crest={awayCrest} name={fixture.awayName} size="sm" />
                       ) : null}
                       <span>{fixture.awayName}</span>
+                      <ClubCountryFlag code={countryOf(fixture.awayId)} />
                     </span>
                   </li>
                 );

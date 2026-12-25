@@ -1,0 +1,30 @@
+---
+description: Rules for Stadion Engine continental coefficients, rankings, and access lists (SA/EU/NA/AS/AF/OC)
+globs: ["**/coefficients/**", "**/continental/**", "**/datapacks/**", "**/*.rs", "**/*.ts"]
+alwaysApply: false
+---
+
+# Stadion Engine — Regras Obrigatórias de Coeficientes Continentais
+
+## Nomenclatura e Direito de Marca (Obrigatório)
+- Use exclusivamente os identificadores geográficos do projeto: `SA` (América do Sul), `EU` (Europa), `NA` (América do Norte, Central e Caribe), `AS` (Ásia), `AF` (África) e `OC` (Oceania).
+- **Nunca use nomes com direitos de marca** (entidades esportivas, torneios, ligas ou clubes reais) em JSON, código, testes ou documentação.
+- Use os IDs já existentes no motor (`crates/stadion-football/src/continental_calendar.rs`):
+  - `SA`: `sa_continental_cup`, `sa_club_cup`
+  - `EU`: `eu_continental_cup`, `eu_club_cup`, `eu_continental_trophy`
+  - `NA`: `na_continental_cup` (+ `na_subreg_north_cup`, `na_subreg_central_cup`, `na_subreg_caribbean_cup`, `na_subreg_caribbean_shield`)
+  - `AS`: `as_continental_cup`, `as_club_cup`, `as_continental_trophy`
+  - `AF`: `af_continental_cup`, `af_club_cup`
+  - `OC`: `oc_continental_cup`
+- Mantenha sempre o agrupamento geográfico: `GUY` e `SUR` em `SA`; `AUS` em `OC`; `KAZ` em `AS` (zona `west`).
+
+## Invariantes de Cálculo
+1. **Aritmética inteira em milésimos (`u32`, `1,000 = 1000`):** proibido usar `float` no cálculo final. Truncamento inteiro para baixo (`raw_milli / divisor_n`).
+2. **Defasagem (`lagYears: 1`) na lista de acesso:** a temporada `T` usa o ranking encerrado em `T - 2` (exceto as 2 vagas de desempenho sazonal da Europa, que olham `T - 1`, sem defasagem).
+3. **Um único motor dirigido a dados:** leia `data/coefficients/coefficient_rules.json` e `data/coefficients/access_list_bands.json` sem criar lógica separada espalhada por continente.
+4. **Integração com o calendário:** o snapshot anual e o rebalanceamento rodam na virada do próprio continente (`SA 01-05`, `OC 01-10`, `NA 06-16`, `EU 06-20`, `AS 06-25`, `AF 06-28`), nunca em `01-01` nem todos juntos em `07-01`.
+5. **Rebalanceamento determinístico na Europa (`EU`):**
+   (a) ler lista de acesso base (`T-2`); (b) conceder 2 vagas de desempenho sazonal (`T-1`); (c) resolver detentores de título de nível 1 e nível 2 (repassando por `club_sport_coeff` se já qualificados na liga); (d) aplicar cascata doméstica (vaga de copa nacional desce para o próximo elegível).
+6. **Piso do clube separado do país:** bônus de consolação nas prévias do nível 3, piso mínimo de fase de liga nos níveis 2/3 e exclusão dos jogos de repescagem do mata-mata (9º–24º) valem apenas para `clubSportRanking` na Europa, nunca para `countryRanking`.
+7. **TypeScript estrito:** proibido `any`; usar sempre `import type` ao importar de `data/coefficients/types/coefficient_schema.ts`.
+8. **Qualquer alteração de competição ou vaga** exige rodar `python3 data/coefficients/scripts/validate_coefficients.py` e manter o teste de 20 edições de `competition_windows` verde.

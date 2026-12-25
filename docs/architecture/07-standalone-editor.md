@@ -12,18 +12,18 @@ The **Standalone Editor** is a separate Electron application for modders and pac
 
 ## Feature Comparison
 
-| Feature | Mini-Editor (In-Game) | Standalone Editor |
-|---------|----------------------|-------------------|
-| **Scope** | 1 country | Multiple countries + continental + world |
-| **Data types** | Fictional only | Fictional + Real (user responsibility) |
-| **Competitions** | Presets only | Full V2 competition editor |
-| **Validation** | Intra-pack basic | Intra + Cross-pack (full resolver) |
-| **Graphics** | Color picker + crest upload | Full SVG editor, kit designer, crest generator |
-| **Athletes** | Generate only | Full grid editor, import CSV, bulk ops |
-| **Dependencies** | None | Declares deps, resolves graph |
-| **Publishing** | Save local only | Steam Workshop publish, GitHub export |
-| **Versioning** | Manual | SemVer bump, changelog |
-| **Localization** | Single language | Multi-language support |
+| Feature          | Mini-Editor (In-Game)       | Standalone Editor                              |
+| ---------------- | --------------------------- | ---------------------------------------------- |
+| **Scope**        | 1 country                   | Multiple countries + continental + world       |
+| **Data types**   | Fictional only              | Fictional + Real (user responsibility)         |
+| **Competitions** | Presets only                | Full V2 competition editor                     |
+| **Validation**   | Intra-pack basic            | Intra + Cross-pack (full resolver)             |
+| **Graphics**     | Color picker + crest upload | Full SVG editor, kit designer, crest generator |
+| **Athletes**     | Generate only               | Full grid editor, import CSV, bulk ops         |
+| **Dependencies** | None                        | Declares deps, resolves graph                  |
+| **Publishing**   | Save local only             | Steam Workshop publish, GitHub export          |
+| **Versioning**   | Manual                      | SemVer bump, changelog                         |
+| **Localization** | Single language             | Multi-language support                         |
 
 ---
 
@@ -70,9 +70,9 @@ The **Standalone Editor** is a separate Electron application for modders and pac
 ### 1. Project Explorer (Left Sidebar)
 
 ```
-📁 Meu Projeto Brasileirão 2026
+📁 Meu Projeto Brasil 2026
 ├── 🌍 World Packs
-│   └── fifa.world (builtin, read-only)
+│   └── world.rules (builtin, read-only)
 ├── 🇧🇷 Country Packs
 │   ├── brasil (v3.1.0) ✓
 │   │   ├── 🏆 Competitions (4)
@@ -82,13 +82,14 @@ The **Standalone Editor** is a separate Electron application for modders and pac
 │   ├── argentina (v1.2.0) ✓
 │   └── 🇺🇾 uruguai (generated) ⚠
 ├── 🌎 Continental Packs
-│   ├── conmebol.libertadores (v2.0.1) ✓
-│   └── conmebol.sudamericana (v1.5.0) ✓
+│   ├── sa.continental_cup (v2.0.1) ✓
+│   └── sa.club_cup (v1.5.0) ✓
 └── 📦 Build Output
     └── workshop-ready.zip
 ```
 
 **Context menu per pack**:
+
 - Open in Inspector
 - Validate (intra)
 - Validate (cross-pack)
@@ -100,59 +101,64 @@ The **Standalone Editor** is a separate Electron application for modders and pac
 ### 2. Pack Inspector (Center - Tabbed)
 
 #### Tab: Manifest
+
 ```json
 {
   "id": "brasil",
-  "name": "Brasil - Brasileirão 2026",
+  "name": "Brasil 2026",
   "type": "country",
   "sport": "football",
   "version": "3.1.0",
   "author": "comunidade_br",
   "license": "CC-BY-4.0",
   "countryCode": "BRA",
-  "confederation": "CONMEBOL",
+  "continentCode": "SA",
   "rulePrecedence": {
     "foreignPlayerLimit": "override",
     "youthPlayerRequirements": "override",
     "transferWindows": "extend"
   },
   "dependencies": [
-    { "id": "fifa.world", "version": ">=1.0.0" }
+    { "id": "world.rules", "version": ">=1.0.0" }
   ],
   "exports": { ... },
   "files": { ... }
 }
 ```
+
 **Editable fields**: All except `id` (rename = new pack). Schema-aware form with validation.
 
 #### Tab: Competitions
+
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │ Competitions (4)                                    [+ Add]     │
 ├─────────────────────────────────────────────────────────────────┤
-│ ☐ serie_a        Brasileirão Série A        league_round_robin  │
-│ ☐ serie_b        Brasileirão Série B        league_round_robin  │
-│ ☐ copa_brasil    Copa do Brasil             pure_knockout       │
-│ ☐ paulista       Campeonato Paulista        league_round_robin  │
+│ ☐ serie_a        Divisão 1        league_round_robin  │
+│ ☐ serie_b        Divisão 2        league_round_robin  │
+│ ☐ copa_brasil    Copa Nacional do Brasil             pure_knockout       │
+│ ☐ paulista       Campeonato Regional de São Paulo        league_round_robin  │
 ├─────────────────────────────────────────────────────────────────┤
 │ [Edit Selected]  [Duplicate]  [Delete]  [Validate]              │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
 **Competition Editor Modal** (full V2 schema):
+
 - Basic: ID, name, format, legs, teamIds, tieBreakers
 - Advanced: calendar (phases, groups, knockout), promotion/relegation, continental qualification, rules
 - Visual: Phase diagram, calendar timeline
 
 #### Tab: Teams (Grid Editor)
+
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │ Teams (40)                              [Import CSV] [+ Add]    │
 ├─────┬──────────┬────────────┬──────┬────────┬──────┬───────────┤
 │ ☐   │ ID       │ Name       │ Rep  │ Balance│ Strat│ Crest     │
 ├─────┼──────────┼────────────┼──────┼────────┼──────┼───────────┤
-│     │ flamengo │ Flamengo   │ 4500 │ 50M    │ atk  │ [🎨]      │
-│     │ palmeiras│ Palmeiras  │ 4400 │ 45M    │ bal  │ [🎨]      │
+│     │ clube_norte │ Clube Norte   │ 4500 │ 50M    │ atk  │ [🎨]      │
+│     │ clube_leste│ Clube Leste  │ 4400 │ 45M    │ bal  │ [🎨]      │
 │     │ ...                                                       │
 ├─────┴──────────┴────────────┴──────┴────────┴──────┴───────────┤
 │ [Bulk Edit]  [Generate Missing]  [Export CSV]  [Validate]      │
@@ -162,13 +168,14 @@ The **Standalone Editor** is a separate Electron application for modders and pac
 **Team Detail Modal**: All fields + graphics sub-editor (colors, crest, kits)
 
 #### Tab: Athletes (Grid + Bulk)
+
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │ Athletes (960)                          [Import CSV] [🎲 Gen]   │
 ├─────┬────┬──────────┬────────┬─────┬─────┬────┬────┬────┬────┐  │
 │ ☐   │ ID │ Team     │ Name   │ Age │ Pos │ CA │ PA │ Wage│... │
 ├─────┼────┼──────────┼────────┼─────┼─────┼────┼────┼────┼────┤  │
-│     │ p1 │ flamengo │ Pedro  │ 27  │ FW  │ 165│ 175│ 500K│... │
+│     │ p1 │ clube_norte │ Pedro  │ 27  │ FW  │ 165│ 175│ 500K│... │
 │     │ ...                                                                    │
 ├─────┴────┴──────────┴────────┴─────┴─────┴────┴────┴────┴────┤  │
 │ [Filter by Team] [Filter by Position] [Bulk Edit] [Validate]  │
@@ -176,21 +183,24 @@ The **Standalone Editor** is a separate Electron application for modders and pac
 ```
 
 **Athlete Generator Dialog**:
+
 ```
 Generate Athletes for: [Selected Teams ▼] / All Teams
 Detail Level: [Full Squad ▼]  →  Starters Only / Full Squad / Full + Youth
 Calibration: [From Reputation ▼]  →  Manual CA/PA ranges
-Nationality Bias: [CONMEBOL ▼]
+Nationality Bias: [SA ▼]
 [Preview (10)]  [Generate All]
 ```
 
 #### Tab: Graphics
+
 - Color palette editor per team
 - Crest editor (SVG canvas + procedural generator)
 - Kit designer (style, colors, preview)
 - Batch operations: "Generate all crests", "Harmonize colors"
 
 #### Tab: Validation
+
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │ Validation Results                                              │
@@ -214,27 +224,27 @@ Nationality Bias: [CONMEBOL ▼]
 
 ## 3. Database View (Right Sidebar - Read-Only)
 
-**Purpose**: See the *merged result* of all loaded packs — what the game actually loads.
+**Purpose**: See the _merged result_ of all loaded packs — what the game actually loads.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │ Database View (Merged)                                          │
 ├─────────────────────────────────────────────────────────────────┤
-│ Packs: fifa.world + brasil + argentina + conmebol.libertadores │
+│ Packs: world.rules + brasil + argentina + sa.continental_cup │
 │                                                                 │
 │ Teams (78 total)                    [Filter: Country ▼]        │
 │ ┌─────────────────────────────────────────────────────────────┐│
-│ │ Source: brasil        │ flamengo      │ Rep: 4500 │ Real   ││
-│ │ Source: brasil        │ palmeiras     │ Rep: 4400 │ Real   ││
-│ │ Source: argentina     │ river_plate   │ Rep: 4300 │ Real   ││
-│ │ Source: conmebol      │ fallback_br_1 │ Rep: 3500 │ Fallback│
+│ │ Source: brasil        │ clube_norte      │ Rep: 4500 │ Real   ││
+│ │ Source: brasil        │ clube_leste     │ Rep: 4400 │ Real   ││
+│ │ Source: argentina     │ clube_rio   │ Rep: 4300 │ Real   ││
+│ │ Source: sa      │ fallback_br_1 │ Rep: 3500 │ Fallback│
 │ └─────────────────────────────────────────────────────────────┘│
 │                                                                 │
 │ Competitions (6)                                                │
 │ ┌─────────────────────────────────────────────────────────────┐│
 │ │ Source: brasil        │ serie_a       │ 20 teams │ Real   ││
-│ │ Source: conmebol      │ libertadores  │ 32 teams │ Mixed  ││
-│ │ Source: conmebol      │ sudamericana  │ 32 teams │ Fallback│
+│ │ Source: sa      │ sa_continental_cup │ 32 teams │ Mixed  ││
+│ │ Source: sa      │ sa_club_cup        │ 32 teams │ Fallback│
 │ └─────────────────────────────────────────────────────────────┘│
 │                                                                 │
 │ Rule Resolution                                                 │
@@ -256,12 +266,12 @@ Nationality Bias: [CONMEBOL ▼]
 async function runFullValidation(project: EditorProject): Promise<ValidationReport> {
   const packs = project.getAllPacks();
   const result = await resolveAndValidate(packs);
-  
+
   return {
-    intraPack: result.intraValidation,      // Per-pack errors
-    crossPack: result.crossValidation,      // Missing refs, slot mismatches
-    ruleConflicts: result.ruleConflicts,    // Precedence issues
-    suggestions: result.suggestions,        // "Add Uruguay for better Libertadores"
+    intraPack: result.intraValidation, // Per-pack errors
+    crossPack: result.crossValidation, // Missing refs, slot mismatches
+    ruleConflicts: result.ruleConflicts, // Precedence issues
+    suggestions: result.suggestions, // "Add Uruguay for better continental coverage"
   };
 }
 ```
@@ -290,7 +300,7 @@ User adds crest (PNG 2048x2048, 2MB)
         │
         ▼
 Reference in graphics.json:
-{ "teamId": "flamengo", "crest": { "kind": "ref", "path": "assets/crests/flamengo.webp" } }
+{ "teamId": "clube_norte", "crest": { "kind": "ref", "path": "assets/crests/clube_norte.webp" } }
 ```
 
 ---
@@ -305,7 +315,7 @@ Reference in graphics.json:
 ├─────────────────────────────────────────────────────────────┤
 │ Pack: brasil (v3.1.0)                                       │
 │                                                                 │
-│ Title: [Brasil - Brasileirão 2026          ]                 │
+│ Title: [Brasil 2026          ]                 │
 │ Description: [Markdown editor...        ]                    │
 │                                                                 │
 │ Tags: [✓ Football] [✓ Database] [✓ Brazil] [✓ Real Data]    │
@@ -319,6 +329,7 @@ Reference in graphics.json:
 ```
 
 **Workshop package structure**:
+
 ```
 workshop_123456789/
 ├── manifest.json           // + workshop metadata
@@ -334,6 +345,7 @@ workshop_123456789/
 ```
 
 **Metadata injected**:
+
 ```json
 {
   "workshop": {
@@ -366,11 +378,11 @@ Export → GitHub Release
 ```json
 {
   "version": "1.0",
-  "name": "Brasileirão 2026 Project",
+  "name": "Brasil 2026 Project",
   "packs": [
     { "path": "packs/brasil", "type": "country", "editable": true },
     { "path": "packs/argentina", "type": "country", "editable": true },
-    { "path": "packs/conmebol.libertadores", "type": "continental", "editable": false }
+    { "path": "packs/sa.continental_cup", "type": "continental", "editable": false }
   ],
   "settings": {
     "defaultDetailLevel": "full",
@@ -384,21 +396,21 @@ Export → GitHub Release
 
 ## Keyboard Shortcuts (Editor)
 
-| Shortcut | Action |
-|----------|--------|
-| `Ctrl+N` | New pack |
-| `Ctrl+O` | Open project |
-| `Ctrl+S` | Save current pack |
-| `Ctrl+Shift+S` | Save all |
-| `Ctrl+V` | Run full validation |
-| `Ctrl+G` | Generate missing data |
-| `Ctrl+P` | Publish to Workshop |
-| `Ctrl+Shift+E` | Export to GitHub |
-| `Ctrl+1..4` | Switch tabs (Manifest, Competitions, Teams, Athletes) |
-| `F2` | Rename selected item |
-| `Delete` | Delete selected |
-| `Ctrl+D` | Duplicate |
-| `/` | Focus search/filter |
+| Shortcut       | Action                                                |
+| -------------- | ----------------------------------------------------- |
+| `Ctrl+N`       | New pack                                              |
+| `Ctrl+O`       | Open project                                          |
+| `Ctrl+S`       | Save current pack                                     |
+| `Ctrl+Shift+S` | Save all                                              |
+| `Ctrl+V`       | Run full validation                                   |
+| `Ctrl+G`       | Generate missing data                                 |
+| `Ctrl+P`       | Publish to Workshop                                   |
+| `Ctrl+Shift+E` | Export to GitHub                                      |
+| `Ctrl+1..4`    | Switch tabs (Manifest, Competitions, Teams, Athletes) |
+| `F2`           | Rename selected item                                  |
+| `Delete`       | Delete selected                                       |
+| `Ctrl+D`       | Duplicate                                             |
+| `/`            | Focus search/filter                                   |
 
 ---
 
@@ -417,12 +429,12 @@ Export → GitHub Release
 
 ## Development Phases
 
-| Phase | Scope | Target |
-|-------|-------|--------|
-| **MVP** | Manifest editor, competition editor, team/athlete grid, basic validation, local save | 8-10 weeks |
+| Phase    | Scope                                                                                         | Target      |
+| -------- | --------------------------------------------------------------------------------------------- | ----------- |
+| **MVP**  | Manifest editor, competition editor, team/athlete grid, basic validation, local save          | 8-10 weeks  |
 | **v1.0** | Database view, cross-pack validation, asset pipeline, generator integration, Workshop publish | 12-16 weeks |
-| **v1.5** | GitHub export, localization, advanced generators (history sim), collaboration features | Ongoing |
-| **v2.0** | Scripting API (Lua/TS), visual competition designer, AI-assisted generation | Future |
+| **v1.5** | GitHub export, localization, advanced generators (history sim), collaboration features        | Ongoing     |
+| **v2.0** | Scripting API (Lua/TS), visual competition designer, AI-assisted generation                   | Future      |
 
 ---
 

@@ -31,6 +31,22 @@ const CONTINENT_CULTURE: Record<ContinentCode, CultureId> = {
   OC: "english",
 };
 
+/** Group-stage places by country, of the main South American club competition. */
+const SOUTH_AMERICA_SLOTS: Readonly<Record<string, number>> = {
+  BRA: 7,
+  ARG: 6,
+  COL: 3,
+  CHI: 2,
+  URU: 2,
+  PAR: 2,
+  ECU: 2,
+  PER: 2,
+  BOL: 2,
+  VEN: 2,
+  GUY: 1,
+  SUR: 1,
+};
+
 function countryLinksForContinent(continent: ContinentCode): DataPackSlotLink[] {
   const def = CONTINENTAL_BY_CODE.get(continent);
   if (!def) return [];
@@ -49,7 +65,10 @@ function countryLinksForContinent(continent: ContinentCode): DataPackSlotLink[] 
         competitionId: def.competition.id,
         targetType: "country" as const,
         targetScope: country.code,
-        slots: Math.min(slots, continent === "EU" ? 4 : 3),
+        slots:
+          continent === "SA" && SOUTH_AMERICA_SLOTS[country.code] !== undefined
+            ? SOUTH_AMERICA_SLOTS[country.code]!
+            : Math.min(slots, continent === "EU" ? 4 : 3),
         mode: "qualification" as const,
         source: { kind: "ranking" as const, competitionId: country.div1.id, offset: 0 },
         initialResolution: "exports" as const,
@@ -79,7 +98,7 @@ function knockoutRoundsForQualifiers(
   if (qualified >= 16) rounds.push({ round: "round_of_16", teams: 16, twoLegged });
   if (qualified >= 8) rounds.push({ round: "quarter", teams: 8, twoLegged });
   if (qualified >= 4) rounds.push({ round: "semi", teams: 4, twoLegged });
-  rounds.push({ round: "final", teams: 2, twoLegged });
+  rounds.push({ round: "final", teams: 2, twoLegged: false });
   return rounds;
 }
 
@@ -183,7 +202,7 @@ export function buildContinentalPack(continentCode: ContinentCode, seed = 1): Da
     name: def.competition.name,
     shortName: def.competition.shortName,
     code: def.competition.code,
-    format: def.groupCount ? "league_cup_hybrid" : "pure_knockout",
+    format: "league_cup_hybrid",
     legs: def.legs,
     teamIds: teams.map((t) => t.id),
     tieBreakers: [...TIE_BREAKERS],
@@ -191,49 +210,108 @@ export function buildContinentalPack(continentCode: ContinentCode, seed = 1): Da
       type: def.calendarType,
       startMonth: def.startMonth,
       endMonth: def.endMonth,
-      phases: def.groupCount
-        ? (() => {
-            const advance = (def.groupCount ?? 4) * (def.advancePerGroup ?? 2);
-            return [
+      phases:
+        continentCode === "EU"
+          ? [
               {
-                type: "group_stage" as const,
-                name: "Group Stage",
+                type: "regular_season" as const,
+                name: "Fase de Liga",
                 order: 1,
-                format: "groups" as const,
-                groupStage: {
-                  groupCount: def.groupCount!,
-                  teamsPerGroup: def.teamsPerGroup ?? 4,
-                  advancePerGroup: def.advancePerGroup ?? 2,
-                  format: "round_robin" as const,
-                },
-                teamsQualify: advance,
+                format: "league_phase" as const,
+                matchesPerTeam: 8,
+                teamsQualify: 24,
+                pointsCarryOver: false,
+                tieBreakers: [...TIE_BREAKERS],
+              },
+              {
+                type: "playoff_championship" as const,
+                name: "Repescagem",
+                order: 2,
+                format: "playoff_range" as const,
+                teamsQualify: 8,
                 pointsCarryOver: false,
                 tieBreakers: [...TIE_BREAKERS],
               },
               {
                 type: "knockout" as const,
-                name: "Knockout",
-                order: 2,
-                format: "knockout" as const,
-                knockoutRounds: knockoutRoundsForQualifiers(advance, def.legs === 2),
+                name: "Mata-mata",
+                order: 3,
+                format: "merge_knockout" as const,
+                knockoutRounds: knockoutRoundsForQualifiers(16, true),
                 teamsQualify: 1,
                 pointsCarryOver: false,
                 tieBreakers: [...TIE_BREAKERS],
               },
-            ];
-          })()
-        : [
-            {
-              type: "knockout" as const,
-              name: "Knockout",
-              order: 1,
-              format: "knockout" as const,
-              knockoutRounds: knockoutRoundsForQualifiers(def.totalTeams, false),
-              teamsQualify: 1,
-              pointsCarryOver: false,
-              tieBreakers: [...TIE_BREAKERS],
-            },
-          ],
+            ]
+          : continentCode === "NA"
+            ? [
+                {
+                  type: "knockout" as const,
+                  name: "Primeira Rodada",
+                  order: 1,
+                  format: "preliminary_knockout" as const,
+                  teamsQualify: 11,
+                  pointsCarryOver: false,
+                  tieBreakers: [...TIE_BREAKERS],
+                },
+                {
+                  type: "knockout" as const,
+                  name: "Mata-mata",
+                  order: 2,
+                  format: "seeded_knockout" as const,
+                  knockoutRounds: knockoutRoundsForQualifiers(16, true),
+                  teamsQualify: 1,
+                  pointsCarryOver: false,
+                  tieBreakers: [...TIE_BREAKERS],
+                },
+              ]
+            : def.groupCount
+              ? (() => {
+                  const advance = (def.groupCount ?? 4) * (def.advancePerGroup ?? 2);
+                  return [
+                    {
+                      type: "group_stage" as const,
+                      name: "Fase de Grupos",
+                      order: 1,
+                      format:
+                        continentCode === "AS"
+                          ? ("regional_leagues" as const)
+                          : ("groups" as const),
+                      ...(continentCode === "AS" ? { matchesPerTeam: 8 } : {}),
+                      groupStage: {
+                        groupCount: def.groupCount!,
+                        teamsPerGroup: def.teamsPerGroup ?? 4,
+                        advancePerGroup: def.advancePerGroup ?? 2,
+                        format: "round_robin" as const,
+                      },
+                      teamsQualify: advance,
+                      pointsCarryOver: false,
+                      tieBreakers: [...TIE_BREAKERS],
+                    },
+                    {
+                      type: "knockout" as const,
+                      name: "Mata-mata",
+                      order: 2,
+                      format: "knockout" as const,
+                      knockoutRounds: knockoutRoundsForQualifiers(advance, def.legs === 2),
+                      teamsQualify: 1,
+                      pointsCarryOver: false,
+                      tieBreakers: [...TIE_BREAKERS],
+                    },
+                  ];
+                })()
+              : [
+                  {
+                    type: "knockout" as const,
+                    name: "Mata-mata",
+                    order: 1,
+                    format: "knockout" as const,
+                    knockoutRounds: knockoutRoundsForQualifiers(def.totalTeams, false),
+                    teamsQualify: 1,
+                    pointsCarryOver: false,
+                    tieBreakers: [...TIE_BREAKERS],
+                  },
+                ],
     },
     pyramidId: `continental:${continentCode}`,
     territoryId: `cont_${continentCode}`,

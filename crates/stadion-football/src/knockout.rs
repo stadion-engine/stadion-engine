@@ -10,13 +10,6 @@ fn format_is_knockout(format: &str) -> bool {
     crate::world::format_is_cup(format)
 }
 
-fn competition_fixtures(fixtures: &[Fixture], competition_id: CompetitionId) -> Vec<&Fixture> {
-    fixtures
-        .iter()
-        .filter(|f| f.competition_id == competition_id)
-        .collect()
-}
-
 pub(crate) fn opening_bye_clubs(comp: &Competition, round1: &[&Fixture]) -> Vec<ClubId> {
     let mut playing = HashSet::new();
     for f in round1 {
@@ -130,9 +123,56 @@ pub fn maybe_advance_knockouts(world: &mut WorldState) {
         .filter(|c| format_is_knockout(&c.format))
         .map(|c| c.id)
         .collect();
+    if competition_ids.is_empty() {
+        return;
+    }
+
+    let mut by_competition: HashMap<CompetitionId, Vec<usize>> = HashMap::new();
+    for (index, fixture) in world.fixtures.iter().enumerate() {
+        by_competition
+            .entry(fixture.competition_id)
+            .or_default()
+            .push(index);
+    }
+    let competitions = crate::daily_cache::competition_positions(world);
+    let mut serial = next_fixture_serial(world);
+    // Child competitions that are the knockout play-off of a multi-phase parent.
+    let mut playoff_children: HashSet<String> = HashSet::new();
+    for parent in &world.competitions {
+        let Some(parent_slug) = world.competition_slugs.get(parent.id.index()) else {
+            continue;
+        };
+        for phase in &parent.phases {
+            if phase.format == "playoff_range" {
+                playoff_children.insert(format!("{parent_slug}__PHASE__{}", phase.name));
+            }
+        }
+    }
 
     for competition_id in competition_ids {
-        advance_one_cup(world, competition_id, &constraints);
+        let fixtures = by_competition
+            .get(&competition_id)
+            .cloned()
+            .unwrap_or_default();
+        let before = world.fixtures.len();
+        advance_one_cup(
+            world,
+            competition_id,
+            &constraints,
+            &fixtures,
+            &competitions,
+            &mut serial,
+            &playoff_children,
+        );
+        if world.fixtures.len() > before {
+            for (index, fixture) in world.fixtures.iter().enumerate().skip(before) {
+                by_competition
+                    .entry(fixture.competition_id)
+                    .or_default()
+                    .push(index);
+                serial = serial.max(fixture.id.raw().saturating_add(1));
+            }
+        }
     }
 }
 
@@ -140,9 +180,29 @@ fn advance_one_cup(
     world: &mut WorldState,
     competition_id: CompetitionId,
     constraints: &ScheduleConstraints,
+    fixture_indices: &[usize],
+    competitions: &HashMap<CompetitionId, usize>,
+    serial: &mut u32,
+    playoff_children: &HashSet<String>,
 ) {
-    let cup: Vec<&Fixture> = competition_fixtures(&world.fixtures, competition_id);
+    let cup: Vec<&Fixture> = fixture_indices
+        .iter()
+        .map(|&index| &world.fixtures[index])
+        .collect();
     if cup.is_empty() {
+        return;
+    }
+    let competition = competitions
+        .get(&competition_id)
+        .and_then(|&position| world.competitions.get(position));
+    if competition.is_some_and(|comp| {
+        crate::world_competitions::is_world_slug(&comp.parent_slug)
+            && comp.format == "intercontinental_knockout"
+            || world
+                .competition_slugs
+                .get(comp.id.index())
+                .is_some_and(|slug| slug == crate::world_competitions::INTERCONTINENTAL_ID)
+    }) {
         return;
     }
 
@@ -157,20 +217,14 @@ fn advance_one_cup(
     }
 
     let byes = if max_round == 1 {
-        world
-            .competitions
-            .iter()
-            .find(|c| c.id == competition_id)
+        competition
             .map(|comp| opening_bye_clubs(comp, &round_fixtures).len())
             .unwrap_or(0)
     } else {
         0
     };
     let remaining = field_size(&round_fixtures, byes);
-    let legs = world
-        .competitions
-        .iter()
-        .find(|c| c.id == competition_id)
+    let legs = competition
         .map(|c| c.knockout_legs_for(max_round, remaining))
         .unwrap_or(1);
 
@@ -187,13 +241,47 @@ fn advance_one_cup(
         return;
     }
 
+    // The continental knockout play-off is a single two-legged round. Its winners
+    // join the following knockout phase instead of playing another round here.
+    if let Some(comp) = competition {
+        if !comp.parent_slug.is_empty() {
+            let slug = world
+                .competition_slugs
+                .get(competition_id.index())
+                .map(String::as_str)
+                .unwrap_or("");
+            if slug.contains("__PHASE__Prelim__") {
+                return;
+            }
+            if slug.contains("na_subreg_")
+                && !comp.round_legs.is_empty()
+                && usize::from(max_round) >= comp.round_legs.len()
+            {
+                return;
+            }
+            let playoff = playoff_children.contains(slug)
+                && world.competitions.iter().any(|parent| {
+                    world
+                        .competition_slugs
+                        .get(parent.id.index())
+                        .is_some_and(|parent_slug| parent_slug == &comp.parent_slug)
+                });
+            if playoff
+                && !comp.round_legs.is_empty()
+                && usize::from(max_round) >= comp.round_legs.len()
+            {
+                return;
+            }
+        }
+    }
+
     let mut winners: Vec<ClubId> = ties
         .iter()
         .map(|(home, away, idxs)| tie_winner(&round_fixtures, *home, *away, idxs))
         .collect();
 
     if max_round == 1 {
-        if let Some(comp) = world.competitions.iter().find(|c| c.id == competition_id) {
+        if let Some(comp) = competition {
             winners.extend(opening_bye_clubs(comp, &round_fixtures));
         }
     }
@@ -211,10 +299,7 @@ fn advance_one_cup(
         .map(|fixture| fixture.day_index)
         .max()
         .unwrap_or(world.day_index);
-    let delay = world
-        .competitions
-        .iter()
-        .find(|comp| comp.id == competition_id)
+    let delay = competition
         .map(crate::cup_schedule::draw_delay_days)
         .unwrap_or(0);
     if delay > 0 {
@@ -227,12 +312,11 @@ fn advance_one_cup(
         return;
     }
 
-    let mut serial = next_fixture_serial(world);
     let mut new_fixtures: Vec<Fixture> = scheduled
         .into_iter()
         .map(|f| {
-            let id = FixtureId::from_raw(serial);
-            serial = serial.saturating_add(1);
+            let id = FixtureId::from_raw(*serial);
+            *serial = serial.saturating_add(1);
             Fixture {
                 id,
                 competition_id: f.competition_id,
@@ -250,16 +334,17 @@ fn advance_one_cup(
         .collect();
 
     let not_before = world.day_index;
-    let competitions = world.competitions.clone();
+    let calendar_years = crate::definition::cup_calendar_years(world);
     crate::calendar::schedule_new_cup_fixtures_with_slugs(
         &mut new_fixtures,
         &mut world.fixtures,
-        &competitions,
+        &world.competitions,
         &world.competition_slugs,
         world.season_year,
         world.seed,
         not_before,
         constraints,
+        &calendar_years,
     );
     world.fixtures.extend(new_fixtures);
 }
@@ -287,7 +372,7 @@ mod tests {
             "athletes": [],
             "competitions": [{
                 "id": "bra_copa",
-                "name": "Copa do Brasil",
+                "name": "Copa Nacional do Brasil",
                 "format": "pure_knockout",
                 "legs": 1,
                 "tier": 1,

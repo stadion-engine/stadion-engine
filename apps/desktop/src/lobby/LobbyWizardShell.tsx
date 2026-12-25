@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { ReactNode } from "react";
-import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
+import { LanguageSelect } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 
 export interface LobbyWizardShellProps {
   ariaLabel: string;

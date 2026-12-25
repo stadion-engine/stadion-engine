@@ -14,7 +14,7 @@ Through v0.9 the football sim runs in a TypeScript Web Worker. Large worlds (ten
 1. Rewrite the **football** engine in Rust (`crates/stadion-core`, `crates/stadion-football`), served by **Tauri commands** (not WASM-in-Worker).
 2. Rust **loads the full universe into memory once**; TS only invokes coarse commands (`advance_days`, `get_standings`, `get_team_detail`, …) and receives **view slices**.
 3. Datapack string IDs are **interned once** to dense `u32` indices over contiguous `Vec`s — no `HashMap<String, …>` on the hot path.
-4. Domestic matchdays parallelize by country with **rayon**; transfer / FIFA / continental days stay sequential.
+4. Domestic matchdays parallelize by country with **rayon**; transfer / international-window / continental days stay sequential.
 5. Saves use **`postcard` + `zstd`** (magic + `schema_version`), not full-world JSON.
 6. Playable scope: `playableNationIds` (MVP = managed club’s nation; later multi-select and in-save toggle). The rest of the world still simulates.
 

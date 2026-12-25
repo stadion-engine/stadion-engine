@@ -35,7 +35,7 @@ describe("competitionsRelevantToClub", () => {
           }),
           competition({
             id: "bra_copa",
-            name: "Taça Brasil",
+            name: "Copa Nacional do Brasil",
             kind: "knockout",
             participantIds: ["bra_sao_paulo"],
           }),
@@ -43,7 +43,7 @@ describe("competitionsRelevantToClub", () => {
             id: "arg_copa",
             name: "Copa Argentina",
             kind: "knockout",
-            participantIds: ["arg_boca"],
+            participantIds: ["arg_clube_sul"],
           }),
         ],
       }),

@@ -112,7 +112,7 @@ mod tests {
     fn intern_is_stable_and_dense() {
         let mut i = IdInterner::new();
         let a = i.intern("bra-porto-alegre-fc").unwrap();
-        let b = i.intern("brasileirao_serie_a").unwrap();
+        let b = i.intern("bra_div_1").unwrap();
         let a2 = i.intern("bra-porto-alegre-fc").unwrap();
         assert_eq!(a, 0);
         assert_eq!(b, 1);

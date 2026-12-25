@@ -2,7 +2,8 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { flagSrcForCode } from "@stadion-engine/default-world";
-import { useLocale } from "../i18n/LocaleProvider";
+import { currentFlagSrc } from "../components/flagSrc";
+import { useLocale } from "../i18n/useLocale";
 import type { CompetitionView, SeasonView } from "../worker/messages";
 import {
   buildLeagueScopeCatalog,
@@ -26,6 +27,10 @@ export interface LeagueScopeBrowserProps {
   viewScope: LeagueScope;
   onSelectScope: (scope: LeagueScope) => void;
   onSelectCompetition: (id: string) => void;
+  /** Opens the continent page when the user chooses a continent itself. */
+  onOpenContinent?: (continent: LeagueContinentKey) => void;
+  /** Opens the world page when the user chooses Mundo itself. */
+  onOpenWorld?: () => void;
 }
 
 type RootKey = "world" | "other" | LeagueContinentKey;
@@ -95,7 +100,14 @@ function CountryFlag({ code }: { code: string }) {
   }
   return (
     <span className="miller-flag" aria-hidden="true">
-      <img className="miller-flag-img" src={src} alt="" draggable={false} />
+      <img
+        className="miller-flag-img"
+        src={currentFlagSrc(src)}
+        alt=""
+        draggable={false}
+        loading="lazy"
+        decoding="async"
+      />
     </span>
   );
 }
@@ -146,6 +158,8 @@ export function LeagueScopePicker({
   viewScope,
   onSelectScope,
   onSelectCompetition,
+  onOpenContinent,
+  onOpenWorld,
 }: LeagueScopeBrowserProps) {
   const { t } = useLocale();
   const catalog = useMemo(() => buildLeagueScopeCatalog(season), [season]);
@@ -260,6 +274,16 @@ export function LeagueScopePicker({
     const scope = scopeFromRoot(root);
     setBrowse({ root, countryCode: null });
     onSelectScope(scope);
+    if (scope.kind === "continent" && onOpenContinent) {
+      onOpenContinent(scope.continent);
+      setOpen(false);
+      return;
+    }
+    if (scope.kind === "world" && onOpenWorld) {
+      onOpenWorld();
+      setOpen(false);
+      return;
+    }
     ensureCompetitionForScope(season, catalog, scope, activeCompetition, onSelectCompetition);
   }
 

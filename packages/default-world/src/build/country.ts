@@ -4,6 +4,7 @@ import type {
   DataPack,
   DataPackCompetition,
   DataPackSlotLink,
+  DataPackTeamRow,
 } from "@stadion-engine/data";
 import {
   countryPackId,
@@ -24,6 +25,7 @@ import {
 import { densityForCountry } from "../geo/density-for-country.js";
 import { brazilCompensationScale } from "../geo/population-scale.js";
 import { buildSaNationalClubs, hasSaNationalCityRanking } from "../geo/sa-national-cities.js";
+import { buildWorldCityClubs, hasWorldCities } from "../geo/world-cities.js";
 import {
   divisionSizeForTier,
   nationalClubSlots,
@@ -36,13 +38,20 @@ import {
   assignStrategies,
   cupCompetition,
   generateAthletesForTeams,
-  graphicsForTeams,
-  graphicsForTeamsWithUfFlags,
+  graphicsForTeamsWithRegionFlags,
   hashSeed,
   leagueCompetition,
   superCupCompetition,
   teamRowsFromClubs,
 } from "./common.js";
+import {
+  competitionFormatName,
+  genericCupName,
+  genericDivisionName,
+  genericSuperCupName,
+  phasesForFormat,
+  seasonProfileFor,
+} from "./season-formats.js";
 
 const NATIONAL_TIERS: readonly NationalDivisionTier[] = [1, 2, 3, 4, 5, 6];
 
@@ -93,7 +102,7 @@ function withBraUfCodes(clubs: readonly ClubSeedDef[]): ClubSeedDef[] {
 
 /**
  * Fill missing national slots by round-robin across admin-1 regions so lower
- * divisions (e.g. BRA Série E/F) are not stacked with a single UF.
+ * divisions (e.g. BRA divisions 5/6) are not stacked with a single UF.
  */
 function collectPadCities(
   country: CountryPackDef,
@@ -142,6 +151,37 @@ function collectPadCities(
 }
 
 function padClubsToDensity(country: CountryPackDef, density: TierDensitySpec): ClubSeedDef[] {
+  const needed = nationalClubSlots(density);
+
+  if (hasWorldCities(country.code)) {
+    const cities = buildWorldCityClubs(country.code, density, needed);
+    if (cities.length >= needed) return cities;
+
+    const used = new Set(cities.map((club) => club.name.toLowerCase()));
+    const usedSlugs = new Set(cities.map((club) => club.slug));
+    const previous = previousClubsForDensity(country, density).filter((club) => {
+      const key = club.name.toLowerCase();
+      if (used.has(key) || usedSlugs.has(club.slug)) return false;
+      used.add(key);
+      usedSlugs.add(club.slug);
+      return true;
+    });
+    const filled = [...cities, ...previous].slice(0, needed);
+    return filled.map((club, idx) => {
+      const tier = nationalTierForIndex(idx, density);
+      const uf = country.code === "BRA" ? braUfCodeForRegionName(club.regionName) : null;
+      return {
+        ...club,
+        tier,
+        ...(uf && !club.regionFlagId ? { code: uf, regionFlagId: `BRA-UF-${uf}` } : {}),
+      };
+    });
+  }
+
+  return previousClubsForDensity(country, density);
+}
+
+function previousClubsForDensity(country: CountryPackDef, density: TierDensitySpec): ClubSeedDef[] {
   const needed = nationalClubSlots(density);
 
   // Brazil: rank by municipality population (IBGE-approx), not hand order / UF round-robin.
@@ -215,20 +255,25 @@ export function buildCountryPack(countryCode: string, seed = 1): DataPack {
   const clubs = padClubsToDensity(country, density);
   const byTier = clubsByDivision(clubs, density);
   const allClubs = NATIONAL_TIERS.flatMap((tier) => byTier[tier]);
-  let teams = teamRowsFromClubs(allClubs, {
+  let teams: DataPackTeamRow[] = teamRowsFromClubs(allClubs, {
     countryId: countryCode,
     territoryId: countryCode,
     // SA peers: budgets scaled vs Brazil to offset the 16-club floor boost.
     balanceScale: brazilCompensationScale(countryCode),
-  }).map((team, idx) => {
+  }).map((team, idx): DataPackTeamRow => {
     const club = allClubs[idx];
-    const uf = countryCode === "BRA" ? braUfCodeForRegionName(club?.regionName) : null;
-    if (!uf) return team;
-    return {
-      ...team,
-      code: uf,
-      regionId: `${countryCode}-${uf}`,
-    };
+    const uf =
+      countryCode === "BRA"
+        ? ((club?.code && /^[A-Z]{2}$/.test(club.code) ? club.code : null) ??
+          braUfCodeForRegionName(club?.regionName))
+        : null;
+    const regionFlagId = club?.regionFlagId ?? (uf ? `BRA-UF-${uf}` : undefined);
+    if (!uf && !regionFlagId) return team;
+    const next: DataPackTeamRow = { ...team };
+    if (uf) next.code = uf;
+    if (uf) next.regionId = `${countryCode}-${uf}`;
+    else if (regionFlagId) next.regionId = regionFlagId;
+    return next;
   });
   teams = assignStrategies(teams, hashSeed(packId, seed));
 
@@ -286,6 +331,7 @@ export function buildCountryPack(countryCode: string, seed = 1): DataPack {
   if (countryCode === "BRA") {
     applyBrazilSeasonCalendar(competitions, country.calendarType, pyramidId);
   }
+  applyNationSeasonProfile(competitions, country, pyramidId);
 
   const ranking = byTier[1].map((c) => c.slug);
   const athletes = generateAthletesForTeams(
@@ -338,8 +384,113 @@ export function buildCountryPack(countryCode: string, seed = 1): DataPack {
     teams,
     athletes,
     competitions,
-    graphics: countryCode === "BRA" ? graphicsForTeamsWithUfFlags(teams) : graphicsForTeams(teams),
+    graphics: graphicsForTeamsWithRegionFlags(teams),
   };
+}
+
+function applyNationSeasonProfile(
+  competitions: DataPackCompetition[],
+  country: CountryPackDef,
+  pyramidId: string,
+): void {
+  const countryCode = country.code;
+  const label = country.shortName || country.name;
+  const profile = seasonProfileFor(countryCode, country.continent);
+
+  for (const competition of competitions) {
+    if (competition.format === "super_cup") continue;
+    if (competition.calendar) {
+      competition.calendar = {
+        ...competition.calendar,
+        type: profile.calendarType,
+        ...(countryCode === "BRA"
+          ? {}
+          : {
+              startMonth:
+                competition.format === "pure_knockout" ? profile.startMonth : profile.startMonth,
+              endMonth: profile.endMonth,
+              preferredWeekday: profile.calendarType === "european" ? "saturday" : "sunday",
+            }),
+      };
+    }
+    const division = /_(?:div_|serie_)([a-f1-6])$/.exec(competition.id);
+    if (division && competition.format !== "pure_knockout") {
+      const letter = division[1]!;
+      const tier = /[1-6]/.test(letter) ? Number(letter) : letter.charCodeAt(0) - 96;
+      competition.name = genericDivisionName(label, tier);
+      competition.shortName = `Divisão ${tier}`;
+    } else if (competition.format === "pure_knockout") {
+      competition.name = genericCupName(label);
+      competition.shortName = "Copa Nacional";
+    }
+  }
+
+  const top = competitions.find(
+    (competition) =>
+      competition.tier === 1 &&
+      competition.format !== "pure_knockout" &&
+      competition.format !== "super_cup" &&
+      !competition.isCup,
+  );
+  if (top?.calendar) {
+    top.format = competitionFormatName(profile.format);
+    top.calendar.phases = phasesForFormat(profile.format, top.teamIds.length, top.legs ?? 2);
+    if (top.calendar.phases.length > 1) {
+      // Several phases share one season window, so each round robin is played once.
+      top.legs = 1;
+    }
+  }
+
+  if (countryCode === "BRA") {
+    const serieC = competitions.find((competition) => competition.id === "bra_serie_c");
+    if (serieC?.calendar) {
+      serieC.format = "group_knockout";
+      serieC.calendar.phases = phasesForFormat("quadrangular_stage", serieC.teamIds.length, 1);
+      serieC.legs = 1;
+    }
+    const serieD = competitions.find((competition) => competition.id === "bra_serie_d");
+    if (serieD?.calendar) {
+      serieD.format = "group_knockout";
+      serieD.calendar.phases = phasesForFormat("groups_knockout", serieD.teamIds.length, 1);
+      serieD.legs = 1;
+    }
+  }
+
+  const existingSuperCup = competitions.find((competition) => competition.format === "super_cup");
+  if (existingSuperCup) {
+    existingSuperCup.name = genericSuperCupName(label);
+    existingSuperCup.shortName = "Supercopa";
+    return;
+  }
+
+  const openers = (top?.teamIds ?? []).slice(0, 2);
+  if (openers.length < 2) return;
+  const superCupId = `${countryCode.toLowerCase()}_supercopa`;
+  for (const competition of competitions) {
+    if (!competition.calendar || competition.format === "super_cup") continue;
+    if (competition.id === top?.id || competition.format === "pure_knockout") {
+      competition.calendar = {
+        ...competition.calendar,
+        startAfter: superCupId,
+        startOffsetDays: 7,
+      };
+    }
+  }
+  competitions.unshift(
+    superCupCompetition({
+      id: superCupId,
+      name: genericSuperCupName(label),
+      shortName: "Supercopa",
+      code: "SCN",
+      teamIds: openers,
+      calendarType: profile.calendarType,
+      pyramidId,
+      countryId: countryCode,
+      territoryId: countryCode,
+      startMonth: countryCode === "BRA" ? 1 : profile.startMonth,
+      startDay: countryCode === "BRA" ? 15 : 1,
+    }),
+  );
 }
 
 function applyBrazilSeasonCalendar(
@@ -410,7 +561,7 @@ function applyBrazilSeasonCalendar(
     competitions.unshift(
       superCupCompetition({
         id: "bra_supercopa",
-        name: "Supercopa do Brasil",
+        name: "Supercopa Nacional do Brasil",
         shortName: "Supercopa",
         code: "SCB",
         teamIds: openers,

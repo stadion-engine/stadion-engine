@@ -53,8 +53,79 @@ pub fn draw_cup_round_with_seed(
     if clubs.len() < 2 {
         return Vec::new();
     }
-    let pairs = pair_clubs(world, clubs, &comp.cup_draw, seed);
+    let pairs = if asian_round_is_zonal(world, comp, round, clubs.len()) {
+        asian_zonal_pairs(world, clubs, &comp.cup_draw, seed)
+    } else {
+        pair_clubs(world, clubs, &comp.cup_draw, seed)
+    };
     fixtures_from_pairs(comp.id, &pairs, legs, round)
+}
+
+fn competition_slug<'a>(world: &'a WorldState, comp: &Competition) -> &'a str {
+    world
+        .competition_slugs
+        .get(comp.id.index())
+        .map(String::as_str)
+        .unwrap_or("")
+}
+
+fn asian_parent_slug<'a>(world: &'a WorldState, comp: &'a Competition) -> Option<&'a str> {
+    let slug = if comp.parent_slug.is_empty() {
+        competition_slug(world, comp)
+    } else {
+        comp.parent_slug.as_str()
+    };
+    matches!(
+        slug,
+        "as_continental_cup" | "as_club_cup" | "as_continental_trophy"
+    )
+    .then_some(slug)
+}
+
+fn asian_round_is_zonal(world: &WorldState, comp: &Competition, round: u16, field: usize) -> bool {
+    let Some(parent) = asian_parent_slug(world, comp) else {
+        return false;
+    };
+    match parent {
+        "as_continental_cup" => round == 1,
+        "as_club_cup" | "as_continental_trophy" => field > 2,
+        _ => false,
+    }
+}
+
+fn club_zone(world: &WorldState, club: ClubId) -> &'static str {
+    let code = world
+        .clubs
+        .get(club.index())
+        .and_then(|item| world.nation_slugs.get(item.nation_id.index()))
+        .map(String::as_str)
+        .unwrap_or("");
+    crate::coefficients::zone_of(code)
+}
+
+fn asian_zonal_pairs(
+    world: &WorldState,
+    clubs: &[ClubId],
+    rules: &CupDrawRules,
+    seed: u32,
+) -> Vec<(ClubId, ClubId)> {
+    let mut west = Vec::new();
+    let mut east = Vec::new();
+    for &club in clubs {
+        if club_zone(world, club) == "west" {
+            west.push(club);
+        } else {
+            east.push(club);
+        }
+    }
+    let mut pairs = pair_clubs(world, &west, rules, seed);
+    pairs.extend(pair_clubs(
+        world,
+        &east,
+        rules,
+        seed.wrapping_add(0x9E37_79B9),
+    ));
+    pairs
 }
 
 fn draw_seed(world: &WorldState, comp: &Competition, round: u16) -> u32 {
@@ -326,7 +397,7 @@ fn shuffle(entrants: &mut [Entrant], rng: &mut Rng) {
 pub(crate) fn club_divisions(world: &WorldState) -> HashMap<ClubId, u8> {
     let mut map = HashMap::new();
     for comp in &world.competitions {
-        if !(comp.format == "league_round_robin" || comp.format.contains("round_robin")) {
+        if !crate::world::format_is_league(&comp.format) {
             continue;
         }
         if comp.tier == 0 {
@@ -523,7 +594,9 @@ mod tests {
 
     fn cup_is_top(world: &WorldState, club: ClubId) -> bool {
         world.competitions.iter().any(|comp| {
-            comp.format.contains("round_robin") && comp.tier == 1 && comp.club_ids.contains(&club)
+            crate::world::format_is_league(&comp.format)
+                && comp.tier == 1
+                && comp.club_ids.contains(&club)
         })
     }
 

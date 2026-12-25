@@ -3,7 +3,8 @@ import { useMemo, useState } from "react";
 import type { DataPack } from "@stadion-engine/data";
 import type { ResolvedPacksResult } from "@stadion-engine/pack-resolver";
 import { ClubNameCell } from "../components/ClubNameCell";
-import { useLocale } from "../i18n/LocaleProvider";
+import { currentFlagSrc } from "../components/flagSrc";
+import { useLocale } from "../i18n/useLocale";
 import type { LobbyCampaignMode } from "../screens/LobbyScreen";
 import {
   buildAdaptiveCampaignHierarchy,
@@ -29,7 +30,7 @@ export interface CampaignSetupWizardProps {
   historyDirection: HistoryOffsetDirection;
   historyYears: number;
   onCampaignModeChange?: (mode: LobbyCampaignMode) => void;
-  onManagedClubChange: (clubId: string) => void;
+  onManagedClubChange: (clubId: string | null) => void;
   onHistoryDirectionChange: (direction: HistoryOffsetDirection) => void;
   onHistoryYearsChange: (years: number) => void;
   onBack: () => void;
@@ -41,7 +42,14 @@ function TerritoryBadge({ territory }: { territory: WizardTerritoryNode }) {
     if (territory.flag.kind === "image") {
       return (
         <span className="miller-flag" aria-hidden="true">
-          <img className="miller-flag-img" src={territory.flag.src} alt="" draggable={false} />
+          <img
+            className="miller-flag-img"
+            src={currentFlagSrc(territory.flag.src)}
+            alt=""
+            draggable={false}
+            loading="lazy"
+            decoding="async"
+          />
         </span>
       );
     }
@@ -382,7 +390,10 @@ export function CampaignSetupWizard({
               selectedClubId={selectedClub?.id ?? null}
               campaignMode={campaignMode}
               busy={busy}
-              onSelect={onManagedClubChange}
+              onSelect={(clubId) => {
+                onManagedClubChange(clubId);
+                if (campaignMode === "observer") onCampaignModeChange?.("manager");
+              }}
             />
           ) : (
             <p className="miller-empty muted">{t("desktop.wizard.selectDivisionPrompt")}</p>
@@ -390,8 +401,8 @@ export function CampaignSetupWizard({
         </section>
       </div>
 
-      <footer className="lobby-wizard-footer">
-        <div className="lobby-wizard-selection">
+      <footer className="wb-footer lobby-wizard-footer lobby-wizard-club-footer">
+        <div className="lobby-wizard-selection lobby-wizard-breadcrumb-row">
           <div className="lobby-wizard-breadcrumb">
             {activeChain.length > 0 ? (
               activeChain.map((node) => (
@@ -429,7 +440,7 @@ export function CampaignSetupWizard({
           onDirectionChange={onHistoryDirectionChange}
           onYearsChange={onHistoryYearsChange}
         />
-        <div className="lobby-wizard-actions">
+        <div className="lobby-wizard-actions lobby-wizard-actions--end">
           {onCampaignModeChange ? (
             <div
               className="lobby-wizard-mode-toggle"
@@ -448,7 +459,10 @@ export function CampaignSetupWizard({
                 type="button"
                 disabled={busy}
                 className={`btn btn-compact${campaignMode === "observer" ? "" : " btn-secondary"}`}
-                onClick={() => onCampaignModeChange("observer")}
+                onClick={() => {
+                  onCampaignModeChange("observer");
+                  if (managedClubId) onManagedClubChange(null);
+                }}
               >
                 {t("desktop.modeObserver")}
               </button>

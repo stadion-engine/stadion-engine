@@ -33,31 +33,64 @@ function delay(ms: number): Promise<void> {
   });
 }
 
+export interface CampaignStartSequenceOptions {
+  simulateHistory?: boolean;
+  /** Latest progress reported by the history simulation, if any. */
+  historyProgress?: () => Partial<CampaignInitProgressEvent> | null;
+}
+
 /**
  * Plays the start sequence through to the last step.
  * A fast `work` does not skip steps. A failure stops the sequence.
  * If `work` is still running when the steps finish, the last step stays up until it settles.
+ * When history is simulated, the history step stays up until the simulation finishes,
+ * and only then does the sequence move to finalizing.
  */
 export async function presentCampaignStart(
   report: (event: CampaignInitProgressEvent) => void,
   work: () => Promise<void>,
   sleep: (ms: number) => Promise<void> = delay,
   simulateHistory = false,
+  options: CampaignStartSequenceOptions = {},
 ): Promise<void> {
   const phases = campaignStartPhases(simulateHistory);
   const total = phases.length;
   let failure: unknown;
+  let finished = false;
   const settled = work().then(
-    () => "ok" as const,
+    () => {
+      finished = true;
+      return "ok" as const;
+    },
     (err: unknown) => {
       failure = err;
+      finished = true;
       return "err" as const;
     },
   );
 
-  for (let index = 0; index < total; index += 1) {
+  const timedPhases = simulateHistory ? phases.slice(0, -1) : phases;
+  for (let index = 0; index < timedPhases.length; index += 1) {
     if (failure !== undefined) throw failure;
-    const phase = phases[index]!;
+    const phase = timedPhases[index]!;
+    if (simulateHistory && phase === "simulating_history") {
+      report({
+        phase,
+        current: index,
+        total,
+        ...(options.historyProgress?.() ?? {}),
+      });
+      while (!finished) {
+        await sleep(200);
+        report({
+          phase,
+          current: index,
+          total,
+          ...(options.historyProgress?.() ?? {}),
+        });
+      }
+      break;
+    }
     report({ phase, current: index, total });
     const step = sleep(CAMPAIGN_START_PHASE_MS);
     const raced = await Promise.race([

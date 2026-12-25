@@ -1,6 +1,27 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /** Browser-safe Data Pack APIs (no Node fs). */
 export { bytesToDataUrl, isImageAssetPath, isSvgAssetPath, mimeForAssetPath } from "./assets.js";
+export {
+  CalendarContractError,
+  parseCalendarStack,
+  parseContinentalCalendars,
+  parseNationalFallbacks,
+  parseNationalOverrides,
+  parseWorldCalendar,
+  type CalendarStack,
+} from "./calendar.js";
+export type {
+  ContinentCalendarConfig,
+  ContinentId,
+  ContinentalReservedWindow,
+  DateWindow,
+  MmDd,
+  NationalFallbackProfile,
+  NationalOverrideConfig,
+  SeasonCycleType,
+  WorldCalendarConfig,
+  WorldReservedWindow,
+} from "./calendar-schema.js";
 export { parseCsv, toCsv } from "./csv.js";
 export { formatValidationIssues } from "./format.js";
 export { loadDataPackFromContents, loadDataPackFromFileMap } from "./load-contents.js";
@@ -55,3 +76,25 @@ export {
   validateDataPack,
   validateManifest,
 } from "./validate.js";
+export {
+  parseClubWorldCup,
+  parseFixedGroups,
+  parseIntercontinentalClubCup,
+  parseNationsWorldCup,
+  parseWorldCompetitions,
+  WorldCompetitionsContractError,
+  type ClubWorldCupFile,
+  type IntercontinentalClubCupFile,
+  type NationsWorldCupFile,
+  type WorldCompetitionsPack,
+} from "./world-competitions.js";
+export type {
+  ClubWorldCupAllocationEntry,
+  ClubWorldCupPreset,
+  FixedGroupEntry,
+  FixedGroupsTournamentConfig,
+  GroupAssignmentMode,
+  IntercontinentalPairing,
+  NationsWorldCupAllocationCycle,
+  WorldContinentId,
+} from "./world-competitions-schema.js";

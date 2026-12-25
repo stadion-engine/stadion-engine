@@ -5,6 +5,7 @@ import {
   type CompetitionLogoSize,
 } from "../league/competitionLogo";
 import type { CompetitionView } from "../worker/messages";
+import { currentFlagSrc } from "./flagSrc";
 
 interface CompetitionMarkProps {
   competition: Pick<
@@ -46,9 +47,18 @@ export function CompetitionMark({
         src={competitionLogoSrc(competition, LOGO_SIZE[size])}
         alt=""
         draggable={false}
+        loading="lazy"
+        decoding="async"
       />
       {flagSrc ? (
-        <img className="competition-mark-flag" src={flagSrc} alt="" draggable={false} />
+        <img
+          className="competition-mark-flag"
+          src={currentFlagSrc(flagSrc)}
+          alt=""
+          draggable={false}
+          loading="lazy"
+          decoding="async"
+        />
       ) : null}
     </span>
   );

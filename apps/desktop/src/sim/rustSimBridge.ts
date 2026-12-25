@@ -4,16 +4,26 @@
  * Desktop campaign simulation is Rust-only; the TS Worker only resolves packs.
  */
 
-import { generateClubColors, hashSeed, resolveClubGraphics } from "@stadion-engine/graphics";
+import {
+  generateClubColors,
+  generateCrestSvg,
+  hashSeed,
+  resolveClubGraphics,
+} from "@stadion-engine/graphics";
 import type {
+  ClubCrestView,
   ClubGraphicsView,
   ClubView,
+  CoefficientRankingView,
+  WorldClubRankingView,
   FixtureView,
   HonourView,
+  SeasonHistoryView,
   SeasonView,
   SquadPlayerView,
   StandingView,
 } from "../worker/messages";
+import { currentFlagSrc } from "../components/flagSrc";
 
 export interface RustManagedOverview {
   day_index: number;
@@ -46,6 +56,10 @@ export interface RustStartCampaignRequest {
   history_years?: number;
   /** Past lands on `season_year`. Future starts on `season_year` and jumps ahead. */
   history_direction?: "past" | "future";
+  /** Continental club competitions built from the loaded national leagues. */
+  continental_codes?: string[];
+  /** Nation whose season start ends the history simulation and opens the playable season. */
+  history_reference_nation?: string | null;
 }
 
 async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
@@ -72,12 +86,6 @@ type PackCompetition = {
   teamIds?: string[];
   [k: string]: unknown;
 };
-
-function nationKey(raw: unknown): string {
-  return String(raw ?? "")
-    .trim()
-    .toLowerCase();
-}
 
 function yieldToMain(): Promise<void> {
   return new Promise((resolve) => {
@@ -134,8 +142,8 @@ function slimCompetition(comp: PackCompetition, teamIds: string[]): Record<strin
 const ATHLETE_CHUNK = 25_000;
 
 /**
- * Keep only domestic competitions for the selected playable nations.
- * Continental cups that pull foreign clubs are dropped so IPC/ingest stay small.
+ * Keep the loaded competitions of the merged pack, including continental cups
+ * and countries that are only viewable.
  */
 export function slimPackForRust(
   pack: unknown,
@@ -155,30 +163,16 @@ export function slimPackForRust(
     ? (p.competitions as PackCompetition[])
     : [];
 
-  const playable = new Set(playableNationSlugs.map(nationKey).filter(Boolean));
+  void playableNationSlugs;
+  void fallbackNation;
 
-  let teams = allTeams;
-  if (playable.size > 0) {
-    const seedTeamIds = new Set<string>();
-    for (const team of allTeams) {
-      const nation = nationKey(team.countryId ?? fallbackNation);
-      if (team.id && playable.has(nation)) seedTeamIds.add(team.id);
-    }
-    teams = allTeams.filter((team) => team.id !== undefined && seedTeamIds.has(team.id));
-  }
+  const teams = allTeams.filter((team) => team.id !== undefined);
 
   const teamIds = new Set(teams.map((t) => t.id).filter(Boolean) as string[]);
   const athletes = allAthletes
     .filter((a) => a.teamId !== undefined && teamIds.has(a.teamId))
     .map(slimAthlete);
-  const competitions = (
-    playable.size > 0
-      ? allCompetitions.filter((comp) => {
-          const ids = comp.teamIds ?? [];
-          return ids.length > 0 && ids.every((id) => teamIds.has(id));
-        })
-      : allCompetitions
-  ).map((comp) =>
+  const competitions = allCompetitions.map((comp) =>
     slimCompetition(
       comp,
       (comp.teamIds ?? []).filter((id) => teamIds.has(id)),
@@ -221,18 +215,11 @@ export async function slimPackForRustAsync(
     ? (p.competitions as PackCompetition[])
     : [];
 
-  const playable = new Set(playableNationSlugs.map(nationKey).filter(Boolean));
+  void playableNationSlugs;
+  void fallbackNation;
   await yieldToMain();
 
-  let teams = allTeams;
-  if (playable.size > 0) {
-    const seedTeamIds = new Set<string>();
-    for (const team of allTeams) {
-      const nation = nationKey(team.countryId ?? fallbackNation);
-      if (team.id && playable.has(nation)) seedTeamIds.add(team.id);
-    }
-    teams = allTeams.filter((team) => team.id !== undefined && seedTeamIds.has(team.id));
-  }
+  const teams = allTeams.filter((team) => team.id !== undefined);
   await yieldToMain();
 
   const teamIds = new Set(teams.map((t) => t.id).filter(Boolean) as string[]);
@@ -247,14 +234,7 @@ export async function slimPackForRustAsync(
     if (i + ATHLETE_CHUNK < allAthletes.length) await yieldToMain();
   }
 
-  const competitions = (
-    playable.size > 0
-      ? allCompetitions.filter((comp) => {
-          const ids = comp.teamIds ?? [];
-          return ids.length > 0 && ids.every((id) => teamIds.has(id));
-        })
-      : allCompetitions
-  ).map((comp) =>
+  const competitions = allCompetitions.map((comp) =>
     slimCompetition(
       comp,
       (comp.teamIds ?? []).filter((id) => teamIds.has(id)),
@@ -294,6 +274,33 @@ export async function rustListNationClubs(nationCodes: string[]): Promise<{
   }>;
 }> {
   return invoke("sim_list_nation_clubs", { nationCodes });
+}
+
+export interface HistoryProgressEvent {
+  date: string;
+  month: number;
+  year: number;
+  seasonYear: number;
+  seasonIndex: number;
+  seasonCount: number;
+  fraction: number;
+}
+
+/** Listen to the month reached while the opening history is simulated. */
+export async function listenHistoryProgress(
+  onProgress: (progress: HistoryProgressEvent) => void,
+): Promise<() => void> {
+  if (typeof window === "undefined" || !("__TAURI_INTERNALS__" in window)) {
+    return () => {};
+  }
+  try {
+    const { listen } = await import("@tauri-apps/api/event");
+    return await listen<HistoryProgressEvent>("campaign-history-progress", (event) => {
+      onProgress(event.payload);
+    });
+  } catch {
+    return () => {};
+  }
 }
 
 export async function rustStartCampaign(
@@ -353,8 +360,10 @@ export async function rustAdvanceDays(days: number): Promise<RustAdvanceSummary>
   return invoke("sim_advance_days", { days });
 }
 
-export async function rustCompleteCupDraws(): Promise<void> {
-  return invoke("sim_complete_cup_draws");
+export async function rustCompleteCupDraws(backgroundForClub?: string | null): Promise<void> {
+  return invoke("sim_complete_cup_draws", {
+    backgroundForClub: backgroundForClub ?? null,
+  });
 }
 
 function escapeXml(value: string): string {
@@ -400,7 +409,25 @@ function fullClubGraphics(teamId: string, name: string): ClubGraphicsView {
   };
 }
 
-type RustClubWire = Omit<ClubView, "graphics"> & { graphics?: ClubGraphicsView };
+type RustGraphicsWire = Omit<ClubGraphicsView, "crest"> & { crest?: ClubCrestView };
+type RustClubWire = Omit<ClubView, "graphics"> & { graphics?: RustGraphicsWire };
+
+const generatedCrestCache = new Map<string, ClubCrestView>();
+
+/** Rebuilds the procedural crest that the nation catalog no longer stores inline. */
+function generatedCrest(
+  clubId: string,
+  name: string,
+  colors: { primary: string; secondary: string; accent: string },
+): ClubCrestView {
+  const key = `${clubId}\0${name}\0${colors.primary}\0${colors.secondary}\0${colors.accent}`;
+  const cached = generatedCrestCache.get(key);
+  if (cached) return cached;
+  const crest = generateCrestSvg(hashSeed(clubId, name), name, colors);
+  const view: ClubCrestView = { kind: "svg", markup: crest.markup };
+  generatedCrestCache.set(key, view);
+  return view;
+}
 type RustSeasonWire = Omit<SeasonView, "clubs"> & { clubs: RustClubWire[] };
 
 export interface HydrateRustSeasonOptions {
@@ -420,11 +447,13 @@ export function hydrateRustSeasonView(
   if (season.managedClubId) fullIds.add(season.managedClubId);
 
   const clubs: ClubView[] = season.clubs.map((club) => {
-    if (club.graphics?.crest) {
+    if (club.graphics) {
+      const crest = club.graphics.crest ?? generatedCrest(club.id, club.name, club.graphics);
       return {
         ...club,
         graphics: {
           ...club.graphics,
+          crest: crest.kind === "image" ? { kind: "image", src: currentFlagSrc(crest.src) } : crest,
           homeKitMarkup: club.graphics.homeKitMarkup || EMPTY_KIT,
           awayKitMarkup: club.graphics.awayKitMarkup || EMPTY_KIT,
         },
@@ -449,6 +478,12 @@ export async function rustQueryStandings(
   return invoke("sim_query_standings", { competitionSlug: competitionId });
 }
 
+export async function rustQueryStandingsMany(
+  competitionIds: readonly string[],
+): Promise<Record<string, Record<string, StandingView[]>>> {
+  return invoke("sim_query_standings_many", { competitionSlugs: competitionIds });
+}
+
 export async function rustQueryClub(clubId: string): Promise<ClubView> {
   const club = await invoke<ClubView>("sim_query_club", { clubSlug: clubId });
   return hydrateRustSeasonView({
@@ -467,6 +502,21 @@ export async function rustQueryAllFixtures(): Promise<FixtureView[]> {
 
 export async function rustQueryHonours(): Promise<HonourView[]> {
   return invoke("sim_query_honours");
+}
+
+export async function rustQuerySeasonHistory(
+  seasonYear: number,
+  competitionId: string,
+): Promise<SeasonHistoryView> {
+  return invoke("sim_query_season_history", { seasonYear, competitionId });
+}
+
+export async function rustQueryCoefficientRanking(): Promise<CoefficientRankingView> {
+  return invoke("sim_query_coefficient_ranking");
+}
+
+export async function rustQueryWorldClubRanking(): Promise<WorldClubRankingView> {
+  return invoke("sim_query_world_club_ranking");
 }
 
 export async function rustQueryFixturesRound(date: string): Promise<FixtureView[]> {
@@ -490,7 +540,17 @@ export function withFullClubGraphics(season: SeasonView, clubId: string): Season
     if (club.graphics?.homeKitMarkup && club.graphics.homeKitMarkup !== EMPTY_KIT) {
       return club;
     }
-    return { ...club, graphics: fullClubGraphics(club.id, club.name) };
+    const full = fullClubGraphics(club.id, club.name);
+    return {
+      ...club,
+      graphics: {
+        ...full,
+        primary: club.graphics?.primary ?? full.primary,
+        secondary: club.graphics?.secondary ?? full.secondary,
+        accent: club.graphics?.accent ?? full.accent,
+        crest: club.graphics?.crest ?? full.crest,
+      },
+    };
   });
   return { ...season, clubs };
 }
@@ -503,12 +563,39 @@ export async function rustLoadCampaign(path: string): Promise<RustManagedOvervie
   return invoke("sim_load_campaign", { path });
 }
 
-export async function rustEncodeSave(): Promise<number[]> {
-  return invoke<number[]>("sim_encode_save");
+export async function rustEncodeSave(): Promise<Uint8Array> {
+  return new Uint8Array(await invoke<ArrayBuffer>("sim_encode_save"));
 }
 
-export async function rustLoadCampaignBytes(bytes: number[]): Promise<RustManagedOverview> {
-  return invoke("sim_load_campaign_bytes", { bytes });
+export async function rustLoadCampaignBytes(bytes: Uint8Array): Promise<RustManagedOverview> {
+  return invoke("sim_load_campaign_bytes", bytes as unknown as Parameters<typeof invoke>[1]);
+}
+
+export async function rustSaveCampaignFile(path: string, metaJson: string): Promise<void> {
+  return invoke("sim_save_campaign_file", { path, metaJson });
+}
+
+export async function rustLoadCampaignFile(
+  path: string,
+): Promise<{ metaJson: string; overview: RustManagedOverview }> {
+  return invoke("sim_load_campaign_file", { path });
+}
+
+export interface CampaignFileMetaEntry {
+  fileName: string;
+  metaJson: string;
+}
+
+export async function rustListCampaignFiles(dir: string): Promise<CampaignFileMetaEntry[]> {
+  return invoke("sim_list_campaign_files", { dir });
+}
+
+export async function rustEncodeCampaignFile(metaJson: string): Promise<Uint8Array> {
+  return new Uint8Array(await invoke<ArrayBuffer>("sim_encode_campaign_file", { metaJson }));
+}
+
+export async function rustImportCampaignFile(bytes: Uint8Array): Promise<RustManagedOverview> {
+  return invoke("sim_import_campaign_file", bytes as unknown as Parameters<typeof invoke>[1]);
 }
 
 export async function rustStartNextSeason() {

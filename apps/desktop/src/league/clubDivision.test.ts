@@ -25,7 +25,7 @@ describe("clubDivisionById", () => {
         },
         {
           id: "bra_copa",
-          name: "Copa do Brasil",
+          name: "Copa Nacional do Brasil",
           kind: "knockout",
           tier: 1,
           reputation: 5000,

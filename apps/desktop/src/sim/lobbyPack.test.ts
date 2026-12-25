@@ -92,7 +92,7 @@ describe("lobbyPackFromClubs", () => {
             nationCode: "BRA",
             nationName: "Brasil",
             reputation: 80,
-            crestSrc: "/flags/states/br-sp.svg",
+            crestSrc: "/flags/regions/BRA/BRA_sao-paulo.webp",
           },
         ],
         competitions: [],
@@ -100,11 +100,14 @@ describe("lobbyPackFromClubs", () => {
       [],
     );
     expect(pack.graphics).toEqual([
-      { teamId: "bra_sao_paulo", crest: { kind: "image", src: "/flags/states/br-sp.svg" } },
+      {
+        teamId: "bra_sao_paulo",
+        crest: { kind: "image", src: "/flags/regions/BRA/BRA_sao-paulo.webp" },
+      },
     ]);
     expect(pack.countries?.find((country) => country.code === "BRA")?.flag).toEqual({
       kind: "image",
-      src: "/flags/countries/br.svg",
+      src: "/flags/countries/br.webp",
     });
   });
 });

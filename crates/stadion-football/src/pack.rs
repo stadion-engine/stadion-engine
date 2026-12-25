@@ -10,7 +10,7 @@ use stadion_core::{generate_round_robin, IdInterner, InternError};
 use thiserror::Error;
 
 fn format_is_round_robin(format: &str) -> bool {
-    format == "league_round_robin" || format.contains("round_robin")
+    crate::world::format_is_league(format)
 }
 
 fn format_is_knockout(format: &str) -> bool {
@@ -29,6 +29,8 @@ pub enum PackError {
     Intern(#[from] InternError),
     #[error("json: {0}")]
     Json(#[from] serde_json::Error),
+    #[error("fixed groups: {0}")]
+    FixedGroups(String),
 }
 
 #[derive(Debug, Deserialize)]
@@ -42,6 +44,12 @@ pub struct PackJson {
     pub competitions: Vec<PackCompetitionJson>,
     #[serde(default)]
     pub graphics: Vec<PackGraphicsJson>,
+    #[serde(default, rename = "groupAssignmentMode")]
+    pub group_assignment_mode: Option<String>,
+    #[serde(default, rename = "strictFixedGroups")]
+    pub strict_fixed_groups: bool,
+    #[serde(default, rename = "fixedGroups")]
+    pub fixed_groups: Vec<crate::world_competitions::FixedGroupSpec>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -169,6 +177,9 @@ pub struct PackCalendarJson {
     /// `MM-DD` opening date inside `startMonth`.
     #[serde(default, rename = "startDate")]
     pub start_date: Option<String>,
+    /// `MM-DD` date on which the edition is defined: participants, fixtures and draw dates.
+    #[serde(default, rename = "definitionDate")]
+    pub definition_date: Option<String>,
     #[serde(default, rename = "startWeekday")]
     pub start_weekday: Option<WeekdayJson>,
     #[serde(default, rename = "startAfter")]
@@ -510,6 +521,7 @@ pub fn world_from_pack_json(
         if let Some(row) = world.competitions.last_mut() {
             apply_calendar_anchors(row, comp);
         }
+        remember_definition_date(&mut world, &comp.id, comp);
         // Points tables only for league formats — pure knockout cups use fixtures only.
         if format_is_round_robin(format) {
             let rows: Vec<_> = club_ids
@@ -530,6 +542,13 @@ pub fn world_from_pack_json(
     }
     world.competition_slugs = comps.slugs().to_vec();
     apply_graphics(&mut world, &pack.graphics);
+    crate::world_competitions::load_pack_fixed_groups(
+        &mut world,
+        pack.group_assignment_mode.as_deref(),
+        pack.strict_fixed_groups,
+        pack.fixed_groups,
+    )
+    .map_err(PackError::FixedGroups)?;
     Ok(world)
 }
 
@@ -691,6 +710,7 @@ pub fn overlay_pack_json(world: &mut WorldState, pack: PackJson) -> Result<(), P
         if let Some(row) = world.competitions.last_mut() {
             apply_calendar_anchors(row, comp);
         }
+        remember_definition_date(world, &comp.id, comp);
         if format_is_round_robin(format) {
             world.standings.push((
                 id,
@@ -712,6 +732,13 @@ pub fn overlay_pack_json(world: &mut WorldState, pack: PackJson) -> Result<(), P
     }
     world.competition_slugs = comps.slugs().to_vec();
     apply_graphics(world, &pack.graphics);
+    crate::world_competitions::load_pack_fixed_groups(
+        world,
+        pack.group_assignment_mode.as_deref(),
+        pack.strict_fixed_groups,
+        pack.fixed_groups,
+    )
+    .map_err(PackError::FixedGroups)?;
     Ok(())
 }
 
@@ -724,6 +751,23 @@ fn parse_month_day(value: &str) -> Option<(u8, u8)> {
     } else {
         None
     }
+}
+
+fn remember_definition_date(world: &mut WorldState, slug: &str, comp: &PackCompetitionJson) {
+    let Some(date) = comp
+        .calendar
+        .as_ref()
+        .and_then(|calendar| calendar.definition_date.as_deref())
+    else {
+        return;
+    };
+    if parse_month_day(date).is_none() {
+        return;
+    }
+    world.definition_dates.retain(|(known, _)| known != slug);
+    world
+        .definition_dates
+        .push((slug.to_string(), date.to_string()));
 }
 
 fn apply_calendar_anchors(row: &mut Competition, comp: &PackCompetitionJson) {
@@ -977,21 +1021,13 @@ fn apply_graphics(world: &mut WorldState, graphics: &[PackGraphicsJson]) {
 }
 
 fn competition_should_schedule(world: &WorldState, comp: &Competition) -> bool {
-    if world.playable_nation_ids.is_empty() {
-        return true;
-    }
-    if let Some(nation) = comp.nation_id {
-        return world.is_nation_playable(nation);
-    }
-    comp.club_ids.iter().any(|id| {
-        world
-            .clubs
-            .get(id.index())
-            .is_some_and(|c| world.is_nation_playable(c.nation_id))
-    })
+    !crate::depth::super_cup_skipped(world, comp)
+        && crate::depth::competition_visible(world, comp)
+        && !crate::world_competitions::skip_world_opening(world, comp)
 }
 
-/// Generate fixtures for in-scope competitions (playable nations).
+/// Generate fixtures for loaded competitions, including view-only top divisions
+/// and continental competitions. Lower divisions of view-only nations stay idle.
 /// Round-robin leagues get a full calendar; knockout cups get the opening round,
 /// or a calendar draw when `drawDelayDays` is set.
 ///
@@ -1059,6 +1095,31 @@ pub fn schedule_world_competitions(world: &mut WorldState) {
         }
         serial = serial.wrapping_add(50_000);
     }
+    for competition in &world.competitions {
+        if competition.parent_slug.is_empty()
+            && competition
+                .phases
+                .iter()
+                .any(|phase| phase.order == 1 && phase.format == "league_phase")
+            && !world.standings.iter().any(|(id, _)| *id == competition.id)
+        {
+            let rows = competition
+                .club_ids
+                .iter()
+                .map(|&club_id| StandingRow {
+                    club_id,
+                    played: 0,
+                    won: 0,
+                    drawn: 0,
+                    lost: 0,
+                    goals_for: 0,
+                    goals_against: 0,
+                    points: 0,
+                })
+                .collect();
+            world.standings.push((competition.id, rows));
+        }
+    }
     for (slug, comp, rows) in children {
         if let Some(rows) = rows {
             world.standings.push((comp.id, rows));
@@ -1095,6 +1156,10 @@ pub fn schedule_world_competitions(world: &mut WorldState) {
     );
     world.fixtures = fixtures;
     crate::cup_schedule::maybe_run_due_cup_draws(world);
+    crate::cup_schedule::prepare_pending_cup_draws(world);
+    crate::continental_calendar::apply_continental_calendar(world);
+    crate::world_competitions::apply_world_calendar(world);
+    crate::league_phase::fit_multiphase_calendar(world);
 }
 
 pub fn world_from_pack_value(
@@ -1253,7 +1318,7 @@ mod tests {
             "athletes": [],
             "competitions": [{
                 "id": "bra_copa",
-                "name": "Copa do Brasil",
+                "name": "Copa Nacional do Brasil",
                 "format": "pure_knockout",
                 "legs": 1,
                 "tier": 1,
@@ -1280,7 +1345,7 @@ mod tests {
             "athletes": [],
             "competitions": [{
                 "id": "bra_copa",
-                "name": "Copa do Brasil",
+                "name": "Copa Nacional do Brasil",
                 "format": "pure_knockout",
                 "legs": 1,
                 "tier": 1,
@@ -1291,7 +1356,15 @@ mod tests {
         let mut world = world_from_pack_value(pack, 1, 2026).unwrap();
         world.live_cup_draws = false;
         schedule_world_competitions(&mut world);
-        assert!(world.fixtures.is_empty());
+        assert_eq!(
+            world.fixtures.len(),
+            2,
+            "the opening draw is prepared in advance"
+        );
+        assert!(world
+            .fixtures
+            .iter()
+            .all(|fixture| crate::cup_schedule::fixture_awaits_draw(&world, fixture)));
         assert_eq!(world.cup_draws.len(), 1);
         assert_eq!(world.cup_draws[0].day_index, 4);
         assert_eq!(
@@ -1332,7 +1405,12 @@ mod tests {
             0 | 6
         ));
         assert!(!next.done);
-        assert!(world.fixtures.iter().all(|fixture| fixture.round == 1));
+        assert!(world
+            .fixtures
+            .iter()
+            .filter(|fixture| fixture.round == 2)
+            .all(|fixture| crate::cup_schedule::fixture_awaits_draw(&world, fixture)));
+        assert!(world.fixtures.iter().any(|fixture| fixture.round == 2));
     }
 
     #[test]
@@ -1348,7 +1426,7 @@ mod tests {
             "athletes": [],
             "competitions": [{
                 "id": "bra_copa",
-                "name": "Taça Brasil",
+                "name": "Copa Nacional do Brasil",
                 "format": "pure_knockout",
                 "legs": 1,
                 "tier": 1,
@@ -1362,7 +1440,15 @@ mod tests {
         crate::day::advance_days(&mut world, 3);
         assert_eq!(world.day_index, 3);
         assert!(!world.cup_draws[0].done);
-        assert!(world.fixtures.is_empty());
+        assert_eq!(world.fixtures.len(), 2);
+        assert!(world
+            .fixtures
+            .iter()
+            .all(|fixture| crate::cup_schedule::fixture_awaits_draw(&world, fixture)));
+        assert!(crate::view::build_season_shell(&world)
+            .fixtures
+            .iter()
+            .all(|fixture| fixture.competition_id != "bra_copa"));
         assert_eq!(world.cup_draws[0].day_index, 4);
 
         crate::day::advance_days(&mut world, 1);

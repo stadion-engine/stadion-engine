@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Contrato de referência para garantir que torneios com grupos fixos no datapack (ex.: Copa do Mundo de Seleções ou divisões nacionais em grupos) carreguem com os grupos exatamente preservados, sem reembaralhar.",
+  "groupAssignmentMode": "fixed",
+  "strictFixedGroups": true,
+  "reshuffleOnLoad": false,
+  "invariants": [
+    "Cada groupId é preservado na ordem declarada (A..L).",
+    "Nenhum teamId pode aparecer em mais de um grupo.",
+    "Cada grupo deve ter exatamente expectedTeamsPerGroup participantes.",
+    "Se strictFixedGroups == true e faltar qualquer teamId ou houver duplicata, o loader retorna erro explícito em vez de sortear aleatoriamente."
+  ],
+  "exampleTournament": {
+    "competitionId": "world_nations_world_cup",
+    "editionYear": 2026,
+    "expectedGroups": 12,
+    "expectedTeamsPerGroup": 4,
+    "fixedGroups": [
+      {
+        "groupId": "A",
+        "slotOrder": 0,
+        "teamIds": ["TEAM_A1", "TEAM_A2", "TEAM_A3", "TEAM_A4"]
+      },
+      {
+        "groupId": "B",
+        "slotOrder": 1,
+        "teamIds": ["TEAM_B1", "TEAM_B2", "TEAM_B3", "TEAM_B4"]
+      },
+      {
+        "groupId": "C",
+        "slotOrder": 2,
+        "teamIds": ["TEAM_C1", "TEAM_C2", "TEAM_C3", "TEAM_C4"]
+      },
+      {
+        "groupId": "D",
+        "slotOrder": 3,
+        "teamIds": ["TEAM_D1", "TEAM_D2", "TEAM_D3", "TEAM_D4"]
+      },
+      {
+        "groupId": "E",
+        "slotOrder": 4,
+        "teamIds": ["TEAM_E1", "TEAM_E2", "TEAM_E3", "TEAM_E4"]
+      },
+      {
+        "groupId": "F",
+        "slotOrder": 5,
+        "teamIds": ["TEAM_F1", "TEAM_F2", "TEAM_F3", "TEAM_F4"]
+      },
+      {
+        "groupId": "G",
+        "slotOrder": 6,
+        "teamIds": ["TEAM_G1", "TEAM_G2", "TEAM_G3", "TEAM_G4"]
+      },
+      {
+        "groupId": "H",
+        "slotOrder": 7,
+        "teamIds": ["TEAM_H1", "TEAM_H2", "TEAM_H3", "TEAM_H4"]
+      },
+      {
+        "groupId": "I",
+        "slotOrder": 8,
+        "teamIds": ["TEAM_I1", "TEAM_I2", "TEAM_I3", "TEAM_I4"]
+      },
+      {
+        "groupId": "J",
+        "slotOrder": 9,
+        "teamIds": ["TEAM_J1", "TEAM_J2", "TEAM_J3", "TEAM_J4"]
+      },
+      {
+        "groupId": "K",
+        "slotOrder": 10,
+        "teamIds": ["TEAM_K1", "TEAM_K2", "TEAM_K3", "TEAM_K4"]
+      },
+      {
+        "groupId": "L",
+        "slotOrder": 11,
+        "teamIds": ["TEAM_L1", "TEAM_L2", "TEAM_L3", "TEAM_L4"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,388 @@
+{
+  "schemaVersion": 2,
+  "isIllustrativeBootstrapPreset": true,
+  "note": "Pesos relativos ilustrativos para inicializar o ring buffer das primeiras temporadas de um save novo (evita todos os 199 países empatarem em 0,000 no ano 1). Sem nomes com direitos de marca.",
+  "EU": {
+    "seedFormat": "5y_total_milli",
+    "topCountries": [
+      {
+        "code": "ENG",
+        "totalMilli": 100000
+      },
+      {
+        "code": "ITA",
+        "totalMilli": 91000
+      },
+      {
+        "code": "ESP",
+        "totalMilli": 87000
+      },
+      {
+        "code": "DEU",
+        "totalMilli": 84000
+      },
+      {
+        "code": "FRA",
+        "totalMilli": 73000
+      },
+      {
+        "code": "PRT",
+        "totalMilli": 68000
+      },
+      {
+        "code": "BEL",
+        "totalMilli": 62000
+      },
+      {
+        "code": "NLD",
+        "totalMilli": 59000
+      },
+      {
+        "code": "TUR",
+        "totalMilli": 53000
+      },
+      {
+        "code": "GRC",
+        "totalMilli": 46000
+      },
+      {
+        "code": "CZE",
+        "totalMilli": 42000
+      },
+      {
+        "code": "AUT",
+        "totalMilli": 39000
+      },
+      {
+        "code": "NOR",
+        "totalMilli": 37000
+      },
+      {
+        "code": "DNK",
+        "totalMilli": 35000
+      },
+      {
+        "code": "CHE",
+        "totalMilli": 34000
+      },
+      {
+        "code": "SCO",
+        "totalMilli": 32000
+      },
+      {
+        "code": "POL",
+        "totalMilli": 30000
+      },
+      {
+        "code": "UKR",
+        "totalMilli": 28000
+      },
+      {
+        "code": "SWE",
+        "totalMilli": 25000
+      },
+      {
+        "code": "RUS",
+        "totalMilli": 24000
+      }
+    ],
+    "fallbackTierRangesMilli": {
+      "rank_21_33": [14000, 23000],
+      "rank_34_50": [6000, 13999],
+      "rank_51_55": [2000, 5999]
+    }
+  },
+  "SA": {
+    "seedFormat": "5y_total_milli",
+    "topCountries": [
+      {
+        "code": "BRA",
+        "totalMilli": 95000
+      },
+      {
+        "code": "ARG",
+        "totalMilli": 85000
+      },
+      {
+        "code": "ECU",
+        "totalMilli": 52000
+      },
+      {
+        "code": "COL",
+        "totalMilli": 48000
+      },
+      {
+        "code": "URY",
+        "totalMilli": 44000
+      },
+      {
+        "code": "PRY",
+        "totalMilli": 39000
+      },
+      {
+        "code": "CHL",
+        "totalMilli": 34000
+      },
+      {
+        "code": "PER",
+        "totalMilli": 29000
+      },
+      {
+        "code": "BOL",
+        "totalMilli": 25000
+      },
+      {
+        "code": "VEN",
+        "totalMilli": 22000
+      },
+      {
+        "code": "SUR",
+        "totalMilli": 9000
+      },
+      {
+        "code": "GUY",
+        "totalMilli": 7000
+      }
+    ]
+  },
+  "AS": {
+    "seedFormat": "8y_weighted_milli",
+    "topWest": [
+      {
+        "code": "SAU",
+        "totalMilli": 90000
+      },
+      {
+        "code": "ARE",
+        "totalMilli": 68000
+      },
+      {
+        "code": "QAT",
+        "totalMilli": 65000
+      },
+      {
+        "code": "IRN",
+        "totalMilli": 61000
+      },
+      {
+        "code": "UZB",
+        "totalMilli": 48000
+      },
+      {
+        "code": "IRQ",
+        "totalMilli": 41000
+      },
+      {
+        "code": "JOR",
+        "totalMilli": 33000
+      },
+      {
+        "code": "KAZ",
+        "totalMilli": 29000
+      }
+    ],
+    "topEast": [
+      {
+        "code": "JPN",
+        "totalMilli": 92000
+      },
+      {
+        "code": "KOR",
+        "totalMilli": 79000
+      },
+      {
+        "code": "THA",
+        "totalMilli": 51000
+      },
+      {
+        "code": "CHN",
+        "totalMilli": 48000
+      },
+      {
+        "code": "MYS",
+        "totalMilli": 39000
+      },
+      {
+        "code": "VNM",
+        "totalMilli": 32000
+      },
+      {
+        "code": "IDN",
+        "totalMilli": 27000
+      }
+    ],
+    "fallbackTierRangesMilli": {
+      "other_west_east": [4000, 24000]
+    }
+  },
+  "AF": {
+    "seedFormat": "5y_stage_weighted_milli",
+    "topCountries": [
+      {
+        "code": "EGY",
+        "totalMilli": 165000
+      },
+      {
+        "code": "MAR",
+        "totalMilli": 148000
+      },
+      {
+        "code": "DZA",
+        "totalMilli": 115000
+      },
+      {
+        "code": "ZAF",
+        "totalMilli": 110000
+      },
+      {
+        "code": "TUN",
+        "totalMilli": 102000
+      },
+      {
+        "code": "TZA",
+        "totalMilli": 72000
+      },
+      {
+        "code": "COD",
+        "totalMilli": 68000
+      },
+      {
+        "code": "AGO",
+        "totalMilli": 56000
+      },
+      {
+        "code": "SDN",
+        "totalMilli": 52000
+      },
+      {
+        "code": "NGA",
+        "totalMilli": 49000
+      },
+      {
+        "code": "CIV",
+        "totalMilli": 44000
+      },
+      {
+        "code": "GHA",
+        "totalMilli": 40000
+      }
+    ],
+    "fallbackTierRangesMilli": {
+      "rank_13_46": [2000, 35000]
+    }
+  },
+  "NA": {
+    "seedFormat": "5y_total_milli",
+    "subRegionSeeds": {
+      "north": [
+        {
+          "code": "MEX",
+          "totalMilli": 78000
+        },
+        {
+          "code": "USA",
+          "totalMilli": 72000
+        },
+        {
+          "code": "CAN",
+          "totalMilli": 36000
+        }
+      ],
+      "central": [
+        {
+          "code": "CRI",
+          "totalMilli": 42000
+        },
+        {
+          "code": "HND",
+          "totalMilli": 38000
+        },
+        {
+          "code": "GTM",
+          "totalMilli": 33000
+        },
+        {
+          "code": "PAN",
+          "totalMilli": 30000
+        },
+        {
+          "code": "SLV",
+          "totalMilli": 26000
+        },
+        {
+          "code": "NIC",
+          "totalMilli": 22000
+        },
+        {
+          "code": "BLZ",
+          "totalMilli": 11000
+        }
+      ],
+      "caribbean": [
+        {
+          "code": "JAM",
+          "totalMilli": 29000
+        },
+        {
+          "code": "DOM",
+          "totalMilli": 24000
+        },
+        {
+          "code": "TTO",
+          "totalMilli": 22000
+        },
+        {
+          "code": "HTI",
+          "totalMilli": 20000
+        },
+        {
+          "code": "CUB",
+          "totalMilli": 16000
+        }
+      ]
+    },
+    "fallbackTierRangesMilli": {
+      "other_caribbean": [3000, 14000]
+    }
+  },
+  "OC": {
+    "seedFormat": "4y_total_milli",
+    "topCountries": [
+      {
+        "code": "AUS",
+        "totalMilli": 72000
+      },
+      {
+        "code": "NZL",
+        "totalMilli": 60000
+      },
+      {
+        "code": "NCL",
+        "totalMilli": 28000
+      },
+      {
+        "code": "FIJ",
+        "totalMilli": 25000
+      },
+      {
+        "code": "TAH",
+        "totalMilli": 22000
+      },
+      {
+        "code": "PNG",
+        "totalMilli": 18000
+      },
+      {
+        "code": "SLB",
+        "totalMilli": 16000
+      },
+      {
+        "code": "VUT",
+        "totalMilli": 14000
+      }
+    ],
+    "fallbackTierRangesMilli": {
+      "rank_9_11": [4000, 12000]
+    }
+  }
+}

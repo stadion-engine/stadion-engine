@@ -1,6 +1,6 @@
 [package]
 name = "stadion-desktop"
-version = "0.10.0"
+version = "0.11.0"
 description = "Stadion Engine desktop shell"
 authors = ["Stadion Engine"]
 edition = "2021"
@@ -21,6 +21,13 @@ tauri-plugin-fs = "2.8.0"
 tauri-plugin-opener = "2"
 stadion-core = { path = "../../../crates/stadion-core" }
 stadion-football = { path = "../../../crates/stadion-football" }
+
+# Development builds keep debug info, with optimized simulation code.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2
 
 [profile.release]
 codegen-units = 1

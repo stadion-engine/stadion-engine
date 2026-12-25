@@ -3,6 +3,8 @@
 //! `stadion sim match` prints one score. `stadion sim season` prints every
 //! score and the final tables.
 
+mod save_command;
+
 use stadion_football::{ReportError, ReportMode, ReportRequest};
 use std::time::Instant;
 
@@ -15,6 +17,23 @@ fn main() {
 
 fn run() -> Result<(), ReportError> {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    let words: Vec<&str> = args
+        .iter()
+        .map(String::as_str)
+        .skip_while(|arg| *arg == "--")
+        .collect();
+    if matches!(words.first().copied(), Some("save" | "clubs")) {
+        if words.iter().any(|arg| *arg == "--help" || *arg == "-h") {
+            println!("{}", save_command::save_help());
+            return Ok(());
+        }
+        if words[0] == "clubs" {
+            save_command::run_clubs(&words[1..]);
+        } else {
+            save_command::run_save_create(save_command::parse_save_args(&words[1..]));
+        }
+        return Ok(());
+    }
     let Some((request, output)) = parse_args(&args)? else {
         print_help();
         return Ok(());
@@ -71,7 +90,7 @@ fn parse_args(args: &[String]) -> Result<Option<(ReportRequest, Option<String>)>
     };
 
     let mut seed = 42_u32;
-    let mut year = 2026_u16;
+    let mut year = 2027_u16;
     let mut nation = "BRA".to_owned();
     let mut club = None;
     let mut competition = None;
@@ -93,7 +112,7 @@ fn parse_args(args: &[String]) -> Result<Option<(ReportRequest, Option<String>)>
         }
         match flag {
             "--seed" => seed = value.parse().unwrap_or(42),
-            "--year" => year = value.parse().unwrap_or(2026),
+            "--year" => year = value.parse().unwrap_or(2027),
             "--nation" => nation = value.to_owned(),
             "--club" => club = Some(value.to_owned()),
             "--competition" => competition = Some(value.to_owned()),
@@ -145,9 +164,11 @@ fn help_text() -> &'static str {
 stadion — simula o motor Rust do desktop, com seed fixa
 
 Uso:
-  stadion sim match  [--seed 42] [--nation BRA] [--year 2026] [--club SLUG] [--competition SLUG] [--markdown] [--out ARQUIVO]
-  stadion sim season [--seed 42] [--nation BRA] [--year 2026] [--competition SLUG] [--seasons N] [--markdown] [--out ARQUIVO]
+  stadion sim match  [--seed 42] [--nation BRA] [--year 2027] [--club SLUG] [--competition SLUG] [--markdown] [--out ARQUIVO]
+  stadion sim season [--seed 42] [--nation BRA] [--year 2027] [--competition SLUG] [--seasons N] [--markdown] [--out ARQUIVO]
+  stadion start
 
+start      abre o aplicativo em modo de desenvolvimento
 match      joga o primeiro jogo e imprime o placar
 season     joga a temporada e imprime os placares e a tabela final
 --seasons  repete N temporadas (20, 50, 100) e lista inconsistências
@@ -156,7 +177,7 @@ season     joga a temporada e imprime os placares e a tabela final
 }
 
 fn print_help() {
-    println!("{}", help_text());
+    println!("{}\n{}", help_text(), save_command::save_help());
 }
 
 #[cfg(test)]
@@ -230,6 +251,6 @@ mod tests {
         .unwrap();
         assert!(request.markdown);
         assert_eq!(output.as_deref(), Some("temporada.md"));
-        assert_eq!(default_markdown_path(&request), "stadion-BRB-2026.md");
+        assert_eq!(default_markdown_path(&request), "stadion-BRB-2027.md");
     }
 }

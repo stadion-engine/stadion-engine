@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 
 /** Club reputation is ~2k–9k; map onto a half-star 0.5–5.0 scale. */
 export function reputationToStars(reputation: number): number {

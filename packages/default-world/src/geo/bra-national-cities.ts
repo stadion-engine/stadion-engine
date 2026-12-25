@@ -4,6 +4,7 @@ import type { ClubSeedDef } from "../types.js";
 import { BRA_UF_CODES } from "./admin1.js";
 import { BRA_NATIONAL_CITY_SEEDS, type BraNationalCitySeed } from "./bra-national-cities-data.js";
 import { nationalTierForIndex, type TierDensitySpec } from "./tiers.js";
+import { reputationFromPopulation } from "./city-reputation.js";
 
 const UF_NAME_BY_CODE: ReadonlyMap<string, string> = new Map(
   Object.entries(BRA_UF_CODES).map(([name, code]) => [code, name]),
@@ -16,7 +17,7 @@ export function braNationalCitiesByPopulation(): BraNationalCitySeed[] {
 
 /**
  * Builds Brazil national clubs: top N municipalities by population, assigned to
- * Série A–F by rank (largest → Série A).
+ * divisions 1–6 by rank (largest cities in division 1).
  */
 export function buildBraNationalClubs(density: TierDensitySpec, needed: number): ClubSeedDef[] {
   const ranked = braNationalCitiesByPopulation().slice(0, needed);
@@ -29,10 +30,7 @@ export function buildBraNationalClubs(density: TierDensitySpec, needed: number):
     ranked.map((city, idx) => {
       const tier = nationalTierForIndex(idx, density);
       const regionName = UF_NAME_BY_CODE.get(city.uf) ?? city.uf;
-      const reputation = Math.min(
-        8200,
-        Math.max(3200, Math.round(2400 + city.population / 1800) - idx * 8),
-      );
+      const reputation = reputationFromPopulation(city.population, idx);
       return [city.name, city.name, tier, reputation, regionName] as const;
     }),
   );

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "competitionId": "world_nations_intercontinental_playoff",
+  "label": "Repescagem Intercontinental de Seleções",
+  "calendarWindowId": "WORLD_INTL_MAR",
+  "runsInWorldCupYear": true,
+  "venueMode": "centralized_neutral_single_leg",
+  "extraTimeAndPenaltiesOnDraw": true,
+  "formats": {
+    "playoff_6": {
+      "entrants": 6,
+      "qualifiers": 2,
+      "seededByesToFinal": 2,
+      "semifinals": 2,
+      "finals": 2,
+      "totalMatches": 4,
+      "sameContinentSeparation": true,
+      "pairingRule": "As 2 seleções de maior ranking mundial vão direto às finais (uma em cada chave). As outras 4 disputam 2 semifinais evitando mesmo continente na mesma chave quando possível."
+    },
+    "playoff_8": {
+      "entrants": 8,
+      "qualifiers": 2,
+      "paths": 2,
+      "teamsPerPath": 4,
+      "seededByesToFinal": 0,
+      "semifinals": 4,
+      "finals": 2,
+      "totalMatches": 6,
+      "sameContinentSeparation": true,
+      "pairingRule": "Duas chaves independentes de 4 seleções (1ª do ranking na chave A, 2ª na chave B). Proibido alocar 2 seleções do mesmo continente na mesma chave."
+    }
+  }
+}

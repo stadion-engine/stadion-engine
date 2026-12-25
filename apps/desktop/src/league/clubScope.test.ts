@@ -32,7 +32,7 @@ describe("club scope", () => {
     clubs: [
       club("bra_sao_paulo", "São Paulo", "BRA"),
       club("bra_santos", "Santos", "BRA"),
-      club("arg_boca", "Boca", "ARG"),
+      club("arg_clube_sul", "Clube Sul", "ARG"),
     ],
     competitions: [
       competition({
@@ -53,7 +53,7 @@ describe("club scope", () => {
       }),
       competition({
         id: "bra_paulista",
-        name: "Paulistão",
+        name: "Campeonato Regional",
         tier: 1,
         nationCode: "BRA",
         pyramidId: "region:BRA-SP",
@@ -65,11 +65,11 @@ describe("club scope", () => {
         tier: 1,
         nationCode: "ARG",
         pyramidId: "country:ARG",
-        participantIds: ["arg_boca"],
+        participantIds: ["arg_clube_sul"],
       }),
       competition({
         id: "bra_copa",
-        name: "Copa do Brasil",
+        name: "Copa Nacional do Brasil",
         kind: "knockout",
         nationCode: "BRA",
         pyramidId: "country:BRA",
@@ -90,7 +90,9 @@ describe("club scope", () => {
     expect(clubsForDivision(current, "bra_serie_a").map((item) => item.id)).toEqual([
       "bra_sao_paulo",
     ]);
-    expect(clubsForDivision(current, "arg_primera").map((item) => item.id)).toEqual(["arg_boca"]);
+    expect(clubsForDivision(current, "arg_primera").map((item) => item.id)).toEqual([
+      "arg_clube_sul",
+    ]);
   });
 
   it("opens the club on its national division", () => {

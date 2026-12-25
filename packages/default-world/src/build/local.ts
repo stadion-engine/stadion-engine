@@ -108,8 +108,10 @@ export function buildLocalPack(scope: string, seed = 1): DataPack {
 
   const div1Id = `${lower}_div1`;
   const cupId = `${lower}_cup`;
-  const leagueName = rsRf ? rsRf.name : `Liga ${seatName}`;
-  const leagueShort = rsRf ? rsRf.shortName : `Liga ${seatName}`;
+  const leagueName = rsRf
+    ? `Divisão Regional · ${rsRf.name.replace(/^Gaúcho /, "")}`
+    : `Divisão Local · ${seatName}`;
+  const leagueShort = rsRf ? `Regional · ${rsRf.shortName}` : `Local · ${seatName}`;
 
   const competitions = [
     leagueCompetition({

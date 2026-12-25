@@ -55,10 +55,40 @@ describe("presentCampaignStart", () => {
       async () => {},
       true,
     );
-    expect(events.map((event) => event.phase)).toEqual([
-      ...CAMPAIGN_START_HISTORY_PHASES,
-      "finalizing",
-    ]);
-    expect(events.map((event) => event.current)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(events.map((event) => event.phase)).toEqual([...CAMPAIGN_START_HISTORY_PHASES]);
+    expect(events.map((event) => event.current)).toEqual([0, 1, 2, 3, 5]);
+  });
+
+  it("keeps the history step visible until the history simulation finishes", async () => {
+    const events: CampaignInitProgressEvent[] = [];
+    let finish: () => void = () => {};
+    const work = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    let month = 1;
+    const sequence = presentCampaignStart(
+      (event) => events.push(event),
+      () => work,
+      undefined,
+      true,
+      {
+        historyProgress: () => ({ historyMonth: month, historyYear: 2020 + month }),
+      },
+    );
+
+    await new Promise((resolve) => setTimeout(resolve, CAMPAIGN_START_PHASE_MS * 3 + 150));
+    expect(events.at(-1)?.phase).toBe("simulating_history");
+    month = 3;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    expect(events.at(-1)?.phase).toBe("simulating_history");
+    expect(events.at(-1)?.historyMonth).toBe(3);
+
+    finish();
+    await sequence;
+    expect(events.at(-1)?.phase).toBe("finalizing");
+    const historyStart = events.findIndex((event) => event.phase === "simulating_history");
+    expect(
+      events.slice(historyStart, -1).every((event) => event.phase === "simulating_history"),
+    ).toBe(true);
   });
 });

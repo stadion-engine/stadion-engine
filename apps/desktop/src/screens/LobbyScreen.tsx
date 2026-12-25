@@ -14,7 +14,8 @@ import type { ResolvedPacksResult, ResolveProgressEvent } from "@stadion-engine/
 import { BrandWallpaper } from "../components/BrandWallpaper";
 import { isDevBuild } from "../dev/isDevBuild";
 import { dateLocaleTag } from "../i18n/dateLocaleTag";
-import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
+import { LanguageSelect } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { CampaignSetupWizard } from "../lobby/CampaignSetupWizard";
 import { CampaignStartProgressModal } from "../lobby/CampaignStartProgressModal";
 import { HistoryOffsetFields } from "../lobby/HistoryOffsetFields";
@@ -54,6 +55,8 @@ export interface LobbyScreenProps {
   managedClubId: string | null;
   historyDirection: HistoryOffsetDirection;
   historyYears: number;
+  seasonStartNation?: string | null;
+  onSeasonStartNationChange?: (slug: string | null) => void;
   playableNationOptions: readonly PlayableNationOption[];
   playableNationSlugs: readonly string[];
   lockedPlayableNationSlug: string | null;
@@ -75,7 +78,7 @@ export interface LobbyScreenProps {
   onRandomizeSeed: () => void;
   onTeamsChange: (value: number) => void;
   onCampaignModeChange: (mode: LobbyCampaignMode) => void;
-  onManagedClubChange: (id: string) => void;
+  onManagedClubChange: (id: string | null) => void;
   onHistoryDirectionChange: (direction: HistoryOffsetDirection) => void;
   onHistoryYearsChange: (years: number) => void;
   onPlayableNationsChange: (slugs: string[]) => void;
@@ -119,6 +122,8 @@ export function LobbyScreen({
   managedClubId,
   historyDirection,
   historyYears,
+  seasonStartNation = null,
+  onSeasonStartNationChange,
   playableNationOptions,
   playableNationSlugs,
   lockedPlayableNationSlug,
@@ -316,7 +321,7 @@ export function LobbyScreen({
     <div
       className={`app app-lobby${wizardFullscreen ? " app-lobby-fullscreen" : " app-lobby-menu"}`}
     >
-      {!wizardFullscreen ? <BrandWallpaper className="lobby-wallpaper" /> : null}
+      <BrandWallpaper className="lobby-wallpaper" />
       {!wizardFullscreen ? (
         <div className="lobby-locale">
           <LanguageSelect id="lobby-language" />
@@ -400,6 +405,7 @@ export function LobbyScreen({
             selectedSlugs={playableNationSlugs}
             lockedSlug={lockedPlayableNationSlug}
             managedClubLabel={managedClubLabel}
+            observer={campaignMode === "observer"}
             busy={busy || startingCampaign}
             historyDirection={historyDirection}
             historyYears={historyYears}
@@ -408,6 +414,8 @@ export function LobbyScreen({
             onHistoryYearsChange={onHistoryYearsChange}
             onBack={onBackFromPlayableNations}
             onConfirmStart={onConfirmClubStart}
+            seasonStartNation={seasonStartNation}
+            onSeasonStartNationChange={onSeasonStartNationChange}
           />
           {error ? <p className="status error wb-status-banner">{error}</p> : null}
           {status ? <p className="status status-ok wb-status-banner">{status}</p> : null}

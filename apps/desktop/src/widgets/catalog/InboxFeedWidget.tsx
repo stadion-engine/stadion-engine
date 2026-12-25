@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { InboxKindIcon } from "../../components/InboxKindIcon";
 import type { InboxFeedWidgetConfig } from "../../customScreens/types";
-import { useLocale } from "../../i18n/LocaleProvider";
+import { useLocale } from "../../i18n/useLocale";
 import type { WidgetRenderContext } from "../registry";
 
 interface InboxFeedWidgetBodyProps {

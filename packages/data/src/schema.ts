@@ -237,13 +237,13 @@ export type CalendarType = "european" | "calendar_year" | "apertura_clausura" | 
 
 /** Competition format types covering all major football competition structures worldwide. */
 export type CompetitionFormat =
-  | "league_round_robin" // Traditional round-robin (Premier League, La Liga, Brasileirão)
+  | "league_round_robin" // Traditional round-robin national league
   | "league_split" // Split into championship/relegation groups (Scotland, Belgium old)
-  | "apertura_clausura" // Two tournaments per year (Mexico Liga MX, Argentina old)
-  | "league_with_playoffs" // Regular season + playoffs (MLS, J-League, Mexico Liguilla)
-  | "group_knockout" // Group stage + knockout (Libertadores, Champions League, Série D)
-  | "pure_knockout" // Pure knockout tournament (FA Cup, Copa do Brasil)
-  | "league_cup_hybrid" // Group stage + knockout, league cup style (Copa de la Liga)
+  | "apertura_clausura" // Two tournaments per year
+  | "league_with_playoffs" // Regular season + playoffs
+  | "group_knockout" // Group stage + knockout
+  | "pure_knockout" // Pure knockout national cup
+  | "league_cup_hybrid" // Group stage + knockout, league cup style
   | "state_championship" // Regional/state championships (Brazilian estaduais)
   | "super_cup"; // Single match or two-legged final (Supercopa)
 
@@ -262,7 +262,29 @@ export type CompetitionPhaseType =
   | "single_match_final"; // Final played as single match
 
 /** Format for matches within a phase. */
-export type PhaseMatchFormat = "round_robin" | "groups" | "knockout" | "single_match";
+export type PhaseMatchFormat =
+  | "round_robin"
+  | "groups"
+  | "knockout"
+  | "single_match"
+  /** Split groups ordered by the previous table: championship group, then relegation group. */
+  | "split_groups"
+  /** Round robin with every club of the competition, used by the second short tournament. */
+  | "all_clubs"
+  /** Groups with every club of the competition. */
+  | "all_groups"
+  /** One league table in which each club plays a limited number of opponents. */
+  | "league_phase"
+  /** Knockout among a range of places from the previous table. */
+  | "playoff_range"
+  /** Knockout that joins winners of the previous phase with clubs that had a bye. */
+  | "merge_knockout"
+  /** Two regional league tables with a limited number of matches per club. */
+  | "regional_leagues"
+  /** Opening knockout round played only by clubs without a bye. */
+  | "preliminary_knockout"
+  /** Knockout that adds seeded clubs to the winners of the preliminary round. */
+  | "seeded_knockout";
 
 /** Knockout draw and tie rules. Omitted fields use the engine defaults. */
 export interface CupDrawConfig {
@@ -391,6 +413,11 @@ export interface CalendarConfig {
   maxMatchesPerWeek?: number;
   /** Opening date as `MM-DD` inside `startMonth`. */
   startDate?: string;
+  /**
+   * Date as `MM-DD` on which this edition is defined: participants, fixtures and draw dates.
+   * It comes before the opening date. When omitted, the definition date of the nation or continent is used.
+   */
+  definitionDate?: string;
   /** Weekday the opening date snaps forward to. */
   startWeekday?: number | string;
   /** Competition id whose opening match this one waits for. */
@@ -427,7 +454,7 @@ export interface ContinentalQualification {
   preliminarySpots?: number;
   /** Whether eliminated teams drop to secondary competition. */
   dropToSecondary?: boolean;
-  /** Secondary competition ID (e.g., "sudamericana" for Libertadores losers). */
+  /** Secondary competition ID (e.g., a lower continental cup for clubs that drop out of the main one). */
   secondaryCompetitionId?: string;
 }
 

@@ -110,8 +110,7 @@ for (const [code, country] of RESOLVED_COUNTRY_BY_CODE) {
   const graphicsByTeam = new Map((pack.graphics ?? []).map((entry) => [entry.teamId, entry]));
   const clubs: CatalogClub[] = pack.teams.map((team) => {
     const graphics = graphicsByTeam.get(team.id);
-    const crest =
-      graphics?.crest?.kind === "svg" && graphics.crest.markup ? graphics.crest.markup : undefined;
+    // Procedural SVG crests are rebuilt in the UI from the club id, name, and colors.
     const crestSrc =
       graphics?.crest?.kind === "image" && graphics.crest.src ? graphics.crest.src : undefined;
     const club: CatalogClub = {
@@ -124,7 +123,6 @@ for (const [code, country] of RESOLVED_COUNTRY_BY_CODE) {
       accent: graphics?.colors?.accent ?? "#c9a227",
     };
     if (crestSrc) club.crestSrc = crestSrc;
-    else if (crest && crest.length <= 700) club.crest = crest;
     if (team.regionId) club.regionId = team.regionId;
     return club;
   });
@@ -193,6 +191,7 @@ for (const [code, country] of RESOLVED_COUNTRY_BY_CODE) {
     ...(comp.calendar?.lastRoundSameDay != null
       ? { lastRoundSameDay: comp.calendar.lastRoundSameDay }
       : {}),
+    ...(comp.calendar?.definitionDate ? { definitionDate: comp.calendar.definitionDate } : {}),
   }));
   nations.push({
     code,

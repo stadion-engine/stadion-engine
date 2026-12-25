@@ -14,13 +14,62 @@ while [[ -L "$source" ]]; do
 done
 
 root="$(cd "$(dirname "$source")/.." && pwd)"
+
+# `stadion start` opens the desktop app in development mode, like `pnpm dev`.
+# The dev watcher needs free inotify instances. When the session has none left,
+# open the bundled app instead of aborting with "Too many open files".
+if [[ "${1:-}" == "start" ]]; then
+  shift
+  if ! command -v pnpm >/dev/null 2>&1; then
+    echo "stadion start: pnpm não encontrado no PATH" >&2
+    exit 1
+  fi
+  cd "$root"
+  free_inotify=0
+  if command -v python3 >/dev/null 2>&1; then
+    free_inotify="$(python3 - <<'PY'
+import ctypes, ctypes.util, os
+libc = ctypes.CDLL(ctypes.util.find_library("c"), use_errno=True)
+fds = []
+while len(fds) < 8:
+    fd = libc.inotify_init()
+    if fd < 0:
+        break
+    fds.append(fd)
+for fd in fds:
+    os.close(fd)
+print(len(fds))
+PY
+)"
+  fi
+  if [[ "${free_inotify}" =~ ^[0-9]+$ ]] && (( free_inotify < 8 )); then
+    echo "stadion start: o limite de observação de arquivos desta sessão está esgotado." >&2
+    echo "stadion start: abrindo o aplicativo sem o modo de desenvolvimento." >&2
+    bin="${CARGO_TARGET_DIR:-$root/apps/desktop/src-tauri/target}/debug/stadion-desktop"
+    needs_build=0
+    if [[ ! -x "$bin" ]]; then
+      needs_build=1
+    elif find "$root/crates/stadion-core/src" "$root/crates/stadion-football/src" \
+      "$root/apps/desktop/src" "$root/apps/desktop/src-tauri/src" \
+      \( -name '*.rs' -o -name '*.ts' -o -name '*.tsx' -o -name '*.json' \) \
+      -newer "$bin" -print -quit | grep -q .; then
+      needs_build=1
+    fi
+    if [[ "$needs_build" -eq 1 ]]; then
+      pnpm --filter @stadion-engine/desktop exec tauri build --debug --no-bundle
+    fi
+    exec "$bin" "$@"
+  fi
+  exec pnpm dev "$@"
+fi
+
 bin="$root/target/release/stadion"
 
 needs_build=0
 if [[ ! -x "$bin" ]]; then
   needs_build=1
-elif find "$root/crates/stadion-core/src" "$root/crates/stadion-football/src" \
-  -name '*.rs' -newer "$bin" -print -quit | grep -q .; then
+elif find "$root/crates/stadion-core/src" "$root/crates/stadion-football/src" "$root/crates/stadion-football/data" \
+  \( -name '*.rs' -o -name '*.json' \) -newer "$bin" -print -quit | grep -q .; then
   needs_build=1
 fi
 

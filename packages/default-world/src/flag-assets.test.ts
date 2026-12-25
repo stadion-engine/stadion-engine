@@ -9,15 +9,15 @@ import { flagAssetForCode, flagSrcForCode } from "./flag-assets.js";
 import { BRA_UF_CODES } from "./geo/admin1.js";
 
 describe("flagSrcForCode", () => {
-  it("maps every atlas nation, including FIFA codes and home nations", () => {
-    expect(flagSrcForCode("BRA")).toBe("/flags/countries/br.svg");
-    expect(flagSrcForCode("GER")).toBe("/flags/countries/de.svg");
-    expect(flagSrcForCode("NED")).toBe("/flags/countries/nl.svg");
-    expect(flagSrcForCode("ENG")).toBe("/flags/subdivisions/gb/gb-eng.svg");
-    expect(flagSrcForCode("SCO")).toBe("/flags/subdivisions/gb/gb-sct.svg");
-    expect(flagSrcForCode("WAL")).toBe("/flags/subdivisions/gb/gb-wls.svg");
-    expect(flagSrcForCode("NIR")).toBe("/flags/subdivisions/gb/gb-nir.svg");
-    expect(flagSrcForCode("br")).toBe("/flags/countries/br.svg");
+  it("maps every atlas nation, including three-letter codes and home nations", () => {
+    expect(flagSrcForCode("BRA")).toBe("/flags/countries/br.webp");
+    expect(flagSrcForCode("GER")).toBe("/flags/countries/de.webp");
+    expect(flagSrcForCode("NED")).toBe("/flags/countries/nl.webp");
+    expect(flagSrcForCode("ENG")).toBe("/flags/countries/eng.webp");
+    expect(flagSrcForCode("SCO")).toBe("/flags/countries/sco.webp");
+    expect(flagSrcForCode("WAL")).toBe("/flags/countries/wal.webp");
+    expect(flagSrcForCode("NIR")).toBe("/flags/countries/nir.webp");
+    expect(flagSrcForCode("br")).toBe("/flags/countries/br.webp");
     for (const country of ATLAS_COUNTRIES) {
       const src = flagSrcForCode(country.code);
       expect(src, country.code).toMatch(/^\/flags\//);
@@ -28,14 +28,13 @@ describe("flagSrcForCode", () => {
   it("maps Brazilian UFs and curated US regions", () => {
     expect(Object.keys(BRA_UF_CODES)).toHaveLength(27);
     for (const uf of Object.values(BRA_UF_CODES)) {
-      expect(flagSrcForCode(uf)).toBe(`/flags/states/br-${uf.toLowerCase()}.svg`);
-      expect(flagSrcForCode(`BRA-${uf}`)).toBe(`/flags/states/br-${uf.toLowerCase()}.svg`);
-      expect(
-        existsSync(resolve("apps/desktop/public/flags/states", `br-${uf.toLowerCase()}.svg`)),
-      ).toBe(true);
+      const src = flagSrcForCode(uf);
+      expect(src).toMatch(/^\/flags\/regions\/BRA\/BRA_[a-z-]+\.webp$/);
+      expect(flagSrcForCode(`BRA-${uf}`)).toBe(src);
+      expect(existsSync(resolve("apps/desktop/public", src!.slice(1)))).toBe(true);
     }
-    expect(flagSrcForCode("USA-CALI")).toBe("/flags/subdivisions/us/us-ca.svg");
-    expect(flagSrcForCode("USA-NY")).toBe("/flags/subdivisions/us/us-ny.svg");
+    expect(flagSrcForCode("USA-CALI")).toBe("/flags/regions/USA/USA_california.webp");
+    expect(flagSrcForCode("USA-NY")).toBe("/flags/regions/USA/USA_new-york.webp");
   });
 });
 
@@ -43,12 +42,12 @@ describe("shipped flag assets", () => {
   it("puts image flags on the atlas and Brazilian club crests", () => {
     const atlas = buildAtlasPack();
     const brazil = atlas.countries?.find((country) => country.code === "BRA");
-    expect(brazil?.flag).toEqual({ kind: "image", src: "/flags/countries/br.svg" });
+    expect(brazil?.flag).toEqual({ kind: "image", src: "/flags/countries/br.webp" });
     expect(flagAssetForCode("BRA")).toEqual(brazil?.flag);
 
     const country = buildCountryPack("BRA", 7);
     const saoPaulo = country.teams.find((team) => team.name === "São Paulo");
     const crest = country.graphics?.find((entry) => entry.teamId === saoPaulo?.id)?.crest;
-    expect(crest).toEqual({ kind: "image", src: "/flags/states/br-sp.svg" });
+    expect(crest).toEqual({ kind: "image", src: "/flags/regions/BRA/BRA_sao-paulo.webp" });
   });
 });

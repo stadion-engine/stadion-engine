@@ -114,6 +114,8 @@ struct CatalogCompetition {
     friday_overflow_max: u8,
     #[serde(default, rename = "lastRoundSameDay")]
     last_round_same_day: bool,
+    #[serde(default, rename = "definitionDate")]
+    definition_date: Option<String>,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -184,6 +186,46 @@ pub struct NationCompetitionPreview {
     pub nation_code: String,
 }
 
+/// Codes of every nation in the built-in catalog, in catalog order.
+pub fn catalog_nation_codes() -> Vec<String> {
+    catalog()
+        .nations
+        .iter()
+        .map(|nation| nation.code.clone())
+        .collect()
+}
+
+/// Code of every catalog nation and whether its top division crosses the year.
+pub(crate) fn catalog_season_cycles() -> Vec<(String, bool)> {
+    catalog()
+        .nations
+        .iter()
+        .map(|nation| {
+            let top = nation.competitions.iter().find(|competition| {
+                competition.tier == 1
+                    && competition.format != "super_cup"
+                    && crate::world::format_is_league(&competition.format)
+                    && !crate::depth::is_regional_pyramid(&competition.pyramid_id)
+            });
+            (
+                nation.code.clone(),
+                top.is_some_and(|competition| competition.end_month < competition.start_month),
+            )
+        })
+        .collect()
+}
+
+/// Nation code of a catalog club, used to give the managed club's nation full depth.
+pub fn nation_code_for_club(club_slug: &str) -> Option<String> {
+    catalog().nations.iter().find_map(|nation| {
+        nation
+            .clubs
+            .iter()
+            .any(|club| club.id == club_slug)
+            .then(|| nation.code.clone())
+    })
+}
+
 /// Clubs and domestic competitions for the lobby picker. No athletes.
 #[derive(Clone, Debug, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -220,6 +262,39 @@ fn hash_seed(parts: &[&str]) -> u32 {
 
 fn js_round(value: f64) -> i32 {
     (value + 0.5).floor() as i32
+}
+
+/// Build a youth who replaces a retired athlete, using the same ability scale as new squads.
+pub(crate) fn youth_replacement(athlete: &mut Athlete, reputation: u16, rng: &mut Rng) {
+    let current = {
+        let mean = js_round(42.0 + (f64::from(reputation) / 9500.0) * 120.0);
+        let jitter = js_round((rng.next_f64() - 0.5) * 24.0);
+        (mean + jitter).clamp(38, 180)
+    };
+    let potential_wide = (current + js_round(rng.next_f64() * 24.0)).min(200);
+    let ability = crate::pack::rating_from_wide_ca(current);
+    let potential = crate::pack::rating_from_wide_ca(potential_wide).max(ability);
+    let age = 17 + (rng.next_f64() * 2.0).floor() as u16;
+    let pools = names();
+    let pool = pools.get("english").expect("english name pool");
+    athlete.name = format!("{} {}", pick(&pool.first, rng), pick(&pool.last, rng));
+    athlete.age_days = age.saturating_mul(365);
+    athlete.fatigue = 0;
+    athlete.ability = ability;
+    athlete.potential = potential;
+    let mean_attr = i32::from(ability);
+    let mut attr = || {
+        let jitter = js_round((rng.next_f64() - 0.5) * 4.0);
+        (mean_attr + jitter).clamp(1, 20) as u8
+    };
+    athlete.finishing = attr();
+    athlete.shooting = attr();
+    athlete.passing = attr();
+    athlete.tackling = attr();
+    athlete.positioning = attr();
+    athlete.pace = attr();
+    athlete.stamina = attr();
+    athlete.wage = u32::from(ability) * 100;
 }
 
 fn pick<'a>(items: &'a [String], rng: &mut Rng) -> &'a str {
@@ -277,6 +352,18 @@ pub fn build_nations(
     season_year: u16,
     codes: &[String],
 ) -> Result<WorldState, PackError> {
+    build_nations_with_depth(seed, season_year, codes, &[])
+}
+
+/// Materialize nations, giving playable nations their full pyramid and the
+/// remaining loaded nations only the top division, national cups, and smaller squads.
+/// An empty playable list keeps every nation at full depth.
+pub fn build_nations_with_depth(
+    seed: u32,
+    season_year: u16,
+    codes: &[String],
+    playable: &[String],
+) -> Result<WorldState, PackError> {
     let mut world = WorldState::empty(seed, season_year);
     let mut nations = IdInterner::new();
     let mut clubs = IdInterner::new();
@@ -296,10 +383,15 @@ pub fn build_nations(
         else {
             continue;
         };
+        let full_depth = playable.is_empty()
+            || playable
+                .iter()
+                .any(|slug| slug.trim().eq_ignore_ascii_case(&nation.code));
         add_nation(
             &mut world,
             nation,
             seed,
+            full_depth,
             &mut nations,
             &mut clubs,
             &mut athletes,
@@ -321,10 +413,135 @@ pub fn build_nations(
     Ok(world)
 }
 
+/// Restore the full pyramid of nations that are becoming playable.
+pub fn append_full_depth(world: &mut WorldState, codes: &[String]) {
+    let Ok(full) = build_nations(world.seed, world.season_year, codes) else {
+        return;
+    };
+
+    let mut club_map: HashMap<usize, stadion_core::ClubId> = HashMap::new();
+    for (index, club) in full.clubs.iter().enumerate() {
+        let Some(slug) = full.club_slugs.get(index) else {
+            continue;
+        };
+        if let Some(existing) = world.club_slugs.iter().position(|item| item == slug) {
+            club_map.insert(
+                index,
+                world
+                    .clubs
+                    .get(existing)
+                    .map(|club| club.id)
+                    .unwrap_or(stadion_core::ClubId::from_raw(existing as u32)),
+            );
+            continue;
+        }
+        let id = stadion_core::ClubId::from_raw(world.clubs.len() as u32);
+        let nation_slug = full
+            .nation_slugs
+            .get(club.nation_id.index())
+            .cloned()
+            .unwrap_or_default();
+        let nation_id = match world
+            .nation_slugs
+            .iter()
+            .position(|item| item.eq_ignore_ascii_case(&nation_slug))
+        {
+            Some(position) => stadion_core::NationId::from_raw(position as u32),
+            None => continue,
+        };
+        let mut copy = club.clone();
+        copy.id = id;
+        copy.nation_id = nation_id;
+        world.clubs.push(copy);
+        world.club_slugs.push(slug.clone());
+        club_map.insert(index, id);
+    }
+
+    for (index, athlete) in full.athletes.iter().enumerate() {
+        let Some(slug) = full.athlete_slugs.get(index) else {
+            continue;
+        };
+        if world.athlete_slugs.iter().any(|item| item == slug) {
+            continue;
+        }
+        let Some(&club_id) = club_map.get(&athlete.club_id.index()) else {
+            continue;
+        };
+        let mut copy = athlete.clone();
+        copy.id = stadion_core::AthleteId::from_raw(world.athletes.len() as u32);
+        copy.club_id = club_id;
+        world.athletes.push(copy);
+        world.athlete_slugs.push(slug.clone());
+    }
+
+    for (index, comp) in full.competitions.iter().enumerate() {
+        let Some(slug) = full.competition_slugs.get(index) else {
+            continue;
+        };
+        let club_ids: Vec<_> = comp
+            .club_ids
+            .iter()
+            .filter_map(|club| club_map.get(&club.index()).copied())
+            .collect();
+        if club_ids.len() < 2 {
+            continue;
+        }
+        if let Some(existing) = world.competition_slugs.iter().position(|item| item == slug) {
+            if let Some(row) = world
+                .competitions
+                .iter_mut()
+                .find(|competition| competition.id.raw() as usize == existing)
+            {
+                if row.club_ids.len() < club_ids.len() {
+                    row.club_ids = club_ids;
+                }
+            }
+            continue;
+        }
+        let nation_slug = comp
+            .nation_id
+            .and_then(|id| full.nation_slugs.get(id.index()))
+            .cloned()
+            .unwrap_or_default();
+        let nation_id = world
+            .nation_slugs
+            .iter()
+            .position(|item| item.eq_ignore_ascii_case(&nation_slug))
+            .map(|position| stadion_core::NationId::from_raw(position as u32));
+        let id = stadion_core::CompetitionId::from_raw(world.competitions.len() as u32);
+        let mut copy = comp.clone();
+        copy.id = id;
+        copy.nation_id = nation_id;
+        copy.club_ids = club_ids.clone();
+        world.competitions.push(copy);
+        world.competition_slugs.push(slug.clone());
+        if crate::world::format_is_league(&comp.format) {
+            world.standings.push((
+                id,
+                club_ids
+                    .iter()
+                    .map(|&club_id| StandingRow {
+                        club_id,
+                        played: 0,
+                        won: 0,
+                        drawn: 0,
+                        lost: 0,
+                        goals_for: 0,
+                        goals_against: 0,
+                        points: 0,
+                    })
+                    .collect(),
+            ));
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
 fn add_nation(
     world: &mut WorldState,
     nation: &CatalogNation,
     seed: u32,
+    full_depth: bool,
     nations: &mut IdInterner,
     clubs: &mut IdInterner,
     athletes: &mut IdInterner,
@@ -337,8 +554,28 @@ fn add_nation(
     let athlete_seed = hash_seed(&[&nation.pack_id, &seed_text, "ath"]) ^ 0xa7e1;
     let mut athlete_rng = Rng::new(athlete_seed);
 
+    let included_competitions: Vec<&CatalogCompetition> = nation
+        .competitions
+        .iter()
+        .filter(|comp| {
+            full_depth
+                || crate::depth::view_only_catalog_competition(
+                    &comp.format,
+                    comp.tier,
+                    &comp.pyramid_id,
+                )
+        })
+        .collect();
+    let included_clubs: std::collections::HashSet<&str> = included_competitions
+        .iter()
+        .flat_map(|comp| comp.team_ids.iter().map(String::as_str))
+        .collect();
+
     let mut club_ids = Vec::with_capacity(nation.clubs.len());
     for club in &nation.clubs {
+        if !full_depth && !included_clubs.contains(club.id.as_str()) {
+            continue;
+        }
         let strategy =
             STRATEGIES[(strategy_rng.next_f64() * STRATEGIES.len() as f64).floor() as usize];
         let id = clubs.intern_club(&club.id)?;
@@ -378,10 +615,11 @@ fn add_nation(
             club.reputation,
             &nation.culture,
             &mut athlete_rng,
+            if full_depth { None } else { Some(11) },
         );
     }
 
-    for comp in &nation.competitions {
+    for comp in included_competitions {
         let id = comps.intern_competition(&comp.id)?;
         let team_ids: Vec<_> = comp
             .team_ids
@@ -391,7 +629,7 @@ fn add_nation(
         if team_ids.len() < 2 {
             continue;
         }
-        let round_robin = comp.format.contains("round_robin");
+        let round_robin = crate::world::format_is_league(&comp.format);
         world.competitions.push(Competition {
             id,
             nation_id: Some(nation_id),
@@ -471,6 +709,20 @@ fn add_nation(
             friday_overflow_max: comp.friday_overflow_max.min(3),
             last_round_same_day: comp.last_round_same_day,
         });
+        if let Some(date) = comp.definition_date.as_deref() {
+            let valid = date
+                .split_once('-')
+                .and_then(|(month, day)| Some((month.parse::<u8>().ok()?, day.parse::<u8>().ok()?)))
+                .is_some_and(|(month, day)| (1..=12).contains(&month) && (1..=31).contains(&day));
+            if valid {
+                world
+                    .definition_dates
+                    .retain(|(known, _)| known != &comp.id);
+                world
+                    .definition_dates
+                    .push((comp.id.clone(), date.to_string()));
+            }
+        }
         if round_robin {
             world.standings.push((
                 id,
@@ -519,6 +771,7 @@ fn catalog_cup_draw(draw: Option<&CatalogCupDraw>) -> CupDrawRules {
     rules
 }
 
+#[allow(clippy::too_many_arguments)]
 fn generate_squad(
     world: &mut WorldState,
     athletes: &mut IdInterner,
@@ -527,13 +780,17 @@ fn generate_squad(
     reputation: u16,
     culture: &str,
     rng: &mut Rng,
+    squad_limit: Option<u32>,
 ) {
     let pools = names();
     let pool = pools
         .get(culture)
         .or_else(|| pools.get("english"))
         .expect("english name pool");
-    let squad = 18 + (rng.next_f64() * 5.0).floor() as u32;
+    let generated = 18 + (rng.next_f64() * 5.0).floor() as u32;
+    let squad = squad_limit
+        .map(|limit| generated.min(limit))
+        .unwrap_or(generated);
     for index in 0..squad {
         let current = {
             let mean = js_round(42.0 + (f64::from(reputation) / 9500.0) * 120.0);
@@ -642,7 +899,7 @@ mod tests {
         assert_eq!(serie_f.start_month, 3);
         assert_eq!(serie_f.start_day, 1);
         let copa = competition(&world, "bra_copa");
-        assert_eq!(copa.name, "Taça Brasil");
+        assert_eq!(copa.name, "Copa Nacional · Brasil");
         assert!(copa.end_week_last);
         assert_eq!(copa.round_months, vec![2, 4, 6, 8, 9, 10, 11]);
         let supercopa = competition(&world, "bra_supercopa");
@@ -772,7 +1029,7 @@ mod tests {
     }
 
     #[test]
-    fn brazil_season_opens_with_supercopa_and_closes_before_the_cup_final() {
+    fn brazil_first_season_has_no_supercopa_and_closes_before_the_cup_final() {
         let mut world = build_nations(1, 2026, &["BRA".into()]).unwrap();
         world.live_cup_draws = false;
         crate::pack::schedule_world_competitions(&mut world);
@@ -793,16 +1050,32 @@ mod tests {
             .position(|slug| slug == "bra_copa")
             .unwrap() as u32;
 
-        let supercopa_day = world
-            .fixtures
+        assert!(
+            !world
+                .fixtures
+                .iter()
+                .any(|fixture| fixture.competition_id.raw() == supercopa_id),
+            "the first season must not schedule the Supercopa"
+        );
+        let supercopa = world
+            .competitions
             .iter()
-            .filter(|fixture| fixture.competition_id.raw() == supercopa_id)
-            .map(|fixture| fixture.day_index)
-            .min()
+            .find(|competition| competition.id.raw() == supercopa_id)
             .unwrap();
+        assert!(!crate::depth::competition_visible(&world, supercopa));
+        assert!(!crate::view::build_season_shell(&world)
+            .competitions
+            .iter()
+            .any(|competition| competition.id == "bra_supercopa"));
+        assert_eq!(supercopa.format, "super_cup");
         assert_eq!(
-            crate::calendar::calendar_date(2026, supercopa_day),
-            "2026-01-18"
+            world
+                .competitions
+                .iter()
+                .find(|competition| competition.id.raw() == serie_a_id)
+                .unwrap()
+                .start_after,
+            "bra_supercopa"
         );
 
         let serie_a_days: Vec<u32> = world
@@ -813,10 +1086,10 @@ mod tests {
             .collect();
         let serie_a_first = *serie_a_days.iter().min().unwrap();
         let serie_a_last = *serie_a_days.iter().max().unwrap();
+        let serie_a_opening = crate::calendar::calendar_date(2026, serie_a_first);
         assert!(
-            serie_a_first >= supercopa_day + 6,
-            "Série A opened on {}",
-            crate::calendar::calendar_date(2026, serie_a_first)
+            serie_a_opening.as_str() >= "2026-01-24",
+            "Série A opened on {serie_a_opening}"
         );
         assert_eq!(
             crate::calendar::calendar_date(2026, serie_a_last),
@@ -836,10 +1109,19 @@ mod tests {
                 .iter()
                 .position(|item| item == slug)
                 .unwrap() as u32;
+            // Group phases are played on child competitions of the division.
+            let child_prefix = format!("{slug}__PHASE__");
+            let family: Vec<u32> = world
+                .competition_slugs
+                .iter()
+                .enumerate()
+                .filter(|(index, item)| *index as u32 == id || item.starts_with(&child_prefix))
+                .map(|(index, _)| index as u32)
+                .collect();
             let last = world
                 .fixtures
                 .iter()
-                .filter(|fixture| fixture.competition_id.raw() == id)
+                .filter(|fixture| family.contains(&fixture.competition_id.raw()))
                 .map(|fixture| fixture.day_index)
                 .max()
                 .unwrap();
@@ -850,7 +1132,24 @@ mod tests {
                 crate::calendar::calendar_date(2026, serie_a_last)
             );
             let thursday_extras = slug == "bra_serie_e" || slug == "bra_serie_f";
-            assert_league_round_shape(&world, id, slug, thursday_extras);
+            for &member in &family {
+                let has_fixtures = world
+                    .fixtures
+                    .iter()
+                    .any(|fixture| fixture.competition_id.raw() == member);
+                let is_knockout = world.competitions.iter().any(|competition| {
+                    competition.id.raw() == member
+                        && crate::world::format_is_cup(&competition.format)
+                });
+                if has_fixtures && !is_knockout {
+                    assert_league_round_shape(
+                        &world,
+                        member,
+                        &world.competition_slugs[member as usize],
+                        thursday_extras,
+                    );
+                }
+            }
         }
 
         for slug in ["bra_serie_e", "bra_serie_f"] {
@@ -946,7 +1245,7 @@ mod tests {
                 other => panic!("unexpected Taça round {other} on {date}"),
             }
         }
-        assert!(saw_final, "Taça Brasil final was not scheduled");
+        assert!(saw_final, "national cup final was not scheduled");
 
         let cup_days: Vec<u32> = world
             .fixtures
@@ -989,5 +1288,117 @@ mod tests {
                 }
             }
         }
+    }
+
+    fn competition_id(world: &crate::world::WorldState, slug: &str) -> stadion_core::CompetitionId {
+        let index = world
+            .competition_slugs
+            .iter()
+            .position(|item| item == slug)
+            .unwrap();
+        world.competitions[index].id
+    }
+
+    #[test]
+    fn second_season_schedules_supercopa_with_previous_champions() {
+        let mut world = crate::campaign::start_campaign(crate::campaign::StartCampaignRequest {
+            seed: 1,
+            season_year: 2026,
+            playable_nation_slugs: vec!["BRA".into()],
+            generate_nation_codes: vec!["BRA".into()],
+            live_cup_draws: false,
+            ..Default::default()
+        })
+        .unwrap();
+        let supercopa_id = competition_id(&world, "bra_supercopa");
+        assert!(!world
+            .fixtures
+            .iter()
+            .any(|fixture| fixture.competition_id == supercopa_id));
+
+        crate::history::simulate_opening_history(&mut world, 1, false).unwrap();
+        assert_eq!(world.season_year, 2027);
+
+        let supercopa_id = competition_id(&world, "bra_supercopa");
+        let supercopa = world
+            .competitions
+            .iter()
+            .find(|competition| competition.id == supercopa_id)
+            .unwrap();
+        assert!(crate::depth::competition_visible(&world, supercopa));
+        assert!(crate::view::build_season_shell(&world)
+            .competitions
+            .iter()
+            .any(|competition| competition.id == "bra_supercopa"));
+
+        let fixtures: Vec<_> = world
+            .fixtures
+            .iter()
+            .filter(|fixture| fixture.competition_id == supercopa_id)
+            .collect();
+        assert_eq!(fixtures.len(), 1);
+        let played = [fixtures[0].home, fixtures[0].away];
+        assert_eq!(supercopa.club_ids.len(), 2);
+        assert!(supercopa.club_ids.iter().all(|club| played.contains(club)));
+
+        let league_id = competition_id(&world, "bra_serie_a");
+        let league_champion = world
+            .honours
+            .iter()
+            .find(|row| row.season_year == 2026 && row.competition_id == league_id)
+            .map(|row| row.champion)
+            .expect("previous Série A champion");
+        assert!(played.contains(&league_champion));
+
+        let cup_id = competition_id(&world, "bra_copa");
+        if let Some(cup_champion) = world
+            .honours
+            .iter()
+            .find(|row| row.season_year == 2026 && row.competition_id == cup_id)
+            .map(|row| row.champion)
+        {
+            if cup_champion != league_champion {
+                assert!(played.contains(&cup_champion));
+            }
+        }
+
+        let first = crate::season_archive::query_season_history(&world, 2026, "bra_supercopa");
+        assert!(
+            first.fixtures.is_empty(),
+            "the archived first season must not contain a Supercopa match"
+        );
+    }
+
+    #[test]
+    fn simulated_history_keeps_supercopa_after_the_first_season() {
+        let world = crate::campaign::start_campaign(crate::campaign::StartCampaignRequest {
+            seed: 11,
+            season_year: 2026,
+            playable_nation_slugs: vec!["BRA".into()],
+            generate_nation_codes: vec!["BRA".into()],
+            history_years: 1,
+            history_direction: crate::campaign::HistoryDirection::Past,
+            live_cup_draws: true,
+            ..Default::default()
+        })
+        .unwrap();
+        assert_eq!(world.season_year, 2026);
+        assert!(world
+            .season_archives
+            .iter()
+            .any(|archive| archive.season_year == 2025));
+
+        let supercopa_id = competition_id(&world, "bra_supercopa");
+        assert!(world
+            .fixtures
+            .iter()
+            .any(|fixture| fixture.competition_id == supercopa_id));
+        assert!(crate::view::build_season_shell(&world)
+            .competitions
+            .iter()
+            .any(|competition| competition.id == "bra_supercopa"));
+
+        let first = crate::season_archive::query_season_history(&world, 2025, "bra_supercopa");
+        assert!(first.fixtures.is_empty());
     }
 }

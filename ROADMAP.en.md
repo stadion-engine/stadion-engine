@@ -99,7 +99,7 @@ Estimates assume part-time solo development and are a reference, not a promise.
 - [x] Desktop cutover: Rust-only campaign; TS Worker resolves packs only
 - [x] Multi-nation playable lobby + light SeasonView hydrate
 - [x] Real-world calendar rules (league Saturdays / cup Wednesdays, rest gaps, weekly cap)
-- [x] Automatic knockout round advance (Copa do Brasil and similar)
+- [x] Automatic knockout round advance (national cup and similar)
 
 ## v0.11 — World generation in Rust
 
@@ -121,7 +121,7 @@ Estimates assume part-time solo development and are a reference, not a promise.
 
 ## v0.14 — Calendar, cups, and match screens
 
-- [x] Brazilian calendar with date anchors: Supercopa, Taça Brasil, divisions, and round shape
+- [x] Brazilian calendar with date anchors: Supercopa, national cup, divisions, and round shape
 - [x] Cup draws on the calendar, a followable ceremony, and cascading pots
 - [x] Match center, day advance, competition rules, logos, and flags
 - [x] Saves on schema 12; earlier campaigns need to be started again

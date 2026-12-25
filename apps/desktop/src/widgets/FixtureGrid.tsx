@@ -11,7 +11,7 @@ import {
   withCupLegLabel,
 } from "../fixtures/cupPhaseLabel";
 import { FixtureScore } from "../components/FixtureScore";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { formatFixtureDate } from "../state/types";
 import type { ClubView, CompetitionView, FixtureView } from "../worker/messages";
 
@@ -150,6 +150,15 @@ export function FixtureGrid({
     return t("desktop.league.tierLabel", { tier });
   }
 
+  function countryFlagFor(competitionId: string, clubId: string): string | undefined {
+    const competition =
+      competitionById?.[competitionId] ?? competitionById?.[baseCompetitionIdOf(competitionId)];
+    if (!competition?.pyramidId?.trim().toLowerCase().startsWith("continental:")) {
+      return undefined;
+    }
+    return clubs?.find((club) => club.id === clubId)?.nationId;
+  }
+
   function kindFor(competitionId: string): CompetitionView["kind"] | undefined {
     return (
       competitionKindById?.[competitionId] ??
@@ -193,6 +202,7 @@ export function FixtureGrid({
       !hasGroup &&
       phaseName !== "Temporada Regular" &&
       phaseName !== "Regular Season" &&
+      phaseName !== "Fase Regular" &&
       phaseName !== "Primeira Fase"
     ) {
       return `${phaseName} · ${roundText}`;
@@ -484,6 +494,7 @@ export function FixtureGrid({
                               crest={crestFor(clubs, fixture.homeId)}
                               clubId={fixture.homeId}
                               onOpenClub={onOpenClub}
+                              countryCode={countryFlagFor(fixture.competitionId, fixture.homeId)}
                             />
                           </span>
                           {showScore ? (
@@ -499,6 +510,7 @@ export function FixtureGrid({
                               crest={crestFor(clubs, fixture.awayId)}
                               clubId={fixture.awayId}
                               onOpenClub={onOpenClub}
+                              countryCode={countryFlagFor(fixture.competitionId, fixture.awayId)}
                             />
                             {showDivisions && awayDivision ? (
                               <span

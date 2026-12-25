@@ -1,0 +1,528 @@
+{
+  "schemaVersion": 2,
+  "note": "Listas de acesso base antes de vagas de desempenho sazonal e detentores de título. Toda soma de rankFrom..rankTo cobre exatamente os 199 países.",
+  "continents": {
+    "EU": {
+      "totalCountries": 55,
+      "targetMainFieldSizes": {
+        "eu_continental_cup": 36,
+        "eu_club_cup": 36,
+        "eu_continental_trophy": 36
+      },
+      "specialAssociationRules": [
+        {
+          "ruleId": "no_domestic_league_association",
+          "description": "Caso algum país do datapack não tenha liga nacional (ex.: principado com apenas copa), envia 1 representante (vencedor da copa nacional) direto para a prévia de nível 3.",
+          "slots": [
+            {
+              "competitionId": "eu_continental_trophy",
+              "entryRound": "qr2",
+              "source": "cup_winner",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "bands": [
+        {
+          "rankFrom": 1,
+          "rankTo": 4,
+          "t1Total": 4,
+          "t1Direct": 4,
+          "t1Entry": ["league_phase", "league_phase", "league_phase", "league_phase"],
+          "t2Total": 2,
+          "t2Entry": ["league_phase", "league_phase"],
+          "t3Total": 1,
+          "t3Entry": ["po"]
+        },
+        {
+          "rankFrom": 5,
+          "rankTo": 5,
+          "t1Total": 4,
+          "t1Direct": 3,
+          "t1Entry": ["league_phase", "league_phase", "league_phase", "qr3_league"],
+          "t2Total": 2,
+          "t2Entry": ["league_phase", "league_phase"],
+          "t3Total": 1,
+          "t3Entry": ["po"]
+        },
+        {
+          "rankFrom": 6,
+          "rankTo": 6,
+          "t1Total": 3,
+          "t1Direct": 2,
+          "t1Entry": ["league_phase", "league_phase", "qr3_league"],
+          "t2Total": 2,
+          "t2Entry": ["league_phase", "po"],
+          "t3Total": 1,
+          "t3Entry": ["qr2"]
+        },
+        {
+          "rankFrom": 7,
+          "rankTo": 9,
+          "t1Total": 2,
+          "t1Direct": 1,
+          "t1Entry": ["league_phase", "qr3_league"],
+          "t2Total": 2,
+          "t2Entry": ["po", "qr2"],
+          "t3Total": 1,
+          "t3Entry": ["qr2"]
+        },
+        {
+          "rankFrom": 10,
+          "rankTo": 10,
+          "t1Total": 2,
+          "t1Direct": 1,
+          "t1Entry": ["league_phase", "qr2_league"],
+          "t2Total": 2,
+          "t2Entry": ["po", "qr2"],
+          "t3Total": 1,
+          "t3Entry": ["qr2"]
+        },
+        {
+          "rankFrom": 11,
+          "rankTo": 12,
+          "t1Total": 2,
+          "t1Direct": 0,
+          "t1Entry": ["po_champions", "qr2_league"],
+          "t2Total": 2,
+          "t2Entry": ["po", "qr2"],
+          "t3Total": 1,
+          "t3Entry": ["qr2"]
+        },
+        {
+          "rankFrom": 13,
+          "rankTo": 14,
+          "t1Total": 2,
+          "t1Direct": 0,
+          "t1Entry": ["po_champions", "qr2_league"],
+          "t2Total": 1,
+          "t2Entry": ["qr3"],
+          "t3Total": 2,
+          "t3Entry": ["qr2", "qr2"]
+        },
+        {
+          "rankFrom": 15,
+          "rankTo": 15,
+          "t1Total": 2,
+          "t1Direct": 0,
+          "t1Entry": ["qr2_champions", "qr2_league"],
+          "t2Total": 1,
+          "t2Entry": ["qr3"],
+          "t3Total": 2,
+          "t3Entry": ["qr2", "qr2"]
+        },
+        {
+          "rankFrom": 16,
+          "rankTo": 22,
+          "t1Total": 1,
+          "t1Direct": 0,
+          "t1Entry": ["qr2_champions"],
+          "t2Total": 1,
+          "t2Entry": ["qr1"],
+          "t3Total": 2,
+          "t3Entry": ["qr2", "qr2"]
+        },
+        {
+          "rankFrom": 23,
+          "rankTo": 33,
+          "t1Total": 1,
+          "t1Direct": 0,
+          "t1Entry": ["qr1_champions"],
+          "t2Total": 1,
+          "t2Entry": ["qr1"],
+          "t3Total": 2,
+          "t3Entry": ["qr1", "qr1"]
+        },
+        {
+          "rankFrom": 34,
+          "rankTo": 50,
+          "t1Total": 1,
+          "t1Direct": 0,
+          "t1Entry": ["qr1_champions"],
+          "t2Total": 0,
+          "t2Entry": [],
+          "t3Total": 3,
+          "t3Entry": ["qr2", "qr1", "qr1"]
+        },
+        {
+          "rankFrom": 51,
+          "rankTo": 55,
+          "t1Total": 1,
+          "t1Direct": 0,
+          "t1Entry": ["qr1_champions"],
+          "t2Total": 0,
+          "t2Entry": [],
+          "t3Total": 2,
+          "t3Entry": ["qr1", "qr1"]
+        }
+      ],
+      "rebalanceNote": "Diretos base T1 = 4*4 + 3 + 2 + 3*1 + 1 = 25 (+2 desempenho sazonal +2 detentores T1/T2 = 29; +7 das fases prévias: 5 pelo Caminho dos Campeões + 2 pelo Caminho da Liga = 36). Caso um país ranqueado acima de 23 esteja inativo/excluído, o próximo país ativo sobe uma posição automaticamente."
+    },
+    "SA": {
+      "totalCountries": 12,
+      "targetMainFieldSizes": {
+        "sa_continental_cup": 32,
+        "sa_club_cup": 32
+      },
+      "bands": [
+        {
+          "rankFrom": 1,
+          "rankTo": 1,
+          "t1Total": 7,
+          "t1Direct": 5,
+          "t1Entry": [
+            "group_stage",
+            "group_stage",
+            "group_stage",
+            "group_stage",
+            "group_stage",
+            "qr2",
+            "qr2"
+          ],
+          "t2Total": 6,
+          "t2Entry": [
+            "group_stage",
+            "group_stage",
+            "group_stage",
+            "group_stage",
+            "group_stage",
+            "group_stage"
+          ]
+        },
+        {
+          "rankFrom": 2,
+          "rankTo": 2,
+          "t1Total": 6,
+          "t1Direct": 5,
+          "t1Entry": [
+            "group_stage",
+            "group_stage",
+            "group_stage",
+            "group_stage",
+            "group_stage",
+            "qr2"
+          ],
+          "t2Total": 6,
+          "t2Entry": [
+            "group_stage",
+            "group_stage",
+            "group_stage",
+            "group_stage",
+            "group_stage",
+            "group_stage"
+          ]
+        },
+        {
+          "rankFrom": 3,
+          "rankTo": 4,
+          "t1Total": 4,
+          "t1Direct": 2,
+          "t1Entry": ["group_stage", "group_stage", "qr2", "qr2"],
+          "t2Total": 4,
+          "t2Entry": ["qr1", "qr1", "qr1", "qr1"]
+        },
+        {
+          "rankFrom": 5,
+          "rankTo": 7,
+          "t1Total": 4,
+          "t1Direct": 2,
+          "t1Entry": ["group_stage", "group_stage", "qr2", "qr1"],
+          "t2Total": 4,
+          "t2Entry": ["qr1", "qr1", "qr1", "qr1"]
+        },
+        {
+          "rankFrom": 8,
+          "rankTo": 8,
+          "t1Total": 3,
+          "t1Direct": 2,
+          "t1Entry": ["group_stage", "group_stage", "qr1"],
+          "t2Total": 4,
+          "t2Entry": ["qr1", "qr1", "qr1", "qr1"]
+        },
+        {
+          "rankFrom": 9,
+          "rankTo": 10,
+          "t1Total": 3,
+          "t1Direct": 2,
+          "t1Entry": ["group_stage", "group_stage", "qr1"],
+          "t2Total": 3,
+          "t2Entry": ["qr1", "qr1", "qr1"]
+        },
+        {
+          "rankFrom": 11,
+          "rankTo": 12,
+          "t1Total": 2,
+          "t1Direct": 0,
+          "t1Entry": ["qr2", "qr1"],
+          "t2Total": 1,
+          "t2Entry": ["qr1"]
+        }
+      ],
+      "rebalanceNote": "T1 exato = 26 diretos + 2 detentores de título (T1 e T2) = 28 + 4 vencedores da 3ª prévia (qr1 8->4, qr2 16->8, qr3 8->4) = 32 nos grupos. T2 exato = 12 diretos (rank 1..2) + 16 vencedores da qr1 de T2 (32 clubes -> 16 avançam) + 4 perdedores da 3ª prévia N1 = 32 nos grupos."
+    },
+    "AS": {
+      "totalCountries": 44,
+      "zoneCounts": {
+        "west": 22,
+        "east": 22
+      },
+      "accessListMode": "per_zone",
+      "targetMainFieldSizes": {
+        "as_continental_cup": 24,
+        "as_club_cup": 32,
+        "as_continental_trophy": 20
+      },
+      "perZoneBands": [
+        {
+          "rankFrom": 1,
+          "rankTo": 1,
+          "t1Total": 3,
+          "t1Direct": 3,
+          "t2Total": 1,
+          "t2Direct": 1,
+          "t3Total": 0,
+          "t3Direct": 0
+        },
+        {
+          "rankFrom": 2,
+          "rankTo": 2,
+          "t1Total": 3,
+          "t1Direct": 2,
+          "t2Total": 1,
+          "t2Direct": 1,
+          "t3Total": 0,
+          "t3Direct": 0
+        },
+        {
+          "rankFrom": 3,
+          "rankTo": 3,
+          "t1Total": 2,
+          "t1Direct": 2,
+          "t2Total": 1,
+          "t2Direct": 1,
+          "t3Total": 0,
+          "t3Direct": 0
+        },
+        {
+          "rankFrom": 4,
+          "rankTo": 4,
+          "t1Total": 2,
+          "t1Direct": 1,
+          "t2Total": 1,
+          "t2Direct": 1,
+          "t3Total": 0,
+          "t3Direct": 0
+        },
+        {
+          "rankFrom": 5,
+          "rankTo": 6,
+          "t1Total": 2,
+          "t1Direct": 1,
+          "t2Total": 1,
+          "t2Direct": 1,
+          "t3Total": 0,
+          "t3Direct": 0
+        },
+        {
+          "rankFrom": 7,
+          "rankTo": 10,
+          "t1Total": 0,
+          "t1Direct": 0,
+          "t2Total": 2,
+          "t2Direct": 1,
+          "t3Total": 0,
+          "t3Direct": 0
+        },
+        {
+          "rankFrom": 11,
+          "rankTo": 12,
+          "t1Total": 0,
+          "t1Direct": 0,
+          "t2Total": 1,
+          "t2Direct": 0,
+          "t3Total": 1,
+          "t3Direct": 1
+        },
+        {
+          "rankFrom": 13,
+          "rankTo": 14,
+          "t1Total": 0,
+          "t1Direct": 0,
+          "t2Total": 1,
+          "t2Direct": 0,
+          "t3Total": 0,
+          "t3Direct": 0
+        },
+        {
+          "rankFrom": 15,
+          "rankTo": 22,
+          "t1Total": 0,
+          "t1Direct": 0,
+          "t2Total": 0,
+          "t2Direct": 0,
+          "t3Total": 1,
+          "t3Direct": 0
+        }
+      ],
+      "rebalanceNote": "Por zona: T1 = 3+2+2+1+2 = 10 diretos + 2 playoffs (de rank 2 e 4, ou detentor de título T2) = 12 por zona (24 totais). T2 = 10 diretos (rank 1..10) + 6 playoffs/eliminados = 16 por zona (32 totais). T3 = 2 diretos + 8 de preliminar por zona = 10 por zona (20 totais)."
+    },
+    "AF": {
+      "totalCountries": 46,
+      "targetMainFieldSizes": {
+        "af_continental_cup": 16,
+        "af_club_cup": 16
+      },
+      "bands": [
+        {
+          "rankFrom": 1,
+          "rankTo": 12,
+          "t1Total": 2,
+          "t1Direct": 0,
+          "t1Entry": ["prelim_2_or_1", "prelim_1"],
+          "t2Total": 2,
+          "t2Entry": ["prelim_2_or_1", "prelim_1"]
+        },
+        {
+          "rankFrom": 13,
+          "rankTo": 46,
+          "t1Total": 1,
+          "t1Direct": 0,
+          "t1Entry": ["prelim_1"],
+          "t2Total": 1,
+          "t2Entry": ["prelim_1"]
+        }
+      ],
+      "rebalanceNote": "Sem vagas diretas fixas na fase de grupos: os 58 clubes do nível 1 (24 do Top 12 + 34 de 13..46) e os 58 do nível 2 entram nas fases preliminares 1 e 2 (com bye na preliminar 1 para os melhores do ranking de clubes) até sobrarem 16 clubes em cada fase de grupos."
+    },
+    "NA": {
+      "totalCountries": 31,
+      "targetMainFieldSizes": {
+        "na_continental_cup": 27
+      },
+      "subRegionAllocations": {
+        "north": {
+          "countriesCount": 3,
+          "directToContinentalBySubRank": [
+            {
+              "rankFrom": 1,
+              "rankTo": 1,
+              "total": 6,
+              "r16Direct": 1,
+              "r1": 5
+            },
+            {
+              "rankFrom": 2,
+              "rankTo": 2,
+              "total": 5,
+              "r16Direct": 1,
+              "r1": 4
+            },
+            {
+              "rankFrom": 3,
+              "rankTo": 3,
+              "total": 4,
+              "r16Direct": 0,
+              "r1": 4
+            }
+          ],
+          "feederTournamentId": "na_subreg_north_cup",
+          "northCupSlotsBySubRank": [
+            {
+              "rankFrom": 1,
+              "rankTo": 2,
+              "slots": 6
+            },
+            {
+              "rankFrom": 3,
+              "rankTo": 3,
+              "slots": 4
+            }
+          ],
+          "feederQualifiedSlots": {
+            "r16Direct": 1,
+            "r1": 2
+          }
+        },
+        "central": {
+          "countriesCount": 7,
+          "feederTournamentId": "na_subreg_central_cup",
+          "subCupSlotsBySubRank": [
+            {
+              "rankFrom": 1,
+              "rankTo": 6,
+              "slots": 3
+            },
+            {
+              "rankFrom": 7,
+              "rankTo": 7,
+              "slots": 2
+            }
+          ],
+          "feederQualifiedSlots": {
+            "r16Direct": 1,
+            "r1": 5
+          }
+        },
+        "caribbean": {
+          "countriesCount": 21,
+          "feederTournamentId": "na_subreg_caribbean_cup",
+          "shieldTournamentId": "na_subreg_caribbean_shield",
+          "subCupSlotsBySubRank": [
+            {
+              "rankFrom": 1,
+              "rankTo": 3,
+              "slots": 2
+            },
+            {
+              "rankFrom": 4,
+              "rankTo": 5,
+              "slots": 1
+            },
+            {
+              "rankFrom": 6,
+              "rankTo": 21,
+              "slots": 0,
+              "shieldSlots": 1
+            }
+          ],
+          "feederQualifiedSlots": {
+            "r16Direct": 1,
+            "r1": 2
+          }
+        }
+      },
+      "rebalanceNote": "T1 exato = 15 vagas diretas do Norte (2 R16 + 13 R1) + 3 Copa Sub-regional do Norte (1 R16 + 2 R1) + 6 Copa Sub-regional Central (1 R16 + 5 R1) + 3 Copa Sub-regional do Caribe (1 R16 + 2 R1) = 27 clubes (5 direto nas oitavas + 22 na 1a rodada -> 11 avançam -> 16 nas oitavas). Se um clube vencer vaga direta e copa sub-regional, a vaga excedente desce para o próximo elegível da liga ou ranking de clubes."
+    },
+    "OC": {
+      "totalCountries": 11,
+      "targetMainFieldSizes": {
+        "oc_continental_cup": 8
+      },
+      "bands": [
+        {
+          "rankFrom": 1,
+          "rankTo": 2,
+          "t1Total": 2,
+          "t1Direct": 2,
+          "t1Entry": ["group_stage", "group_stage"]
+        },
+        {
+          "rankFrom": 3,
+          "rankTo": 4,
+          "t1Total": 1,
+          "t1Direct": 1,
+          "t1Entry": ["group_stage"]
+        },
+        {
+          "rankFrom": 5,
+          "rankTo": 11,
+          "t1Total": 1,
+          "t1Direct": 0,
+          "t1Entry": ["prelim_stage"]
+        }
+      ],
+      "rebalanceNote": "Com AUS em OC: 4 diretos (rank 1..2) + 2 diretos (rank 3..4) = 6 diretos. Os 7 países de 5..11 disputam a fase preliminar por 2 vagas para fechar os 8 clubes em 2 grupos de 4."
+    }
+  }
+}

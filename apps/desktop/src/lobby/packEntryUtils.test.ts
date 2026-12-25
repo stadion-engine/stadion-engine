@@ -76,7 +76,7 @@ describe("packEntryUtils", () => {
           scope: { code: "BRA", countryCode: "BRA" },
         }),
       ),
-    ).toEqual({ kind: "image", src: "/flags/countries/br.svg" });
+    ).toEqual({ kind: "image", src: "/flags/countries/br.webp" });
     expect(
       flagViewForEntry(
         entry({
@@ -87,7 +87,7 @@ describe("packEntryUtils", () => {
           scope: { code: "BRA-SP", countryCode: "BRA", regionCode: "SP" },
         }),
       ),
-    ).toEqual({ kind: "image", src: "/flags/states/br-sp.svg" });
+    ).toEqual({ kind: "image", src: "/flags/regions/BRA/BRA_sao-paulo.webp" });
   });
 
   it("groups country packs by continent and keeps unknown geography last", () => {

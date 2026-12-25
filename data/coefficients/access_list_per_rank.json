@@ -1,0 +1,6232 @@
+{
+  "schemaVersion": 1,
+  "companionTo": "data/coefficients/access_list_bands.json",
+  "doesNotModifyExistingFiles": true,
+  "totalCountries": 199,
+  "note": "Detalhamento posição a posição (199 países) com fases prévias fechadas matematicamente (todos os confrontos pares e tamanho exato de grupos/fase de liga). Nomes de países em initialSeedCountryIllustrative vêm do preset ilustrativo de bootstrap.",
+  "continents": {
+    "EU": {
+      "totalCountries": 55,
+      "baselineNote": "54 países com liga nacional + pos. 55 sem liga nacional própria (apenas copa). 25 diretos N1 + 2 desempenho sazonal + 2 detentores (N1/N2) + 7 das prévias = 36 na fase de liga.",
+      "variantAll55WithLeague": "Se todos os 55 países tiverem liga nacional ativa, pos. 55 entra em eu_continental_cup:qr1_champions e pos. 23 recebe bye para qr2_champions (mantendo 32 clubes em qr1_champions), e a vaga T3 de pos. 55 passa a ser 2 em qr1_main.",
+      "rows": [
+        {
+          "rank": 1,
+          "initialSeedCountryIllustrative": "ENG",
+          "totals": {
+            "t1": 4,
+            "t2": 2,
+            "t3": 1,
+            "all": 7
+          },
+          "t1DirectLeaguePhase": 4,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_4",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_5",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_6_or_league_cup",
+              "path": "main",
+              "entryRound": "po",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 2,
+          "initialSeedCountryIllustrative": "ITA",
+          "totals": {
+            "t1": 4,
+            "t2": 2,
+            "t3": 1,
+            "all": 7
+          },
+          "t1DirectLeaguePhase": 4,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_4",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_5",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_6_or_league_cup",
+              "path": "main",
+              "entryRound": "po",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 3,
+          "initialSeedCountryIllustrative": "ESP",
+          "totals": {
+            "t1": 4,
+            "t2": 2,
+            "t3": 1,
+            "all": 7
+          },
+          "t1DirectLeaguePhase": 4,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_4",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_5",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_6_or_league_cup",
+              "path": "main",
+              "entryRound": "po",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 4,
+          "initialSeedCountryIllustrative": "DEU",
+          "totals": {
+            "t1": 4,
+            "t2": 2,
+            "t3": 1,
+            "all": 7
+          },
+          "t1DirectLeaguePhase": 4,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_4",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_5",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_6_or_league_cup",
+              "path": "main",
+              "entryRound": "po",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 5,
+          "initialSeedCountryIllustrative": "FRA",
+          "totals": {
+            "t1": 4,
+            "t2": 2,
+            "t3": 1,
+            "all": 7
+          },
+          "t1DirectLeaguePhase": 3,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_4",
+              "path": "league",
+              "entryRound": "qr3_league",
+              "eliminatedDropsTo": "eu_club_cup:league_phase"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_5",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_6",
+              "path": "main",
+              "entryRound": "po",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 6,
+          "initialSeedCountryIllustrative": "PRT",
+          "totals": {
+            "t1": 3,
+            "t2": 2,
+            "t3": 1,
+            "all": 6
+          },
+          "t1DirectLeaguePhase": 2,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "league",
+              "entryRound": "qr3_league",
+              "eliminatedDropsTo": "eu_club_cup:league_phase"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_4",
+              "path": "main",
+              "entryRound": "po",
+              "eliminatedDropsTo": "eu_continental_trophy:league_phase"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_5",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 7,
+          "initialSeedCountryIllustrative": "BEL",
+          "totals": {
+            "t1": 2,
+            "t2": 2,
+            "t3": 1,
+            "all": 5
+          },
+          "t1DirectLeaguePhase": 1,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "league",
+              "entryRound": "qr3_league",
+              "eliminatedDropsTo": "eu_club_cup:league_phase"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "po",
+              "eliminatedDropsTo": "eu_continental_trophy:league_phase"
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr3_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_4",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 8,
+          "initialSeedCountryIllustrative": "NLD",
+          "totals": {
+            "t1": 2,
+            "t2": 2,
+            "t3": 1,
+            "all": 5
+          },
+          "t1DirectLeaguePhase": 1,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "league",
+              "entryRound": "qr3_league",
+              "eliminatedDropsTo": "eu_club_cup:league_phase"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "po",
+              "eliminatedDropsTo": "eu_continental_trophy:league_phase"
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr3_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_4",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 9,
+          "initialSeedCountryIllustrative": "TUR",
+          "totals": {
+            "t1": 2,
+            "t2": 2,
+            "t3": 1,
+            "all": 5
+          },
+          "t1DirectLeaguePhase": 1,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "league",
+              "entryRound": "qr3_league",
+              "eliminatedDropsTo": "eu_club_cup:league_phase"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "po",
+              "eliminatedDropsTo": "eu_continental_trophy:league_phase"
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr3_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_4",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 10,
+          "initialSeedCountryIllustrative": "GRC",
+          "totals": {
+            "t1": 2,
+            "t2": 2,
+            "t3": 1,
+            "all": 5
+          },
+          "t1DirectLeaguePhase": 1,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "league_phase",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "league",
+              "entryRound": "qr2_league",
+              "eliminatedDropsTo": "eu_club_cup:qr3_main"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "po",
+              "eliminatedDropsTo": "eu_continental_trophy:league_phase"
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr3_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_4",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 11,
+          "initialSeedCountryIllustrative": "CZE",
+          "totals": {
+            "t1": 2,
+            "t2": 2,
+            "t3": 1,
+            "all": 5
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "po_champions",
+              "eliminatedDropsTo": "eu_club_cup:league_phase"
+            },
+            {
+              "source": "league_2",
+              "path": "league",
+              "entryRound": "qr2_league",
+              "eliminatedDropsTo": "eu_club_cup:qr3_main"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "po",
+              "eliminatedDropsTo": "eu_continental_trophy:league_phase"
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr3_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_4",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 12,
+          "initialSeedCountryIllustrative": "AUT",
+          "totals": {
+            "t1": 2,
+            "t2": 2,
+            "t3": 1,
+            "all": 5
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "po_champions",
+              "eliminatedDropsTo": "eu_club_cup:league_phase"
+            },
+            {
+              "source": "league_2",
+              "path": "league",
+              "entryRound": "qr2_league",
+              "eliminatedDropsTo": "eu_club_cup:qr3_main"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "po",
+              "eliminatedDropsTo": "eu_continental_trophy:league_phase"
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr3_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_4",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 13,
+          "initialSeedCountryIllustrative": "NOR",
+          "totals": {
+            "t1": 2,
+            "t2": 1,
+            "t3": 2,
+            "all": 5
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "po_champions",
+              "eliminatedDropsTo": "eu_club_cup:league_phase"
+            },
+            {
+              "source": "league_2",
+              "path": "league",
+              "entryRound": "qr2_league",
+              "eliminatedDropsTo": "eu_club_cup:qr3_main"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr3_main",
+              "eliminatedDropsTo": "eu_continental_trophy:po_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_4",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 14,
+          "initialSeedCountryIllustrative": "DNK",
+          "totals": {
+            "t1": 2,
+            "t2": 1,
+            "t3": 2,
+            "all": 5
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "po_champions",
+              "eliminatedDropsTo": "eu_club_cup:league_phase"
+            },
+            {
+              "source": "league_2",
+              "path": "league",
+              "entryRound": "qr2_league",
+              "eliminatedDropsTo": "eu_club_cup:qr3_main"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr3_main",
+              "eliminatedDropsTo": "eu_continental_trophy:po_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_4",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 15,
+          "initialSeedCountryIllustrative": "CHE",
+          "totals": {
+            "t1": 2,
+            "t2": 1,
+            "t3": 2,
+            "all": 5
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr2_champions",
+              "eliminatedDropsTo": "eu_club_cup:qr3_champions"
+            },
+            {
+              "source": "league_2",
+              "path": "league",
+              "entryRound": "qr2_league",
+              "eliminatedDropsTo": "eu_club_cup:qr3_main"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr3_main",
+              "eliminatedDropsTo": "eu_continental_trophy:po_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_4",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 16,
+          "initialSeedCountryIllustrative": "SCO",
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "t3": 2,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr2_champions",
+              "eliminatedDropsTo": "eu_club_cup:qr3_champions"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr3_main",
+              "note": "Promovido de qr1 para qr2_main para fechar paridade 16->8 em qr1_main (mesmo total de vagas de access_list_bands.json)."
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": "T2 promovido para qr2_main para fechar chave par sem folga irregular."
+        },
+        {
+          "rank": 17,
+          "initialSeedCountryIllustrative": "POL",
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "t3": 2,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr2_champions",
+              "eliminatedDropsTo": "eu_club_cup:qr3_champions"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr3_main",
+              "note": "Promovido de qr1 para qr2_main para fechar paridade 16->8 em qr1_main (mesmo total de vagas de access_list_bands.json)."
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": "T2 promovido para qr2_main para fechar chave par sem folga irregular."
+        },
+        {
+          "rank": 18,
+          "initialSeedCountryIllustrative": "UKR",
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "t3": 2,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr2_champions",
+              "eliminatedDropsTo": "eu_club_cup:qr3_champions"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 19,
+          "initialSeedCountryIllustrative": "SWE",
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "t3": 2,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr2_champions",
+              "eliminatedDropsTo": "eu_club_cup:qr3_champions"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 20,
+          "initialSeedCountryIllustrative": "RUS",
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "t3": 2,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr2_champions",
+              "eliminatedDropsTo": "eu_club_cup:qr3_champions"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 21,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "t3": 2,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr2_champions",
+              "eliminatedDropsTo": "eu_club_cup:qr3_champions"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 22,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "t3": 2,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr2_champions",
+              "eliminatedDropsTo": "eu_club_cup:qr3_champions"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 23,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "t3": 2,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null,
+              "note": "1ª vaga T3 em qr2_main para fechar chave T3 em 36 exatos."
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": "Se todos os 55 países tiverem liga nacional ativa (sem país só-copa na pos. 55), o campeão do rank 23 recebe bye para qr2_champions."
+        },
+        {
+          "rank": 24,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "t3": 2,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null,
+              "note": "1ª vaga T3 em qr2_main para fechar chave T3 em 36 exatos."
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 25,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "t3": 2,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null,
+              "note": "1ª vaga T3 em qr2_main para fechar chave T3 em 36 exatos."
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 26,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "t3": 2,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null,
+              "note": "1ª vaga T3 em qr2_main para fechar chave T3 em 36 exatos."
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 27,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "t3": 2,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null,
+              "note": "1ª vaga T3 em qr2_main para fechar chave T3 em 36 exatos."
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 28,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "t3": 2,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null,
+              "note": "1ª vaga T3 em qr2_main para fechar chave T3 em 36 exatos."
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 29,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "t3": 2,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null,
+              "note": "1ª vaga T3 em qr2_main para fechar chave T3 em 36 exatos."
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 30,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "t3": 2,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 31,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "t3": 2,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 32,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "t3": 2,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 33,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "t3": 2,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_main"
+            }
+          ],
+          "t3Slots": [
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 34,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 0,
+            "t3": 3,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [],
+          "t3Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null,
+              "note": "Alinhado a qr1_main neste fluxo para manter qr1_main=74 (par) e T3=36 exatos."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 35,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 0,
+            "t3": 3,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [],
+          "t3Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null,
+              "note": "Alinhado a qr1_main neste fluxo para manter qr1_main=74 (par) e T3=36 exatos."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 36,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 0,
+            "t3": 3,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [],
+          "t3Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null,
+              "note": "Alinhado a qr1_main neste fluxo para manter qr1_main=74 (par) e T3=36 exatos."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 37,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 0,
+            "t3": 3,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [],
+          "t3Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null,
+              "note": "Alinhado a qr1_main neste fluxo para manter qr1_main=74 (par) e T3=36 exatos."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 38,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 0,
+            "t3": 3,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [],
+          "t3Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null,
+              "note": "Alinhado a qr1_main neste fluxo para manter qr1_main=74 (par) e T3=36 exatos."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 39,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 0,
+            "t3": 3,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [],
+          "t3Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null,
+              "note": "Alinhado a qr1_main neste fluxo para manter qr1_main=74 (par) e T3=36 exatos."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 40,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 0,
+            "t3": 3,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [],
+          "t3Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null,
+              "note": "Alinhado a qr1_main neste fluxo para manter qr1_main=74 (par) e T3=36 exatos."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 41,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 0,
+            "t3": 3,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [],
+          "t3Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null,
+              "note": "Alinhado a qr1_main neste fluxo para manter qr1_main=74 (par) e T3=36 exatos."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 42,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 0,
+            "t3": 3,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [],
+          "t3Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null,
+              "note": "Alinhado a qr1_main neste fluxo para manter qr1_main=74 (par) e T3=36 exatos."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 43,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 0,
+            "t3": 3,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [],
+          "t3Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null,
+              "note": "Alinhado a qr1_main neste fluxo para manter qr1_main=74 (par) e T3=36 exatos."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 44,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 0,
+            "t3": 3,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [],
+          "t3Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null,
+              "note": "Alinhado a qr1_main neste fluxo para manter qr1_main=74 (par) e T3=36 exatos."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 45,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 0,
+            "t3": 3,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [],
+          "t3Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null,
+              "note": "Alinhado a qr1_main neste fluxo para manter qr1_main=74 (par) e T3=36 exatos."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 46,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 0,
+            "t3": 3,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [],
+          "t3Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null,
+              "note": "Alinhado a qr1_main neste fluxo para manter qr1_main=74 (par) e T3=36 exatos."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 47,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 0,
+            "t3": 3,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [],
+          "t3Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null,
+              "note": "Alinhado a qr1_main neste fluxo para manter qr1_main=74 (par) e T3=36 exatos."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 48,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 0,
+            "t3": 3,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [],
+          "t3Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null,
+              "note": "Alinhado a qr1_main neste fluxo para manter qr1_main=74 (par) e T3=36 exatos."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 49,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 0,
+            "t3": 3,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [],
+          "t3Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null,
+              "note": "Alinhado a qr1_main neste fluxo para manter qr1_main=74 (par) e T3=36 exatos."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 50,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 0,
+            "t3": 3,
+            "all": 4
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [],
+          "t3Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null,
+              "note": "Alinhado a qr1_main neste fluxo para manter qr1_main=74 (par) e T3=36 exatos."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 51,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 0,
+            "t3": 2,
+            "all": 3
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [],
+          "t3Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 52,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 0,
+            "t3": 2,
+            "all": 3
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [],
+          "t3Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 53,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 0,
+            "t3": 2,
+            "all": 3
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [],
+          "t3Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 54,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 0,
+            "t3": 2,
+            "all": 3
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "champions",
+              "entryRound": "qr1_champions",
+              "eliminatedDropsTo": "eu_continental_trophy:qr2_champions"
+            }
+          ],
+          "t2Slots": [],
+          "t3Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr1_main",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "notes": null
+        },
+        {
+          "rank": 55,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 0,
+            "t2": 0,
+            "t3": 1,
+            "all": 1
+          },
+          "t1DirectLeaguePhase": 0,
+          "t1Slots": [],
+          "t2Slots": [],
+          "t3Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr2_main",
+              "eliminatedDropsTo": null,
+              "note": "Regra no_domestic_league_association (país sem liga nacional própria): 1 vaga direta em qr2_main."
+            }
+          ],
+          "notes": "Caso o datapack tenha 55 ligas nacionais ativas, use a regra alternativa described em EU.variantAll55WithLeague."
+        }
+      ]
+    },
+    "SA": {
+      "totalCountries": 12,
+      "baselineNote": "Inclui GUY e SUR pela regra geográfica. 26 diretos N1 + 2 detentores (N1/N2) + 4 da 3ª prévia = 32 nos grupos N1. 12 diretos N2 + 16 da 1ª prévia N2 + 4 perdedores da 3ª prévia N1 = 32 nos grupos N2.",
+      "rows": [
+        {
+          "rank": 1,
+          "initialSeedCountryIllustrative": "BRA",
+          "totals": {
+            "t1": 7,
+            "t2": 6,
+            "all": 13
+          },
+          "t1DirectGroupStage": 5,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_4",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_5",
+              "path": "main",
+              "entryRound": "qr2",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_6",
+              "path": "main",
+              "entryRound": "qr2",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "league_next_1",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_2",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_3",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_4",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_5",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_6",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "initialSeedCountryIllustrative": "ARG",
+          "totals": {
+            "t1": 6,
+            "t2": 6,
+            "all": 12
+          },
+          "t1DirectGroupStage": 5,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_4",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_5_or_next",
+              "path": "main",
+              "entryRound": "qr2",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "league_next_1",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_2",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_3",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_4",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_5",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_6",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 3,
+          "initialSeedCountryIllustrative": "ECU",
+          "totals": {
+            "t1": 4,
+            "t2": 4,
+            "all": 8
+          },
+          "t1DirectGroupStage": 2,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr2",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr2",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "league_next_1",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_2",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_3",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_4",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 4,
+          "initialSeedCountryIllustrative": "COL",
+          "totals": {
+            "t1": 4,
+            "t2": 4,
+            "all": 8
+          },
+          "t1DirectGroupStage": 2,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "qr2",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr2",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "league_next_1",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_2",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_3",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_4",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 5,
+          "initialSeedCountryIllustrative": "URY",
+          "totals": {
+            "t1": 4,
+            "t2": 4,
+            "all": 8
+          },
+          "t1DirectGroupStage": 2,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr2",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "league_next_1",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_2",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_3",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_4",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 6,
+          "initialSeedCountryIllustrative": "PRY",
+          "totals": {
+            "t1": 4,
+            "t2": 4,
+            "all": 8
+          },
+          "t1DirectGroupStage": 2,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr2",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "league_next_1",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_2",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_3",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_4",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 7,
+          "initialSeedCountryIllustrative": "CHL",
+          "totals": {
+            "t1": 4,
+            "t2": 4,
+            "all": 8
+          },
+          "t1DirectGroupStage": 2,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "qr2",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2_or_cup",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "league_next_1",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_2",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_3",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_4",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 8,
+          "initialSeedCountryIllustrative": "PER",
+          "totals": {
+            "t1": 3,
+            "t2": 4,
+            "all": 7
+          },
+          "t1DirectGroupStage": 2,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2_or_cup",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "league_next_1",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_2",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_3",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_4",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 9,
+          "initialSeedCountryIllustrative": "BOL",
+          "totals": {
+            "t1": 3,
+            "t2": 3,
+            "all": 6
+          },
+          "t1DirectGroupStage": 2,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2_or_cup",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "league_next_1",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_2",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_3",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 10,
+          "initialSeedCountryIllustrative": "VEN",
+          "totals": {
+            "t1": 3,
+            "t2": 3,
+            "all": 6
+          },
+          "t1DirectGroupStage": 2,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2_or_cup",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "league_next_1",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_2",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_next_3",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 11,
+          "initialSeedCountryIllustrative": "SUR",
+          "totals": {
+            "t1": 2,
+            "t2": 1,
+            "all": 3
+          },
+          "t1DirectGroupStage": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "qr2",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "cup_winner_or_league_2",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "league_next_1",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 12,
+          "initialSeedCountryIllustrative": "GUY",
+          "totals": {
+            "t1": 2,
+            "t2": 1,
+            "all": 3
+          },
+          "t1DirectGroupStage": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "qr2",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "cup_winner_or_league_2",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "league_next_1",
+              "path": "main",
+              "entryRound": "qr1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        }
+      ]
+    },
+    "AS": {
+      "totalCountries": 44,
+      "zoneCounts": {
+        "west": 22,
+        "east": 22
+      },
+      "baselineNote": "Inclui KAZ na zona west; exclui AUS (em OC). Ranks 5–6 recebem 1 vaga extra em T1 po_zone e ranks 13–14 iniciam em T2 po_zone para fechar 12/16/10 exatos por zona (24/32/20 totais).",
+      "zones": {
+        "west": [
+          {
+            "zone": "west",
+            "rankInZone": 1,
+            "initialSeedCountryIllustrative": "SAU",
+            "totals": {
+              "t1": 3,
+              "t2": 1,
+              "t3": 0,
+              "all": 4
+            },
+            "t1Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_west",
+                "entryRound": "league_phase",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "league_2",
+                "path": "zone_west",
+                "entryRound": "league_phase",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "cup_winner",
+                "path": "zone_west",
+                "entryRound": "league_phase",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "t2Slots": [
+              {
+                "source": "league_3",
+                "path": "zone_west",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "t3Slots": [],
+            "notes": null
+          },
+          {
+            "zone": "west",
+            "rankInZone": 2,
+            "initialSeedCountryIllustrative": "ARE",
+            "totals": {
+              "t1": 3,
+              "t2": 1,
+              "t3": 0,
+              "all": 4
+            },
+            "t1Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_west",
+                "entryRound": "league_phase",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "cup_winner",
+                "path": "zone_west",
+                "entryRound": "league_phase",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "league_2",
+                "path": "zone_west",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_club_cup:group_stage"
+              }
+            ],
+            "t2Slots": [
+              {
+                "source": "league_3",
+                "path": "zone_west",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "t3Slots": [],
+            "notes": null
+          },
+          {
+            "zone": "west",
+            "rankInZone": 3,
+            "initialSeedCountryIllustrative": "QAT",
+            "totals": {
+              "t1": 2,
+              "t2": 1,
+              "t3": 0,
+              "all": 3
+            },
+            "t1Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_west",
+                "entryRound": "league_phase",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "cup_winner",
+                "path": "zone_west",
+                "entryRound": "league_phase",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "t2Slots": [
+              {
+                "source": "league_2",
+                "path": "zone_west",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "t3Slots": [],
+            "notes": null
+          },
+          {
+            "zone": "west",
+            "rankInZone": 4,
+            "initialSeedCountryIllustrative": "IRN",
+            "totals": {
+              "t1": 2,
+              "t2": 1,
+              "t3": 0,
+              "all": 3
+            },
+            "t1Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_west",
+                "entryRound": "league_phase",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "cup_winner",
+                "path": "zone_west",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_club_cup:group_stage"
+              }
+            ],
+            "t2Slots": [
+              {
+                "source": "league_2",
+                "path": "zone_west",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "t3Slots": [],
+            "notes": null
+          },
+          {
+            "zone": "west",
+            "rankInZone": 5,
+            "initialSeedCountryIllustrative": "UZB",
+            "totals": {
+              "t1": 2,
+              "t2": 1,
+              "t3": 0,
+              "all": 3
+            },
+            "t1Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_west",
+                "entryRound": "league_phase",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "cup_winner",
+                "path": "zone_west",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_club_cup:group_stage",
+                "note": "Vaga extra de playoff para fechar 4->2 por zona (10 diretos + 2 playoffs = 12/zona)."
+              }
+            ],
+            "t2Slots": [
+              {
+                "source": "league_2",
+                "path": "zone_west",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "t3Slots": [],
+            "notes": "Vaga po_zone adicionada neste arquivo extra para fechar paridade 4->2 no playoff T1 da zona."
+          },
+          {
+            "zone": "west",
+            "rankInZone": 6,
+            "initialSeedCountryIllustrative": "IRQ",
+            "totals": {
+              "t1": 2,
+              "t2": 1,
+              "t3": 0,
+              "all": 3
+            },
+            "t1Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_west",
+                "entryRound": "league_phase",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "cup_winner",
+                "path": "zone_west",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_club_cup:group_stage",
+                "note": "Vaga extra de playoff para fechar 4->2 por zona (10 diretos + 2 playoffs = 12/zona)."
+              }
+            ],
+            "t2Slots": [
+              {
+                "source": "league_2",
+                "path": "zone_west",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "t3Slots": [],
+            "notes": "Vaga po_zone adicionada neste arquivo extra para fechar paridade 4->2 no playoff T1 da zona."
+          },
+          {
+            "zone": "west",
+            "rankInZone": 7,
+            "initialSeedCountryIllustrative": "JOR",
+            "totals": {
+              "t1": 0,
+              "t2": 2,
+              "t3": 0,
+              "all": 2
+            },
+            "t1Slots": [],
+            "t2Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_west",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "cup_winner",
+                "path": "zone_west",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_continental_trophy:group_stage"
+              }
+            ],
+            "t3Slots": [],
+            "notes": null
+          },
+          {
+            "zone": "west",
+            "rankInZone": 8,
+            "initialSeedCountryIllustrative": "KAZ",
+            "totals": {
+              "t1": 0,
+              "t2": 2,
+              "t3": 0,
+              "all": 2
+            },
+            "t1Slots": [],
+            "t2Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_west",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "cup_winner",
+                "path": "zone_west",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_continental_trophy:group_stage"
+              }
+            ],
+            "t3Slots": [],
+            "notes": null
+          },
+          {
+            "zone": "west",
+            "rankInZone": 9,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 2,
+              "t3": 0,
+              "all": 2
+            },
+            "t1Slots": [],
+            "t2Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_west",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "cup_winner",
+                "path": "zone_west",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_continental_trophy:group_stage"
+              }
+            ],
+            "t3Slots": [],
+            "notes": null
+          },
+          {
+            "zone": "west",
+            "rankInZone": 10,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 2,
+              "t3": 0,
+              "all": 2
+            },
+            "t1Slots": [],
+            "t2Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_west",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "cup_winner",
+                "path": "zone_west",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_continental_trophy:group_stage"
+              }
+            ],
+            "t3Slots": [],
+            "notes": null
+          },
+          {
+            "zone": "west",
+            "rankInZone": 11,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 1,
+              "t3": 1,
+              "all": 2
+            },
+            "t1Slots": [],
+            "t2Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_west",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_continental_trophy:group_stage"
+              }
+            ],
+            "t3Slots": [
+              {
+                "source": "cup_winner",
+                "path": "zone_west",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "notes": null
+          },
+          {
+            "zone": "west",
+            "rankInZone": 12,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 1,
+              "t3": 1,
+              "all": 2
+            },
+            "t1Slots": [],
+            "t2Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_west",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_continental_trophy:group_stage"
+              }
+            ],
+            "t3Slots": [
+              {
+                "source": "cup_winner",
+                "path": "zone_west",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "notes": null
+          },
+          {
+            "zone": "west",
+            "rankInZone": 13,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 1,
+              "t3": 0,
+              "all": 1
+            },
+            "t1Slots": [],
+            "t2Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_west",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_continental_trophy:group_stage",
+                "note": "Realocado de T3 prelim para T2 po_zone (8->4) fechando T2=16 e T3=10 por zona."
+              }
+            ],
+            "t3Slots": [],
+            "notes": "Vaga realocada de prelim T3 para po_zone T2 (derrotado desce para grupos T3, mantendo presença garantida em grupos)."
+          },
+          {
+            "zone": "west",
+            "rankInZone": 14,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 1,
+              "t3": 0,
+              "all": 1
+            },
+            "t1Slots": [],
+            "t2Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_west",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_continental_trophy:group_stage",
+                "note": "Realocado de T3 prelim para T2 po_zone (8->4) fechando T2=16 e T3=10 por zona."
+              }
+            ],
+            "t3Slots": [],
+            "notes": "Vaga realocada de prelim T3 para po_zone T2 (derrotado desce para grupos T3, mantendo presença garantida em grupos)."
+          },
+          {
+            "zone": "west",
+            "rankInZone": 15,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 0,
+              "t3": 1,
+              "all": 1
+            },
+            "t1Slots": [],
+            "t2Slots": [],
+            "t3Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_west",
+                "entryRound": "prelim_zone",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "notes": null
+          },
+          {
+            "zone": "west",
+            "rankInZone": 16,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 0,
+              "t3": 1,
+              "all": 1
+            },
+            "t1Slots": [],
+            "t2Slots": [],
+            "t3Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_west",
+                "entryRound": "prelim_zone",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "notes": null
+          },
+          {
+            "zone": "west",
+            "rankInZone": 17,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 0,
+              "t3": 1,
+              "all": 1
+            },
+            "t1Slots": [],
+            "t2Slots": [],
+            "t3Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_west",
+                "entryRound": "prelim_zone",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "notes": null
+          },
+          {
+            "zone": "west",
+            "rankInZone": 18,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 0,
+              "t3": 1,
+              "all": 1
+            },
+            "t1Slots": [],
+            "t2Slots": [],
+            "t3Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_west",
+                "entryRound": "prelim_zone",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "notes": null
+          },
+          {
+            "zone": "west",
+            "rankInZone": 19,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 0,
+              "t3": 1,
+              "all": 1
+            },
+            "t1Slots": [],
+            "t2Slots": [],
+            "t3Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_west",
+                "entryRound": "prelim_zone",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "notes": null
+          },
+          {
+            "zone": "west",
+            "rankInZone": 20,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 0,
+              "t3": 1,
+              "all": 1
+            },
+            "t1Slots": [],
+            "t2Slots": [],
+            "t3Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_west",
+                "entryRound": "prelim_zone",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "notes": null
+          },
+          {
+            "zone": "west",
+            "rankInZone": 21,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 0,
+              "t3": 1,
+              "all": 1
+            },
+            "t1Slots": [],
+            "t2Slots": [],
+            "t3Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_west",
+                "entryRound": "prelim_zone",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "notes": null
+          },
+          {
+            "zone": "west",
+            "rankInZone": 22,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 0,
+              "t3": 1,
+              "all": 1
+            },
+            "t1Slots": [],
+            "t2Slots": [],
+            "t3Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_west",
+                "entryRound": "prelim_zone",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "notes": null
+          }
+        ],
+        "east": [
+          {
+            "zone": "east",
+            "rankInZone": 1,
+            "initialSeedCountryIllustrative": "JPN",
+            "totals": {
+              "t1": 3,
+              "t2": 1,
+              "t3": 0,
+              "all": 4
+            },
+            "t1Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_east",
+                "entryRound": "league_phase",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "league_2",
+                "path": "zone_east",
+                "entryRound": "league_phase",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "cup_winner",
+                "path": "zone_east",
+                "entryRound": "league_phase",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "t2Slots": [
+              {
+                "source": "league_3",
+                "path": "zone_east",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "t3Slots": [],
+            "notes": null
+          },
+          {
+            "zone": "east",
+            "rankInZone": 2,
+            "initialSeedCountryIllustrative": "KOR",
+            "totals": {
+              "t1": 3,
+              "t2": 1,
+              "t3": 0,
+              "all": 4
+            },
+            "t1Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_east",
+                "entryRound": "league_phase",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "cup_winner",
+                "path": "zone_east",
+                "entryRound": "league_phase",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "league_2",
+                "path": "zone_east",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_club_cup:group_stage"
+              }
+            ],
+            "t2Slots": [
+              {
+                "source": "league_3",
+                "path": "zone_east",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "t3Slots": [],
+            "notes": null
+          },
+          {
+            "zone": "east",
+            "rankInZone": 3,
+            "initialSeedCountryIllustrative": "THA",
+            "totals": {
+              "t1": 2,
+              "t2": 1,
+              "t3": 0,
+              "all": 3
+            },
+            "t1Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_east",
+                "entryRound": "league_phase",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "cup_winner",
+                "path": "zone_east",
+                "entryRound": "league_phase",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "t2Slots": [
+              {
+                "source": "league_2",
+                "path": "zone_east",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "t3Slots": [],
+            "notes": null
+          },
+          {
+            "zone": "east",
+            "rankInZone": 4,
+            "initialSeedCountryIllustrative": "CHN",
+            "totals": {
+              "t1": 2,
+              "t2": 1,
+              "t3": 0,
+              "all": 3
+            },
+            "t1Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_east",
+                "entryRound": "league_phase",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "cup_winner",
+                "path": "zone_east",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_club_cup:group_stage"
+              }
+            ],
+            "t2Slots": [
+              {
+                "source": "league_2",
+                "path": "zone_east",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "t3Slots": [],
+            "notes": null
+          },
+          {
+            "zone": "east",
+            "rankInZone": 5,
+            "initialSeedCountryIllustrative": "MYS",
+            "totals": {
+              "t1": 2,
+              "t2": 1,
+              "t3": 0,
+              "all": 3
+            },
+            "t1Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_east",
+                "entryRound": "league_phase",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "cup_winner",
+                "path": "zone_east",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_club_cup:group_stage",
+                "note": "Vaga extra de playoff para fechar 4->2 por zona (10 diretos + 2 playoffs = 12/zona)."
+              }
+            ],
+            "t2Slots": [
+              {
+                "source": "league_2",
+                "path": "zone_east",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "t3Slots": [],
+            "notes": "Vaga po_zone adicionada neste arquivo extra para fechar paridade 4->2 no playoff T1 da zona."
+          },
+          {
+            "zone": "east",
+            "rankInZone": 6,
+            "initialSeedCountryIllustrative": "VNM",
+            "totals": {
+              "t1": 2,
+              "t2": 1,
+              "t3": 0,
+              "all": 3
+            },
+            "t1Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_east",
+                "entryRound": "league_phase",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "cup_winner",
+                "path": "zone_east",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_club_cup:group_stage",
+                "note": "Vaga extra de playoff para fechar 4->2 por zona (10 diretos + 2 playoffs = 12/zona)."
+              }
+            ],
+            "t2Slots": [
+              {
+                "source": "league_2",
+                "path": "zone_east",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "t3Slots": [],
+            "notes": "Vaga po_zone adicionada neste arquivo extra para fechar paridade 4->2 no playoff T1 da zona."
+          },
+          {
+            "zone": "east",
+            "rankInZone": 7,
+            "initialSeedCountryIllustrative": "IDN",
+            "totals": {
+              "t1": 0,
+              "t2": 2,
+              "t3": 0,
+              "all": 2
+            },
+            "t1Slots": [],
+            "t2Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_east",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "cup_winner",
+                "path": "zone_east",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_continental_trophy:group_stage"
+              }
+            ],
+            "t3Slots": [],
+            "notes": null
+          },
+          {
+            "zone": "east",
+            "rankInZone": 8,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 2,
+              "t3": 0,
+              "all": 2
+            },
+            "t1Slots": [],
+            "t2Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_east",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "cup_winner",
+                "path": "zone_east",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_continental_trophy:group_stage"
+              }
+            ],
+            "t3Slots": [],
+            "notes": null
+          },
+          {
+            "zone": "east",
+            "rankInZone": 9,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 2,
+              "t3": 0,
+              "all": 2
+            },
+            "t1Slots": [],
+            "t2Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_east",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "cup_winner",
+                "path": "zone_east",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_continental_trophy:group_stage"
+              }
+            ],
+            "t3Slots": [],
+            "notes": null
+          },
+          {
+            "zone": "east",
+            "rankInZone": 10,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 2,
+              "t3": 0,
+              "all": 2
+            },
+            "t1Slots": [],
+            "t2Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_east",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              },
+              {
+                "source": "cup_winner",
+                "path": "zone_east",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_continental_trophy:group_stage"
+              }
+            ],
+            "t3Slots": [],
+            "notes": null
+          },
+          {
+            "zone": "east",
+            "rankInZone": 11,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 1,
+              "t3": 1,
+              "all": 2
+            },
+            "t1Slots": [],
+            "t2Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_east",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_continental_trophy:group_stage"
+              }
+            ],
+            "t3Slots": [
+              {
+                "source": "cup_winner",
+                "path": "zone_east",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "notes": null
+          },
+          {
+            "zone": "east",
+            "rankInZone": 12,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 1,
+              "t3": 1,
+              "all": 2
+            },
+            "t1Slots": [],
+            "t2Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_east",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_continental_trophy:group_stage"
+              }
+            ],
+            "t3Slots": [
+              {
+                "source": "cup_winner",
+                "path": "zone_east",
+                "entryRound": "group_stage",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "notes": null
+          },
+          {
+            "zone": "east",
+            "rankInZone": 13,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 1,
+              "t3": 0,
+              "all": 1
+            },
+            "t1Slots": [],
+            "t2Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_east",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_continental_trophy:group_stage",
+                "note": "Realocado de T3 prelim para T2 po_zone (8->4) fechando T2=16 e T3=10 por zona."
+              }
+            ],
+            "t3Slots": [],
+            "notes": "Vaga realocada de prelim T3 para po_zone T2 (derrotado desce para grupos T3, mantendo presença garantida em grupos)."
+          },
+          {
+            "zone": "east",
+            "rankInZone": 14,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 1,
+              "t3": 0,
+              "all": 1
+            },
+            "t1Slots": [],
+            "t2Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_east",
+                "entryRound": "po_zone",
+                "eliminatedDropsTo": "as_continental_trophy:group_stage",
+                "note": "Realocado de T3 prelim para T2 po_zone (8->4) fechando T2=16 e T3=10 por zona."
+              }
+            ],
+            "t3Slots": [],
+            "notes": "Vaga realocada de prelim T3 para po_zone T2 (derrotado desce para grupos T3, mantendo presença garantida em grupos)."
+          },
+          {
+            "zone": "east",
+            "rankInZone": 15,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 0,
+              "t3": 1,
+              "all": 1
+            },
+            "t1Slots": [],
+            "t2Slots": [],
+            "t3Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_east",
+                "entryRound": "prelim_zone",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "notes": null
+          },
+          {
+            "zone": "east",
+            "rankInZone": 16,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 0,
+              "t3": 1,
+              "all": 1
+            },
+            "t1Slots": [],
+            "t2Slots": [],
+            "t3Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_east",
+                "entryRound": "prelim_zone",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "notes": null
+          },
+          {
+            "zone": "east",
+            "rankInZone": 17,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 0,
+              "t3": 1,
+              "all": 1
+            },
+            "t1Slots": [],
+            "t2Slots": [],
+            "t3Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_east",
+                "entryRound": "prelim_zone",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "notes": null
+          },
+          {
+            "zone": "east",
+            "rankInZone": 18,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 0,
+              "t3": 1,
+              "all": 1
+            },
+            "t1Slots": [],
+            "t2Slots": [],
+            "t3Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_east",
+                "entryRound": "prelim_zone",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "notes": null
+          },
+          {
+            "zone": "east",
+            "rankInZone": 19,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 0,
+              "t3": 1,
+              "all": 1
+            },
+            "t1Slots": [],
+            "t2Slots": [],
+            "t3Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_east",
+                "entryRound": "prelim_zone",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "notes": null
+          },
+          {
+            "zone": "east",
+            "rankInZone": 20,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 0,
+              "t3": 1,
+              "all": 1
+            },
+            "t1Slots": [],
+            "t2Slots": [],
+            "t3Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_east",
+                "entryRound": "prelim_zone",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "notes": null
+          },
+          {
+            "zone": "east",
+            "rankInZone": 21,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 0,
+              "t3": 1,
+              "all": 1
+            },
+            "t1Slots": [],
+            "t2Slots": [],
+            "t3Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_east",
+                "entryRound": "prelim_zone",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "notes": null
+          },
+          {
+            "zone": "east",
+            "rankInZone": 22,
+            "initialSeedCountryIllustrative": null,
+            "totals": {
+              "t1": 0,
+              "t2": 0,
+              "t3": 1,
+              "all": 1
+            },
+            "t1Slots": [],
+            "t2Slots": [],
+            "t3Slots": [
+              {
+                "source": "league_1",
+                "path": "zone_east",
+                "entryRound": "prelim_zone",
+                "eliminatedDropsTo": null
+              }
+            ],
+            "notes": null
+          }
+        ]
+      }
+    },
+    "AF": {
+      "totalCountries": 46,
+      "baselineNote": "Sem vagas diretas em grupos. 58 clubes em N1 e 58 em N2 disputam prelim_1 (52 clubes -> 26) + 6 byes (pos. 1–6 #1) = 32 em prelim_2 -> 16 nos grupos.",
+      "rows": [
+        {
+          "rank": 1,
+          "initialSeedCountryIllustrative": "EGY",
+          "totals": {
+            "t1": 2,
+            "t2": 2,
+            "all": 4
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_2",
+              "eliminatedDropsTo": null,
+              "note": "Bye na prelim_1 (Top 6 pelo ranking ou detentor de título)."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_2",
+              "eliminatedDropsTo": null,
+              "note": "Bye na prelim_1 (Top 6 pelo ranking ou detentor de título)."
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "initialSeedCountryIllustrative": "MAR",
+          "totals": {
+            "t1": 2,
+            "t2": 2,
+            "all": 4
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_2",
+              "eliminatedDropsTo": null,
+              "note": "Bye na prelim_1 (Top 6 pelo ranking ou detentor de título)."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_2",
+              "eliminatedDropsTo": null,
+              "note": "Bye na prelim_1 (Top 6 pelo ranking ou detentor de título)."
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 3,
+          "initialSeedCountryIllustrative": "DZA",
+          "totals": {
+            "t1": 2,
+            "t2": 2,
+            "all": 4
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_2",
+              "eliminatedDropsTo": null,
+              "note": "Bye na prelim_1 (Top 6 pelo ranking ou detentor de título)."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_2",
+              "eliminatedDropsTo": null,
+              "note": "Bye na prelim_1 (Top 6 pelo ranking ou detentor de título)."
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 4,
+          "initialSeedCountryIllustrative": "ZAF",
+          "totals": {
+            "t1": 2,
+            "t2": 2,
+            "all": 4
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_2",
+              "eliminatedDropsTo": null,
+              "note": "Bye na prelim_1 (Top 6 pelo ranking ou detentor de título)."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_2",
+              "eliminatedDropsTo": null,
+              "note": "Bye na prelim_1 (Top 6 pelo ranking ou detentor de título)."
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 5,
+          "initialSeedCountryIllustrative": "TUN",
+          "totals": {
+            "t1": 2,
+            "t2": 2,
+            "all": 4
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_2",
+              "eliminatedDropsTo": null,
+              "note": "Bye na prelim_1 (Top 6 pelo ranking ou detentor de título)."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_2",
+              "eliminatedDropsTo": null,
+              "note": "Bye na prelim_1 (Top 6 pelo ranking ou detentor de título)."
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 6,
+          "initialSeedCountryIllustrative": "TZA",
+          "totals": {
+            "t1": 2,
+            "t2": 2,
+            "all": 4
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_2",
+              "eliminatedDropsTo": null,
+              "note": "Bye na prelim_1 (Top 6 pelo ranking ou detentor de título)."
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_2",
+              "eliminatedDropsTo": null,
+              "note": "Bye na prelim_1 (Top 6 pelo ranking ou detentor de título)."
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 7,
+          "initialSeedCountryIllustrative": "COD",
+          "totals": {
+            "t1": 2,
+            "t2": 2,
+            "all": 4
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 8,
+          "initialSeedCountryIllustrative": "AGO",
+          "totals": {
+            "t1": 2,
+            "t2": 2,
+            "all": 4
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 9,
+          "initialSeedCountryIllustrative": "SDN",
+          "totals": {
+            "t1": 2,
+            "t2": 2,
+            "all": 4
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 10,
+          "initialSeedCountryIllustrative": "NGA",
+          "totals": {
+            "t1": 2,
+            "t2": 2,
+            "all": 4
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 11,
+          "initialSeedCountryIllustrative": "CIV",
+          "totals": {
+            "t1": 2,
+            "t2": 2,
+            "all": 4
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 12,
+          "initialSeedCountryIllustrative": "GHA",
+          "totals": {
+            "t1": 2,
+            "t2": 2,
+            "all": 4
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_3",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 13,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 14,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 15,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 16,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 17,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 18,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 19,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 20,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 21,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 22,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 23,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 24,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 25,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 26,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 27,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 28,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 29,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 30,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 31,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 32,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 33,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 34,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 35,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 36,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 37,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 38,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 39,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 40,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 41,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 42,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 43,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 44,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 45,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 46,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1,
+            "t2": 1,
+            "all": 2
+          },
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ],
+          "t2Slots": [
+            {
+              "source": "cup_winner",
+              "path": "main",
+              "entryRound": "prelim_1",
+              "eliminatedDropsTo": null
+            }
+          ]
+        }
+      ]
+    },
+    "NA": {
+      "totalCountries": 31,
+      "subRegionCounts": {
+        "north": 3,
+        "central": 7,
+        "caribbean": 21
+      },
+      "baselineNote": "Exclui GUY e SUR (em SA). 15 vagas diretas do Norte + 3 Copa do Norte + 6 Copa Central + 3 Copa do Caribe = 27 na Copa Continental (5 oitavas diretas + 22 em r1 -> 11 avançam -> 16 oitavas).",
+      "subRegions": {
+        "north": [
+          {
+            "subRegion": "north",
+            "rankInSubRegion": 1,
+            "initialSeedCountryIllustrative": "MEX",
+            "directT1": {
+              "total": 6,
+              "r16Direct": 1,
+              "r1": 5,
+              "sources": [
+                "league_1 (r16)",
+                "league_2",
+                "league_3",
+                "league_4",
+                "league_5",
+                "cup_winner"
+              ]
+            },
+            "subRegionalCupFeed": "na_subreg_north_cup",
+            "notes": "Clubes da liga também disputam a Copa Sub-regional do Norte (3 vagas extras para na_continental_cup)."
+          },
+          {
+            "subRegion": "north",
+            "rankInSubRegion": 2,
+            "initialSeedCountryIllustrative": "USA",
+            "directT1": {
+              "total": 5,
+              "r16Direct": 1,
+              "r1": 4,
+              "sources": ["league_1 (r16)", "league_2", "league_3", "league_4", "cup_winner"]
+            },
+            "subRegionalCupFeed": "na_subreg_north_cup",
+            "notes": "Se um clube acumular vaga direta e via sub-regional, a vaga excedente desce ao próximo elegível."
+          },
+          {
+            "subRegion": "north",
+            "rankInSubRegion": 3,
+            "initialSeedCountryIllustrative": "CAN",
+            "directT1": {
+              "total": 4,
+              "r16Direct": 0,
+              "r1": 4,
+              "sources": ["league_1", "league_2", "league_3", "cup_winner"]
+            },
+            "subRegionalCupFeed": "na_subreg_north_cup",
+            "notes": "Sem vaga direta nas oitavas pela liga; entra via r1 ou vence a Copa Sub-regional do Norte."
+          }
+        ],
+        "central": [
+          {
+            "subRegion": "central",
+            "rankInSubRegion": 1,
+            "initialSeedCountryIllustrative": "CRI",
+            "subRegionalCompetition": "na_subreg_central_cup",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 3,
+            "directT1Slots": 0,
+            "notes": "Ajustado para totalizar exatamente 20 clubes (4 grupos de 5) em na_subreg_central_cup (access_list_bands.json prevê 21; se usar 21, incluir 1 preliminar 2->1 entre os dois últimos)."
+          },
+          {
+            "subRegion": "central",
+            "rankInSubRegion": 2,
+            "initialSeedCountryIllustrative": "HND",
+            "subRegionalCompetition": "na_subreg_central_cup",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 3,
+            "directT1Slots": 0,
+            "notes": "Ajustado para totalizar exatamente 20 clubes (4 grupos de 5) em na_subreg_central_cup (access_list_bands.json prevê 21; se usar 21, incluir 1 preliminar 2->1 entre os dois últimos)."
+          },
+          {
+            "subRegion": "central",
+            "rankInSubRegion": 3,
+            "initialSeedCountryIllustrative": "GTM",
+            "subRegionalCompetition": "na_subreg_central_cup",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 3,
+            "directT1Slots": 0,
+            "notes": null
+          },
+          {
+            "subRegion": "central",
+            "rankInSubRegion": 4,
+            "initialSeedCountryIllustrative": "PAN",
+            "subRegionalCompetition": "na_subreg_central_cup",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 3,
+            "directT1Slots": 0,
+            "notes": null
+          },
+          {
+            "subRegion": "central",
+            "rankInSubRegion": 5,
+            "initialSeedCountryIllustrative": "SLV",
+            "subRegionalCompetition": "na_subreg_central_cup",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 3,
+            "directT1Slots": 0,
+            "notes": null
+          },
+          {
+            "subRegion": "central",
+            "rankInSubRegion": 6,
+            "initialSeedCountryIllustrative": "NIC",
+            "subRegionalCompetition": "na_subreg_central_cup",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 3,
+            "directT1Slots": 0,
+            "notes": null
+          },
+          {
+            "subRegion": "central",
+            "rankInSubRegion": 7,
+            "initialSeedCountryIllustrative": "BLZ",
+            "subRegionalCompetition": "na_subreg_central_cup",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 2,
+            "directT1Slots": 0,
+            "notes": null
+          }
+        ],
+        "caribbean": [
+          {
+            "subRegion": "caribbean",
+            "rankInSubRegion": 1,
+            "initialSeedCountryIllustrative": "JAM",
+            "subRegionalCompetition": "na_subreg_caribbean_cup",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 2,
+            "directT1Slots": 0
+          },
+          {
+            "subRegion": "caribbean",
+            "rankInSubRegion": 2,
+            "initialSeedCountryIllustrative": "DOM",
+            "subRegionalCompetition": "na_subreg_caribbean_cup",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 2,
+            "directT1Slots": 0
+          },
+          {
+            "subRegion": "caribbean",
+            "rankInSubRegion": 3,
+            "initialSeedCountryIllustrative": "TTO",
+            "subRegionalCompetition": "na_subreg_caribbean_cup",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 2,
+            "directT1Slots": 0
+          },
+          {
+            "subRegion": "caribbean",
+            "rankInSubRegion": 4,
+            "initialSeedCountryIllustrative": "HTI",
+            "subRegionalCompetition": "na_subreg_caribbean_cup",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 1,
+            "directT1Slots": 0
+          },
+          {
+            "subRegion": "caribbean",
+            "rankInSubRegion": 5,
+            "initialSeedCountryIllustrative": "CUB",
+            "subRegionalCompetition": "na_subreg_caribbean_cup",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 1,
+            "directT1Slots": 0
+          },
+          {
+            "subRegion": "caribbean",
+            "rankInSubRegion": 6,
+            "initialSeedCountryIllustrative": null,
+            "subRegionalCompetition": "na_subreg_caribbean_shield",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 1,
+            "directT1Slots": 0
+          },
+          {
+            "subRegion": "caribbean",
+            "rankInSubRegion": 7,
+            "initialSeedCountryIllustrative": null,
+            "subRegionalCompetition": "na_subreg_caribbean_shield",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 1,
+            "directT1Slots": 0
+          },
+          {
+            "subRegion": "caribbean",
+            "rankInSubRegion": 8,
+            "initialSeedCountryIllustrative": null,
+            "subRegionalCompetition": "na_subreg_caribbean_shield",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 1,
+            "directT1Slots": 0
+          },
+          {
+            "subRegion": "caribbean",
+            "rankInSubRegion": 9,
+            "initialSeedCountryIllustrative": null,
+            "subRegionalCompetition": "na_subreg_caribbean_shield",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 1,
+            "directT1Slots": 0
+          },
+          {
+            "subRegion": "caribbean",
+            "rankInSubRegion": 10,
+            "initialSeedCountryIllustrative": null,
+            "subRegionalCompetition": "na_subreg_caribbean_shield",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 1,
+            "directT1Slots": 0
+          },
+          {
+            "subRegion": "caribbean",
+            "rankInSubRegion": 11,
+            "initialSeedCountryIllustrative": null,
+            "subRegionalCompetition": "na_subreg_caribbean_shield",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 1,
+            "directT1Slots": 0
+          },
+          {
+            "subRegion": "caribbean",
+            "rankInSubRegion": 12,
+            "initialSeedCountryIllustrative": null,
+            "subRegionalCompetition": "na_subreg_caribbean_shield",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 1,
+            "directT1Slots": 0
+          },
+          {
+            "subRegion": "caribbean",
+            "rankInSubRegion": 13,
+            "initialSeedCountryIllustrative": null,
+            "subRegionalCompetition": "na_subreg_caribbean_shield",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 1,
+            "directT1Slots": 0
+          },
+          {
+            "subRegion": "caribbean",
+            "rankInSubRegion": 14,
+            "initialSeedCountryIllustrative": null,
+            "subRegionalCompetition": "na_subreg_caribbean_shield",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 1,
+            "directT1Slots": 0
+          },
+          {
+            "subRegion": "caribbean",
+            "rankInSubRegion": 15,
+            "initialSeedCountryIllustrative": null,
+            "subRegionalCompetition": "na_subreg_caribbean_shield",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 1,
+            "directT1Slots": 0
+          },
+          {
+            "subRegion": "caribbean",
+            "rankInSubRegion": 16,
+            "initialSeedCountryIllustrative": null,
+            "subRegionalCompetition": "na_subreg_caribbean_shield",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 1,
+            "directT1Slots": 0
+          },
+          {
+            "subRegion": "caribbean",
+            "rankInSubRegion": 17,
+            "initialSeedCountryIllustrative": null,
+            "subRegionalCompetition": "na_subreg_caribbean_shield",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 1,
+            "directT1Slots": 0
+          },
+          {
+            "subRegion": "caribbean",
+            "rankInSubRegion": 18,
+            "initialSeedCountryIllustrative": null,
+            "subRegionalCompetition": "na_subreg_caribbean_shield",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 1,
+            "directT1Slots": 0
+          },
+          {
+            "subRegion": "caribbean",
+            "rankInSubRegion": 19,
+            "initialSeedCountryIllustrative": null,
+            "subRegionalCompetition": "na_subreg_caribbean_shield",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 1,
+            "directT1Slots": 0
+          },
+          {
+            "subRegion": "caribbean",
+            "rankInSubRegion": 20,
+            "initialSeedCountryIllustrative": null,
+            "subRegionalCompetition": "na_subreg_caribbean_shield",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 1,
+            "directT1Slots": 0
+          },
+          {
+            "subRegion": "caribbean",
+            "rankInSubRegion": 21,
+            "initialSeedCountryIllustrative": null,
+            "subRegionalCompetition": "na_subreg_caribbean_shield",
+            "subCupEntryRound": "group_stage",
+            "subCupSlots": 1,
+            "directT1Slots": 0
+          }
+        ]
+      }
+    },
+    "OC": {
+      "totalCountries": 11,
+      "baselineNote": "Inclui AUS pela regra geográfica. 6 diretos + 2 da preliminar centralizada (7 países) = 8 clubes nos grupos.",
+      "rows": [
+        {
+          "rank": 1,
+          "initialSeedCountryIllustrative": "AUS",
+          "totals": {
+            "t1": 2
+          },
+          "t1DirectGroupStage": 2,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "initialSeedCountryIllustrative": "NZL",
+          "totals": {
+            "t1": 2
+          },
+          "t1DirectGroupStage": 2,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            },
+            {
+              "source": "league_2",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 3,
+          "initialSeedCountryIllustrative": "NCL",
+          "totals": {
+            "t1": 1
+          },
+          "t1DirectGroupStage": 1,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 4,
+          "initialSeedCountryIllustrative": "FIJ",
+          "totals": {
+            "t1": 1
+          },
+          "t1DirectGroupStage": 1,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "main",
+              "entryRound": "group_stage",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 5,
+          "initialSeedCountryIllustrative": "TAH",
+          "totals": {
+            "t1": 1
+          },
+          "t1DirectGroupStage": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "prelim",
+              "entryRound": "prelim_centralized",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 6,
+          "initialSeedCountryIllustrative": "PNG",
+          "totals": {
+            "t1": 1
+          },
+          "t1DirectGroupStage": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "prelim",
+              "entryRound": "prelim_centralized",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 7,
+          "initialSeedCountryIllustrative": "SLB",
+          "totals": {
+            "t1": 1
+          },
+          "t1DirectGroupStage": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "prelim",
+              "entryRound": "prelim_centralized",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 8,
+          "initialSeedCountryIllustrative": "VUT",
+          "totals": {
+            "t1": 1
+          },
+          "t1DirectGroupStage": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "prelim",
+              "entryRound": "prelim_centralized",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 9,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1
+          },
+          "t1DirectGroupStage": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "prelim",
+              "entryRound": "prelim_centralized",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 10,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1
+          },
+          "t1DirectGroupStage": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "prelim",
+              "entryRound": "prelim_centralized",
+              "eliminatedDropsTo": null
+            }
+          ]
+        },
+        {
+          "rank": 11,
+          "initialSeedCountryIllustrative": null,
+          "totals": {
+            "t1": 1
+          },
+          "t1DirectGroupStage": 0,
+          "t1Slots": [
+            {
+              "source": "league_1",
+              "path": "prelim",
+              "entryRound": "prelim_centralized",
+              "eliminatedDropsTo": null
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "internationalCalendarNote": {
+    "mergedSepOctWindowId": "WORLD_INTL_SEP_OCT_MERGED",
+    "mergedWindowDates": {
+      "start": "09-21",
+      "end": "10-06"
+    },
+    "maxMatchesInMergedWindow": 4,
+    "recommendedCycleYears": [2026, 2030],
+    "referenceFlagInWorldCalendar": "optionalAlternativeModes.enabledMergedSepOct"
+  },
+  "competitions": [
+    {
+      "competitionId": "world_u17_nations_cup",
+      "label": "Torneio Mundial Sub-17 de Seleções",
+      "cadence": "annual",
+      "approxWindow": {
+        "start": "11-05",
+        "end": "11-29"
+      },
+      "fieldSize": 48,
+      "groups": 12,
+      "teamsPerGroup": 4,
+      "advanceDirectPerGroup": 2,
+      "bestThirdsAdvance": 8,
+      "knockoutRounds": ["r32", "r16", "qf", "sf", "third_place", "final"],
+      "totalMatches": 104,
+      "allocations": {
+        "EU": 11,
+        "AF": 10,
+        "AS": 9,
+        "NA": 8,
+        "SA": 7,
+        "OC": 3
+      },
+      "note": "Inclui 1 vaga de país-sede dentro da cota do continente anfitrião (preset: AS)."
+    },
+    {
+      "competitionId": "world_friendly_series",
+      "label": "Série Global de Amistosos Intercontinentais",
+      "cadence": "biennial_even_years",
+      "calendarWindowId": "WORLD_INTL_MAR",
+      "usesExtraCalendarDays": false,
+      "format": "mini_groups_3_or_4_cross_continent",
+      "note": "Disputada dentro da janela internacional de março em anos pares para seleções sem jogos eliminatórios."
+    },
+    {
+      "competitionId": "world_nations_supercup",
+      "label": "Supercopa Intercontinental de Seleções",
+      "cadence": "quadrennial_optional",
+      "calendarWindowId": "WORLD_INTL_MAR",
+      "entrants": 2,
+      "matchup": ["EU_nations_champion", "SA_nations_champion"],
+      "format": "single_leg_final",
+      "note": "Jogo único opcional entre os campeões continentais de seleções da Europa e da América do Sul."
+    }
+  ]
+}

@@ -3,6 +3,7 @@
 ## Overview
 
 Steam Workshop is the **primary distribution channel** for community datapacks. Integration covers:
+
 - **Publishing** from Standalone Editor
 - **Subscribing/Installing** from Launcher
 - **Updating** (auto + manual)
@@ -26,8 +27,8 @@ workshop_<publishedFileId>/
 ├── changelog.md               // Version history
 └── assets/
     └── crests/
-        ├── flamengo.webp
-        ├── palmeiras.webp
+        ├── clube_norte.webp
+        ├── clube_leste.webp
         └── ...
 ```
 
@@ -36,20 +37,20 @@ workshop_<publishedFileId>/
 ```json
 {
   "id": "brasil",
-  "name": "Brasil - Brasileirão 2026",
+  "name": "Brasil 2026",
   "type": "country",
   "sport": "football",
   "version": "3.1.0",
   "author": "comunidade_br",
   "license": "CC-BY-4.0",
   "countryCode": "BRA",
-  "confederation": "CONMEBOL",
+  "continentCode": "SA",
   "dependencies": [
-    { "id": "fifa.world", "version": ">=1.0.0" }
+    { "id": "world.rules", "version": ">=1.0.0" }
   ],
   "exports": { ... },
   "files": { ... },
-  
+
   // WORKSHOP METADATA (injected on publish)
   "workshop": {
     "publishedFileId": "1234567890",
@@ -73,18 +74,18 @@ workshop_<publishedFileId>/
 
 ### Steam Workshop Tags Convention
 
-| Tag Pattern | Meaning | Used By Resolver |
-|-------------|---------|------------------|
-| `stadion_pack` | Identifies as Stadion Engine pack | Yes (filter) |
-| `stadion_type:country` | Pack type | Yes (filter) |
-| `stadion_type:continental` | Pack type | Yes (filter) |
-| `stadion_sport:football` | Sport | Yes (filter) |
-| `stadion_country:BRA` | Country code (for country packs) | Yes (matching) |
-| `stadion_confed:CONMEBOL` | Confederation | Yes (matching) |
-| `stadion_dep:fifa.world` | Dependency on another pack | **Yes (resolution)** |
-| `stadion_dep:conmebol.libertadores` | Dependency | **Yes (resolution)** |
-| `stadion_slot:BRA=7` | Slot allocation (continental) | Info only |
-| `stadion_ver:3.1.0` | Version (redundant with manifest) | Validation |
+| Tag Pattern                      | Meaning                           | Used By Resolver     |
+| -------------------------------- | --------------------------------- | -------------------- |
+| `stadion_pack`                   | Identifies as Stadion Engine pack | Yes (filter)         |
+| `stadion_type:country`           | Pack type                         | Yes (filter)         |
+| `stadion_type:continental`       | Pack type                         | Yes (filter)         |
+| `stadion_sport:football`         | Sport                             | Yes (filter)         |
+| `stadion_country:BRA`            | Country code (for country packs)  | Yes (matching)       |
+| `stadion_continent:SA`           | Continent                         | Yes (matching)       |
+| `stadion_dep:world.rules`        | Dependency on another pack        | **Yes (resolution)** |
+| `stadion_dep:sa.continental_cup` | Dependency                        | **Yes (resolution)** |
+| `stadion_slot:BRA=7`             | Slot allocation (continental)     | Info only            |
+| `stadion_ver:3.1.0`              | Version (redundant with manifest) | Validation           |
 
 ### Keyvalues (Alternative to Tags)
 
@@ -98,8 +99,8 @@ Steam Workshop supports `keyvalues` — more structured:
     "pack_sport": "football",
     "pack_version": "3.1.0",
     "pack_country": "BRA",
-    "pack_confederation": "CONMEBOL",
-    "dependencies": "[{\"id\":\"fifa.world\",\"min\":\"1.0.0\"}]",
+    "pack_continent": "SA",
+    "dependencies": "[{\"id\":\"world.rules\",\"min\":\"1.0.0\"}]",
     "game_version": ">=1.5.0"
   }
 }
@@ -148,9 +149,9 @@ Editor: [Publish to Workshop]
 ┌─────────────────────────────────────────────────────────────────┐
 │ Publicar no Steam Workshop                                      │
 ├─────────────────────────────────────────────────────────────────┤
-│ Pack: Brasil - Brasileirão 2026 (v3.1.0)                       │
+│ Pack: Brasil 2026 (v3.1.0)                       │
 │                                                                 │
-│ Título: [Brasil - Brasileirão 2026          ]                  │
+│ Título: [Brasil 2026          ]                  │
 │ Descrição: [Markdown editor...        ]                        │
 │                                                                 │
 │ Visibilidade: [Público ▼]  →  Público / Somente amigos / Privado│
@@ -183,11 +184,11 @@ Editor: [Publish to Workshop]
 ┌─────────────────────────────────────────────────────────────────┐
 │ Steam Workshop - Packs                                          │
 ├─────────────────────────────────────────────────────────────────┤
-│ Filtros: [Tipo: País ▼] [Confederação: CONMEBOL ▼] [Ordem: Popular]│
+│ Filtros: [Tipo: País ▼] [Continente: SA ▼] [Ordem: Popular]│
 │ Busca: [Brasil 2026                    ] [🔍]                  │
 │                                                                 │
 │ ┌─────────────────────────────────────────────────────────────┐ │
-│ │ 🇧🇷 Brasil - Brasileirão 2026                    [Assinar]  │ │
+│ │ 🇧🇷 Brasil 2026                    [Assinar]  │ │
 │ │    Por: comunidade_br  •  v3.1.0  •  15.4k assinaturas      │ │
 │ │    Licença: CC-BY-4.0  •  Atualizado: 11/12/2026           │ │
 │ │    Tags: Futebol, Database, Brasil, Dados Reais            │ │
@@ -210,29 +211,29 @@ Editor: [Publish to Workshop]
 async function onWorkshopItemSubscribed(publishedFileId: string): Promise<void> {
   // 1. Get details (includes keyvalues with dependencies)
   const details = await steamworks.getPublishedFileDetails(publishedFileId);
-  
+
   // 2. Parse dependencies from keyvalues
   const deps = parseDependencies(details.keyvalues?.dependencies);
-  
+
   // 3. For each dependency: check if subscribed, if not → prompt
   for (const dep of deps) {
     const depDetails = await findWorkshopItemByPackId(dep.id);
-    if (depDetails && !await isSubscribed(depDetails.publishedFileId)) {
+    if (depDetails && !(await isSubscribed(depDetails.publishedFileId))) {
       const confirm = await showDialog({
         title: "Dependência necessária",
         message: `O pack "${details.title}" requer "${dep.id}" (${dep.minVersion}+).\nAssinar automaticamente?`,
         confirmText: "Assinar e instalar",
-        cancelText: "Cancelar"
+        cancelText: "Cancelar",
       });
       if (confirm) {
         await steamworks.subscribe(depDetails.publishedFileId);
       }
     }
   }
-  
+
   // 4. Download & install main pack
   await downloadAndInstallWorkshopPack(publishedFileId);
-  
+
   // 5. Refresh launcher pack list
   refreshPackList();
 }
@@ -255,12 +256,12 @@ async function onWorkshopItemSubscribed(publishedFileId: string): Promise<void> 
 async function checkPackUpdates(): Promise<PackUpdateInfo[]> {
   const subscribed = await getSubscribedWorkshopPacks();
   const updates: PackUpdateInfo[] = [];
-  
+
   for (const pack of subscribed) {
     const details = await steamworks.getPublishedFileDetails(pack.publishedFileId);
     const workshopTime = new Date(details.timeUpdated);
     const localTime = new Date(pack.installedAt);
-    
+
     if (workshopTime > localTime) {
       updates.push({
         packId: pack.manifest.id,
@@ -268,11 +269,11 @@ async function checkPackUpdates(): Promise<PackUpdateInfo[]> {
         newVersion: details.keyvalues?.pack_version ?? "unknown",
         workshopUrl: `https://steamcommunity.com/sharedfiles/filedetails/?id=${pack.publishedFileId}`,
         changelog: details.keyvalues?.changelog ?? "Sem changelog",
-        sizeBytes: details.fileSize
+        sizeBytes: details.fileSize,
       });
     }
   }
-  
+
   return updates;
 }
 ```
@@ -283,11 +284,11 @@ async function checkPackUpdates(): Promise<PackUpdateInfo[]> {
 ┌─────────────────────────────────────────────────────────────────┐
 │ ⚠ Atualizações Disponíveis (3)                                 │
 ├─────────────────────────────────────────────────────────────────┤
-│ 🇧🇷 Brasil - Brasileirão 2026    v3.1.0 → v3.2.0              │
+│ 🇧🇷 Brasil 2026    v3.1.0 → v3.2.0              │
 │    Changelog: "Elencos jan/2026, correções Série D"            │
 │    [Atualizar]  [Ver no Workshop]  [Ignorar esta versão]       │
 │                                                                 │
-│ 🌎 CONMEBOL Libertadores         v2.1.0 → v2.2.0              │
+│ 🌎 Copa Continental da América do Sul         v2.1.0 → v2.2.0              │
 │    Changelog: "Novas regras de vaga, formato 2024+"           │
 │    [Atualizar]  [Ver no Workshop]                              │
 │                                                                 │
@@ -305,18 +306,18 @@ async function checkPackUpdates(): Promise<PackUpdateInfo[]> {
 
 ### Pack Versioning Rules
 
-| Change Type | Version Bump | Example |
-|-------------|--------------|---------|
-| **Patch** | Bug fixes, typo corrections, minor data tweaks | `3.1.0` → `3.1.1` |
-| **Minor** | New teams/athletes, new competitions, new graphics, backward-compatible rule changes | `3.1.0` → `3.2.0` |
-| **Major** | Breaking changes: removed teams, changed IDs, format changes, removed competitions | `3.1.0` → `4.0.0` |
+| Change Type | Version Bump                                                                         | Example           |
+| ----------- | ------------------------------------------------------------------------------------ | ----------------- |
+| **Patch**   | Bug fixes, typo corrections, minor data tweaks                                       | `3.1.0` → `3.1.1` |
+| **Minor**   | New teams/athletes, new competitions, new graphics, backward-compatible rule changes | `3.1.0` → `3.2.0` |
+| **Major**   | Breaking changes: removed teams, changed IDs, format changes, removed competitions   | `3.1.0` → `4.0.0` |
 
 ### Launcher Compatibility Check
 
 ```typescript
 function checkVersionCompatibility(
-  required: string,  // e.g., ">=3.0.0"
-  available: string  // e.g., "3.2.0"
+  required: string, // e.g., ">=3.0.0"
+  available: string, // e.g., "3.2.0"
 ): { compatible: boolean; reason?: string } {
   // Parse semver ranges
   // If incompatible → warn user
@@ -324,11 +325,12 @@ function checkVersionCompatibility(
 ```
 
 **Dependency example**:
+
 ```json
 {
   "dependencies": [
-    { "id": "fifa.world", "version": ">=1.0.0" },
-    { "id": "conmebol.libertadores", "version": "^2.0.0" }  // 2.x compatible
+    { "id": "world.rules", "version": ">=1.0.0" },
+    { "id": "sa.continental_cup", "version": "^2.0.0" } // 2.x compatible
   ]
 }
 ```
@@ -339,13 +341,13 @@ function checkVersionCompatibility(
 
 ### Prohibited Content (Steam Rules + Stadion Policy)
 
-| Category | Action |
-|----------|--------|
-| Hate speech, extremist symbols | Block publish, report to Steam |
-| Pornographic/explicit crests | Block publish |
-| Malware/scripts in assets | Block (assets are data-only) |
-| Copyright infringement (DMCA) | Takedown on notice, user warning |
-| Impersonation (fake official packs) | Verify authors, badge system |
+| Category                            | Action                           |
+| ----------------------------------- | -------------------------------- |
+| Hate speech, extremist symbols      | Block publish, report to Steam   |
+| Pornographic/explicit crests        | Block publish                    |
+| Malware/scripts in assets           | Block (assets are data-only)     |
+| Copyright infringement (DMCA)       | Takedown on notice, user warning |
+| Impersonation (fake official packs) | Verify authors, badge system     |
 
 ### License Enforcement
 
@@ -378,16 +380,16 @@ function checkVersionCompatibility(
 
 ### Required API Calls
 
-| Operation | Steamworks Method |
-|-----------|-------------------|
-| List subscribed | `UGC_GetSubscribedItems` |
-| Get details | `UGC_GetPublishedFileDetails` |
-| Subscribe | `UGC_Subscribe` |
-| Unsubscribe | `UGC_Unsubscribe` |
-| Publish new | `UGC_Create` |
-| Update existing | `UGC_Update` |
-| Download | `UGC_Download` (auto) |
-| Get install path | `UGC_GetItemInstallInfo` |
+| Operation        | Steamworks Method             |
+| ---------------- | ----------------------------- |
+| List subscribed  | `UGC_GetSubscribedItems`      |
+| Get details      | `UGC_GetPublishedFileDetails` |
+| Subscribe        | `UGC_Subscribe`               |
+| Unsubscribe      | `UGC_Unsubscribe`             |
+| Publish new      | `UGC_Create`                  |
+| Update existing  | `UGC_Update`                  |
+| Download         | `UGC_Download` (auto)         |
+| Get install path | `UGC_GetItemInstallInfo`      |
 
 ### Tauri Integration (Rust Side)
 
@@ -398,15 +400,15 @@ use steamworks::{Client, PublishedFileId, Ugc};
 pub async fn get_subscribed_packs(app_id: AppId) -> Result<Vec<PackInfo>> {
     let client = Client::init_app(app_id)?;
     let ugc = client.ugc();
-    
+
     let items = ugc.get_subscribed_items()?;
     let mut packs = Vec::new();
-    
+
     for item in items {
         let details = ugc.get_published_file_details(&[item])?.await?;
         // Parse keyvalues, tags, build PackInfo
     }
-    
+
     Ok(packs)
 }
 
@@ -416,7 +418,7 @@ pub async fn publish_pack(
 ) -> Result<PublishedFileId> {
     let client = Client::init_app(APP_ID)?;
     let ugc = client.ugc();
-    
+
     let update = ugc.start_item_update(APP_ID, 0)?; // 0 = new
     update.set_title(&metadata.title)?;
     update.set_description(&metadata.description)?;
@@ -424,7 +426,7 @@ pub async fn publish_pack(
     update.set_key_values(&metadata.keyvalues)?;
     update.set_preview_image(&metadata.preview_image_path)?;
     update.set_content(&pack_path)?;
-    
+
     let result = ugc.submit_item_update(update, &metadata.changelog)?.await?;
     Ok(result.published_file_id)
 }
@@ -434,12 +436,12 @@ pub async fn publish_pack(
 
 ## Offline / Non-Steam Support
 
-| Scenario | Handling |
-|----------|----------|
-| **Steam offline** | Use cached pack list; show "Offline mode" banner |
+| Scenario                              | Handling                                                |
+| ------------------------------------- | ------------------------------------------------------- |
+| **Steam offline**                     | Use cached pack list; show "Offline mode" banner        |
 | **Non-Steam build** (itch.io, direct) | Disable Workshop tab; use local packs + GitHub releases |
-| **Steam not installed** | Graceful degradation — "Workshop unavailable" |
-| **Firewall blocks Steam** | Same as offline; local packs work |
+| **Steam not installed**               | Graceful degradation — "Workshop unavailable"           |
+| **Firewall blocks Steam**             | Same as offline; local packs work                       |
 
 ---
 
@@ -449,17 +451,17 @@ pub async fn publish_pack(
 ┌─────────────────────────────────────────────────────────────────┐
 │ Coleções do Workshop                                            │
 ├─────────────────────────────────────────────────────────────────┤
-│ ☑ Brasileirão Completo 2026 (comunidade_br)                    │
-│    Inclui: Brasil, CONMEBOL, CONMEBOL Sudamericana             │
+│ ☑ Brasil Completo 2026 (comunidade_br)                    │
+│    Inclui: Brasil, SA, Copa dos Clubes da América do Sul             │
 │    [Assinar coleção]                                           │
 │                                                                 │
 │ ☑ Ligas Europeias Top 5 (euro_packs)                           │
 │    Inclui: Inglaterra, Espanha, Itália, Alemanha, França      │
-│    + UEFA Champions League + Europa League                     │
+│    + Copa Continental da Europa + Copa Continental de Clubes                     │
 │    [Assinar coleção]                                           │
 │                                                                 │
 │ ☑ Mundo Fictício Completo (stadion_official)                   │
-│    Inclui: 50 países gerados + todas confederações             │
+│    Inclui: 50 países gerados + todos os continentes             │
 │    [Assinar coleção]                                           │
 └─────────────────────────────────────────────────────────────────┘
 ```

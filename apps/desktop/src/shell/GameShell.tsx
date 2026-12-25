@@ -1,28 +1,53 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { isFixtureOfCompetition } from "@stadion-engine/football";
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { CommandPalette } from "../commands/CommandPalette";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
+const CommandPalette = lazy(() =>
+  import("../commands/CommandPalette").then((module) => ({ default: module.CommandPalette })),
+);
+import { BrandWallpaper } from "../components/BrandWallpaper";
 import type { CommandId } from "../commands/registry";
 import {
   MatchDayModal,
   resolveMatchDayFixture,
   type MatchDayFlowState,
 } from "../components/MatchDayModal";
-import { CreateScreenModal } from "../customScreens/CreateScreenModal";
+const CreateScreenModal = lazy(() =>
+  import("../customScreens/CreateScreenModal").then((module) => ({
+    default: module.CreateScreenModal,
+  })),
+);
 import { customScreensForCampaign, type DefaultScreenNames } from "../customScreens/storage";
 import type { ScreenTemplateId } from "../customScreens/types";
 import { useCustomScreens } from "../customScreens/useCustomScreens";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { defaultLeagueCompetitionId } from "../league/competitionScope";
 import { deriveInbox } from "../news/deriveInbox";
 import { rustQueryFixtures } from "../sim/rustSimBridge";
 import type { SeasonSliceQuery } from "../sim/seasonSlices";
-import { ClubScreen } from "../screens/ClubScreen";
-import { CustomScreenScreen } from "../screens/CustomScreenScreen";
 import { InboxScreen } from "../screens/InboxScreen";
-import { LeagueScreen } from "../screens/LeagueScreen";
-import { MarketScreen } from "../screens/MarketScreen";
-import { MatchCenterScreen } from "../screens/MatchCenterScreen";
+const loadClubScreen = () => import("../screens/ClubScreen");
+const loadCustomScreen = () => import("../screens/CustomScreenScreen");
+const loadLeagueScreen = () => import("../screens/LeagueScreen");
+const loadMarketScreen = () => import("../screens/MarketScreen");
+const ClubScreen = lazy(() => loadClubScreen().then((module) => ({ default: module.ClubScreen })));
+const CustomScreenScreen = lazy(() =>
+  loadCustomScreen().then((module) => ({ default: module.CustomScreenScreen })),
+);
+const LeagueScreen = lazy(() =>
+  loadLeagueScreen().then((module) => ({ default: module.LeagueScreen })),
+);
+const MarketScreen = lazy(() =>
+  loadMarketScreen().then((module) => ({ default: module.MarketScreen })),
+);
 import type { BuiltinGameScreenId, ClubSubId, GameScreenId, LeagueSubId } from "../state/types";
 import type { WidgetRenderContext } from "../widgets/registry";
 import { followedClubId, pendingClubCupDraws } from "../sim/cupDraw";
@@ -51,8 +76,6 @@ export interface GameShellProps {
   focusedClubId: string | null;
   onFocusClub: (id: string) => void;
   strategyByClubId: Record<string, string>;
-  selectedFixtureId: string | null;
-  onSelectFixture: (id: string) => void;
   /** Temporal advance — one calendar day (also plays today's fixtures). */
   onContinue: () => void;
   /** True while the day-advance loading modal is covering the shell. */
@@ -96,7 +119,6 @@ const NAV_BY_COMMAND: Partial<Record<CommandId, BuiltinGameScreenId>> = {
   "nav.inbox": "inbox",
   "nav.league": "league",
   "nav.club": "club",
-  "nav.match": "match",
   "nav.market": "market",
 };
 
@@ -126,8 +148,6 @@ export function GameShell({
   focusedClubId,
   onFocusClub,
   strategyByClubId,
-  selectedFixtureId,
-  onSelectFixture,
   onContinue,
   dayAdvanceOpen = false,
   cupDrawOpen = false,
@@ -163,15 +183,8 @@ export function GameShell({
     [customScreens.screens, season.managedClubId],
   );
   const [gameScreen, setGameScreen] = useState<GameScreenId>("inbox");
-  const [browseDate, setBrowseDate] = useState<string | null>(null);
-  const [browseDateAnchor, setBrowseDateAnchor] = useState(season.currentDate);
   const [autoContinue, setAutoContinue] = useState(false);
   const [autoContinueSeconds, setAutoContinueSeconds] = useState(readStoredAutoContinueSeconds);
-
-  if (season.currentDate !== browseDateAnchor) {
-    setBrowseDateAnchor(season.currentDate);
-    setBrowseDate(null);
-  }
   const [activeCustomScreenId, setActiveCustomScreenId] = useState<string | null>(null);
   const [newlyCreatedScreenId, setNewlyCreatedScreenId] = useState<string | null>(null);
   const [createScreenOpen, setCreateScreenOpen] = useState(false);
@@ -217,14 +230,22 @@ export function GameShell({
   );
 
   useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void loadClubScreen();
+      void loadCustomScreen();
+      void loadLeagueScreen();
+      void loadMarketScreen();
+      void import("../commands/CommandPalette");
+      void import("../customScreens/CreateScreenModal");
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
     if (!onSliceQuery) return;
     const screen = gameScreen === "custom" ? "custom" : gameScreen;
     const date =
-      (screen === "league" || screen === "match" || screen === "custom") && browseDate
-        ? browseDate
-        : screen === "inbox"
-          ? (season.lastPlayedDate ?? season.currentDate)
-          : season.currentDate;
+      screen === "inbox" ? (season.lastPlayedDate ?? season.currentDate) : season.currentDate;
     onSliceQuery({
       screen,
       competitionId: activeCompetitionId,
@@ -235,7 +256,6 @@ export function GameShell({
     });
   }, [
     activeCompetitionId,
-    browseDate,
     focusedClubId,
     gameScreen,
     leagueSub,
@@ -255,25 +275,6 @@ export function GameShell({
       isFixtureOfCompetition(fixture.competitionId, activeCompetitionId),
     );
   }, [season.fixtures, activeCompetitionId]);
-
-  const nextFixtures = useMemo(() => {
-    if (season.phase !== "playing") return [];
-    // Prefer today's unplayed card only — do not expand to the whole nextRound
-    // (that pinned "round 2" when currentDate was stuck on day 0).
-    const today = season.fixtures.filter(
-      (fixture) => fixture.homeScore === null && fixture.scheduledOn === season.currentDate,
-    );
-    if (today.length > 0) return today;
-    return season.fixtures
-      .filter(
-        (fixture) =>
-          fixture.homeScore === null &&
-          fixture.scheduledOn !== undefined &&
-          fixture.scheduledOn >= season.currentDate,
-      )
-      .sort((a, b) => (a.scheduledOn ?? "").localeCompare(b.scheduledOn ?? "") || a.round - b.round)
-      .slice(0, Math.max(season.teams / 2, 1));
-  }, [season]);
 
   const currentLocation = useCallback((): NavLocation => {
     return {
@@ -606,12 +607,11 @@ export function GameShell({
 
   return (
     <div className="app app-shell">
+      <BrandWallpaper className="shell-wallpaper" />
       <div className="shell-main">
         <TitleBar
           season={season}
-          focusedClubId={focusedClubId}
           clubs={season.clubs}
-          onFocusClub={focusClub}
           onOpenClub={openClub}
           canGoBack={canGoBack}
           canGoForward={canGoForward}
@@ -648,107 +648,89 @@ export function GameShell({
           className="shell-content panel"
           key={`${gameScreen}-${activeCustomScreenId ?? "builtin"}-${focusedClubId ?? "none"}`}
         >
-          {gameScreen === "inbox" ? <InboxScreen season={season} /> : null}
+          <Suspense fallback={null}>
+            {gameScreen === "inbox" ? <InboxScreen season={season} /> : null}
 
-          {gameScreen === "league" ? (
-            <LeagueScreen
-              season={season}
-              sub={leagueSub}
-              onSub={(id) => navigateTo({ leagueSub: id }, "replace")}
-              selectedCompetitionId={activeCompetitionId}
-              onSelectCompetition={(id) => navigateTo({ competitionId: id }, "replace")}
-              competitionFixtures={competitionFixtures}
-              campaignEnded={campaignEnded}
-              onOpenClub={openClub}
-              onBrowseDate={setBrowseDate}
-              onWatchCupDraw={onWatchCupDraw}
-            />
-          ) : null}
+            {gameScreen === "league" ? (
+              <LeagueScreen
+                season={season}
+                sub={leagueSub}
+                onSub={(id) => navigateTo({ leagueSub: id }, "replace")}
+                selectedCompetitionId={activeCompetitionId}
+                onSelectCompetition={(id) => navigateTo({ competitionId: id }, "replace")}
+                competitionFixtures={competitionFixtures}
+                campaignEnded={campaignEnded}
+                onOpenClub={openClub}
+                onWatchCupDraw={onWatchCupDraw}
+              />
+            ) : null}
 
-          {gameScreen === "club" ? (
-            <ClubScreen
-              season={season}
-              focusedClub={focusedClub}
-              focusedClubId={focusedClubId}
-              onFocusClub={focusClub}
-              managedClubId={season.managedClubId}
-              sub={clubSub}
-              onSub={(id) => navigateTo({ clubSub: id }, "replace")}
-              strategyId={strategyId}
-              onSetTactics={onSetClubTactics}
-              onSetMatchdaySquad={onSetClubMatchdaySquad}
-              busy={busy}
-            />
-          ) : null}
+            {gameScreen === "club" ? (
+              <ClubScreen
+                season={season}
+                focusedClub={focusedClub}
+                focusedClubId={focusedClubId}
+                onFocusClub={focusClub}
+                managedClubId={season.managedClubId}
+                sub={clubSub}
+                onSub={(id) => navigateTo({ clubSub: id }, "replace")}
+                strategyId={strategyId}
+                onSetTactics={onSetClubTactics}
+                onSetMatchdaySquad={onSetClubMatchdaySquad}
+                busy={busy}
+              />
+            ) : null}
 
-          {gameScreen === "match" ? (
-            <MatchCenterScreen
-              season={season}
-              nextFixtures={nextFixtures}
-              selectedFixtureId={selectedFixtureId}
-              onSelectFixture={onSelectFixture}
-              strategyByClubId={strategyByClubId}
-              managedClubId={season.managedClubId}
-              focusedClub={focusedClub}
-              busy={busy}
-              onSetTactics={onSetClubTactics}
-              onSetMatchdaySquad={onSetClubMatchdaySquad}
-              strategyId={strategyId}
-              onOpenClub={openClub}
-              onBrowseDate={setBrowseDate}
-              onWatchCupDraw={onWatchCupDraw}
-            />
-          ) : null}
+            {gameScreen === "market" ? (
+              <MarketScreen
+                season={season}
+                focusedClub={focusedClub}
+                focusedClubId={focusedClubId}
+                onFocusClub={focusClub}
+                managedClubId={season.managedClubId}
+                busy={busy}
+                onBuyAthlete={onBuyAthlete}
+                onSellAthlete={onSellAthlete}
+                onOpenClub={openClub}
+              />
+            ) : null}
 
-          {gameScreen === "market" ? (
-            <MarketScreen
-              season={season}
-              focusedClub={focusedClub}
-              focusedClubId={focusedClubId}
-              onFocusClub={focusClub}
-              managedClubId={season.managedClubId}
-              busy={busy}
-              onBuyAthlete={onBuyAthlete}
-              onSellAthlete={onSellAthlete}
-              onOpenClub={openClub}
-            />
-          ) : null}
-
-          {gameScreen === "custom" && activeCustomScreen ? (
-            <CustomScreenScreen
-              screen={activeCustomScreen}
-              ctx={widgetRenderCtx}
-              initialEditing={newlyCreatedScreenId === activeCustomScreen.id}
-              onRename={(name) => customScreens.renameScreen(activeCustomScreen.id, name)}
-              onDuplicate={() => {
-                const copy = customScreens.duplicateScreen(
-                  activeCustomScreen.id,
-                  t("desktop.customScreens.copySuffix"),
-                );
-                if (copy) openCustomScreen(copy.id);
-              }}
-              onDelete={() => {
-                customScreens.deleteScreen(activeCustomScreen.id);
-                navigateTo({ screen: "inbox", customScreenId: null }, "replace");
-              }}
-              onAddWidget={(widget) => customScreens.addWidget(activeCustomScreen.id, widget)}
-              onUpdateWidget={(widgetId, updated) =>
-                customScreens.updateWidget(activeCustomScreen.id, widgetId, () => updated)
-              }
-              onSetWidgetSpan={(widgetId, span) =>
-                customScreens.setWidgetSpan(activeCustomScreen.id, widgetId, span)
-              }
-              onSetWidgetHeight={(widgetId, height) =>
-                customScreens.setWidgetHeight(activeCustomScreen.id, widgetId, height)
-              }
-              onRemoveWidget={(widgetId) =>
-                customScreens.removeWidget(activeCustomScreen.id, widgetId)
-              }
-              onReorderWidgets={(fromIndex, toIndex) =>
-                customScreens.reorderWidgets(activeCustomScreen.id, fromIndex, toIndex)
-              }
-            />
-          ) : null}
+            {gameScreen === "custom" && activeCustomScreen ? (
+              <CustomScreenScreen
+                screen={activeCustomScreen}
+                ctx={widgetRenderCtx}
+                initialEditing={newlyCreatedScreenId === activeCustomScreen.id}
+                onRename={(name) => customScreens.renameScreen(activeCustomScreen.id, name)}
+                onDuplicate={() => {
+                  const copy = customScreens.duplicateScreen(
+                    activeCustomScreen.id,
+                    t("desktop.customScreens.copySuffix"),
+                  );
+                  if (copy) openCustomScreen(copy.id);
+                }}
+                onDelete={() => {
+                  customScreens.deleteScreen(activeCustomScreen.id);
+                  navigateTo({ screen: "inbox", customScreenId: null }, "replace");
+                }}
+                onAddWidget={(widget) => customScreens.addWidget(activeCustomScreen.id, widget)}
+                onUpdateWidget={(widgetId, updated) =>
+                  customScreens.updateWidget(activeCustomScreen.id, widgetId, () => updated)
+                }
+                onSetWidgetSpan={(widgetId, span) =>
+                  customScreens.setWidgetSpan(activeCustomScreen.id, widgetId, span)
+                }
+                onSetWidgetHeight={(widgetId, height) =>
+                  customScreens.setWidgetHeight(activeCustomScreen.id, widgetId, height)
+                }
+                onRemoveWidget={(widgetId) =>
+                  customScreens.removeWidget(activeCustomScreen.id, widgetId)
+                }
+                onReorderWidgets={(fromIndex, toIndex) =>
+                  customScreens.reorderWidgets(activeCustomScreen.id, fromIndex, toIndex)
+                }
+              />
+            ) : null}
+          </Suspense>
         </div>
 
         <ControlBar
@@ -790,20 +772,26 @@ export function GameShell({
         />
       ) : null}
 
-      <CreateScreenModal
-        open={createScreenOpen}
-        onClose={() => setCreateScreenOpen(false)}
-        onCreate={handleCreateCustomScreen}
-      />
+      <Suspense fallback={null}>
+        {createScreenOpen ? (
+          <CreateScreenModal
+            open={createScreenOpen}
+            onClose={() => setCreateScreenOpen(false)}
+            onCreate={handleCreateCustomScreen}
+          />
+        ) : null}
 
-      <CommandPalette
-        open={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
-        onRun={runCommand}
-        customScreens={visibleCustomScreens}
-        onOpenCustomScreen={openCustomScreen}
-        onCreateScreen={() => setCreateScreenOpen(true)}
-      />
+        {paletteOpen ? (
+          <CommandPalette
+            open={paletteOpen}
+            onClose={() => setPaletteOpen(false)}
+            onRun={runCommand}
+            customScreens={visibleCustomScreens}
+            onOpenCustomScreen={openCustomScreen}
+            onCreateScreen={() => setCreateScreenOpen(true)}
+          />
+        ) : null}
+      </Suspense>
     </div>
   );
 }

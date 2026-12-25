@@ -7,10 +7,12 @@ import {
   AUTO_TARGET_ID,
   type LeagueStandingsWidgetConfig,
 } from "../../customScreens/types";
-import { useLocale } from "../../i18n/LocaleProvider";
+import { useLocale } from "../../i18n/useLocale";
 import { resolveCompetitionTarget, type WidgetRenderContext } from "../registry";
 import type { StandingView } from "../../worker/messages";
 import { getCompetitionGroupEntries } from "./GroupSelector";
+import { StandingZoneLegend, StandingZoneMarker } from "../../components/StandingZoneLegend";
+import { standingZones } from "../../league/standingZones";
 
 interface LeagueStandingsWidgetBodyProps {
   config: LeagueStandingsWidgetConfig;
@@ -64,7 +66,14 @@ export function LeagueStandingsWidgetBody({ config, ctx }: LeagueStandingsWidget
       const baseRows = season.standingsByCompetitionId[competition.id];
       if (baseRows && baseRows.some((r) => r.played > 0)) return baseRows;
       const firstPhase = competition.calendar?.phases
-        ? [...competition.calendar.phases].sort((a, b) => a.order - b.order)[0]
+        ? [...competition.calendar.phases]
+            .sort((a, b) => a.order - b.order)
+            .find(
+              (phase) =>
+                phase.format !== "preliminary_knockout" &&
+                phase.format !== "centralized_groups" &&
+                !/^[a-z]{2}_t\d_/.test(phase.name),
+            )
         : undefined;
       if (firstPhase && firstPhase.format !== "groups") {
         const phaseRows =
@@ -95,7 +104,8 @@ export function LeagueStandingsWidgetBody({ config, ctx }: LeagueStandingsWidget
     return <p className="empty">{t("desktop.widgets.empty.standings")}</p>;
   }
 
-  function renderTable(rows: StandingView[]) {
+  function renderTable(rows: StandingView[], groupStage: boolean) {
+    const zones = standingZones(season, competition, rows.length, { groupStage });
     return (
       <table className={`table standings-table cw-table${config.compact ? " table--compact" : ""}`}>
         <colgroup>
@@ -139,13 +149,21 @@ export function LeagueStandingsWidgetBody({ config, ctx }: LeagueStandingsWidget
             const isFocused = ctx.focusedClub?.id === row.participantId;
             return (
               <tr key={row.participantId} className={isFocused ? "is-focused" : undefined}>
-                <td className="num">{idx + 1}</td>
+                <td className="num standing-position">
+                  <StandingZoneMarker zone={zones[idx]} />
+                  {idx + 1}
+                </td>
                 <td>
                   <ClubNameCell
                     name={row.name}
                     crest={club?.graphics?.crest}
                     clubId={row.participantId}
                     onOpenClub={onOpenClub}
+                    countryCode={
+                      competition?.pyramidId?.trim().toLowerCase().startsWith("continental:")
+                        ? club?.nationId
+                        : undefined
+                    }
                   />
                 </td>
                 <td className="num">{row.played}</td>
@@ -195,14 +213,31 @@ export function LeagueStandingsWidgetBody({ config, ctx }: LeagueStandingsWidget
                 <h4 className="cw-group-heading">
                   {entry.label ?? t("desktop.league.groupLabel", { group: entry.number })}
                 </h4>
-                <div className="table-wrap cw-table-wrap">{renderTable(rows)}</div>
+                <div className="table-wrap cw-table-wrap">{renderTable(rows, true)}</div>
               </div>
             );
           })}
         </div>
       ) : (
-        <div className="table-wrap cw-table-wrap">{renderTable(singleRows)}</div>
+        <div className="table-wrap cw-table-wrap">
+          {renderTable(singleRows, Boolean(activeGroup))}
+        </div>
       )}
+      <StandingZoneLegend
+        zones={standingZones(
+          season,
+          competition,
+          showingAllGroups
+            ? Math.max(
+                0,
+                ...groupEntries.map(
+                  (entry) => season.standingsByCompetitionId[entry.id]?.length ?? 0,
+                ),
+              )
+            : singleRows.length,
+          { groupStage: showingAllGroups || Boolean(activeGroup) },
+        )}
+      />
     </div>
   );
 }

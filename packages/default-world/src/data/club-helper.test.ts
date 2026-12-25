@@ -33,6 +33,13 @@ describe("normalizeClubToponym", () => {
     });
   });
 
+  it("keeps Ciudad del Este as the city name", () => {
+    expect(normalizeClubToponym("Ciudad del Este", "Ciudad del Este")).toEqual({
+      name: "Ciudad del Este",
+      shortName: "Ciudad del Este",
+    });
+  });
+
   it("keeps plain geographic toponyms", () => {
     expect(normalizeClubToponym("Cook County", "Cook County")).toEqual({
       name: "Cook County",

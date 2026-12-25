@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
+import { createPortal } from "react-dom";
+import { LanguageSelect } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { PlayableNationsPicker } from "../lobby/PlayableNationsPicker";
 import { resolvePlayableContinent, type PlayableNationOption } from "../lobby/playableNations";
 import { DisplayModeSelect } from "../window/DisplayModeSelect";
@@ -31,8 +33,9 @@ export function SettingsMenu({
 }: SettingsMenuProps) {
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const menuId = useId();
+  const titleId = useId();
   const nationOptions = useMemo<PlayableNationOption[]>(
     () =>
       countries.map((country) => {
@@ -65,28 +68,29 @@ export function SettingsMenu({
 
   useEffect(() => {
     if (!open) return;
-    function onPointerDown(event: MouseEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    }
+    const previous = document.activeElement as HTMLElement | null;
+    dialogRef.current?.focus();
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        if (document.querySelector(".select-panel--portal")) return;
+        setOpen(false);
+      }
     }
-    window.addEventListener("mousedown", onPointerDown);
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      window.removeEventListener("mousedown", onPointerDown);
       window.removeEventListener("keydown", onKeyDown);
+      previous?.focus();
     };
   }, [open]);
 
   return (
-    <div className="title-bar-settings" ref={rootRef}>
+    <div className="title-bar-settings">
       <button
         type="button"
         className="btn btn-secondary btn-compact settings-menu-trigger"
         aria-expanded={open}
         aria-controls={menuId}
-        aria-haspopup="menu"
+        aria-haspopup="dialog"
         aria-label={t("desktop.settings.title")}
         title={t("desktop.settings.title")}
         onClick={() => setOpen((value) => !value)}
@@ -98,66 +102,90 @@ export function SettingsMenu({
           />
         </svg>
       </button>
-      {open ? (
-        <div
-          className="settings-menu"
-          id={menuId}
-          role="menu"
-          aria-label={t("desktop.settings.title")}
-        >
-          <LanguageSelect id="settings-language" />
-          <DisplayModeSelect id="settings-display-mode" />
-          <MonitorSelect id="settings-monitor" />
-          {showPlayable && onPlayableNationsChange ? (
-            <PlayableNationsPicker
-              compact
-              options={nationOptions}
-              selectedSlugs={playableNationIds}
-              lockedSlug={lockedPlayableNationId}
-              busy={busy}
-              onChange={onPlayableNationsChange}
-            />
-          ) : null}
-          <div className="settings-menu-actions">
-            <button
-              type="button"
-              className="btn btn-secondary btn-compact"
-              role="menuitem"
-              disabled={busy}
-              onClick={() => {
-                onSave();
-                setOpen(false);
+      {open
+        ? createPortal(
+            <div
+              className="cs-modal-backdrop settings-modal-backdrop"
+              role="presentation"
+              onClick={(event) => {
+                if (event.target === event.currentTarget) setOpen(false);
               }}
             >
-              {t("desktop.save")}
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-compact"
-              role="menuitem"
-              disabled={busy}
-              onClick={() => {
-                void onExport();
-                setOpen(false);
-              }}
-            >
-              {t("desktop.export")}
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-compact"
-              role="menuitem"
-              disabled={busy}
-              onClick={() => {
-                onLobby();
-                setOpen(false);
-              }}
-            >
-              {t("desktop.lobby")}
-            </button>
-          </div>
-        </div>
-      ) : null}
+              <div
+                ref={dialogRef}
+                className="cs-modal cs-modal--sm settings-menu settings-modal"
+                id={menuId}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                tabIndex={-1}
+              >
+                <header className="cs-modal-head">
+                  <h3 id={titleId}>{t("desktop.settings.title")}</h3>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-compact"
+                    aria-label={t("desktop.close")}
+                    onClick={() => setOpen(false)}
+                  >
+                    ×
+                  </button>
+                </header>
+                <div className="cs-modal-body settings-modal-body">
+                  <LanguageSelect id="settings-language" />
+                  <DisplayModeSelect id="settings-display-mode" />
+                  <MonitorSelect id="settings-monitor" />
+                  {showPlayable && onPlayableNationsChange ? (
+                    <PlayableNationsPicker
+                      compact
+                      options={nationOptions}
+                      selectedSlugs={playableNationIds}
+                      lockedSlug={lockedPlayableNationId}
+                      busy={busy}
+                      onChange={onPlayableNationsChange}
+                    />
+                  ) : null}
+                  <div className="settings-menu-actions">
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-compact"
+                      disabled={busy}
+                      onClick={() => {
+                        onSave();
+                        setOpen(false);
+                      }}
+                    >
+                      {t("desktop.save")}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-compact"
+                      disabled={busy}
+                      onClick={() => {
+                        void onExport();
+                        setOpen(false);
+                      }}
+                    >
+                      {t("desktop.export")}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-compact"
+                      disabled={busy}
+                      onClick={() => {
+                        onLobby();
+                        setOpen(false);
+                      }}
+                    >
+                      {t("desktop.lobby")}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

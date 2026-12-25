@@ -7,6 +7,8 @@ pub const PEAK_AGE: u16 = 28;
 pub const MAX_ATTRIBUTE: u8 = 20;
 pub const MIN_ATTRIBUTE: u8 = 1;
 pub const MAX_ABILITY: u8 = 20;
+/// Athletes older than this retire at the season change and are replaced by a youth.
+pub const RETIREMENT_AGE: u16 = 36;
 
 pub fn athlete_age_years(athlete: &Athlete) -> u16 {
     athlete.age_days / 365
@@ -63,6 +65,24 @@ pub fn develop_athlete(athlete: &mut Athlete, rng: &mut Rng) {
     scale_attrs_to_ability(athlete);
 }
 
+/// Replace athletes past retirement age with youths at the same club, keeping their identifiers.
+pub fn renew_retired_athletes(world: &mut crate::world::WorldState, rng: &mut Rng) -> usize {
+    let mut replaced = 0;
+    for index in 0..world.athletes.len() {
+        if athlete_age_years(&world.athletes[index]) <= RETIREMENT_AGE {
+            continue;
+        }
+        let reputation = world
+            .clubs
+            .get(world.athletes[index].club_id.index())
+            .map(|club| club.reputation)
+            .unwrap_or(5000);
+        crate::universe::youth_replacement(&mut world.athletes[index], reputation, rng);
+        replaced += 1;
+    }
+    replaced
+}
+
 pub fn apply_match_fatigue(athlete: &mut Athlete, played: bool, rng: &mut Rng) {
     if !played {
         athlete.fatigue = athlete.fatigue.saturating_sub(4);
@@ -110,6 +130,51 @@ mod tests {
         develop_athlete(&mut a, &mut Rng::new(1));
         assert!(a.ability >= before);
         assert_eq!(athlete_age_years(&a), 23);
+    }
+
+    #[test]
+    fn retired_athletes_are_replaced_by_youths_in_the_same_club() {
+        let mut world = crate::world::WorldState::empty(3, 2027);
+        world.clubs.push(crate::world::Club {
+            id: ClubId::from_raw(0),
+            nation_id: stadion_core::NationId::from_raw(0),
+            reputation: 6000,
+            balance: 1_000_000,
+            name: "Club".into(),
+            strategy_id: String::new(),
+            tactics: Default::default(),
+            preferred_lineup: Vec::new(),
+            preferred_bench: Vec::new(),
+            has_custom_lineup: false,
+            has_custom_bench: false,
+            branding: None,
+            region_id: String::new(),
+        });
+        for index in 0..12 {
+            let mut athlete = sample();
+            athlete.id = AthleteId::from_raw(index);
+            athlete.age_days = if index < 4 { 40 * 365 } else { 24 * 365 };
+            world.athletes.push(athlete);
+        }
+        let replaced = renew_retired_athletes(&mut world, &mut Rng::new(4));
+        assert_eq!(replaced, 4);
+        assert_eq!(
+            world
+                .athletes
+                .iter()
+                .filter(|athlete| athlete.club_id == ClubId::from_raw(0))
+                .count(),
+            12
+        );
+        for athlete in &world.athletes[..4] {
+            assert!(athlete_age_years(athlete) <= 18);
+            assert!(athlete.age_days >= 17 * 365);
+        }
+        assert!(world
+            .athletes
+            .iter()
+            .enumerate()
+            .all(|(index, athlete)| athlete.id.raw() as usize == index));
     }
 
     #[test]

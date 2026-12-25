@@ -4,6 +4,7 @@ import type { ClubSeedDef } from "../types.js";
 import { curatedCitiesForScope } from "./cities.js";
 import { SA_NATIONAL_CITY_SEEDS, type SaNationalCitySeed } from "./sa-national-cities-data.js";
 import { nationalTierForIndex, type TierDensitySpec } from "./tiers.js";
+import { reputationFromPopulation } from "./city-reputation.js";
 
 /** Population-ranked city seats for a South American peer (not Brazil). */
 export function saNationalCitiesByPopulation(countryCode: string): SaNationalCitySeed[] {
@@ -58,10 +59,7 @@ export function buildSaNationalClubs(
     code.toLowerCase(),
     slice.map((city, idx) => {
       const tier = nationalTierForIndex(idx, density);
-      const reputation = Math.min(
-        8200,
-        Math.max(3200, Math.round(2400 + city.population / 2200) - idx * 10),
-      );
+      const reputation = reputationFromPopulation(city.population, idx);
       return [city.name, city.name, tier, reputation, city.regionName] as const;
     }),
   );

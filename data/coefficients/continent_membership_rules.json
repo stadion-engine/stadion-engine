@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "principle": "Agrupamento estritamente geográfico; nunca por entidade esportiva.",
+  "explicitGeographicPlacements": [
+    {
+      "countryCode": "GUY",
+      "continent": "SA",
+      "note": "Localização geográfica na América do Sul."
+    },
+    {
+      "countryCode": "SUR",
+      "continent": "SA",
+      "note": "Localização geográfica na América do Sul."
+    },
+    {
+      "countryCode": "AUS",
+      "continent": "OC",
+      "note": "Localização geográfica na Oceania."
+    },
+    {
+      "countryCode": "KAZ",
+      "continent": "AS",
+      "zone": "west",
+      "note": "Localização geográfica na Ásia (zona Oeste)."
+    }
+  ],
+  "continentCounts": {
+    "EU": 55,
+    "SA": 12,
+    "NA": 31,
+    "AS": 44,
+    "AF": 46,
+    "OC": 11
+  },
+  "asZoneExamples": {
+    "west": [
+      "SAU",
+      "IRN",
+      "QAT",
+      "ARE",
+      "IRQ",
+      "JOR",
+      "UZB",
+      "KAZ",
+      "OMN",
+      "BHR",
+      "KWT",
+      "SYR",
+      "LBN",
+      "IND",
+      "PAK",
+      "BGD",
+      "LKA",
+      "NPL",
+      "MDV",
+      "TJK",
+      "TKM",
+      "KGZ"
+    ],
+    "east": [
+      "JPN",
+      "KOR",
+      "CHN",
+      "THA",
+      "IDN",
+      "VNM",
+      "MYS",
+      "SGP",
+      "PHL",
+      "TPE",
+      "PRK",
+      "MNG",
+      "KHM",
+      "LAO",
+      "BRU",
+      "TLS",
+      "MMR",
+      "BTN",
+      "AFG",
+      "YEM",
+      "ISR",
+      "PLE"
+    ]
+  },
+  "naSubRegionExamples": {
+    "north": ["MEX", "USA", "CAN"],
+    "central": ["CRI", "HND", "GTM", "SLV", "NIC", "PAN", "BLZ"],
+    "caribbean": [
+      "JAM",
+      "DOM",
+      "HTI",
+      "TTO",
+      "CUB",
+      "BRB",
+      "GRD",
+      "LCA",
+      "CUW",
+      "ATG",
+      "BAH",
+      "DMA",
+      "SKN",
+      "VIN",
+      "PUR",
+      "BER",
+      "CAY",
+      "ARU",
+      "AIA",
+      "MSR",
+      "TCA"
+    ]
+  }
+}

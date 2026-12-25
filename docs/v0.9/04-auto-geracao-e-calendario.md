@@ -19,7 +19,7 @@ Quando um módulo superior (`world`, `continental`, `country`, `region`...) refe
 ```typescript
 export interface GenerateScopePackOptions {
   scopeType: Exclude<DataPackType, "atlas">;
-  scopeCode: string; // ex.: "BR-SP-CAMPINAS", "BR-MG", "URU", "CONMEBOL"
+  scopeCode: string; // ex.: "BR-SP-CAMPINAS", "BR-MG", "URU", "SA"
   parentScopeCode?: string; // ex.: "BR-SP" ou "BRA"
   seed: number;
   requestedSlots: number; // quantidade máxima de vagas pedidas por links acima
@@ -61,7 +61,7 @@ O `buildSeasonSchedule` ordena as competições respeitando a **profundidade top
 
 ### Mecanismo de Desconflito Existente + Extensão para v0.9
 
-- O `schedule.ts` já possui `occupiedDatesByClub` e `findFreeMatchDate` para evitar que um clube jogue duas vezes no mesmo dia (usado hoje entre Série A e Copa do Brasil).
+- O `schedule.ts` já possui `occupiedDatesByClub` e `findFreeMatchDate` para evitar que um clube jogue duas vezes no mesmo dia (usado hoje entre a primeira divisão e a Copa Nacional do Brasil).
 - Na **v0.9**, estendemos esse mecanismo para:
   1. **Respeitar um intervalo mínimo configurável de descanso** entre jogos do mesmo clube (ex.: evitar jogos em dias consecutivos sempre que houver dia livre na janela — mínimo de 2 dias de intervalo como preferência padrão, mantendo fallback seguro em calendários superlotados).
   2. **Suporte limpo ao modo Torneio Único (`world` com `standalone: true`)**: quando só há competições de torneio curto (como Copa do Mundo), o `seasonStart` e o `seasonEnd` da campanha ajustam-se estritamente ao intervalo `startMonth..endMonth` das competições carregadas (sem criar meses vazios antes ou depois do torneio).

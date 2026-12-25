@@ -9,7 +9,7 @@ use crate::strength::{
 use crate::world::{StandingRow, WorldState};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
-use stadion_core::{AthleteId, ClubId, CompetitionId, NationId, Rng};
+use stadion_core::{AthleteId, ClubId, CompetitionId, Rng};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct AdvanceSummary {
@@ -54,7 +54,61 @@ fn athlete_as_lineup_player(
     }
 }
 
-fn club_lineup(world: &WorldState, club: ClubId) -> Vec<LineupPlayer> {
+/// Athlete positions grouped by club, in the order athletes appear in the world.
+struct DayIndex {
+    athletes_by_club: Vec<Vec<usize>>,
+    division_by_club: Vec<Option<u8>>,
+}
+
+impl DayIndex {
+    fn build(world: &WorldState) -> Self {
+        let mut size = world.clubs.len();
+        for athlete in &world.athletes {
+            size = size.max(athlete.club_id.index() + 1);
+        }
+        for comp in &world.competitions {
+            for club in &comp.club_ids {
+                size = size.max(club.index() + 1);
+            }
+        }
+        let mut athletes_by_club = vec![Vec::new(); size];
+        for (index, athlete) in world.athletes.iter().enumerate() {
+            athletes_by_club[athlete.club_id.index()].push(index);
+        }
+
+        let mut division_by_club = vec![None; size];
+        for comp in &world.competitions {
+            if !crate::world::format_is_league(&comp.format) {
+                continue;
+            }
+            if comp.tier == 0 {
+                continue;
+            }
+            for club in &comp.club_ids {
+                if let Some(slot) = division_by_club.get_mut(club.index()) {
+                    *slot = Some(slot.map_or(comp.tier, |tier: u8| tier.min(comp.tier)));
+                }
+            }
+        }
+        Self {
+            athletes_by_club,
+            division_by_club,
+        }
+    }
+
+    fn squad(&self, club: ClubId) -> &[usize] {
+        self.athletes_by_club
+            .get(club.index())
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
+    }
+
+    fn division(&self, club: ClubId) -> Option<u8> {
+        self.division_by_club.get(club.index()).copied().flatten()
+    }
+}
+
+fn club_lineup(world: &WorldState, club: ClubId, index: &DayIndex) -> Vec<LineupPlayer> {
     if let Some(club_row) = world.clubs.get(club.index()) {
         if club_row.has_custom_lineup && club_row.preferred_lineup.len() == 11 {
             let mut lineup = Vec::with_capacity(11);
@@ -74,10 +128,10 @@ fn club_lineup(world: &WorldState, club: ClubId) -> Vec<LineupPlayer> {
         }
     }
 
-    let mut squad: Vec<_> = world
-        .athletes
+    let mut squad: Vec<_> = index
+        .squad(club)
         .iter()
-        .filter(|a| a.club_id == club)
+        .map(|&position| &world.athletes[position])
         .collect();
     squad.sort_by_key(|a| std::cmp::Reverse(a.ability));
     let positions = [
@@ -151,17 +205,22 @@ fn apply_result(rows: &mut [StandingRow], home: ClubId, away: ClubId, hg: u32, a
     }
 }
 
-fn match_other_weight(world: &WorldState, home: ClubId, away: ClubId) -> f64 {
-    other_match_weight(world.club_division(home), world.club_division(away))
+fn match_other_weight(index: &DayIndex, home: ClubId, away: ClubId) -> f64 {
+    other_match_weight(index.division(home), index.division(away))
 }
 
-fn strength_for(world: &WorldState, club: ClubId, other_weight: f64) -> TeamStrength {
-    let base = compute_team_strength_weighted(&club_lineup(world, club), 0.0, other_weight);
+fn strength_for(
+    world: &WorldState,
+    club: ClubId,
+    other_weight: f64,
+    index: &DayIndex,
+) -> TeamStrength {
+    let base = compute_team_strength_weighted(&club_lineup(world, club, index), 0.0, other_weight);
     let club_row = world.clubs.get(club.index());
     let tactics = club_row.map(|c| c.tactics).unwrap_or_default();
     let with_tactics = apply_tactics_to_strength(base, tactics, 0.0);
     let reputation = club_row.map(|c| c.reputation).unwrap_or(5000);
-    let division = world.club_division(club).unwrap_or(3);
+    let division = index.division(club).unwrap_or(3);
     apply_club_context_weighted(with_tactics, reputation, division, other_weight)
 }
 
@@ -169,36 +228,6 @@ fn params_for(other_weight: f64) -> Level1Params {
     let mut params = Level1Params::default();
     params.home_advantage = dampen_toward_neutral(params.home_advantage, other_weight);
     params
-}
-
-fn club_nation(world: &WorldState, club: ClubId) -> Option<NationId> {
-    world.clubs.get(club.index()).map(|c| c.nation_id)
-}
-
-fn competition_nation(world: &WorldState, comp: CompetitionId) -> Option<NationId> {
-    world
-        .competitions
-        .iter()
-        .find(|c| c.id == comp)
-        .and_then(|c| c.nation_id)
-}
-
-/// Domestic day: every due fixture is within one nation (home, away, competition).
-fn day_is_domestic(world: &WorldState, due: &[usize]) -> bool {
-    if due.is_empty() {
-        return true;
-    }
-    due.iter().all(|&idx| {
-        let f = &world.fixtures[idx];
-        match (
-            club_nation(world, f.home),
-            club_nation(world, f.away),
-            competition_nation(world, f.competition_id),
-        ) {
-            (Some(h), Some(a), Some(c)) => h == a && a == c,
-            _ => false,
-        }
-    })
 }
 
 struct PendingResult {
@@ -209,11 +238,42 @@ struct PendingResult {
     result: MatchResult,
 }
 
-fn simulate_due_fixture(world: &WorldState, idx: usize, day: u32) -> PendingResult {
+fn quick_strength(world: &WorldState, club: ClubId) -> TeamStrength {
+    let reputation = world
+        .clubs
+        .get(club.index())
+        .map(|club| club.reputation)
+        .unwrap_or(5000);
+    let level = 30.0 + f64::from(reputation) / 180.0;
+    TeamStrength {
+        atk: level,
+        def: level,
+    }
+}
+
+/// Matches between clubs from view-only nations use reputation, like a quick match engine.
+fn uses_quick_simulation(world: &WorldState, home: ClubId, away: ClubId) -> bool {
+    !world.playable_nation_ids.is_empty()
+        && !crate::depth::club_is_playable(world, home)
+        && !crate::depth::club_is_playable(world, away)
+}
+
+fn simulate_due_fixture(
+    world: &WorldState,
+    idx: usize,
+    day: u32,
+    index: &DayIndex,
+) -> PendingResult {
     let f = &world.fixtures[idx];
-    let other_weight = match_other_weight(world, f.home, f.away);
-    let home_s = strength_for(world, f.home, other_weight);
-    let away_s = strength_for(world, f.away, other_weight);
+    let other_weight = match_other_weight(index, f.home, f.away);
+    let (home_s, away_s) = if uses_quick_simulation(world, f.home, f.away) {
+        (quick_strength(world, f.home), quick_strength(world, f.away))
+    } else {
+        (
+            strength_for(world, f.home, other_weight, index),
+            strength_for(world, f.away, other_weight, index),
+        )
+    };
     let mut rng = Rng::new(
         world
             .seed
@@ -238,13 +298,19 @@ fn simulate_due_fixture(world: &WorldState, idx: usize, day: u32) -> PendingResu
     }
 }
 
-fn apply_pending(world: &mut WorldState, mut pending: Vec<PendingResult>) -> u32 {
+fn apply_pending(world: &mut WorldState, mut pending: Vec<PendingResult>, index: &DayIndex) -> u32 {
     use crate::progression::{apply_match_fatigue, recover_between_matchdays};
 
     // Deterministic apply order regardless of parallel scheduling.
     pending.sort_by_key(|p| world.fixtures[p.fixture_index].id.raw());
     let mut matches_played = 0_u32;
     let mut played_clubs = std::collections::HashSet::new();
+    let parent_leagues = parent_league_ids(world);
+    let mut standing_positions: std::collections::HashMap<CompetitionId, usize> =
+        std::collections::HashMap::new();
+    for (position, (id, _)) in world.standings.iter().enumerate() {
+        standing_positions.entry(*id).or_insert(position);
+    }
     for p in pending {
         {
             let f = &mut world.fixtures[p.fixture_index];
@@ -252,14 +318,27 @@ fn apply_pending(world: &mut WorldState, mut pending: Vec<PendingResult>) -> u32
             f.home_goals = p.result.home_goals;
             f.away_goals = p.result.away_goals;
         }
-        if let Some(rows) = world.standings_mut(p.competition_id) {
+        if let Some(&position) = standing_positions.get(&p.competition_id) {
             apply_result(
-                rows,
+                &mut world.standings[position].1,
                 p.home,
                 p.away,
                 p.result.home_goals,
                 p.result.away_goals,
             );
+        }
+        // Group and later league phases keep their own tables. The parent league
+        // also accumulates those results so its annual table can be consulted.
+        if let Some(&parent_id) = parent_leagues.get(&p.competition_id) {
+            if let Some(&position) = standing_positions.get(&parent_id) {
+                apply_result(
+                    &mut world.standings[position].1,
+                    p.home,
+                    p.away,
+                    p.result.home_goals,
+                    p.result.away_goals,
+                );
+            }
         }
         played_clubs.insert(p.home);
         played_clubs.insert(p.away);
@@ -269,14 +348,18 @@ fn apply_pending(world: &mut WorldState, mut pending: Vec<PendingResult>) -> u32
                 .wrapping_add(p.result.home_goals)
                 .wrapping_add(p.result.away_goals.wrapping_mul(17)),
         );
-        for athlete in &mut world.athletes {
-            if athlete.club_id == p.home || athlete.club_id == p.away {
-                apply_match_fatigue(athlete, true, &mut rng);
-            }
+        let mut squad_indices = Vec::new();
+        squad_indices.extend(index.squad(p.home).iter().copied());
+        if p.away != p.home {
+            squad_indices.extend(index.squad(p.away).iter().copied());
+        }
+        squad_indices.sort_unstable();
+        for index in squad_indices {
+            apply_match_fatigue(&mut world.athletes[index], true, &mut rng);
         }
         matches_played = matches_played.saturating_add(1);
     }
-    decide_knockout_penalties(world);
+    decide_knockout_penalties(world, index);
     for athlete in &mut world.athletes {
         if !played_clubs.contains(&athlete.club_id) {
             recover_between_matchdays(athlete);
@@ -285,44 +368,119 @@ fn apply_pending(world: &mut WorldState, mut pending: Vec<PendingResult>) -> u32
     matches_played
 }
 
-fn decide_knockout_penalties(world: &mut WorldState) {
+/// Parent league that also accumulates the results of each group or later league phase.
+fn parent_league_ids(
+    world: &WorldState,
+) -> std::collections::HashMap<CompetitionId, CompetitionId> {
+    let mut slug_positions: std::collections::HashMap<&str, usize> =
+        std::collections::HashMap::new();
+    for (position, slug) in world.competition_slugs.iter().enumerate() {
+        slug_positions.entry(slug.as_str()).or_insert(position);
+    }
+    let mut league_parents = std::collections::HashSet::new();
+    for parent in &world.competitions {
+        if crate::world::format_is_league(&parent.format)
+            && !parent.pyramid_id.starts_with("continental:")
+        {
+            league_parents.insert(parent.id);
+        }
+    }
+    let mut parents = std::collections::HashMap::new();
+    let mut seen = std::collections::HashSet::new();
+    for comp in &world.competitions {
+        // The original lookup used the first competition with this id.
+        if !seen.insert(comp.id) {
+            continue;
+        }
+        if comp.parent_slug.is_empty() || crate::world::format_is_cup(&comp.format) {
+            continue;
+        }
+        let Some(&position) = slug_positions.get(comp.parent_slug.as_str()) else {
+            continue;
+        };
+        let parent_id = CompetitionId::from_raw(position as u32);
+        if league_parents.contains(&parent_id) {
+            parents.insert(comp.id, parent_id);
+        }
+    }
+    parents
+}
+
+fn pair_key(fixture: &crate::world::Fixture) -> (u32, u16, u32, u32) {
+    (
+        fixture.competition_id.raw(),
+        fixture.round,
+        fixture.home.raw().min(fixture.away.raw()),
+        fixture.home.raw().max(fixture.away.raw()),
+    )
+}
+
+/// Decide shoot-outs for played knockout fixtures. Competitions and the legs of
+/// each tie are indexed once, so each candidate is checked without scanning the
+/// fixture list again.
+fn decide_knockout_penalties(world: &mut WorldState, index: &DayIndex) {
+    let eligible = |fixture: &crate::world::Fixture| {
+        fixture.played && fixture.home_pens.is_none() && fixture.day_index <= world.day_index
+    };
+    let competitions = crate::daily_cache::competition_positions(world);
+    let penalty_competition = |competition_id: CompetitionId| {
+        competitions
+            .get(&competition_id)
+            .and_then(|&position| world.competitions.get(position))
+            .is_some_and(|comp| {
+                crate::world::format_is_cup(&comp.format) && comp.cup_draw.penalties_on_draw
+            })
+    };
     let indices: Vec<usize> = world
         .fixtures
         .iter()
         .enumerate()
-        .filter(|(_, fixture)| fixture.played && fixture.home_pens.is_none())
-        .map(|(index, _)| index)
+        .filter(|(_, fixture)| eligible(fixture) && penalty_competition(fixture.competition_id))
+        .map(|(fixture_index, _)| fixture_index)
         .collect();
-    for index in indices {
-        maybe_shootout(world, index);
+    if indices.is_empty() {
+        return;
+    }
+
+    let touched: std::collections::HashSet<(u32, u16, u32, u32)> = indices
+        .iter()
+        .map(|&fixture_index| pair_key(&world.fixtures[fixture_index]))
+        .collect();
+    let mut pairs: std::collections::HashMap<(u32, u16, u32, u32), Vec<usize>> =
+        std::collections::HashMap::new();
+    for (fixture_index, fixture) in world.fixtures.iter().enumerate() {
+        let key = pair_key(fixture);
+        if touched.contains(&key) {
+            pairs.entry(key).or_default().push(fixture_index);
+        }
+    }
+    for fixture_index in indices {
+        let pair = pairs
+            .get(&pair_key(&world.fixtures[fixture_index]))
+            .cloned()
+            .unwrap_or_default();
+        maybe_shootout(world, fixture_index, &pair, &competitions, index);
     }
 }
 
-fn maybe_shootout(world: &mut WorldState, index: usize) {
+fn maybe_shootout(
+    world: &mut WorldState,
+    index: usize,
+    pair: &[usize],
+    competitions: &std::collections::HashMap<CompetitionId, usize>,
+    day_index: &DayIndex,
+) {
     let fixture = world.fixtures[index].clone();
-    let Some(comp) = world
-        .competitions
-        .iter()
-        .find(|comp| comp.id == fixture.competition_id)
-        .cloned()
+    let Some(comp) = competitions
+        .get(&fixture.competition_id)
+        .and_then(|&position| world.competitions.get(position))
     else {
         return;
     };
     if !crate::world::format_is_cup(&comp.format) || !comp.cup_draw.penalties_on_draw {
         return;
     }
-    let pair: Vec<usize> = world
-        .fixtures
-        .iter()
-        .enumerate()
-        .filter(|(_, other)| {
-            other.competition_id == fixture.competition_id
-                && other.round == fixture.round
-                && ((other.home == fixture.home && other.away == fixture.away)
-                    || (other.home == fixture.away && other.away == fixture.home))
-        })
-        .map(|(i, _)| i)
-        .collect();
+    let pair = pair.to_vec();
     let field = pair.len().max(1);
     let legs = comp.knockout_legs_for(fixture.round, if field >= 2 { 32 } else { 2 });
     if legs <= 1 {
@@ -361,9 +519,9 @@ fn maybe_shootout(world: &mut WorldState, index: usize) {
         let _ = (seed_home, seed_away);
     }
 
-    let other_weight = match_other_weight(world, fixture.home, fixture.away);
-    let home_s = strength_for(world, fixture.home, other_weight);
-    let away_s = strength_for(world, fixture.away, other_weight);
+    let other_weight = match_other_weight(day_index, fixture.home, fixture.away);
+    let home_s = strength_for(world, fixture.home, other_weight, day_index);
+    let away_s = strength_for(world, fixture.away, other_weight, day_index);
     let mut rng = Rng::new(
         world
             .seed
@@ -379,53 +537,104 @@ fn maybe_shootout(world: &mut WorldState, index: usize) {
 }
 
 fn simulate_day(world: &mut WorldState, parallel: bool) -> (u32, bool) {
+    // Correct unplayed super cups before today's matches are simulated.
+    crate::next_season::refresh_super_cups_after_carried(world);
     let day = world.day_index;
-    let due: Vec<usize> = world
-        .fixtures
+    let awaiting_draw: std::collections::HashSet<(u32, u16)> = world
+        .cup_draws
         .iter()
-        .enumerate()
-        .filter(|(_, f)| !f.played && f.day_index == day)
-        .map(|(i, _)| i)
+        .filter(|slot| !slot.done)
+        .map(|slot| (slot.competition_id.raw(), slot.round))
         .collect();
-
-    let use_parallel = parallel && day_is_domestic(world, &due) && due.len() > 1;
-    let pending: Vec<PendingResult> = if use_parallel {
-        // Group by nation, then flat-map parallel over groups (and fixtures inside).
-        let mut by_nation: Vec<(NationId, Vec<usize>)> = Vec::new();
-        for idx in due {
-            let nation = club_nation(world, world.fixtures[idx].home).expect("domestic checked");
-            if let Some((_, bucket)) = by_nation.iter_mut().find(|(n, _)| *n == nation) {
-                bucket.push(idx);
-            } else {
-                by_nation.push((nation, vec![idx]));
-            }
-        }
-        by_nation
-            .into_par_iter()
-            .flat_map_iter(|(_, indices)| {
-                indices
-                    .into_iter()
-                    .map(|idx| simulate_due_fixture(world, idx, day))
+    // Fixtures are grouped by day, so only those scheduled up to today are visited.
+    let due: Vec<usize> = crate::fixture_index::with_fixture_index(world, |index| {
+        index
+            .unplayed_through(world, day)
+            .into_iter()
+            .filter(|&i| {
+                let f = &world.fixtures[i];
+                !awaiting_draw.contains(&(f.competition_id.raw(), f.round))
             })
+            .collect()
+    });
+
+    let index = DayIndex::build(world);
+    // Each fixture only reads the world and seeds its own generator from its id,
+    // so fixtures of different nations can be simulated together. Results are
+    // applied afterwards in fixture-id order.
+    // Small days stay sequential because scheduling parallel work costs more
+    // than simulating a handful of fixtures.
+    let use_parallel = parallel && due.len() >= 256;
+    let pending: Vec<PendingResult> = if use_parallel {
+        due.into_par_iter()
+            .map(|idx| simulate_due_fixture(world, idx, day, &index))
             .collect()
     } else {
         due.into_iter()
-            .map(|idx| simulate_due_fixture(world, idx, day))
+            .map(|idx| simulate_due_fixture(world, idx, day, &index))
             .collect()
     };
 
-    let played = apply_pending(world, pending);
+    let played = apply_pending(world, pending, &index);
     world.day_index = world.day_index.saturating_add(1);
     // After the day rolls forward, generate the next knockout round when the
-    // previous one just completed (Copa do Brasil and other pure cups).
-    crate::league_phase::maybe_advance_league_phases(world);
-    crate::knockout::maybe_advance_knockouts(world);
-    crate::cup_schedule::maybe_run_due_cup_draws(world);
-    crate::history::record_decided_honours(world);
+    // previous one just completed (national cups and other pure cups).
+    run_daily_stages(world);
     (played, use_parallel)
 }
 
-/// Advance `n` days. Domestic days fan out with rayon; cross-nation days stay sequential.
+fn run_daily_stages(world: &mut WorldState) {
+    use crate::daily_cache::{run_if_changed, Stage};
+    crate::carried::keep_carried_dates(world);
+    let defined_dates = crate::definition::snapshot_defined_dates(world);
+    crate::preliminary::maybe_advance_preliminaries(world);
+    crate::na_feeders::maybe_advance(world);
+    run_if_changed(
+        world,
+        Stage::LeaguePhases,
+        crate::league_phase::maybe_advance_league_phases,
+    );
+    crate::na_feeders::maybe_advance(world);
+    run_if_changed(
+        world,
+        Stage::Knockouts,
+        crate::knockout::maybe_advance_knockouts,
+    );
+    let draw_due = !world.live_cup_draws
+        && world
+            .cup_draws
+            .iter()
+            .any(|slot| !slot.done && slot.day_index <= world.day_index);
+    if draw_due {
+        crate::cup_schedule::maybe_run_due_cup_draws(world);
+    }
+    crate::world_competitions::maybe_advance_intercontinental(world);
+    crate::continental_calendar::apply_continental_calendar(world);
+    crate::world_competitions::apply_world_calendar(world);
+    crate::continental_calendar::place_new_rounds_defined_ahead(world, &defined_dates);
+    crate::daily_cache::run_phase_calendar_if_changed(
+        world,
+        crate::league_phase::fit_multiphase_calendar,
+    );
+    run_if_changed(
+        world,
+        Stage::Honours,
+        crate::history::record_decided_honours,
+    );
+    crate::world_competitions::record_continental_ranking(world);
+    crate::world_competitions::keep_active_club_world_cup(world);
+    crate::carried::keep_carried_dates(world);
+    if !world.carried_competitions.is_empty() {
+        crate::carried::finish_carried_competitions(world);
+    }
+    crate::definition::restore_defined_dates(world, &defined_dates);
+    crate::coefficients::snapshot_due_rollovers(world);
+    crate::definition::define_due_editions(world);
+    crate::next_season::refresh_super_cups_after_carried(world);
+    crate::definition::restore_defined_dates(world, &defined_dates);
+}
+
+/// Advance `n` days. Fixtures of the same day can be simulated in parallel with rayon.
 pub fn advance_days(world: &mut WorldState, n: u32) -> AdvanceSummary {
     advance_days_with_parallelism(world, n, true)
 }
@@ -456,36 +665,36 @@ mod tests {
     use crate::pack::{schedule_world_competitions, world_from_pack_value};
     use serde_json::json;
 
-    fn two_nation_pack() -> serde_json::Value {
+    fn many_nation_pack() -> serde_json::Value {
+        let countries: Vec<String> = (0..40).map(|index| format!("N{index:02}")).collect();
+        let mut teams = Vec::new();
+        let mut competitions = Vec::new();
+        for country in &countries {
+            let ids: Vec<String> = (0..16)
+                .map(|index| format!("{}-{index}", country.to_lowercase()))
+                .collect();
+            for (index, id) in ids.iter().enumerate() {
+                teams.push(json!({
+                    "id": id,
+                    "name": format!("{country} {index}"),
+                    "reputation": 6000 - index * 50,
+                    "balance": 1,
+                    "countryId": country
+                }));
+            }
+            competitions.push(json!({
+                "id": format!("{}_league", country.to_lowercase()),
+                "format": "league_round_robin",
+                "legs": 1,
+                "tier": 1,
+                "teamIds": ids
+            }));
+        }
         json!({
             "manifest": { "sport": "football", "scope": { "countryCode": "BRA" } },
-            "teams": [
-                { "id": "bra-a", "name": "BRA A", "reputation": 6000, "balance": 1, "countryId": "BRA" },
-                { "id": "bra-b", "name": "BRA B", "reputation": 5500, "balance": 1, "countryId": "BRA" },
-                { "id": "bra-c", "name": "BRA C", "reputation": 5000, "balance": 1, "countryId": "BRA" },
-                { "id": "bra-d", "name": "BRA D", "reputation": 4800, "balance": 1, "countryId": "BRA" },
-                { "id": "arg-a", "name": "ARG A", "reputation": 6100, "balance": 1, "countryId": "ARG" },
-                { "id": "arg-b", "name": "ARG B", "reputation": 5400, "balance": 1, "countryId": "ARG" },
-                { "id": "arg-c", "name": "ARG C", "reputation": 5200, "balance": 1, "countryId": "ARG" },
-                { "id": "arg-d", "name": "ARG D", "reputation": 5000, "balance": 1, "countryId": "ARG" }
-            ],
+            "teams": teams,
             "athletes": [],
-            "competitions": [
-                {
-                    "id": "bra_league",
-                    "format": "league_round_robin",
-                    "legs": 1,
-                    "tier": 1,
-                    "teamIds": ["bra-a", "bra-b", "bra-c", "bra-d"]
-                },
-                {
-                    "id": "arg_league",
-                    "format": "league_round_robin",
-                    "legs": 1,
-                    "tier": 1,
-                    "teamIds": ["arg-a", "arg-b", "arg-c", "arg-d"]
-                }
-            ]
+            "competitions": competitions
         })
     }
 
@@ -524,24 +733,33 @@ mod tests {
 
     #[test]
     fn parallel_matches_sequential_results() {
-        let mut a = world_from_pack_value(two_nation_pack(), 99, 2026).unwrap();
+        let mut a = world_from_pack_value(many_nation_pack(), 99, 2026).unwrap();
         schedule_world_competitions(&mut a);
+        for fixture in &mut a.fixtures {
+            fixture.day_index = 0;
+        }
         let mut b = a.clone();
         let busy_day = a
             .fixtures
             .iter()
             .map(|fixture| fixture.day_index)
-            .find(|day| {
+            .max_by_key(|day| {
                 a.fixtures
                     .iter()
                     .filter(|fixture| fixture.day_index == *day)
                     .count()
-                    > 1
             })
-            .expect("a day with more than one fixture");
-        let days = busy_day + 1;
-        let seq = advance_days_with_parallelism(&mut a, days, false);
-        let par = advance_days_with_parallelism(&mut b, days, true);
+            .expect("a day with fixtures");
+        let scheduled = a
+            .fixtures
+            .iter()
+            .filter(|fixture| fixture.day_index == busy_day)
+            .count();
+        assert!(scheduled >= 256, "busy day has {scheduled} fixtures");
+        advance_days_with_parallelism(&mut a, busy_day, false);
+        advance_days_with_parallelism(&mut b, busy_day, false);
+        let seq = advance_days_with_parallelism(&mut a, 1, false);
+        let par = advance_days_with_parallelism(&mut b, 1, true);
         assert_eq!(seq.matches_played, par.matches_played);
         assert!(par.parallel_domestic);
         for (fa, fb) in a.fixtures.iter().zip(b.fixtures.iter()) {
@@ -605,10 +823,11 @@ mod tests {
         let world = world_from_pack_value(pack, 7, 2026).unwrap();
         let strong = world.clubs.iter().find(|club| club.name == "A").unwrap().id;
         let weak = world.clubs.iter().find(|club| club.name == "B").unwrap().id;
-        let other_weight = match_other_weight(&world, strong, weak);
+        let index = DayIndex::build(&world);
+        let other_weight = match_other_weight(&index, strong, weak);
         assert_eq!(other_weight, 1.0);
-        let strong_s = strength_for(&world, strong, other_weight);
-        let weak_s = strength_for(&world, weak, other_weight);
+        let strong_s = strength_for(&world, strong, other_weight, &index);
+        let weak_s = strength_for(&world, weak, other_weight, &index);
         assert!(strong_s.atk > weak_s.atk);
         let mut strong_wins = 0_u32;
         let mut weak_wins = 0_u32;

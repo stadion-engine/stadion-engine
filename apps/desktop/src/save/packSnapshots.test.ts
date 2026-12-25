@@ -44,17 +44,17 @@ describe("packSnapshots & integrity checks (v0.9 phase 6)", () => {
   it("computes deterministic SHA-256 digests over file maps regardless of insertion order", async () => {
     const mapA = new Map<string, string>([
       ["manifest.json", '{"id":"bra-2026","version":"1.0.0"}'],
-      ["teams.csv", "id,name\nfla,Flamengo"],
+      ["teams.csv", "id,name\nfla,Clube Norte"],
       ["competitions.json", '{"competitions":[]}'],
     ]);
     const mapB = new Map<string, string>([
       ["competitions.json", '{"competitions":[]}'],
-      ["teams.csv", "id,name\nfla,Flamengo"],
+      ["teams.csv", "id,name\nfla,Clube Norte"],
       ["manifest.json", '{"id":"bra-2026","version":"1.0.0"}'],
     ]);
     const mapModified = new Map<string, string>([
       ["manifest.json", '{"id":"bra-2026","version":"1.1.0"}'],
-      ["teams.csv", "id,name\nfla,Flamengo"],
+      ["teams.csv", "id,name\nfla,Clube Norte"],
       ["competitions.json", '{"competitions":[]}'],
     ]);
 
@@ -79,18 +79,18 @@ describe("packSnapshots & integrity checks (v0.9 phase 6)", () => {
       },
       {
         id: "br-sp-2026",
-        name: "Paulistão 2026",
+        name: "Regional SP 2026",
         version: "1.0.0",
         type: "region",
         scopeCode: "BR-SP",
         fileHash: "bbbb",
       },
       {
-        id: "conmebol-2026",
+        id: "sa-2026",
         name: "Continental",
         version: "1.0.0",
         type: "continental",
-        scopeCode: "CONMEBOL",
+        scopeCode: "SA",
         fileHash: "cccc",
       },
     ];

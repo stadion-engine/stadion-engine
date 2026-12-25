@@ -167,7 +167,7 @@ describe("data pack v1", () => {
     const competitionsJson = JSON.stringify([
       {
         id: "serie-a",
-        name: "Campeonato Brasileiro Série A",
+        name: "Divisão 1 do Brasil",
         shortName: "Série A",
         code: "bra1",
         countryId: "bra",

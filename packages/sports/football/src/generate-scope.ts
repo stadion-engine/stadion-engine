@@ -436,7 +436,7 @@ function buildLeagueCompetition(opts: {
       phases: [
         {
           type: "regular_season",
-          name: "Regular Season",
+          name: "Fase Regular",
           order: 1,
           format: "round_robin",
           teamsQualify: 1,

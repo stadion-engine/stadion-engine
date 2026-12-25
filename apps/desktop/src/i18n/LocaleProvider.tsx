@@ -1,18 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   changeI18nLocale,
   createI18n,
   defaultLocale,
   localeDisplayNames,
+  localeResources,
   resolveLocale,
   supportedLocales,
   type I18nInstance,
@@ -21,19 +14,9 @@ import {
 } from "@stadion-engine/i18n";
 import { Select } from "../components/Select";
 import { dateLocaleTag } from "./dateLocaleTag";
+import { LocaleContext, useLocale, type LocaleContextValue } from "./useLocale";
 
 const STORAGE_KEY = "stadion.locale";
-
-interface LocaleContextValue {
-  ready: boolean;
-  locale: SupportedLocale;
-  t: TFunction;
-  setLocale: (locale: string) => Promise<void>;
-  locales: readonly SupportedLocale[];
-  displayName: (locale: SupportedLocale) => string;
-}
-
-const LocaleContext = createContext<LocaleContextValue | null>(null);
 
 function readStoredLocale(): string | undefined {
   if (typeof localStorage === "undefined") return undefined;
@@ -49,10 +32,16 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   const [i18n, setI18n] = useState<I18nInstance | null>(null);
   const [locale, setLocaleState] = useState<SupportedLocale>(defaultLocale);
   const [, setTick] = useState(0);
+  const localeRef = useRef(locale);
+  const i18nRef = useRef(i18n);
+  localeRef.current = locale;
+  i18nRef.current = i18n;
 
   useEffect(() => {
     let cancelled = false;
-    const initial = resolveLocale(readStoredLocale() ?? detectBrowserLocale());
+    const initial = resolveLocale(
+      i18nRef.current ? localeRef.current : (readStoredLocale() ?? detectBrowserLocale()),
+    );
     void createI18n({ locale: initial }).then((instance) => {
       if (cancelled) return;
       setI18n(instance);
@@ -64,7 +53,8 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+    // Reload catalogs after a locale JSON hot update; the previous instance keeps the old keys.
+  }, [localeResources]);
 
   const setLocale = useCallback(
     async (next: string) => {
@@ -93,14 +83,6 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   }, [i18n, locale, setLocale]);
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
-}
-
-export function useLocale(): LocaleContextValue {
-  const ctx = useContext(LocaleContext);
-  if (!ctx) {
-    throw new Error("useLocale must be used within LocaleProvider");
-  }
-  return ctx;
 }
 
 export function LanguageSelect({ id = "language" }: { id?: string }) {

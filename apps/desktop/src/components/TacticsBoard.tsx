@@ -14,7 +14,7 @@ import {
   type FootballPosition,
 } from "@stadion-engine/football";
 import { useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent } from "react";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import type { ClubTacticsAxesView, LineupSlotView, SquadPlayerView } from "../worker/messages";
 import { PlayerStatChips } from "./PlayerStatChips";
 import { Select } from "./Select";

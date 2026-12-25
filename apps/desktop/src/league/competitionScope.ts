@@ -101,6 +101,25 @@ function compareCompetitions(left: CompetitionView, right: CompetitionView): num
   return left.name.localeCompare(right.name, undefined, { sensitivity: "base" });
 }
 
+/**
+ * Continental competitions all carry tier 1, so their level comes from the slug.
+ * The continental super cup follows the competitions whose champions contest it.
+ */
+function continentalLevel(competition: CompetitionView): number {
+  const id = competition.id;
+  if (competition.format === "super_cup" || id.endsWith("_continental_supercup")) return 10;
+  if (id.endsWith("_continental_cup")) return 1;
+  if (id.endsWith("_club_cup")) return 2;
+  if (id.endsWith("_continental_trophy")) return 3;
+  return 5;
+}
+
+function compareContinentalCompetitions(left: CompetitionView, right: CompetitionView): number {
+  const levelDiff = continentalLevel(left) - continentalLevel(right);
+  if (levelDiff !== 0) return levelDiff;
+  return compareCompetitions(left, right);
+}
+
 function regionKeyForCompetition(competition: CompetitionView): string | null {
   const parsed = parsePyramidId(competition.pyramidId);
   if (parsed?.kind === "region" || parsed?.kind === "local") return parsed.scope;
@@ -153,6 +172,7 @@ export function competitionsForScope(
     return home.kind === "country" && home.countryCode === scope.countryCode;
   });
 
+  if (scope.kind === "continent") return [...matched].sort(compareContinentalCompetitions);
   if (scope.kind !== "country") return [...matched].sort(compareCompetitions);
 
   const structure = countryLeagueStructure(matched);

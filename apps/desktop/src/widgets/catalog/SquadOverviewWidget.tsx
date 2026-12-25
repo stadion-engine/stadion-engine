@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useMemo } from "react";
 import type { SquadOverviewWidgetConfig } from "../../customScreens/types";
-import { useLocale } from "../../i18n/LocaleProvider";
+import { useLocale } from "../../i18n/useLocale";
 import { resolveClubTarget, type WidgetRenderContext } from "../registry";
 
 interface SquadOverviewWidgetBodyProps {

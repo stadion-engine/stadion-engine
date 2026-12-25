@@ -39,7 +39,7 @@ export interface CompetitionPhaseView {
   /** Execution order. */
   order: number;
   /** Match format within this phase. */
-  format: "round_robin" | "groups" | "knockout" | "single_match";
+  format: string;
   /** Group stage configuration (if format === "groups"). */
   groupStage?: {
     groupCount: number;
@@ -53,8 +53,18 @@ export interface CompetitionPhaseView {
   teamsQualify: number;
   /** Whether points carry over to next phase. */
   pointsCarryOver: boolean;
+  /** Knockout rounds in this phase, including rounds not drawn yet. */
+  knockoutRounds?: number;
   /** Points multiplier for next phase. */
   pointsMultiplier?: number;
+  /** First reserved day of this phase, when the calendar already knows it. */
+  windowStart?: string;
+  /** Last reserved day of this phase, when the calendar already knows it. */
+  windowEnd?: string;
+  /** Day the draw of this phase is queued, when it is already on the calendar. */
+  definedOn?: string;
+  /** Last scheduled day of the previous phase, after which this one is defined. */
+  definedAfter?: string;
 }
 
 /** Simplified calendar view for competition. */
@@ -336,6 +346,56 @@ export interface SeasonView {
   drawDays?: CupDrawDayView[];
   /** Champions recorded so far, newest season first. */
   honours?: HonourView[];
+  /** Club and nation coefficient rankings of each continent in the save. */
+  coefficientRanking?: CoefficientRankingView;
+  /** Four-year Club World Cup ranking of clubs in the save. */
+  worldClubRanking?: WorldClubRankingView;
+}
+
+export interface WorldClubRankingRow {
+  rank: number;
+  clubId: string;
+  clubName: string;
+  nation: string;
+  continent: string;
+  pointsMilli: number;
+}
+
+export interface WorldClubRankingView {
+  clubs: WorldClubRankingRow[];
+}
+
+export interface NationCoefficientView {
+  rank: number;
+  nation: string;
+  nationName: string;
+  coefficient: number;
+  mainSlots: number;
+  secondarySlots: number;
+  tertiarySlots?: number;
+}
+
+export interface ContinentRankingView {
+  continent: string;
+  nations: NationCoefficientView[];
+  clubs: ClubCoefficientView[];
+  mainCompetitionName?: string;
+  secondaryCompetitionName?: string;
+  tertiaryCompetitionName?: string;
+}
+
+export interface ClubCoefficientView {
+  rank: number;
+  clubId: string;
+  clubName: string;
+  nation: string;
+  coefficient: number;
+}
+
+export interface CoefficientRankingView {
+  continents: ContinentRankingView[];
+  nations: NationCoefficientView[];
+  clubs: ClubCoefficientView[];
 }
 
 export interface HonourView {
@@ -344,6 +404,50 @@ export interface HonourView {
   competitionName: string;
   championId: string;
   championName: string;
+  /** Places 2, 3 and 4, when the season kept them. */
+  podium?: { clubId: string; name: string }[];
+}
+
+export interface SeasonHistoryStanding {
+  position: number;
+  clubId: string;
+  name: string;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  scoreFor: number;
+  scoreAgainst: number;
+  points: number;
+}
+
+export interface SeasonHistoryTable {
+  competitionId: string;
+  name: string;
+  rows: SeasonHistoryStanding[];
+}
+
+export interface SeasonHistoryFixture {
+  competitionId: string;
+  competitionName: string;
+  round: number;
+  date: string;
+  homeId: string;
+  homeName: string;
+  awayId: string;
+  awayName: string;
+  homeScore: number;
+  awayScore: number;
+  homePens?: number | null;
+  awayPens?: number | null;
+}
+
+export interface SeasonHistoryView {
+  seasonYear: number;
+  competitionId: string;
+  available: boolean;
+  tables: SeasonHistoryTable[];
+  fixtures: SeasonHistoryFixture[];
 }
 
 export interface CupDrawTieView {

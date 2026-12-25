@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { SaveMeta } from "@stadion-engine/kernel";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { saveCountryChips } from "./saveCountries";
+import { currentFlagSrc } from "../components/flagSrc";
 
 const FLAG_LIMIT = 8;
 const NAME_LIMIT = 3;
@@ -25,7 +26,14 @@ export function SaveCountrySummary({ meta }: { meta: SaveMeta }) {
       {visible.map((country) => (
         <span key={country.code} className="save-country">
           {country.flagSrc ? (
-            <img className="save-country-flag" src={country.flagSrc} alt="" draggable={false} />
+            <img
+              className="save-country-flag"
+              src={currentFlagSrc(country.flagSrc)}
+              alt=""
+              draggable={false}
+              loading="lazy"
+              decoding="async"
+            />
           ) : (
             <span className="save-country-code">{country.code}</span>
           )}

@@ -12,18 +12,18 @@ When a continental pack references a country that has no datapack loaded, the ga
 
 ```typescript
 interface GenerateCountryOptions {
-  countryCode: string;              // ISO-3: "URU", "PAR", "BOL", etc.
-  confederation: string;            // "CONMEBOL", "UEFA", etc.
-  detailLevel: "basic" | "full";    // Basic = fast, minimal; Full = historical simulation
-  seed: string;                     // For reproducibility (hash of save seed + countryCode)
-  continentalSlots: number;         // From continental pack's teamSlots (calibrates strength)
-  useRealNames: false;              // ALWAYS false - core never generates real names
+  countryCode: string; // ISO-3: "URU", "PAR", "BOL", etc.
+  continentCode: string; // "SA", "EU", etc.
+  detailLevel: "basic" | "full"; // Basic = fast, minimal; Full = historical simulation
+  seed: string; // For reproducibility (hash of save seed + countryCode)
+  continentalSlots: number; // From continental pack's teamSlots (calibrates strength)
+  useRealNames: false; // ALWAYS false - core never generates real names
 }
 
 interface GenerateCountryResult {
-  pack: DataPackV2;                 // Complete country pack (in memory)
+  pack: DataPackV2; // Complete country pack (in memory)
   generationTimeMs: number;
-  warnings: string[];               // e.g., "Only basic generation available for this confederation"
+  warnings: string[]; // e.g., "Only basic generation available for this continent"
 }
 ```
 
@@ -32,7 +32,7 @@ interface GenerateCountryResult {
 ```typescript
 // packages/data/src/generate-country.ts
 export async function generateCountryPack(
-  options: GenerateCountryOptions
+  options: GenerateCountryOptions,
 ): Promise<GenerateCountryResult> {
   const start = performance.now();
   const warnings: string[] = [];
@@ -40,7 +40,7 @@ export async function generateCountryPack(
   // 1. Generate competition structure (pyramid)
   const competitions = generateCompetitionStructure({
     countryCode: options.countryCode,
-    confederation: options.confederation,
+    continentCode: options.continentCode,
     detailLevel: options.detailLevel,
     continentalSlots: options.continentalSlots,
     seed: options.seed,
@@ -71,7 +71,7 @@ export async function generateCountryPack(
   // 5. Build manifest
   const manifest = buildGeneratedManifest({
     countryCode: options.countryCode,
-    confederation: options.confederation,
+    continentCode: options.continentCode,
     competitions,
     teams,
     detailLevel: options.detailLevel,
@@ -89,7 +89,7 @@ export async function generateCountryPack(
   // 6. Validate (intra-pack)
   const validation = validateDataPack(pack);
   if (!validation.ok) {
-    warnings.push(...validation.errors.map(e => e.message));
+    warnings.push(...validation.errors.map((e) => e.message));
   }
 
   return {
@@ -106,27 +106,27 @@ export async function generateCountryPack(
 
 ### Basic (Fast, < 2 seconds)
 
-| Aspect | Implementation |
-|--------|----------------|
-| **Competitions** | 2 tiers + national cup + optional regional (1) |
-| **Teams per tier** | Minimum for continental slots + 4-6 extra per tier |
-| **Athletes per team** | 18-22 (starters + bench) |
-| **History** | None — reputation/CA from heuristics only |
-| **Calendar** | Standard European or Calendar Year based on confederation |
-| **Graphics** | Procedural colors + SVG crests + basic kits |
+| Aspect                | Implementation                                        |
+| --------------------- | ----------------------------------------------------- |
+| **Competitions**      | 2 tiers + national cup + optional regional (1)        |
+| **Teams per tier**    | Minimum for continental slots + 4-6 extra per tier    |
+| **Athletes per team** | 18-22 (starters + bench)                              |
+| **History**           | None — reputation/CA from heuristics only             |
+| **Calendar**          | Standard European or Calendar Year based on continent |
+| **Graphics**          | Procedural colors + SVG crests + basic kits           |
 
 **Use case**: "I want to play now with a complete continental competition"
 
 ### Full (Realistic, 10-30 seconds)
 
-| Aspect | Implementation |
-|--------|----------------|
-| **Competitions** | Full calibrated pyramid (3-4 tiers + cup + regionals) |
-| **Teams per tier** | Full pyramid with realistic team counts |
-| **Athletes per team** | 25-30 (full squad + U23 + youth) |
-| **History** | Simulates 5-10 past seasons for reputation, coefficients, rivalries |
-| **Calendar** | Confederation-specific with regional variations |
-| **Graphics** | Procedural + variant crests per team |
+| Aspect                | Implementation                                                      |
+| --------------------- | ------------------------------------------------------------------- |
+| **Competitions**      | Full calibrated pyramid (3-4 tiers + cup + regionals)               |
+| **Teams per tier**    | Full pyramid with realistic team counts                             |
+| **Athletes per team** | 25-30 (full squad + U23 + youth)                                    |
+| **History**           | Simulates 5-10 past seasons for reputation, coefficients, rivalries |
+| **Calendar**          | Continent-specific with regional variations                         |
+| **Graphics**          | Procedural + variant crests per team                                |
 
 **Use case**: "I want a realistic save with history"
 
@@ -141,13 +141,16 @@ The `continentalSlots` parameter ensures generated countries have appropriate st
 ```typescript
 function calibrateCountryStrength(continentalSlots: number): CountryStrengthProfile {
   // More slots = stronger league = higher reputation teams
-  if (continentalSlots >= 7) {      // Brazil, England, Spain
+  if (continentalSlots >= 7) {
+    // Brazil, England, Spain
     return { topTierRep: 4500, avgRep: 3500, caMean: 155, paMean: 165 };
   }
-  if (continentalSlots >= 4) {      // Argentina, Italy, Germany, France
+  if (continentalSlots >= 4) {
+    // Argentina, Italy, Germany, France
     return { topTierRep: 4000, avgRep: 3200, caMean: 145, paMean: 155 };
   }
-  if (continentalSlots >= 2) {      // Portugal, Netherlands, Mexico, etc.
+  if (continentalSlots >= 2) {
+    // Portugal, Netherlands, Mexico, etc.
     return { topTierRep: 3500, avgRep: 2800, caMean: 135, paMean: 145 };
   }
   // 1 slot or minimal
@@ -156,6 +159,7 @@ function calibrateCountryStrength(continentalSlots: number): CountryStrengthProf
 ```
 
 This ensures:
+
 - Brazil (7 slots) generates teams with reputation ~4500
 - Bolivia (2 slots) generates teams with reputation ~3500
 - Continental competition balance maintained
@@ -173,7 +177,7 @@ function getCountrySeed(saveSeed: string, countryCode: string): string {
 // Usage in resolver:
 const generatedPack = await generateCountryPack({
   countryCode: "URU",
-  confederation: "CONMEBOL",
+  continentCode: "SA",
   detailLevel: "basic",
   seed: getCountrySeed(saveSeed, "URU"),
   continentalSlots: 2,
@@ -195,10 +199,10 @@ async function autoGenerateMissingCountries(
   continentalPacks: DataPack[],
   loadedCountries: Map<string, DataPack>,
   saveSeed: string,
-  options: { detailLevel: "basic" | "full" }
+  options: { detailLevel: "basic" | "full" },
 ): Promise<Map<string, DataPack>> {
   const generated = new Map<string, DataPack>();
-  
+
   // Collect all missing country codes from all continental packs
   const missingCodes = new Set<string>();
   for (const cont of continentalPacks) {
@@ -213,16 +217,16 @@ async function autoGenerateMissingCountries(
   for (const code of missingCodes) {
     // Find max slots across all continental packs for this country
     let maxSlots = 0;
-    let confederation = "UNKNOWN";
+    let continentCode = "UNKNOWN";
     for (const cont of continentalPacks) {
       const slots = cont.manifest.references?.teamSlots?.[code] ?? 0;
       if (slots > maxSlots) maxSlots = slots;
-      if (cont.manifest.confederation) confederation = cont.manifest.confederation;
+      if (cont.manifest.continentCode) continentCode = cont.manifest.continentCode;
     }
 
     const result = await generateCountryPack({
       countryCode: code,
-      confederation,
+      continentCode,
       detailLevel: options.detailLevel,
       seed: getCountrySeed(saveSeed, code),
       continentalSlots: maxSlots,
@@ -233,7 +237,7 @@ async function autoGenerateMissingCountries(
     const genPackId = `generated.${code.toLowerCase()}.${result.pack.manifest.version}`;
     result.pack.manifest.id = genPackId;
     result.pack.manifest.license = "Procedural";
-    
+
     generated.set(code, result.pack);
   }
 
@@ -250,7 +254,7 @@ async function autoGenerateMissingCountries(
 │ NOVO JOGO                                                   │
 ├─────────────────────────────────────────────────────────────┤
 │ Continentes:                                                │
-│ ☑ CONMEBOL  [v2.1]  ⚠ 4/10 países                           │
+│ ☑ América do Sul  [v2.1]  ⚠ 4/10 países                           │
 │    ├─ ☑ Brasil         [v3.0]  ✓ Real                      │
 │    ├─ ☑ Argentina      [v1.2]  ✓ Real                      │
 │    ├─ ☐ Uruguai        (ausente)  [Gerar automático]        │
@@ -280,7 +284,7 @@ async function autoGenerateMissingCountries(
   "author": "Stadion Engine (Procedural)",
   "license": "Procedural",
   "countryCode": "URU",
-  "confederation": "CONMEBOL",
+  "continentCode": "SA",
   "generated": {
     "seed": "saveSeed:country:URU",
     "detailLevel": "basic",
@@ -299,34 +303,34 @@ async function autoGenerateMissingCountries(
 
 ## Persistence
 
-| Scenario | Behavior |
-|----------|----------|
-| **In-memory only** | Default — generated packs exist only during session |
-| **Save game** | Seed + config stored in save; re-generated on load |
+| Scenario                    | Behavior                                                          |
+| --------------------------- | ----------------------------------------------------------------- |
+| **In-memory only**          | Default — generated packs exist only during session               |
+| **Save game**               | Seed + config stored in save; re-generated on load                |
 | **User clicks "Save Pack"** | Writes full pack to `Packs/generated.uru.xxx/` (becomes editable) |
-| **User shares save** | Seed included → friend gets identical generated countries |
+| **User shares save**        | Seed included → friend gets identical generated countries         |
 
 ---
 
 ## Risks & Mitigations
 
-| Risk | Mitigation |
-|------|------------|
-| Generated teams too weak/strong for continental slots | Calibrate via `continentalSlots` parameter |
-| Name collisions with real teams | Prefix with `gen_` or use clearly fictional patterns |
-| Generation too slow for "Basic" | Target < 2s; cache generators; run in worker |
-| Save bloated with generated data | Only store seed + config; re-generate on load |
-| Determinism broken across versions | Pin generator version in save; document breaking changes |
+| Risk                                                  | Mitigation                                               |
+| ----------------------------------------------------- | -------------------------------------------------------- |
+| Generated teams too weak/strong for continental slots | Calibrate via `continentalSlots` parameter               |
+| Name collisions with real teams                       | Prefix with `gen_` or use clearly fictional patterns     |
+| Generation too slow for "Basic"                       | Target < 2s; cache generators; run in worker             |
+| Save bloated with generated data                      | Only store seed + config; re-generate on load            |
+| Determinism broken across versions                    | Pin generator version in save; document breaking changes |
 
 ---
 
 ## Existing Generators to Leverage
 
-| Generator | Location | Used For |
-|-----------|----------|----------|
-| `generateCompetitions` | `packages/sports/football/src/generate.ts` | Competition structure |
-| `generateTeams` | `packages/sports/football/src/generate.ts` | Team creation |
-| `generateAthletes` / `calibrateFromReputation` | `packages/sports/football/src/athlete-model.ts`, `calibrate.ts` | Athlete generation |
-| `generateNames` | `packages/sports/football/src/names.ts` | Fictional names by nationality |
-| `generateCrest` / `generateKit` | `packages/graphics/src/generate.ts` | Visual identity |
-| `generateColors` | `packages/graphics/src/colors.ts` | Team color palettes |
+| Generator                                      | Location                                                        | Used For                       |
+| ---------------------------------------------- | --------------------------------------------------------------- | ------------------------------ |
+| `generateCompetitions`                         | `packages/sports/football/src/generate.ts`                      | Competition structure          |
+| `generateTeams`                                | `packages/sports/football/src/generate.ts`                      | Team creation                  |
+| `generateAthletes` / `calibrateFromReputation` | `packages/sports/football/src/athlete-model.ts`, `calibrate.ts` | Athlete generation             |
+| `generateNames`                                | `packages/sports/football/src/names.ts`                         | Fictional names by nationality |
+| `generateCrest` / `generateKit`                | `packages/graphics/src/generate.ts`                             | Visual identity                |
+| `generateColors`                               | `packages/graphics/src/colors.ts`                               | Team color palettes            |

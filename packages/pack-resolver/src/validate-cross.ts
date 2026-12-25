@@ -30,7 +30,8 @@ export function validateMergedCompetitions(
       }
       if (phase.groupStage) {
         const required = phase.groupStage.groupCount * phase.groupStage.teamsPerGroup;
-        if (comp.teamIds.length !== required) {
+        const laterSubset = phase.order > 1 && required <= comp.teamIds.length;
+        if (comp.teamIds.length !== required && !laterSubset) {
           errors.push({
             path: `competitions.${comp.id}.calendar.phases.${phase.name}.groupStage`,
             code: "group_teams_mismatch",

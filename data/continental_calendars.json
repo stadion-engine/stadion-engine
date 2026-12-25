@@ -1,0 +1,599 @@
+{
+  "schemaVersion": 2,
+  "layer": "continental",
+  "validationRule": "Every club continental window (reservedMatchWindows) MUST have ZERO overlap with any Layer 0 recurring annual window (including buffer margin) and with WORLD_INTERCONTINENTAL_FINAL_SLOT. National team continental tournaments follow yearMod rules avoiding WC (mod4==2) and CWC (mod4==1).",
+  "continents": [
+    {
+      "id": "SA",
+      "name": "América do Sul",
+      "defaultCycleType": "calendar_year",
+      "seasonLabelFormat": "Y",
+      "continentalRolloverDate": "01-05",
+      "continentalBaseWindow": {
+        "start": "02-01",
+        "end": "12-05"
+      },
+      "tiers": 2,
+      "geographicZones": [],
+      "competitions": [
+        {
+          "id": "sa_continental_supercup",
+          "tier": 0,
+          "format": "super_cup"
+        },
+        {
+          "id": "sa_continental_cup",
+          "tier": 1,
+          "format": "group_knockout"
+        },
+        {
+          "id": "sa_club_cup",
+          "tier": 2,
+          "format": "group_knockout"
+        }
+      ],
+      "reservedMatchWindows": [
+        {
+          "id": "SA_PRE_F1_F3",
+          "start": "01-27",
+          "end": "03-13",
+          "slotType": "midweek_tue_thu",
+          "description": "Fases preliminares Copa Continental (nível 1) + Supercopa Continental"
+        },
+        {
+          "id": "SA_GS_1_3",
+          "start": "04-02",
+          "end": "04-24",
+          "slotType": "midweek_tue_thu",
+          "description": "Fase de grupos MD1-MD3"
+        },
+        {
+          "id": "SA_GS_4_6",
+          "start": "04-28",
+          "end": "05-28",
+          "slotType": "midweek_tue_thu",
+          "description": "Fase de grupos MD4-MD6 (antes da janela internacional jun)"
+        },
+        {
+          "id": "SA_KO_PO_R16",
+          "start": "07-15",
+          "end": "08-22",
+          "slotType": "midweek_tue_thu",
+          "description": "Playoffs Copa Continental (nível 2) + Oitavas"
+        },
+        {
+          "id": "SA_KO_QF",
+          "start": "09-15",
+          "end": "09-26",
+          "slotType": "midweek_tue_thu",
+          "description": "Quartas de final"
+        },
+        {
+          "id": "SA_KO_SF",
+          "start": "10-20",
+          "end": "10-31",
+          "slotType": "midweek_tue_thu",
+          "description": "Semifinais"
+        },
+        {
+          "id": "SA_FINALS",
+          "start": "11-22",
+          "end": "11-30",
+          "slotType": "weekend_final",
+          "description": "Finais únicas Copa Continental (nível 2) e Copa Continental (nível 1)"
+        }
+      ],
+      "nationalTeamTournament": {
+        "id": "SA_NATIONS_CUP",
+        "name": "Copa de Seleções da América do Sul",
+        "yearMod4": 0,
+        "exampleYears": [2024, 2028, 2032],
+        "start": "06-15",
+        "end": "07-14",
+        "priority": 3
+      },
+      "winterBreakWindow": null,
+      "allowDomesticOnContinentalMidweekForNonParticipants": true
+    },
+    {
+      "id": "OC",
+      "name": "Oceania",
+      "defaultCycleType": "calendar_year",
+      "seasonLabelFormat": "Y",
+      "continentalRolloverDate": "01-10",
+      "continentalBaseWindow": {
+        "start": "01-20",
+        "end": "12-10"
+      },
+      "tiers": 1,
+      "geographicZones": [],
+      "competitions": [
+        {
+          "id": "oc_continental_cup",
+          "tier": 1,
+          "format": "group_knockout"
+        },
+        {
+          "id": "oc_pro_league_optional",
+          "tier": 1,
+          "format": "league_with_playoffs",
+          "optional": true
+        }
+      ],
+      "reservedMatchWindows": [
+        {
+          "id": "OC_PRELIM",
+          "start": "01-24",
+          "end": "02-08",
+          "slotType": "centralized_block",
+          "description": "Fase preliminar Copa Continental"
+        },
+        {
+          "id": "OC_MAIN_TOURNAMENT",
+          "start": "04-10",
+          "end": "05-24",
+          "slotType": "centralized_block",
+          "description": "Grupos + Mata-mata Copa Continental"
+        }
+      ],
+      "nationalTeamTournament": {
+        "id": "OC_NATIONS_CUP",
+        "name": "Copa de Seleções da Oceania",
+        "yearMod4": 0,
+        "exampleYears": [2024, 2028, 2032],
+        "start": "06-15",
+        "end": "06-30",
+        "priority": 3
+      },
+      "winterBreakWindow": null,
+      "allowDomesticOnContinentalMidweekForNonParticipants": true
+    },
+    {
+      "id": "NA",
+      "name": "América do Norte, Central e Caribe",
+      "defaultCycleType": "cross_year",
+      "seasonLabelFormat": "Y/Y+1",
+      "continentalRolloverDate": "06-16",
+      "continentalBaseWindow": {
+        "start": "07-20",
+        "end": "05-29"
+      },
+      "tiers": 1,
+      "geographicZones": ["north", "central", "caribbean"],
+      "competitions": [
+        {
+          "id": "na_continental_cup",
+          "tier": 1,
+          "format": "pure_knockout"
+        },
+        {
+          "id": "na_north_cup",
+          "tier": 2,
+          "format": "group_knockout",
+          "subRegion": "north"
+        },
+        {
+          "id": "na_central_cup",
+          "tier": 2,
+          "format": "group_knockout",
+          "subRegion": "central"
+        },
+        {
+          "id": "na_caribbean_cup",
+          "tier": 2,
+          "format": "group_knockout",
+          "subRegion": "caribbean"
+        },
+        {
+          "id": "na_caribbean_shield",
+          "tier": 3,
+          "format": "group_knockout",
+          "subRegion": "caribbean"
+        }
+      ],
+      "reservedMatchWindows": [
+        {
+          "id": "NA_SUBREG_SUMMER",
+          "start": "07-24",
+          "end": "08-26",
+          "slotType": "midweek_and_block",
+          "description": "Copa Sub-regional do Norte / início Sub-regional Central & Escudo Sub-regional do Caribe"
+        },
+        {
+          "id": "NA_SUBREG_FALL_1",
+          "start": "09-16",
+          "end": "10-02",
+          "slotType": "midweek_and_block",
+          "description": "Sub-regional Central / Copas Sub-regionais do Caribe QF"
+        },
+        {
+          "id": "NA_SUBREG_FALL_2",
+          "start": "10-21",
+          "end": "11-05",
+          "slotType": "midweek_and_block",
+          "description": "Sub-regionais SF"
+        },
+        {
+          "id": "NA_SUBREG_FINALS",
+          "start": "11-24",
+          "end": "12-06",
+          "slotType": "midweek_tue_thu",
+          "description": "Finais regionais (Sub-regional Central / Caribbean)"
+        },
+        {
+          "id": "NA_CUP_R1",
+          "start": "02-03",
+          "end": "02-28",
+          "slotType": "midweek_tue_thu",
+          "description": "Copa Continental Round 1"
+        },
+        {
+          "id": "NA_CUP_R16",
+          "start": "03-03",
+          "end": "03-14",
+          "slotType": "midweek_tue_thu",
+          "description": "Copa Continental Oitavas (antes da janela internacional de março)"
+        },
+        {
+          "id": "NA_CUP_QF",
+          "start": "04-02",
+          "end": "04-14",
+          "slotType": "midweek_tue_thu",
+          "description": "Copa Continental Quartas"
+        },
+        {
+          "id": "NA_CUP_SF",
+          "start": "04-22",
+          "end": "05-06",
+          "slotType": "midweek_tue_thu",
+          "description": "Copa Continental Semifinais"
+        },
+        {
+          "id": "NA_CUP_FINAL",
+          "start": "05-24",
+          "end": "05-29",
+          "slotType": "single_final",
+          "description": "Final Copa Continental (antes da janela internacional de junho)"
+        }
+      ],
+      "nationalTeamTournament": {
+        "id": "NA_NATIONS_CUP",
+        "name": "Copa de Seleções da América do Norte",
+        "yearMod2": 1,
+        "exampleYears": [2025, 2027, 2029],
+        "start": "06-14",
+        "end": "07-06",
+        "priority": 3,
+        "note": "Em anos mod4==1 coincide com janela do CWC; engine usa shift opcional ou prioridade de convocação."
+      },
+      "winterBreakWindow": null,
+      "allowDomesticOnContinentalMidweekForNonParticipants": true
+    },
+    {
+      "id": "EU",
+      "name": "Europa",
+      "defaultCycleType": "cross_year",
+      "seasonLabelFormat": "Y/Y+1",
+      "continentalRolloverDate": "06-20",
+      "continentalBaseWindow": {
+        "start": "07-07",
+        "end": "05-29"
+      },
+      "tiers": 3,
+      "geographicZones": [],
+      "competitions": [
+        {
+          "id": "eu_continental_supercup",
+          "tier": 0,
+          "format": "super_cup"
+        },
+        {
+          "id": "eu_continental_cup",
+          "tier": 1,
+          "format": "league_phase_knockout"
+        },
+        {
+          "id": "eu_club_cup",
+          "tier": 2,
+          "format": "league_phase_knockout"
+        },
+        {
+          "id": "eu_continental_trophy",
+          "tier": 3,
+          "format": "league_phase_knockout"
+        }
+      ],
+      "reservedMatchWindows": [
+        {
+          "id": "EU_QUALIFIERS",
+          "start": "07-08",
+          "end": "08-28",
+          "slotType": "midweek_tue_thu",
+          "description": "QR1-PO + Supercopa Continental (~ago 12-15)"
+        },
+        {
+          "id": "EU_LP_MD1",
+          "start": "09-15",
+          "end": "09-25",
+          "slotType": "midweek_tue_thu",
+          "description": "Fase de Liga MD1 (níveis 1 e 2)"
+        },
+        {
+          "id": "EU_LP_MD2",
+          "start": "09-29",
+          "end": "10-03",
+          "slotType": "midweek_tue_thu",
+          "description": "Fase de Liga MD2 (antes do buffer internacional de outubro)"
+        },
+        {
+          "id": "EU_LP_MD3_4",
+          "start": "10-20",
+          "end": "11-06",
+          "slotType": "midweek_tue_thu",
+          "description": "Fase de Liga MD3-MD4"
+        },
+        {
+          "id": "EU_LP_MD5_6",
+          "start": "11-24",
+          "end": "12-09",
+          "slotType": "midweek_tue_thu",
+          "description": "Fase de Liga MD5-MD6 (antes Intercontinental)"
+        },
+        {
+          "id": "EU_LP_MD7_8",
+          "start": "01-19",
+          "end": "01-30",
+          "slotType": "midweek_tue_thu",
+          "description": "Fase de Liga MD7-MD8 (níveis 1 e 2)"
+        },
+        {
+          "id": "EU_KO_PO",
+          "start": "02-10",
+          "end": "02-26",
+          "slotType": "midweek_tue_thu",
+          "description": "Playoffs de mata-mata"
+        },
+        {
+          "id": "EU_KO_R16",
+          "start": "03-03",
+          "end": "03-14",
+          "slotType": "midweek_tue_thu",
+          "description": "Oitavas de final (antes da janela internacional de março)"
+        },
+        {
+          "id": "EU_KO_QF",
+          "start": "04-06",
+          "end": "04-17",
+          "slotType": "midweek_tue_thu",
+          "description": "Quartas de final"
+        },
+        {
+          "id": "EU_KO_SF",
+          "start": "04-27",
+          "end": "05-08",
+          "slotType": "midweek_tue_thu",
+          "description": "Semifinais"
+        },
+        {
+          "id": "EU_FINALS",
+          "start": "05-19",
+          "end": "05-29",
+          "slotType": "midweek_or_sat_final",
+          "description": "Finais dos níveis 3, 2 e 1 (antes do buffer internacional de junho)"
+        }
+      ],
+      "nationalTeamTournament": {
+        "id": "EU_NATIONS_CUP",
+        "name": "Copa de Seleções da Europa",
+        "yearMod4": 0,
+        "exampleYears": [2024, 2028, 2032],
+        "start": "06-14",
+        "end": "07-14",
+        "priority": 3
+      },
+      "winterBreakWindow": {
+        "start": "12-15",
+        "end": "01-18",
+        "note": "Sem rodadas continentais de clubes"
+      },
+      "allowDomesticOnContinentalMidweekForNonParticipants": true
+    },
+    {
+      "id": "AS",
+      "name": "Ásia",
+      "defaultCycleType": "cross_year",
+      "seasonLabelFormat": "Y/Y+1",
+      "continentalRolloverDate": "06-25",
+      "continentalBaseWindow": {
+        "start": "08-01",
+        "end": "05-24"
+      },
+      "tiers": 3,
+      "geographicZones": ["west", "east"],
+      "competitions": [
+        {
+          "id": "as_continental_cup",
+          "tier": 1,
+          "format": "league_phase_knockout"
+        },
+        {
+          "id": "as_club_cup",
+          "tier": 2,
+          "format": "group_knockout"
+        },
+        {
+          "id": "as_continental_trophy",
+          "tier": 3,
+          "format": "group_knockout"
+        }
+      ],
+      "reservedMatchWindows": [
+        {
+          "id": "AS_PRELIM",
+          "start": "08-04",
+          "end": "08-22",
+          "slotType": "midweek_tue_thu",
+          "description": "Preliminares e playoffs (Leste/Oeste)"
+        },
+        {
+          "id": "AS_GS_1",
+          "start": "09-15",
+          "end": "10-02",
+          "slotType": "midweek_tue_thu",
+          "description": "MD1-MD2"
+        },
+        {
+          "id": "AS_GS_2",
+          "start": "10-20",
+          "end": "11-06",
+          "slotType": "midweek_tue_thu",
+          "description": "MD3-MD4"
+        },
+        {
+          "id": "AS_GS_3",
+          "start": "11-24",
+          "end": "12-08",
+          "slotType": "midweek_tue_thu",
+          "description": "MD5-MD6 (antes Intercontinental)"
+        },
+        {
+          "id": "AS_GS_L1_7_8",
+          "start": "02-02",
+          "end": "02-19",
+          "slotType": "midweek_tue_thu",
+          "description": "MD7-MD8 nível 1 + Oitavas nível 2"
+        },
+        {
+          "id": "AS_KO_R16",
+          "start": "03-02",
+          "end": "03-14",
+          "slotType": "midweek_tue_thu",
+          "description": "Oitavas nível 1 / Quartas nível 2 (antes da janela internacional de março)"
+        },
+        {
+          "id": "AS_KO_FINALS_STAGE",
+          "start": "04-14",
+          "end": "05-23",
+          "slotType": "centralized_and_midweek",
+          "description": "Fase final concentrada nível 1 + SF/Final níveis 2 e 3"
+        }
+      ],
+      "nationalTeamTournament": {
+        "id": "AS_NATIONS_CUP",
+        "name": "Copa de Seleções da Ásia",
+        "yearMod4": 3,
+        "exampleYears": [2027, 2031],
+        "start": "01-07",
+        "end": "02-08",
+        "priority": 3,
+        "note": "Preset de inverno (Oeste Asiático); flag alternativa permite junho-julho."
+      },
+      "winterBreakWindow": {
+        "start": "12-10",
+        "end": "01-31",
+        "note": "Pausa continental entre MD6 e MD7-8"
+      },
+      "allowDomesticOnContinentalMidweekForNonParticipants": true
+    },
+    {
+      "id": "AF",
+      "name": "África",
+      "defaultCycleType": "cross_year",
+      "seasonLabelFormat": "Y/Y+1",
+      "continentalRolloverDate": "06-28",
+      "continentalBaseWindow": {
+        "start": "08-15",
+        "end": "05-29"
+      },
+      "tiers": 2,
+      "geographicZones": [],
+      "competitions": [
+        {
+          "id": "af_continental_supercup",
+          "tier": 0,
+          "format": "super_cup"
+        },
+        {
+          "id": "af_continental_cup",
+          "tier": 1,
+          "format": "group_knockout"
+        },
+        {
+          "id": "af_club_cup",
+          "tier": 2,
+          "format": "group_knockout"
+        }
+      ],
+      "reservedMatchWindows": [
+        {
+          "id": "AF_PRELIM_1",
+          "start": "08-15",
+          "end": "08-28",
+          "slotType": "weekend_or_midweek",
+          "description": "1ª fase preliminar níveis 1 e 2"
+        },
+        {
+          "id": "AF_PRELIM_2",
+          "start": "09-14",
+          "end": "09-29",
+          "slotType": "weekend_or_midweek",
+          "description": "2ª fase preliminar + Supercopa Continental"
+        },
+        {
+          "id": "AF_GS_1_2",
+          "start": "10-20",
+          "end": "11-06",
+          "slotType": "midweek_or_weekend",
+          "description": "Fase de grupos MD1-MD2"
+        },
+        {
+          "id": "AF_GS_3_4",
+          "start": "11-24",
+          "end": "12-08",
+          "slotType": "midweek_or_weekend",
+          "description": "Fase de grupos MD3-MD4"
+        },
+        {
+          "id": "AF_GS_5_6",
+          "start": "01-22",
+          "end": "02-14",
+          "slotType": "midweek_or_weekend",
+          "description": "Fase de grupos MD5-MD6"
+        },
+        {
+          "id": "AF_KO_QF",
+          "start": "03-03",
+          "end": "03-14",
+          "slotType": "midweek_or_weekend",
+          "description": "Quartas de final (antes da janela internacional de março)"
+        },
+        {
+          "id": "AF_KO_SF",
+          "start": "04-14",
+          "end": "04-28",
+          "slotType": "midweek_or_weekend",
+          "description": "Semifinais"
+        },
+        {
+          "id": "AF_FINALS",
+          "start": "05-16",
+          "end": "05-29",
+          "slotType": "weekend_final",
+          "description": "Finais dos níveis 2 e 1 (ida e volta, antes do buffer internacional de junho)"
+        }
+      ],
+      "nationalTeamTournament": {
+        "id": "AF_NATIONS_CUP",
+        "name": "Copa de Seleções da África",
+        "yearMod2": 1,
+        "exampleYears": [2025, 2027, 2029],
+        "start": "01-10",
+        "end": "02-10",
+        "priority": 3,
+        "note": "Em anos com Copa de Seleções da África em jan-fev, AF desloca AF_GS_5_6 para fev-mar via tournamentOverlay."
+      },
+      "winterBreakWindow": null,
+      "allowDomesticOnContinentalMidweekForNonParticipants": true
+    }
+  ]
+}

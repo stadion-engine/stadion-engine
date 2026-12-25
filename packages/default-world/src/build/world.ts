@@ -62,7 +62,7 @@ export function buildWorldPack(seed = 1): DataPack {
       phases: [
         {
           type: "group_stage",
-          name: "Group Stage",
+          name: "Fase de Grupos",
           order: 1,
           format: "groups",
           groupStage: {
@@ -77,7 +77,7 @@ export function buildWorldPack(seed = 1): DataPack {
         },
         {
           type: "knockout",
-          name: "Knockout",
+          name: "Mata-mata",
           order: 2,
           format: "knockout",
           knockoutRounds: [
@@ -124,7 +124,7 @@ export function buildWorldPack(seed = 1): DataPack {
       license: DEFAULT_WORLD_LICENSE,
       author: DEFAULT_WORLD_AUTHOR,
       description:
-        "Nível mundial (FIFA): copas globais de clubes alimentadas pelos campeões continentais.",
+        "Nível mundial: copas globais de clubes alimentadas pelos campeões continentais.",
       links,
       fallbackTeams,
       exports: {

@@ -1,0 +1,92 @@
+{
+  "camera_nome": "Camera",
+  "lente_mm": 85.0,
+  "objeto_cabeca": "Head_Base",
+  "objeto_camisa": "Jersey_Base",
+  "objeto_olhos": "Eyes_Base",
+  "material_pele": "Mat_Skin",
+  "material_cabelo": "Mat_Hair",
+  "material_barba": "Mat_Beard",
+  "material_iris": "Mat_Iris",
+  "material_camisa": "Mat_Jersey",
+  "colecoes": {
+    "cabelo": "Hair_Styles",
+    "barba": "Beard_Styles",
+    "camisa": "Jersey_Styles"
+  },
+  "mapa_cabelos": {
+    "careca": null,
+    "raspado": "Hair_Buzz",
+    "curto_classico": "Hair_ClassicShort",
+    "curto_lateral": "Hair_FadeSide",
+    "topete": "Hair_Quiff",
+    "cacheado": "Hair_Curly",
+    "afro": "Hair_Afro",
+    "medio": "Hair_Medium",
+    "moicano": "Hair_Mohawk"
+  },
+  "mapa_barbas": {
+    "nenhuma": null,
+    "por_fazer": "Beard_Stubble",
+    "bigode": "Beard_Mustache",
+    "cavanhaque": "Beard_Goatee",
+    "barba_curta": "Beard_Short",
+    "barba_cheia": "Beard_Full"
+  },
+  "mapa_camisas": {
+    "lisa": "Jersey_Crew",
+    "gola_v": "Jersey_VNeck",
+    "listrada": "Jersey_Crew",
+    "faixa": "Jersey_Crew"
+  },
+  "shape_keys": {
+    "formato_rosto": {
+      "oval": {
+        "Jaw_Width": 0.0,
+        "Face_Roundness": 0.0
+      },
+      "quadrado": {
+        "Jaw_Width": 0.85,
+        "Face_Roundness": 0.0
+      },
+      "redondo": {
+        "Jaw_Width": 0.25,
+        "Face_Roundness": 0.8
+      }
+    },
+    "expressao": {
+      "neutro": {
+        "Smile": 0.0
+      },
+      "sorriso_leve": {
+        "Smile": 0.35
+      },
+      "sorriso_confiante": {
+        "Smile": 0.65
+      }
+    },
+    "variacao_aleatoria": {
+      "Nose_Width": [-0.35, 0.35],
+      "Nose_Length": [-0.25, 0.25],
+      "Brow_Height": [-0.25, 0.25],
+      "Cheek_Volume": [-0.25, 0.25]
+    },
+    "idade": {
+      "Age_Wrinkles": {
+        "min_idade": 24,
+        "max_idade": 40,
+        "peso_max": 0.85
+      },
+      "Face_Maturity": {
+        "min_idade": 18,
+        "max_idade": 34,
+        "peso_max": 0.7
+      }
+    }
+  },
+  "envelhecimento_material": {
+    "roughness_pele_base": 0.44,
+    "roughness_pele_extra_veterano": 0.08,
+    "sss_peso_base": 0.14
+  }
+}

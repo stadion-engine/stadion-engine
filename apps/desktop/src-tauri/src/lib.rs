@@ -1,3 +1,4 @@
+mod campaign_file;
 mod commands;
 
 use stadion_football::WorldState;
@@ -42,13 +43,22 @@ pub fn run() {
             commands::sim_load_campaign,
             commands::sim_encode_save,
             commands::sim_load_campaign_bytes,
+            commands::sim_save_campaign_file,
+            commands::sim_load_campaign_file,
+            commands::sim_list_campaign_files,
+            commands::sim_encode_campaign_file,
+            commands::sim_import_campaign_file,
             commands::sim_get_season_view,
             commands::sim_query_standings,
+            commands::sim_query_standings_many,
             commands::sim_query_club,
             commands::sim_query_fixtures,
             commands::sim_query_all_fixtures,
             commands::sim_query_fixtures_round,
             commands::sim_query_honours,
+            commands::sim_query_season_history,
+            commands::sim_query_coefficient_ranking,
+            commands::sim_query_world_club_ranking,
             commands::sim_query_market,
         ])
         .run(tauri::generate_context!())

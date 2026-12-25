@@ -1,0 +1,3554 @@
+[
+  {
+    "id": "ARG_buenos-aires",
+    "pais": "ARG",
+    "nome": "Buenos Aires",
+    "codigo_admin": "01",
+    "codigo_geonames": "AR.01",
+    "geoname_id": "3435907"
+  },
+  {
+    "id": "ARG_buenos-aires-f-d",
+    "pais": "ARG",
+    "nome": "Buenos Aires F.D.",
+    "codigo_admin": "07",
+    "codigo_geonames": "AR.07",
+    "geoname_id": "3433955"
+  },
+  {
+    "id": "ARG_catamarca",
+    "pais": "ARG",
+    "nome": "Catamarca",
+    "codigo_admin": "02",
+    "codigo_geonames": "AR.02",
+    "geoname_id": "3862286"
+  },
+  {
+    "id": "ARG_chaco",
+    "pais": "ARG",
+    "nome": "Chaco",
+    "codigo_admin": "03",
+    "codigo_geonames": "AR.03",
+    "geoname_id": "3861887"
+  },
+  {
+    "id": "ARG_chubut",
+    "pais": "ARG",
+    "nome": "Chubut",
+    "codigo_admin": "04",
+    "codigo_geonames": "AR.04",
+    "geoname_id": "3861244"
+  },
+  {
+    "id": "ARG_cordoba",
+    "pais": "ARG",
+    "nome": "Cordoba",
+    "codigo_admin": "05",
+    "codigo_geonames": "AR.05",
+    "geoname_id": "3860255"
+  },
+  {
+    "id": "ARG_corrientes",
+    "pais": "ARG",
+    "nome": "Corrientes",
+    "codigo_admin": "06",
+    "codigo_geonames": "AR.06",
+    "geoname_id": "3435214"
+  },
+  {
+    "id": "ARG_entre-rios",
+    "pais": "ARG",
+    "nome": "Entre Rios",
+    "codigo_admin": "08",
+    "codigo_geonames": "AR.08",
+    "geoname_id": "3434137"
+  },
+  {
+    "id": "ARG_formosa",
+    "pais": "ARG",
+    "nome": "Formosa",
+    "codigo_admin": "09",
+    "codigo_geonames": "AR.09",
+    "geoname_id": "3433896"
+  },
+  {
+    "id": "ARG_jujuy",
+    "pais": "ARG",
+    "nome": "Jujuy",
+    "codigo_admin": "10",
+    "codigo_geonames": "AR.10",
+    "geoname_id": "3853404"
+  },
+  {
+    "id": "ARG_la-pampa",
+    "pais": "ARG",
+    "nome": "La Pampa",
+    "codigo_admin": "11",
+    "codigo_geonames": "AR.11",
+    "geoname_id": "3849574"
+  },
+  {
+    "id": "ARG_la-rioja",
+    "pais": "ARG",
+    "nome": "La Rioja",
+    "codigo_admin": "12",
+    "codigo_geonames": "AR.12",
+    "geoname_id": "3848949"
+  },
+  {
+    "id": "ARG_mendoza",
+    "pais": "ARG",
+    "nome": "Mendoza",
+    "codigo_admin": "13",
+    "codigo_geonames": "AR.13",
+    "geoname_id": "3844419"
+  },
+  {
+    "id": "ARG_misiones",
+    "pais": "ARG",
+    "nome": "Misiones",
+    "codigo_admin": "14",
+    "codigo_geonames": "AR.14",
+    "geoname_id": "3430657"
+  },
+  {
+    "id": "ARG_neuquen",
+    "pais": "ARG",
+    "nome": "Neuquen",
+    "codigo_admin": "15",
+    "codigo_geonames": "AR.15",
+    "geoname_id": "3843122"
+  },
+  {
+    "id": "ARG_rio-negro",
+    "pais": "ARG",
+    "nome": "Rio Negro",
+    "codigo_admin": "16",
+    "codigo_geonames": "AR.16",
+    "geoname_id": "3838830"
+  },
+  {
+    "id": "ARG_salta",
+    "pais": "ARG",
+    "nome": "Salta",
+    "codigo_admin": "17",
+    "codigo_geonames": "AR.17",
+    "geoname_id": "3838231"
+  },
+  {
+    "id": "ARG_san-juan",
+    "pais": "ARG",
+    "nome": "San Juan",
+    "codigo_admin": "18",
+    "codigo_geonames": "AR.18",
+    "geoname_id": "3837152"
+  },
+  {
+    "id": "ARG_san-luis",
+    "pais": "ARG",
+    "nome": "San Luis",
+    "codigo_admin": "19",
+    "codigo_geonames": "AR.19",
+    "geoname_id": "3837029"
+  },
+  {
+    "id": "ARG_santa-cruz",
+    "pais": "ARG",
+    "nome": "Santa Cruz",
+    "codigo_admin": "20",
+    "codigo_geonames": "AR.20",
+    "geoname_id": "3836350"
+  },
+  {
+    "id": "ARG_santa-fe",
+    "pais": "ARG",
+    "nome": "Santa Fe",
+    "codigo_admin": "21",
+    "codigo_geonames": "AR.21",
+    "geoname_id": "3836276"
+  },
+  {
+    "id": "ARG_santiago-del-estero",
+    "pais": "ARG",
+    "nome": "Santiago del Estero",
+    "codigo_admin": "22",
+    "codigo_geonames": "AR.22",
+    "geoname_id": "3835868"
+  },
+  {
+    "id": "ARG_tucuman",
+    "pais": "ARG",
+    "nome": "Tucuman",
+    "codigo_admin": "24",
+    "codigo_geonames": "AR.24",
+    "geoname_id": "3833578"
+  },
+  {
+    "id": "AUS_australian-capital-territory",
+    "pais": "AUS",
+    "nome": "Australian Capital Territory",
+    "codigo_admin": "01",
+    "codigo_geonames": "AU.01",
+    "geoname_id": "2177478"
+  },
+  {
+    "id": "AUS_new-south-wales",
+    "pais": "AUS",
+    "nome": "New South Wales",
+    "codigo_admin": "02",
+    "codigo_geonames": "AU.02",
+    "geoname_id": "2155400"
+  },
+  {
+    "id": "AUS_queensland",
+    "pais": "AUS",
+    "nome": "Queensland",
+    "codigo_admin": "04",
+    "codigo_geonames": "AU.04",
+    "geoname_id": "2152274"
+  },
+  {
+    "id": "AUS_south-australia",
+    "pais": "AUS",
+    "nome": "South Australia",
+    "codigo_admin": "05",
+    "codigo_geonames": "AU.05",
+    "geoname_id": "2061327"
+  },
+  {
+    "id": "AUS_victoria",
+    "pais": "AUS",
+    "nome": "Victoria",
+    "codigo_admin": "07",
+    "codigo_geonames": "AU.07",
+    "geoname_id": "2145234"
+  },
+  {
+    "id": "AUS_western-australia",
+    "pais": "AUS",
+    "nome": "Western Australia",
+    "codigo_admin": "08",
+    "codigo_geonames": "AU.08",
+    "geoname_id": "2058645"
+  },
+  {
+    "id": "AUT_carinthia",
+    "pais": "AUT",
+    "nome": "Carinthia",
+    "codigo_admin": "02",
+    "codigo_geonames": "AT.02",
+    "geoname_id": "2774686"
+  },
+  {
+    "id": "AUT_lower-austria",
+    "pais": "AUT",
+    "nome": "Lower Austria",
+    "codigo_admin": "03",
+    "codigo_geonames": "AT.03",
+    "geoname_id": "2770542"
+  },
+  {
+    "id": "AUT_salzburg",
+    "pais": "AUT",
+    "nome": "Salzburg",
+    "codigo_admin": "05",
+    "codigo_geonames": "AT.05",
+    "geoname_id": "2766823"
+  },
+  {
+    "id": "AUT_styria",
+    "pais": "AUT",
+    "nome": "Styria",
+    "codigo_admin": "06",
+    "codigo_geonames": "AT.06",
+    "geoname_id": "2764581"
+  },
+  {
+    "id": "AUT_tyrol",
+    "pais": "AUT",
+    "nome": "Tyrol",
+    "codigo_admin": "07",
+    "codigo_geonames": "AT.07",
+    "geoname_id": "2763586"
+  },
+  {
+    "id": "AUT_upper-austria",
+    "pais": "AUT",
+    "nome": "Upper Austria",
+    "codigo_admin": "04",
+    "codigo_geonames": "AT.04",
+    "geoname_id": "2769848"
+  },
+  {
+    "id": "AUT_vienna",
+    "pais": "AUT",
+    "nome": "Vienna",
+    "codigo_admin": "09",
+    "codigo_geonames": "AT.09",
+    "geoname_id": "2761367"
+  },
+  {
+    "id": "AUT_vorarlberg",
+    "pais": "AUT",
+    "nome": "Vorarlberg",
+    "codigo_admin": "08",
+    "codigo_geonames": "AT.08",
+    "geoname_id": "2762300"
+  },
+  {
+    "id": "BEL_brussels-capital",
+    "pais": "BEL",
+    "nome": "Brussels Capital",
+    "codigo_admin": "BRU",
+    "codigo_geonames": "BE.BRU",
+    "geoname_id": "2800867"
+  },
+  {
+    "id": "BEL_flanders",
+    "pais": "BEL",
+    "nome": "Flanders",
+    "codigo_admin": "VLG",
+    "codigo_geonames": "BE.VLG",
+    "geoname_id": "3337388"
+  },
+  {
+    "id": "BEL_wallonia",
+    "pais": "BEL",
+    "nome": "Wallonia",
+    "codigo_admin": "WAL",
+    "codigo_geonames": "BE.WAL",
+    "geoname_id": "3337387"
+  },
+  {
+    "id": "BRA_acre",
+    "pais": "BRA",
+    "nome": "Acre",
+    "codigo_admin": "01",
+    "codigo_geonames": "BR.01",
+    "geoname_id": "3665474"
+  },
+  {
+    "id": "BRA_alagoas",
+    "pais": "BRA",
+    "nome": "Alagoas",
+    "codigo_admin": "02",
+    "codigo_geonames": "BR.02",
+    "geoname_id": "3408096"
+  },
+  {
+    "id": "BRA_amapa",
+    "pais": "BRA",
+    "nome": "Amapá",
+    "codigo_admin": "03",
+    "codigo_geonames": "BR.03",
+    "geoname_id": "3407762"
+  },
+  {
+    "id": "BRA_amazonas",
+    "pais": "BRA",
+    "nome": "Amazonas",
+    "codigo_admin": "04",
+    "codigo_geonames": "BR.04",
+    "geoname_id": "3665361"
+  },
+  {
+    "id": "BRA_bahia",
+    "pais": "BRA",
+    "nome": "Bahia",
+    "codigo_admin": "05",
+    "codigo_geonames": "BR.05",
+    "geoname_id": "3471168"
+  },
+  {
+    "id": "BRA_ceara",
+    "pais": "BRA",
+    "nome": "Ceará",
+    "codigo_admin": "06",
+    "codigo_geonames": "BR.06",
+    "geoname_id": "3402362"
+  },
+  {
+    "id": "BRA_espirito-santo",
+    "pais": "BRA",
+    "nome": "Espírito Santo",
+    "codigo_admin": "08",
+    "codigo_geonames": "BR.08",
+    "geoname_id": "3463930"
+  },
+  {
+    "id": "BRA_federal-district",
+    "pais": "BRA",
+    "nome": "Federal District",
+    "codigo_admin": "07",
+    "codigo_geonames": "BR.07",
+    "geoname_id": "3463504"
+  },
+  {
+    "id": "BRA_goias",
+    "pais": "BRA",
+    "nome": "Goiás",
+    "codigo_admin": "29",
+    "codigo_geonames": "BR.29",
+    "geoname_id": "3462372"
+  },
+  {
+    "id": "BRA_maranhao",
+    "pais": "BRA",
+    "nome": "Maranhão",
+    "codigo_admin": "13",
+    "codigo_geonames": "BR.13",
+    "geoname_id": "3395443"
+  },
+  {
+    "id": "BRA_mato-grosso",
+    "pais": "BRA",
+    "nome": "Mato Grosso",
+    "codigo_admin": "14",
+    "codigo_geonames": "BR.14",
+    "geoname_id": "3457419"
+  },
+  {
+    "id": "BRA_mato-grosso-do-sul",
+    "pais": "BRA",
+    "nome": "Mato Grosso do Sul",
+    "codigo_admin": "11",
+    "codigo_geonames": "BR.11",
+    "geoname_id": "3457415"
+  },
+  {
+    "id": "BRA_minas-gerais",
+    "pais": "BRA",
+    "nome": "Minas Gerais",
+    "codigo_admin": "15",
+    "codigo_geonames": "BR.15",
+    "geoname_id": "3457153"
+  },
+  {
+    "id": "BRA_parana",
+    "pais": "BRA",
+    "nome": "Paraná",
+    "codigo_admin": "18",
+    "codigo_geonames": "BR.18",
+    "geoname_id": "3455077"
+  },
+  {
+    "id": "BRA_paraiba",
+    "pais": "BRA",
+    "nome": "Paraíba",
+    "codigo_admin": "17",
+    "codigo_geonames": "BR.17",
+    "geoname_id": "3393098"
+  },
+  {
+    "id": "BRA_para",
+    "pais": "BRA",
+    "nome": "Pará",
+    "codigo_admin": "16",
+    "codigo_geonames": "BR.16",
+    "geoname_id": "3393129"
+  },
+  {
+    "id": "BRA_pernambuco",
+    "pais": "BRA",
+    "nome": "Pernambuco",
+    "codigo_admin": "30",
+    "codigo_geonames": "BR.30",
+    "geoname_id": "3392268"
+  },
+  {
+    "id": "BRA_piaui",
+    "pais": "BRA",
+    "nome": "Piauí",
+    "codigo_admin": "20",
+    "codigo_geonames": "BR.20",
+    "geoname_id": "3392213"
+  },
+  {
+    "id": "BRA_rio-grande-do-norte",
+    "pais": "BRA",
+    "nome": "Rio Grande do Norte",
+    "codigo_admin": "22",
+    "codigo_geonames": "BR.22",
+    "geoname_id": "3390290"
+  },
+  {
+    "id": "BRA_rio-grande-do-sul",
+    "pais": "BRA",
+    "nome": "Rio Grande do Sul",
+    "codigo_admin": "23",
+    "codigo_geonames": "BR.23",
+    "geoname_id": "3451133"
+  },
+  {
+    "id": "BRA_rio-de-janeiro",
+    "pais": "BRA",
+    "nome": "Rio de Janeiro",
+    "codigo_admin": "21",
+    "codigo_geonames": "BR.21",
+    "geoname_id": "3451189"
+  },
+  {
+    "id": "BRA_rondonia",
+    "pais": "BRA",
+    "nome": "Rondônia",
+    "codigo_admin": "24",
+    "codigo_geonames": "BR.24",
+    "geoname_id": "3924825"
+  },
+  {
+    "id": "BRA_roraima",
+    "pais": "BRA",
+    "nome": "Roraima",
+    "codigo_admin": "25",
+    "codigo_geonames": "BR.25",
+    "geoname_id": "3662560"
+  },
+  {
+    "id": "BRA_santa-catarina",
+    "pais": "BRA",
+    "nome": "Santa Catarina",
+    "codigo_admin": "26",
+    "codigo_geonames": "BR.26",
+    "geoname_id": "3450387"
+  },
+  {
+    "id": "BRA_sergipe",
+    "pais": "BRA",
+    "nome": "Sergipe",
+    "codigo_admin": "28",
+    "codigo_geonames": "BR.28",
+    "geoname_id": "3447799"
+  },
+  {
+    "id": "BRA_sao-paulo",
+    "pais": "BRA",
+    "nome": "São Paulo",
+    "codigo_admin": "27",
+    "codigo_geonames": "BR.27",
+    "geoname_id": "3448433"
+  },
+  {
+    "id": "BRA_tocantins",
+    "pais": "BRA",
+    "nome": "Tocantins",
+    "codigo_admin": "31",
+    "codigo_geonames": "BR.31",
+    "geoname_id": "3474575"
+  },
+  {
+    "id": "CAN_alberta",
+    "pais": "CAN",
+    "nome": "Alberta",
+    "codigo_admin": "01",
+    "codigo_geonames": "CA.01",
+    "geoname_id": "5883102"
+  },
+  {
+    "id": "CAN_british-columbia",
+    "pais": "CAN",
+    "nome": "British Columbia",
+    "codigo_admin": "02",
+    "codigo_geonames": "CA.02",
+    "geoname_id": "5909050"
+  },
+  {
+    "id": "CAN_manitoba",
+    "pais": "CAN",
+    "nome": "Manitoba",
+    "codigo_admin": "03",
+    "codigo_geonames": "CA.03",
+    "geoname_id": "6065171"
+  },
+  {
+    "id": "CAN_ontario",
+    "pais": "CAN",
+    "nome": "Ontario",
+    "codigo_admin": "08",
+    "codigo_geonames": "CA.08",
+    "geoname_id": "6093943"
+  },
+  {
+    "id": "CAN_quebec",
+    "pais": "CAN",
+    "nome": "Quebec",
+    "codigo_admin": "10",
+    "codigo_geonames": "CA.10",
+    "geoname_id": "6115047"
+  },
+  {
+    "id": "CHI_antofagasta",
+    "pais": "CHI",
+    "nome": "Antofagasta",
+    "codigo_admin": "03",
+    "codigo_geonames": "CL.03",
+    "geoname_id": "3899537"
+  },
+  {
+    "id": "CHI_araucania",
+    "pais": "CHI",
+    "nome": "Araucania",
+    "codigo_admin": "04",
+    "codigo_geonames": "CL.04",
+    "geoname_id": "3899463"
+  },
+  {
+    "id": "CHI_arica-y-parinacota-region",
+    "pais": "CHI",
+    "nome": "Arica y Parinacota Region",
+    "codigo_admin": "16",
+    "codigo_geonames": "CL.16",
+    "geoname_id": "6693562"
+  },
+  {
+    "id": "CHI_atacama",
+    "pais": "CHI",
+    "nome": "Atacama",
+    "codigo_admin": "05",
+    "codigo_geonames": "CL.05",
+    "geoname_id": "3899191"
+  },
+  {
+    "id": "CHI_biobio",
+    "pais": "CHI",
+    "nome": "Biobio",
+    "codigo_admin": "06",
+    "codigo_geonames": "CL.06",
+    "geoname_id": "3898380"
+  },
+  {
+    "id": "CHI_coquimbo-region",
+    "pais": "CHI",
+    "nome": "Coquimbo Region",
+    "codigo_admin": "07",
+    "codigo_geonames": "CL.07",
+    "geoname_id": "3893623"
+  },
+  {
+    "id": "CHI_los-lagos-region",
+    "pais": "CHI",
+    "nome": "Los Lagos Region",
+    "codigo_admin": "14",
+    "codigo_geonames": "CL.14",
+    "geoname_id": "3881974"
+  },
+  {
+    "id": "CHI_los-rios-region",
+    "pais": "CHI",
+    "nome": "Los Ríos Region",
+    "codigo_admin": "17",
+    "codigo_geonames": "CL.17",
+    "geoname_id": "6693563"
+  },
+  {
+    "id": "CHI_maule-region",
+    "pais": "CHI",
+    "nome": "Maule Region",
+    "codigo_admin": "11",
+    "codigo_geonames": "CL.11",
+    "geoname_id": "3880306"
+  },
+  {
+    "id": "CHI_o-higgins-region",
+    "pais": "CHI",
+    "nome": "O'Higgins Region",
+    "codigo_admin": "08",
+    "codigo_geonames": "CL.08",
+    "geoname_id": "3883281"
+  },
+  {
+    "id": "CHI_region-of-magallanes",
+    "pais": "CHI",
+    "nome": "Region of Magallanes",
+    "codigo_admin": "10",
+    "codigo_geonames": "CL.10",
+    "geoname_id": "4036650"
+  },
+  {
+    "id": "CHI_santiago-metropolitan",
+    "pais": "CHI",
+    "nome": "Santiago Metropolitan",
+    "codigo_admin": "12",
+    "codigo_geonames": "CL.12",
+    "geoname_id": "3873544"
+  },
+  {
+    "id": "CHI_tarapaca",
+    "pais": "CHI",
+    "nome": "Tarapacá",
+    "codigo_admin": "15",
+    "codigo_geonames": "CL.15",
+    "geoname_id": "3870116"
+  },
+  {
+    "id": "CHI_valparaiso",
+    "pais": "CHI",
+    "nome": "Valparaiso",
+    "codigo_admin": "01",
+    "codigo_geonames": "CL.01",
+    "geoname_id": "3868621"
+  },
+  {
+    "id": "CHI_nuble",
+    "pais": "CHI",
+    "nome": "Ñuble",
+    "codigo_admin": "18",
+    "codigo_geonames": "CL.18",
+    "geoname_id": "11979367"
+  },
+  {
+    "id": "COL_antioquia",
+    "pais": "COL",
+    "nome": "Antioquia",
+    "codigo_admin": "02",
+    "codigo_geonames": "CO.02",
+    "geoname_id": "3689815"
+  },
+  {
+    "id": "COL_atlantico",
+    "pais": "COL",
+    "nome": "Atlántico",
+    "codigo_admin": "04",
+    "codigo_geonames": "CO.04",
+    "geoname_id": "3689436"
+  },
+  {
+    "id": "COL_bogota-d-c",
+    "pais": "COL",
+    "nome": "Bogota D.C.",
+    "codigo_admin": "34",
+    "codigo_geonames": "CO.34",
+    "geoname_id": "3688685"
+  },
+  {
+    "id": "COL_bolivar",
+    "pais": "COL",
+    "nome": "Bolívar",
+    "codigo_admin": "35",
+    "codigo_geonames": "CO.35",
+    "geoname_id": "3688650"
+  },
+  {
+    "id": "COL_boyaca",
+    "pais": "COL",
+    "nome": "Boyacá",
+    "codigo_admin": "36",
+    "codigo_geonames": "CO.36",
+    "geoname_id": "3688536"
+  },
+  {
+    "id": "COL_caldas-department",
+    "pais": "COL",
+    "nome": "Caldas Department",
+    "codigo_admin": "37",
+    "codigo_geonames": "CO.37",
+    "geoname_id": "3687951"
+  },
+  {
+    "id": "COL_caqueta",
+    "pais": "COL",
+    "nome": "Caquetá",
+    "codigo_admin": "08",
+    "codigo_geonames": "CO.08",
+    "geoname_id": "3687479"
+  },
+  {
+    "id": "COL_casanare-department",
+    "pais": "COL",
+    "nome": "Casanare Department",
+    "codigo_admin": "32",
+    "codigo_geonames": "CO.32",
+    "geoname_id": "3687173"
+  },
+  {
+    "id": "COL_cauca-department",
+    "pais": "COL",
+    "nome": "Cauca Department",
+    "codigo_admin": "09",
+    "codigo_geonames": "CO.09",
+    "geoname_id": "3687029"
+  },
+  {
+    "id": "COL_cesar-department",
+    "pais": "COL",
+    "nome": "Cesar Department",
+    "codigo_admin": "10",
+    "codigo_geonames": "CO.10",
+    "geoname_id": "3686880"
+  },
+  {
+    "id": "COL_cundinamarca",
+    "pais": "COL",
+    "nome": "Cundinamarca",
+    "codigo_admin": "33",
+    "codigo_geonames": "CO.33",
+    "geoname_id": "3685413"
+  },
+  {
+    "id": "COL_cordoba",
+    "pais": "COL",
+    "nome": "Córdoba",
+    "codigo_admin": "12",
+    "codigo_geonames": "CO.12",
+    "geoname_id": "3685889"
+  },
+  {
+    "id": "COL_huila-department",
+    "pais": "COL",
+    "nome": "Huila Department",
+    "codigo_admin": "16",
+    "codigo_geonames": "CO.16",
+    "geoname_id": "3680692"
+  },
+  {
+    "id": "COL_la-guajira-department",
+    "pais": "COL",
+    "nome": "La Guajira Department",
+    "codigo_admin": "17",
+    "codigo_geonames": "CO.17",
+    "geoname_id": "3678847"
+  },
+  {
+    "id": "COL_magdalena-department",
+    "pais": "COL",
+    "nome": "Magdalena Department",
+    "codigo_admin": "38",
+    "codigo_geonames": "CO.38",
+    "geoname_id": "3675686"
+  },
+  {
+    "id": "COL_meta-department",
+    "pais": "COL",
+    "nome": "Meta Department",
+    "codigo_admin": "19",
+    "codigo_geonames": "CO.19",
+    "geoname_id": "3674810"
+  },
+  {
+    "id": "COL_narino",
+    "pais": "COL",
+    "nome": "Nariño",
+    "codigo_admin": "20",
+    "codigo_geonames": "CO.20",
+    "geoname_id": "3674021"
+  },
+  {
+    "id": "COL_norte-de-santander-department",
+    "pais": "COL",
+    "nome": "Norte de Santander Department",
+    "codigo_admin": "21",
+    "codigo_geonames": "CO.21",
+    "geoname_id": "3673798"
+  },
+  {
+    "id": "COL_quindio-department",
+    "pais": "COL",
+    "nome": "Quindío Department",
+    "codigo_admin": "23",
+    "codigo_geonames": "CO.23",
+    "geoname_id": "3671087"
+  },
+  {
+    "id": "COL_risaralda-department",
+    "pais": "COL",
+    "nome": "Risaralda Department",
+    "codigo_admin": "24",
+    "codigo_geonames": "CO.24",
+    "geoname_id": "3670698"
+  },
+  {
+    "id": "COL_santander-department",
+    "pais": "COL",
+    "nome": "Santander Department",
+    "codigo_admin": "26",
+    "codigo_geonames": "CO.26",
+    "geoname_id": "3668578"
+  },
+  {
+    "id": "COL_sucre-department",
+    "pais": "COL",
+    "nome": "Sucre Department",
+    "codigo_admin": "27",
+    "codigo_geonames": "CO.27",
+    "geoname_id": "3667725"
+  },
+  {
+    "id": "COL_tolima-department",
+    "pais": "COL",
+    "nome": "Tolima Department",
+    "codigo_admin": "28",
+    "codigo_geonames": "CO.28",
+    "geoname_id": "3666951"
+  },
+  {
+    "id": "COL_valle-del-cauca-department",
+    "pais": "COL",
+    "nome": "Valle del Cauca Department",
+    "codigo_admin": "29",
+    "codigo_geonames": "CO.29",
+    "geoname_id": "3666313"
+  },
+  {
+    "id": "ENG_bath-and-north-east-somerset",
+    "pais": "ENG",
+    "nome": "Bath and North East Somerset",
+    "codigo_admin": "A4",
+    "codigo_geonames": "GB.ENG.A4",
+    "geoname_id": "3333123"
+  },
+  {
+    "id": "ENG_bedford",
+    "pais": "ENG",
+    "nome": "Bedford",
+    "codigo_admin": "Z5",
+    "codigo_geonames": "GB.ENG.Z5",
+    "geoname_id": "7290534"
+  },
+  {
+    "id": "ENG_blackburn-with-darwen",
+    "pais": "ENG",
+    "nome": "Blackburn with Darwen",
+    "codigo_admin": "A8",
+    "codigo_geonames": "GB.ENG.A8",
+    "geoname_id": "3333126"
+  },
+  {
+    "id": "ENG_blackpool",
+    "pais": "ENG",
+    "nome": "Blackpool",
+    "codigo_admin": "A9",
+    "codigo_geonames": "GB.ENG.A9",
+    "geoname_id": "3333127"
+  },
+  {
+    "id": "ENG_borough-of-bolton",
+    "pais": "ENG",
+    "nome": "Borough of Bolton",
+    "codigo_admin": "B1",
+    "codigo_geonames": "GB.ENG.B1",
+    "geoname_id": "3333128"
+  },
+  {
+    "id": "ENG_borough-of-oldham",
+    "pais": "ENG",
+    "nome": "Borough of Oldham",
+    "codigo_admin": "K1",
+    "codigo_geonames": "GB.ENG.K1",
+    "geoname_id": "3333179"
+  },
+  {
+    "id": "ENG_borough-of-rochdale",
+    "pais": "ENG",
+    "nome": "Borough of Rochdale",
+    "codigo_admin": "L2",
+    "codigo_geonames": "GB.ENG.L2",
+    "geoname_id": "3333188"
+  },
+  {
+    "id": "ENG_borough-of-stockport",
+    "pais": "ENG",
+    "nome": "Borough of Stockport",
+    "codigo_admin": "N2",
+    "codigo_geonames": "GB.ENG.N2",
+    "geoname_id": "3333202"
+  },
+  {
+    "id": "ENG_borough-of-swindon",
+    "pais": "ENG",
+    "nome": "Borough of Swindon",
+    "codigo_admin": "N9",
+    "codigo_geonames": "GB.ENG.N9",
+    "geoname_id": "3333207"
+  },
+  {
+    "id": "ENG_borough-of-thurrock",
+    "pais": "ENG",
+    "nome": "Borough of Thurrock",
+    "codigo_admin": "O3",
+    "codigo_geonames": "GB.ENG.O3",
+    "geoname_id": "2635885"
+  },
+  {
+    "id": "ENG_borough-of-wigan",
+    "pais": "ENG",
+    "nome": "Borough of Wigan",
+    "codigo_admin": "P7",
+    "codigo_geonames": "GB.ENG.P7",
+    "geoname_id": "3333219"
+  },
+  {
+    "id": "ENG_bournemouth-christchurch-and-poole-council",
+    "pais": "ENG",
+    "nome": "Bournemouth, Christchurch and Poole Council",
+    "codigo_admin": "AA",
+    "codigo_geonames": "GB.ENG.AA",
+    "geoname_id": "12165737"
+  },
+  {
+    "id": "ENG_bradford",
+    "pais": "ENG",
+    "nome": "Bradford",
+    "codigo_admin": "B4",
+    "codigo_geonames": "GB.ENG.B4",
+    "geoname_id": "3333131"
+  },
+  {
+    "id": "ENG_brighton-and-hove",
+    "pais": "ENG",
+    "nome": "Brighton and Hove",
+    "codigo_admin": "B6",
+    "codigo_geonames": "GB.ENG.B6",
+    "geoname_id": "3333133"
+  },
+  {
+    "id": "ENG_buckinghamshire",
+    "pais": "ENG",
+    "nome": "Buckinghamshire",
+    "codigo_admin": "B9",
+    "codigo_geonames": "GB.ENG.B9",
+    "geoname_id": "2654408"
+  },
+  {
+    "id": "ENG_cambridgeshire",
+    "pais": "ENG",
+    "nome": "Cambridgeshire",
+    "codigo_admin": "C3",
+    "codigo_geonames": "GB.ENG.C3",
+    "geoname_id": "2653940"
+  },
+  {
+    "id": "ENG_cheshire-west-and-chester",
+    "pais": "ENG",
+    "nome": "Cheshire West and Chester",
+    "codigo_admin": "Z8",
+    "codigo_geonames": "GB.ENG.Z8",
+    "geoname_id": "7290537"
+  },
+  {
+    "id": "ENG_city-and-borough-of-birmingham",
+    "pais": "ENG",
+    "nome": "City and Borough of Birmingham",
+    "codigo_admin": "A7",
+    "codigo_geonames": "GB.ENG.A7",
+    "geoname_id": "3333125"
+  },
+  {
+    "id": "ENG_city-and-borough-of-leeds",
+    "pais": "ENG",
+    "nome": "City and Borough of Leeds",
+    "codigo_admin": "H3",
+    "codigo_geonames": "GB.ENG.H3",
+    "geoname_id": "3333164"
+  },
+  {
+    "id": "ENG_city-and-borough-of-salford",
+    "pais": "ENG",
+    "nome": "City and Borough of Salford",
+    "codigo_admin": "L5",
+    "codigo_geonames": "GB.ENG.L5",
+    "geoname_id": "3333190"
+  },
+  {
+    "id": "ENG_city-and-borough-of-wakefield",
+    "pais": "ENG",
+    "nome": "City and Borough of Wakefield",
+    "codigo_admin": "O7",
+    "codigo_geonames": "GB.ENG.O7",
+    "geoname_id": "3333212"
+  },
+  {
+    "id": "ENG_city-of-bristol",
+    "pais": "ENG",
+    "nome": "City of Bristol",
+    "codigo_admin": "B7",
+    "codigo_geonames": "GB.ENG.B7",
+    "geoname_id": "3333134"
+  },
+  {
+    "id": "ENG_city-of-kingston-upon-hull",
+    "pais": "ENG",
+    "nome": "City of Kingston upon Hull",
+    "codigo_admin": "G6",
+    "codigo_geonames": "GB.ENG.G6",
+    "geoname_id": "3333159"
+  },
+  {
+    "id": "ENG_city-of-leicester",
+    "pais": "ENG",
+    "nome": "City of Leicester",
+    "codigo_admin": "H4",
+    "codigo_geonames": "GB.ENG.H4",
+    "geoname_id": "3333165"
+  },
+  {
+    "id": "ENG_city-of-york",
+    "pais": "ENG",
+    "nome": "City of York",
+    "codigo_admin": "Q5",
+    "codigo_geonames": "GB.ENG.Q5",
+    "geoname_id": "2633351"
+  },
+  {
+    "id": "ENG_coventry",
+    "pais": "ENG",
+    "nome": "Coventry",
+    "codigo_admin": "C7",
+    "codigo_geonames": "GB.ENG.C7",
+    "geoname_id": "3333139"
+  },
+  {
+    "id": "ENG_darlington",
+    "pais": "ENG",
+    "nome": "Darlington",
+    "codigo_admin": "D1",
+    "codigo_geonames": "GB.ENG.D1",
+    "geoname_id": "3333141"
+  },
+  {
+    "id": "ENG_derby",
+    "pais": "ENG",
+    "nome": "Derby",
+    "codigo_admin": "D2",
+    "codigo_geonames": "GB.ENG.D2",
+    "geoname_id": "3333142"
+  },
+  {
+    "id": "ENG_derbyshire",
+    "pais": "ENG",
+    "nome": "Derbyshire",
+    "codigo_admin": "D3",
+    "codigo_geonames": "GB.ENG.D3",
+    "geoname_id": "2651346"
+  },
+  {
+    "id": "ENG_devon",
+    "pais": "ENG",
+    "nome": "Devon",
+    "codigo_admin": "D4",
+    "codigo_geonames": "GB.ENG.D4",
+    "geoname_id": "2651292"
+  },
+  {
+    "id": "ENG_doncaster",
+    "pais": "ENG",
+    "nome": "Doncaster",
+    "codigo_admin": "D5",
+    "codigo_geonames": "GB.ENG.D5",
+    "geoname_id": "3333143"
+  },
+  {
+    "id": "ENG_dudley",
+    "pais": "ENG",
+    "nome": "Dudley",
+    "codigo_admin": "D7",
+    "codigo_geonames": "GB.ENG.D7",
+    "geoname_id": "3333144"
+  },
+  {
+    "id": "ENG_east-sussex",
+    "pais": "ENG",
+    "nome": "East Sussex",
+    "codigo_admin": "E2",
+    "codigo_geonames": "GB.ENG.E2",
+    "geoname_id": "2650328"
+  },
+  {
+    "id": "ENG_essex",
+    "pais": "ENG",
+    "nome": "Essex",
+    "codigo_admin": "E4",
+    "codigo_geonames": "GB.ENG.E4",
+    "geoname_id": "2649889"
+  },
+  {
+    "id": "ENG_gloucestershire",
+    "pais": "ENG",
+    "nome": "Gloucestershire",
+    "codigo_admin": "E6",
+    "codigo_geonames": "GB.ENG.E6",
+    "geoname_id": "2648402"
+  },
+  {
+    "id": "ENG_greater-london",
+    "pais": "ENG",
+    "nome": "Greater London",
+    "codigo_admin": "GLA",
+    "codigo_geonames": "GB.ENG.GLA",
+    "geoname_id": "2648110"
+  },
+  {
+    "id": "ENG_hampshire",
+    "pais": "ENG",
+    "nome": "Hampshire",
+    "codigo_admin": "F2",
+    "codigo_geonames": "GB.ENG.F2",
+    "geoname_id": "2647554"
+  },
+  {
+    "id": "ENG_hartlepool",
+    "pais": "ENG",
+    "nome": "Hartlepool",
+    "codigo_admin": "F5",
+    "codigo_geonames": "GB.ENG.F5",
+    "geoname_id": "3333152"
+  },
+  {
+    "id": "ENG_hertfordshire",
+    "pais": "ENG",
+    "nome": "Hertfordshire",
+    "codigo_admin": "F8",
+    "codigo_geonames": "GB.ENG.F8",
+    "geoname_id": "2647043"
+  },
+  {
+    "id": "ENG_kent",
+    "pais": "ENG",
+    "nome": "Kent",
+    "codigo_admin": "G5",
+    "codigo_geonames": "GB.ENG.G5",
+    "geoname_id": "3333158"
+  },
+  {
+    "id": "ENG_kirklees",
+    "pais": "ENG",
+    "nome": "Kirklees",
+    "codigo_admin": "G8",
+    "codigo_geonames": "GB.ENG.G8",
+    "geoname_id": "3333161"
+  },
+  {
+    "id": "ENG_lancashire",
+    "pais": "ENG",
+    "nome": "Lancashire",
+    "codigo_admin": "H2",
+    "codigo_geonames": "GB.ENG.H2",
+    "geoname_id": "2644974"
+  },
+  {
+    "id": "ENG_lincolnshire",
+    "pais": "ENG",
+    "nome": "Lincolnshire",
+    "codigo_admin": "H7",
+    "codigo_geonames": "GB.ENG.H7",
+    "geoname_id": "2644486"
+  },
+  {
+    "id": "ENG_liverpool",
+    "pais": "ENG",
+    "nome": "Liverpool",
+    "codigo_admin": "H8",
+    "codigo_geonames": "GB.ENG.H8",
+    "geoname_id": "3333167"
+  },
+  {
+    "id": "ENG_luton",
+    "pais": "ENG",
+    "nome": "Luton",
+    "codigo_admin": "I1",
+    "codigo_geonames": "GB.ENG.I1",
+    "geoname_id": "3333168"
+  },
+  {
+    "id": "ENG_manchester",
+    "pais": "ENG",
+    "nome": "Manchester",
+    "codigo_admin": "I2",
+    "codigo_geonames": "GB.ENG.I2",
+    "geoname_id": "3333169"
+  },
+  {
+    "id": "ENG_medway",
+    "pais": "ENG",
+    "nome": "Medway",
+    "codigo_admin": "I3",
+    "codigo_geonames": "GB.ENG.I3",
+    "geoname_id": "3333170"
+  },
+  {
+    "id": "ENG_metropolitan-borough-of-wirral",
+    "pais": "ENG",
+    "nome": "Metropolitan Borough of Wirral",
+    "codigo_admin": "Q1",
+    "codigo_geonames": "GB.ENG.Q1",
+    "geoname_id": "3333220"
+  },
+  {
+    "id": "ENG_middlesbrough",
+    "pais": "ENG",
+    "nome": "Middlesbrough",
+    "codigo_admin": "I5",
+    "codigo_geonames": "GB.ENG.I5",
+    "geoname_id": "3333172"
+  },
+  {
+    "id": "ENG_milton-keynes",
+    "pais": "ENG",
+    "nome": "Milton Keynes",
+    "codigo_admin": "I6",
+    "codigo_geonames": "GB.ENG.I6",
+    "geoname_id": "3333173"
+  },
+  {
+    "id": "ENG_newcastle-upon-tyne",
+    "pais": "ENG",
+    "nome": "Newcastle upon Tyne",
+    "codigo_admin": "I7",
+    "codigo_geonames": "GB.ENG.I7",
+    "geoname_id": "3333174"
+  },
+  {
+    "id": "ENG_norfolk",
+    "pais": "ENG",
+    "nome": "Norfolk",
+    "codigo_admin": "I9",
+    "codigo_geonames": "GB.ENG.I9",
+    "geoname_id": "2641455"
+  },
+  {
+    "id": "ENG_north-yorkshire",
+    "pais": "ENG",
+    "nome": "North Yorkshire",
+    "codigo_admin": "J7",
+    "codigo_geonames": "GB.ENG.J7",
+    "geoname_id": "2641209"
+  },
+  {
+    "id": "ENG_nottingham",
+    "pais": "ENG",
+    "nome": "Nottingham",
+    "codigo_admin": "J8",
+    "codigo_geonames": "GB.ENG.J8",
+    "geoname_id": "3333178"
+  },
+  {
+    "id": "ENG_nottinghamshire",
+    "pais": "ENG",
+    "nome": "Nottinghamshire",
+    "codigo_admin": "J9",
+    "codigo_geonames": "GB.ENG.J9",
+    "geoname_id": "2641169"
+  },
+  {
+    "id": "ENG_oxfordshire",
+    "pais": "ENG",
+    "nome": "Oxfordshire",
+    "codigo_admin": "K2",
+    "codigo_geonames": "GB.ENG.K2",
+    "geoname_id": "2640726"
+  },
+  {
+    "id": "ENG_peterborough",
+    "pais": "ENG",
+    "nome": "Peterborough",
+    "codigo_admin": "K3",
+    "codigo_geonames": "GB.ENG.K3",
+    "geoname_id": "3333180"
+  },
+  {
+    "id": "ENG_plymouth",
+    "pais": "ENG",
+    "nome": "Plymouth",
+    "codigo_admin": "K4",
+    "codigo_geonames": "GB.ENG.K4",
+    "geoname_id": "3333181"
+  },
+  {
+    "id": "ENG_portsmouth",
+    "pais": "ENG",
+    "nome": "Portsmouth",
+    "codigo_admin": "K6",
+    "codigo_geonames": "GB.ENG.K6",
+    "geoname_id": "3333183"
+  },
+  {
+    "id": "ENG_reading",
+    "pais": "ENG",
+    "nome": "Reading",
+    "codigo_admin": "K7",
+    "codigo_geonames": "GB.ENG.K7",
+    "geoname_id": "3333184"
+  },
+  {
+    "id": "ENG_rotherham",
+    "pais": "ENG",
+    "nome": "Rotherham",
+    "codigo_admin": "L3",
+    "codigo_geonames": "GB.ENG.L3",
+    "geoname_id": "3333189"
+  },
+  {
+    "id": "ENG_sandwell",
+    "pais": "ENG",
+    "nome": "Sandwell",
+    "codigo_admin": "L7",
+    "codigo_geonames": "GB.ENG.L7",
+    "geoname_id": "3333191"
+  },
+  {
+    "id": "ENG_sefton",
+    "pais": "ENG",
+    "nome": "Sefton",
+    "codigo_admin": "L8",
+    "codigo_geonames": "GB.ENG.L8",
+    "geoname_id": "3333192"
+  },
+  {
+    "id": "ENG_sheffield",
+    "pais": "ENG",
+    "nome": "Sheffield",
+    "codigo_admin": "L9",
+    "codigo_geonames": "GB.ENG.L9",
+    "geoname_id": "3333193"
+  },
+  {
+    "id": "ENG_slough",
+    "pais": "ENG",
+    "nome": "Slough",
+    "codigo_admin": "M1",
+    "codigo_geonames": "GB.ENG.M1",
+    "geoname_id": "3333194"
+  },
+  {
+    "id": "ENG_solihull",
+    "pais": "ENG",
+    "nome": "Solihull",
+    "codigo_admin": "M2",
+    "codigo_geonames": "GB.ENG.M2",
+    "geoname_id": "3333195"
+  },
+  {
+    "id": "ENG_somerset",
+    "pais": "ENG",
+    "nome": "Somerset",
+    "codigo_admin": "M3",
+    "codigo_geonames": "GB.ENG.M3",
+    "geoname_id": "2637532"
+  },
+  {
+    "id": "ENG_southampton",
+    "pais": "ENG",
+    "nome": "Southampton",
+    "codigo_admin": "M4",
+    "codigo_geonames": "GB.ENG.M4",
+    "geoname_id": "3333196"
+  },
+  {
+    "id": "ENG_southend-on-sea",
+    "pais": "ENG",
+    "nome": "Southend-on-Sea",
+    "codigo_admin": "M5",
+    "codigo_geonames": "GB.ENG.M5",
+    "geoname_id": "3333197"
+  },
+  {
+    "id": "ENG_st-helens",
+    "pais": "ENG",
+    "nome": "St. Helens",
+    "codigo_admin": "N1",
+    "codigo_geonames": "GB.ENG.N1",
+    "geoname_id": "3333201"
+  },
+  {
+    "id": "ENG_staffordshire",
+    "pais": "ENG",
+    "nome": "Staffordshire",
+    "codigo_admin": "M9",
+    "codigo_geonames": "GB.ENG.M9",
+    "geoname_id": "2637141"
+  },
+  {
+    "id": "ENG_stoke-on-trent",
+    "pais": "ENG",
+    "nome": "Stoke-on-Trent",
+    "codigo_admin": "N4",
+    "codigo_geonames": "GB.ENG.N4",
+    "geoname_id": "3333204"
+  },
+  {
+    "id": "ENG_suffolk",
+    "pais": "ENG",
+    "nome": "Suffolk",
+    "codigo_admin": "N5",
+    "codigo_geonames": "GB.ENG.N5",
+    "geoname_id": "2636561"
+  },
+  {
+    "id": "ENG_sunderland",
+    "pais": "ENG",
+    "nome": "Sunderland",
+    "codigo_admin": "N6",
+    "codigo_geonames": "GB.ENG.N6",
+    "geoname_id": "3333205"
+  },
+  {
+    "id": "ENG_surrey",
+    "pais": "ENG",
+    "nome": "Surrey",
+    "codigo_admin": "N7",
+    "codigo_geonames": "GB.ENG.N7",
+    "geoname_id": "2636512"
+  },
+  {
+    "id": "ENG_telford-and-wrekin",
+    "pais": "ENG",
+    "nome": "Telford and Wrekin",
+    "codigo_admin": "O2",
+    "codigo_geonames": "GB.ENG.O2",
+    "geoname_id": "3333209"
+  },
+  {
+    "id": "ENG_walsall",
+    "pais": "ENG",
+    "nome": "Walsall",
+    "codigo_admin": "O8",
+    "codigo_geonames": "GB.ENG.O8",
+    "geoname_id": "3333213"
+  },
+  {
+    "id": "ENG_warrington",
+    "pais": "ENG",
+    "nome": "Warrington",
+    "codigo_admin": "P2",
+    "codigo_geonames": "GB.ENG.P2",
+    "geoname_id": "3333216"
+  },
+  {
+    "id": "ENG_warwickshire",
+    "pais": "ENG",
+    "nome": "Warwickshire",
+    "codigo_admin": "P3",
+    "codigo_geonames": "GB.ENG.P3",
+    "geoname_id": "2634723"
+  },
+  {
+    "id": "ENG_west-northamptonshire",
+    "pais": "ENG",
+    "nome": "West Northamptonshire",
+    "codigo_admin": "WNH",
+    "codigo_geonames": "GB.ENG.WNH",
+    "geoname_id": "13192427"
+  },
+  {
+    "id": "ENG_west-sussex",
+    "pais": "ENG",
+    "nome": "West Sussex",
+    "codigo_admin": "P6",
+    "codigo_geonames": "GB.ENG.P6",
+    "geoname_id": "2634258"
+  },
+  {
+    "id": "ENG_wolverhampton",
+    "pais": "ENG",
+    "nome": "Wolverhampton",
+    "codigo_admin": "Q3",
+    "codigo_geonames": "GB.ENG.Q3",
+    "geoname_id": "3333222"
+  },
+  {
+    "id": "ENG_worcestershire",
+    "pais": "ENG",
+    "nome": "Worcestershire",
+    "codigo_admin": "Q4",
+    "codigo_geonames": "GB.ENG.Q4",
+    "geoname_id": "2633560"
+  },
+  {
+    "id": "ESP_andalusia",
+    "pais": "ESP",
+    "nome": "Andalusia",
+    "codigo_admin": "51",
+    "codigo_geonames": "ES.51",
+    "geoname_id": "2593109"
+  },
+  {
+    "id": "ESP_aragon",
+    "pais": "ESP",
+    "nome": "Aragon",
+    "codigo_admin": "52",
+    "codigo_geonames": "ES.52",
+    "geoname_id": "3336899"
+  },
+  {
+    "id": "ESP_asturias",
+    "pais": "ESP",
+    "nome": "Asturias",
+    "codigo_admin": "34",
+    "codigo_geonames": "ES.34",
+    "geoname_id": "3114710"
+  },
+  {
+    "id": "ESP_balearic-islands",
+    "pais": "ESP",
+    "nome": "Balearic Islands",
+    "codigo_admin": "07",
+    "codigo_geonames": "ES.07",
+    "geoname_id": "2521383"
+  },
+  {
+    "id": "ESP_basque-country",
+    "pais": "ESP",
+    "nome": "Basque Country",
+    "codigo_admin": "59",
+    "codigo_geonames": "ES.59",
+    "geoname_id": "3336903"
+  },
+  {
+    "id": "ESP_canary-islands",
+    "pais": "ESP",
+    "nome": "Canary Islands",
+    "codigo_admin": "53",
+    "codigo_geonames": "ES.53",
+    "geoname_id": "2593110"
+  },
+  {
+    "id": "ESP_cantabria",
+    "pais": "ESP",
+    "nome": "Cantabria",
+    "codigo_admin": "39",
+    "codigo_geonames": "ES.39",
+    "geoname_id": "3336898"
+  },
+  {
+    "id": "ESP_castille-and-leon",
+    "pais": "ESP",
+    "nome": "Castille and León",
+    "codigo_admin": "55",
+    "codigo_geonames": "ES.55",
+    "geoname_id": "3336900"
+  },
+  {
+    "id": "ESP_castille-la-mancha",
+    "pais": "ESP",
+    "nome": "Castille-La Mancha",
+    "codigo_admin": "54",
+    "codigo_geonames": "ES.54",
+    "geoname_id": "2593111"
+  },
+  {
+    "id": "ESP_catalonia",
+    "pais": "ESP",
+    "nome": "Catalonia",
+    "codigo_admin": "56",
+    "codigo_geonames": "ES.56",
+    "geoname_id": "3336901"
+  },
+  {
+    "id": "ESP_ceuta",
+    "pais": "ESP",
+    "nome": "Ceuta",
+    "codigo_admin": "CE",
+    "codigo_geonames": "ES.CE",
+    "geoname_id": "2519582"
+  },
+  {
+    "id": "ESP_extremadura",
+    "pais": "ESP",
+    "nome": "Extremadura",
+    "codigo_admin": "57",
+    "codigo_geonames": "ES.57",
+    "geoname_id": "2593112"
+  },
+  {
+    "id": "ESP_galicia",
+    "pais": "ESP",
+    "nome": "Galicia",
+    "codigo_admin": "58",
+    "codigo_geonames": "ES.58",
+    "geoname_id": "3336902"
+  },
+  {
+    "id": "ESP_la-rioja",
+    "pais": "ESP",
+    "nome": "La Rioja",
+    "codigo_admin": "27",
+    "codigo_geonames": "ES.27",
+    "geoname_id": "3336897"
+  },
+  {
+    "id": "ESP_madrid",
+    "pais": "ESP",
+    "nome": "Madrid",
+    "codigo_admin": "29",
+    "codigo_geonames": "ES.29",
+    "geoname_id": "3117732"
+  },
+  {
+    "id": "ESP_melilla",
+    "pais": "ESP",
+    "nome": "Melilla",
+    "codigo_admin": "ML",
+    "codigo_geonames": "ES.ML",
+    "geoname_id": "6362988"
+  },
+  {
+    "id": "ESP_murcia",
+    "pais": "ESP",
+    "nome": "Murcia",
+    "codigo_admin": "31",
+    "codigo_geonames": "ES.31",
+    "geoname_id": "2513413"
+  },
+  {
+    "id": "ESP_navarre",
+    "pais": "ESP",
+    "nome": "Navarre",
+    "codigo_admin": "32",
+    "codigo_geonames": "ES.32",
+    "geoname_id": "3115609"
+  },
+  {
+    "id": "ESP_valencia",
+    "pais": "ESP",
+    "nome": "Valencia",
+    "codigo_admin": "60",
+    "codigo_geonames": "ES.60",
+    "geoname_id": "2593113"
+  },
+  {
+    "id": "GER_baden-wurttemberg",
+    "pais": "GER",
+    "nome": "Baden-Wurttemberg",
+    "codigo_admin": "01",
+    "codigo_geonames": "DE.01",
+    "geoname_id": "2953481"
+  },
+  {
+    "id": "GER_bavaria",
+    "pais": "GER",
+    "nome": "Bavaria",
+    "codigo_admin": "02",
+    "codigo_geonames": "DE.02",
+    "geoname_id": "2951839"
+  },
+  {
+    "id": "GER_brandenburg",
+    "pais": "GER",
+    "nome": "Brandenburg",
+    "codigo_admin": "11",
+    "codigo_geonames": "DE.11",
+    "geoname_id": "2945356"
+  },
+  {
+    "id": "GER_bremen",
+    "pais": "GER",
+    "nome": "Bremen",
+    "codigo_admin": "03",
+    "codigo_geonames": "DE.03",
+    "geoname_id": "2944387"
+  },
+  {
+    "id": "GER_hamburg",
+    "pais": "GER",
+    "nome": "Hamburg",
+    "codigo_admin": "04",
+    "codigo_geonames": "DE.04",
+    "geoname_id": "2911297"
+  },
+  {
+    "id": "GER_hesse",
+    "pais": "GER",
+    "nome": "Hesse",
+    "codigo_admin": "05",
+    "codigo_geonames": "DE.05",
+    "geoname_id": "2905330"
+  },
+  {
+    "id": "GER_lower-saxony",
+    "pais": "GER",
+    "nome": "Lower Saxony",
+    "codigo_admin": "06",
+    "codigo_geonames": "DE.06",
+    "geoname_id": "2862926"
+  },
+  {
+    "id": "GER_mecklenburg-vorpommern",
+    "pais": "GER",
+    "nome": "Mecklenburg-Vorpommern",
+    "codigo_admin": "12",
+    "codigo_geonames": "DE.12",
+    "geoname_id": "2872567"
+  },
+  {
+    "id": "GER_north-rhine-westphalia",
+    "pais": "GER",
+    "nome": "North Rhine-Westphalia",
+    "codigo_admin": "07",
+    "codigo_geonames": "DE.07",
+    "geoname_id": "2861876"
+  },
+  {
+    "id": "GER_rheinland-pfalz",
+    "pais": "GER",
+    "nome": "Rheinland-Pfalz",
+    "codigo_admin": "08",
+    "codigo_geonames": "DE.08",
+    "geoname_id": "2847618"
+  },
+  {
+    "id": "GER_saarland",
+    "pais": "GER",
+    "nome": "Saarland",
+    "codigo_admin": "09",
+    "codigo_geonames": "DE.09",
+    "geoname_id": "2842635"
+  },
+  {
+    "id": "GER_saxony",
+    "pais": "GER",
+    "nome": "Saxony",
+    "codigo_admin": "13",
+    "codigo_geonames": "DE.13",
+    "geoname_id": "2842566"
+  },
+  {
+    "id": "GER_saxony-anhalt",
+    "pais": "GER",
+    "nome": "Saxony-Anhalt",
+    "codigo_admin": "14",
+    "codigo_geonames": "DE.14",
+    "geoname_id": "2842565"
+  },
+  {
+    "id": "GER_schleswig-holstein",
+    "pais": "GER",
+    "nome": "Schleswig-Holstein",
+    "codigo_admin": "10",
+    "codigo_geonames": "DE.10",
+    "geoname_id": "2838632"
+  },
+  {
+    "id": "GER_state-of-berlin",
+    "pais": "GER",
+    "nome": "State of Berlin",
+    "codigo_admin": "16",
+    "codigo_geonames": "DE.16",
+    "geoname_id": "2950157"
+  },
+  {
+    "id": "GER_thuringia",
+    "pais": "GER",
+    "nome": "Thuringia",
+    "codigo_admin": "15",
+    "codigo_geonames": "DE.15",
+    "geoname_id": "2822542"
+  },
+  {
+    "id": "ITA_abruzzo",
+    "pais": "ITA",
+    "nome": "Abruzzo",
+    "codigo_admin": "01",
+    "codigo_geonames": "IT.01",
+    "geoname_id": "3183560"
+  },
+  {
+    "id": "ITA_apulia",
+    "pais": "ITA",
+    "nome": "Apulia",
+    "codigo_admin": "13",
+    "codigo_geonames": "IT.13",
+    "geoname_id": "3169778"
+  },
+  {
+    "id": "ITA_calabria",
+    "pais": "ITA",
+    "nome": "Calabria",
+    "codigo_admin": "03",
+    "codigo_geonames": "IT.03",
+    "geoname_id": "2525468"
+  },
+  {
+    "id": "ITA_campania",
+    "pais": "ITA",
+    "nome": "Campania",
+    "codigo_admin": "04",
+    "codigo_geonames": "IT.04",
+    "geoname_id": "3181042"
+  },
+  {
+    "id": "ITA_emilia-romagna",
+    "pais": "ITA",
+    "nome": "Emilia-Romagna",
+    "codigo_admin": "05",
+    "codigo_geonames": "IT.05",
+    "geoname_id": "3177401"
+  },
+  {
+    "id": "ITA_friuli-venezia-giulia",
+    "pais": "ITA",
+    "nome": "Friuli Venezia Giulia",
+    "codigo_admin": "06",
+    "codigo_geonames": "IT.06",
+    "geoname_id": "3176525"
+  },
+  {
+    "id": "ITA_lazio",
+    "pais": "ITA",
+    "nome": "Lazio",
+    "codigo_admin": "07",
+    "codigo_geonames": "IT.07",
+    "geoname_id": "3174976"
+  },
+  {
+    "id": "ITA_liguria",
+    "pais": "ITA",
+    "nome": "Liguria",
+    "codigo_admin": "08",
+    "codigo_geonames": "IT.08",
+    "geoname_id": "3174725"
+  },
+  {
+    "id": "ITA_lombardy",
+    "pais": "ITA",
+    "nome": "Lombardy",
+    "codigo_admin": "09",
+    "codigo_geonames": "IT.09",
+    "geoname_id": "3174618"
+  },
+  {
+    "id": "ITA_piedmont",
+    "pais": "ITA",
+    "nome": "Piedmont",
+    "codigo_admin": "12",
+    "codigo_geonames": "IT.12",
+    "geoname_id": "3170831"
+  },
+  {
+    "id": "ITA_sardinia",
+    "pais": "ITA",
+    "nome": "Sardinia",
+    "codigo_admin": "14",
+    "codigo_geonames": "IT.14",
+    "geoname_id": "2523228"
+  },
+  {
+    "id": "ITA_sicily",
+    "pais": "ITA",
+    "nome": "Sicily",
+    "codigo_admin": "15",
+    "codigo_geonames": "IT.15",
+    "geoname_id": "2523119"
+  },
+  {
+    "id": "ITA_the-marches",
+    "pais": "ITA",
+    "nome": "The Marches",
+    "codigo_admin": "10",
+    "codigo_geonames": "IT.10",
+    "geoname_id": "3174004"
+  },
+  {
+    "id": "ITA_trentino-alto-adige",
+    "pais": "ITA",
+    "nome": "Trentino-Alto Adige",
+    "codigo_admin": "17",
+    "codigo_geonames": "IT.17",
+    "geoname_id": "3165244"
+  },
+  {
+    "id": "ITA_tuscany",
+    "pais": "ITA",
+    "nome": "Tuscany",
+    "codigo_admin": "16",
+    "codigo_geonames": "IT.16",
+    "geoname_id": "3165361"
+  },
+  {
+    "id": "ITA_umbria",
+    "pais": "ITA",
+    "nome": "Umbria",
+    "codigo_admin": "18",
+    "codigo_geonames": "IT.18",
+    "geoname_id": "3165048"
+  },
+  {
+    "id": "ITA_veneto",
+    "pais": "ITA",
+    "nome": "Veneto",
+    "codigo_admin": "20",
+    "codigo_geonames": "IT.20",
+    "geoname_id": "3164604"
+  },
+  {
+    "id": "JPN_aichi",
+    "pais": "JPN",
+    "nome": "Aichi",
+    "codigo_admin": "01",
+    "codigo_geonames": "JP.01",
+    "geoname_id": "1865694"
+  },
+  {
+    "id": "JPN_chiba",
+    "pais": "JPN",
+    "nome": "Chiba",
+    "codigo_admin": "04",
+    "codigo_geonames": "JP.04",
+    "geoname_id": "2113014"
+  },
+  {
+    "id": "JPN_ehime",
+    "pais": "JPN",
+    "nome": "Ehime",
+    "codigo_admin": "05",
+    "codigo_geonames": "JP.05",
+    "geoname_id": "1864226"
+  },
+  {
+    "id": "JPN_fukuoka",
+    "pais": "JPN",
+    "nome": "Fukuoka",
+    "codigo_admin": "07",
+    "codigo_geonames": "JP.07",
+    "geoname_id": "1863958"
+  },
+  {
+    "id": "JPN_fukushima",
+    "pais": "JPN",
+    "nome": "Fukushima",
+    "codigo_admin": "08",
+    "codigo_geonames": "JP.08",
+    "geoname_id": "2112922"
+  },
+  {
+    "id": "JPN_gifu",
+    "pais": "JPN",
+    "nome": "Gifu",
+    "codigo_admin": "09",
+    "codigo_geonames": "JP.09",
+    "geoname_id": "1863640"
+  },
+  {
+    "id": "JPN_gunma",
+    "pais": "JPN",
+    "nome": "Gunma",
+    "codigo_admin": "10",
+    "codigo_geonames": "JP.10",
+    "geoname_id": "1863501"
+  },
+  {
+    "id": "JPN_hiroshima",
+    "pais": "JPN",
+    "nome": "Hiroshima",
+    "codigo_admin": "11",
+    "codigo_geonames": "JP.11",
+    "geoname_id": "1862413"
+  },
+  {
+    "id": "JPN_hokkaido",
+    "pais": "JPN",
+    "nome": "Hokkaido",
+    "codigo_admin": "12",
+    "codigo_geonames": "JP.12",
+    "geoname_id": "2130037"
+  },
+  {
+    "id": "JPN_hyogo",
+    "pais": "JPN",
+    "nome": "Hyōgo",
+    "codigo_admin": "13",
+    "codigo_geonames": "JP.13",
+    "geoname_id": "1862047"
+  },
+  {
+    "id": "JPN_ibaraki",
+    "pais": "JPN",
+    "nome": "Ibaraki",
+    "codigo_admin": "14",
+    "codigo_geonames": "JP.14",
+    "geoname_id": "2112669"
+  },
+  {
+    "id": "JPN_ishikawa",
+    "pais": "JPN",
+    "nome": "Ishikawa",
+    "codigo_admin": "15",
+    "codigo_geonames": "JP.15",
+    "geoname_id": "1861387"
+  },
+  {
+    "id": "JPN_kagawa",
+    "pais": "JPN",
+    "nome": "Kagawa",
+    "codigo_admin": "17",
+    "codigo_geonames": "JP.17",
+    "geoname_id": "1860834"
+  },
+  {
+    "id": "JPN_kagoshima",
+    "pais": "JPN",
+    "nome": "Kagoshima",
+    "codigo_admin": "18",
+    "codigo_geonames": "JP.18",
+    "geoname_id": "1860825"
+  },
+  {
+    "id": "JPN_kanagawa",
+    "pais": "JPN",
+    "nome": "Kanagawa",
+    "codigo_admin": "19",
+    "codigo_geonames": "JP.19",
+    "geoname_id": "1860291"
+  },
+  {
+    "id": "JPN_kumamoto",
+    "pais": "JPN",
+    "nome": "Kumamoto",
+    "codigo_admin": "21",
+    "codigo_geonames": "JP.21",
+    "geoname_id": "1858419"
+  },
+  {
+    "id": "JPN_kyoto",
+    "pais": "JPN",
+    "nome": "Kyoto",
+    "codigo_admin": "22",
+    "codigo_geonames": "JP.22",
+    "geoname_id": "1857907"
+  },
+  {
+    "id": "JPN_miyagi",
+    "pais": "JPN",
+    "nome": "Miyagi",
+    "codigo_admin": "24",
+    "codigo_geonames": "JP.24",
+    "geoname_id": "2111888"
+  },
+  {
+    "id": "JPN_miyazaki",
+    "pais": "JPN",
+    "nome": "Miyazaki",
+    "codigo_admin": "25",
+    "codigo_geonames": "JP.25",
+    "geoname_id": "1856710"
+  },
+  {
+    "id": "JPN_nagano",
+    "pais": "JPN",
+    "nome": "Nagano",
+    "codigo_admin": "26",
+    "codigo_geonames": "JP.26",
+    "geoname_id": "1856210"
+  },
+  {
+    "id": "JPN_nagasaki",
+    "pais": "JPN",
+    "nome": "Nagasaki",
+    "codigo_admin": "27",
+    "codigo_geonames": "JP.27",
+    "geoname_id": "1856156"
+  },
+  {
+    "id": "JPN_nara",
+    "pais": "JPN",
+    "nome": "Nara",
+    "codigo_admin": "28",
+    "codigo_geonames": "JP.28",
+    "geoname_id": "1855608"
+  },
+  {
+    "id": "JPN_niigata",
+    "pais": "JPN",
+    "nome": "Niigata",
+    "codigo_admin": "29",
+    "codigo_geonames": "JP.29",
+    "geoname_id": "1855429"
+  },
+  {
+    "id": "JPN_oita",
+    "pais": "JPN",
+    "nome": "Oita",
+    "codigo_admin": "30",
+    "codigo_geonames": "JP.30",
+    "geoname_id": "1854484"
+  },
+  {
+    "id": "JPN_okayama",
+    "pais": "JPN",
+    "nome": "Okayama",
+    "codigo_admin": "31",
+    "codigo_geonames": "JP.31",
+    "geoname_id": "1854381"
+  },
+  {
+    "id": "JPN_osaka",
+    "pais": "JPN",
+    "nome": "Osaka",
+    "codigo_admin": "32",
+    "codigo_geonames": "JP.32",
+    "geoname_id": "1853904"
+  },
+  {
+    "id": "JPN_saitama",
+    "pais": "JPN",
+    "nome": "Saitama",
+    "codigo_admin": "34",
+    "codigo_geonames": "JP.34",
+    "geoname_id": "1853226"
+  },
+  {
+    "id": "JPN_shiga",
+    "pais": "JPN",
+    "nome": "Shiga",
+    "codigo_admin": "35",
+    "codigo_geonames": "JP.35",
+    "geoname_id": "1852553"
+  },
+  {
+    "id": "JPN_shizuoka",
+    "pais": "JPN",
+    "nome": "Shizuoka",
+    "codigo_admin": "37",
+    "codigo_geonames": "JP.37",
+    "geoname_id": "1851715"
+  },
+  {
+    "id": "JPN_tochigi",
+    "pais": "JPN",
+    "nome": "Tochigi",
+    "codigo_admin": "38",
+    "codigo_geonames": "JP.38",
+    "geoname_id": "1850310"
+  },
+  {
+    "id": "JPN_tokyo",
+    "pais": "JPN",
+    "nome": "Tokyo",
+    "codigo_admin": "40",
+    "codigo_geonames": "JP.40",
+    "geoname_id": "1850144"
+  },
+  {
+    "id": "JPN_toyama",
+    "pais": "JPN",
+    "nome": "Toyama",
+    "codigo_admin": "42",
+    "codigo_geonames": "JP.42",
+    "geoname_id": "1849872"
+  },
+  {
+    "id": "JPN_wakayama",
+    "pais": "JPN",
+    "nome": "Wakayama",
+    "codigo_admin": "43",
+    "codigo_geonames": "JP.43",
+    "geoname_id": "1848938"
+  },
+  {
+    "id": "NED_drenthe",
+    "pais": "NED",
+    "nome": "Drenthe",
+    "codigo_admin": "01",
+    "codigo_geonames": "NL.01",
+    "geoname_id": "2756631"
+  },
+  {
+    "id": "NED_flevoland",
+    "pais": "NED",
+    "nome": "Flevoland",
+    "codigo_admin": "16",
+    "codigo_geonames": "NL.16",
+    "geoname_id": "3319179"
+  },
+  {
+    "id": "NED_friesland",
+    "pais": "NED",
+    "nome": "Friesland",
+    "codigo_admin": "02",
+    "codigo_geonames": "NL.02",
+    "geoname_id": "2755812"
+  },
+  {
+    "id": "NED_gelderland",
+    "pais": "NED",
+    "nome": "Gelderland",
+    "codigo_admin": "03",
+    "codigo_geonames": "NL.03",
+    "geoname_id": "2755634"
+  },
+  {
+    "id": "NED_groningen",
+    "pais": "NED",
+    "nome": "Groningen",
+    "codigo_admin": "04",
+    "codigo_geonames": "NL.04",
+    "geoname_id": "2755249"
+  },
+  {
+    "id": "NED_limburg",
+    "pais": "NED",
+    "nome": "Limburg",
+    "codigo_admin": "05",
+    "codigo_geonames": "NL.05",
+    "geoname_id": "2751596"
+  },
+  {
+    "id": "NED_north-brabant",
+    "pais": "NED",
+    "nome": "North Brabant",
+    "codigo_admin": "06",
+    "codigo_geonames": "NL.06",
+    "geoname_id": "2749990"
+  },
+  {
+    "id": "NED_north-holland",
+    "pais": "NED",
+    "nome": "North Holland",
+    "codigo_admin": "07",
+    "codigo_geonames": "NL.07",
+    "geoname_id": "2749879"
+  },
+  {
+    "id": "NED_overijssel",
+    "pais": "NED",
+    "nome": "Overijssel",
+    "codigo_admin": "15",
+    "codigo_geonames": "NL.15",
+    "geoname_id": "2748838"
+  },
+  {
+    "id": "NED_south-holland",
+    "pais": "NED",
+    "nome": "South Holland",
+    "codigo_admin": "11",
+    "codigo_geonames": "NL.11",
+    "geoname_id": "2743698"
+  },
+  {
+    "id": "NED_utrecht",
+    "pais": "NED",
+    "nome": "Utrecht",
+    "codigo_admin": "09",
+    "codigo_geonames": "NL.09",
+    "geoname_id": "2745909"
+  },
+  {
+    "id": "POL_greater-poland",
+    "pais": "POL",
+    "nome": "Greater Poland",
+    "codigo_admin": "86",
+    "codigo_geonames": "PL.86",
+    "geoname_id": "3337498"
+  },
+  {
+    "id": "POL_kujawsko-pomorskie",
+    "pais": "POL",
+    "nome": "Kujawsko-Pomorskie",
+    "codigo_admin": "73",
+    "codigo_geonames": "PL.73",
+    "geoname_id": "3337500"
+  },
+  {
+    "id": "POL_lesser-poland",
+    "pais": "POL",
+    "nome": "Lesser Poland",
+    "codigo_admin": "77",
+    "codigo_geonames": "PL.77",
+    "geoname_id": "858786"
+  },
+  {
+    "id": "POL_lower-silesia",
+    "pais": "POL",
+    "nome": "Lower Silesia",
+    "codigo_admin": "72",
+    "codigo_geonames": "PL.72",
+    "geoname_id": "3337492"
+  },
+  {
+    "id": "POL_lublin",
+    "pais": "POL",
+    "nome": "Lublin",
+    "codigo_admin": "75",
+    "codigo_geonames": "PL.75",
+    "geoname_id": "858785"
+  },
+  {
+    "id": "POL_lubusz",
+    "pais": "POL",
+    "nome": "Lubusz",
+    "codigo_admin": "76",
+    "codigo_geonames": "PL.76",
+    "geoname_id": "3337494"
+  },
+  {
+    "id": "POL_mazovia",
+    "pais": "POL",
+    "nome": "Mazovia",
+    "codigo_admin": "78",
+    "codigo_geonames": "PL.78",
+    "geoname_id": "858787"
+  },
+  {
+    "id": "POL_opole-voivodeship",
+    "pais": "POL",
+    "nome": "Opole Voivodeship",
+    "codigo_admin": "79",
+    "codigo_geonames": "PL.79",
+    "geoname_id": "3337495"
+  },
+  {
+    "id": "POL_podlasie",
+    "pais": "POL",
+    "nome": "Podlasie",
+    "codigo_admin": "81",
+    "codigo_geonames": "PL.81",
+    "geoname_id": "858789"
+  },
+  {
+    "id": "POL_pomerania",
+    "pais": "POL",
+    "nome": "Pomerania",
+    "codigo_admin": "82",
+    "codigo_geonames": "PL.82",
+    "geoname_id": "3337496"
+  },
+  {
+    "id": "POL_silesia",
+    "pais": "POL",
+    "nome": "Silesia",
+    "codigo_admin": "83",
+    "codigo_geonames": "PL.83",
+    "geoname_id": "3337497"
+  },
+  {
+    "id": "POL_subcarpathia",
+    "pais": "POL",
+    "nome": "Subcarpathia",
+    "codigo_admin": "80",
+    "codigo_geonames": "PL.80",
+    "geoname_id": "858788"
+  },
+  {
+    "id": "POL_warmia-masuria",
+    "pais": "POL",
+    "nome": "Warmia-Masuria",
+    "codigo_admin": "85",
+    "codigo_geonames": "PL.85",
+    "geoname_id": "858791"
+  },
+  {
+    "id": "POL_west-pomerania",
+    "pais": "POL",
+    "nome": "West Pomerania",
+    "codigo_admin": "87",
+    "codigo_geonames": "PL.87",
+    "geoname_id": "3337499"
+  },
+  {
+    "id": "POL_lodz-voivodeship",
+    "pais": "POL",
+    "nome": "Łódź Voivodeship",
+    "codigo_admin": "74",
+    "codigo_geonames": "PL.74",
+    "geoname_id": "3337493"
+  },
+  {
+    "id": "POL_swietokrzyskie",
+    "pais": "POL",
+    "nome": "Świętokrzyskie",
+    "codigo_admin": "84",
+    "codigo_geonames": "PL.84",
+    "geoname_id": "858790"
+  },
+  {
+    "id": "RUS_altai-krai",
+    "pais": "RUS",
+    "nome": "Altai Krai",
+    "codigo_admin": "04",
+    "codigo_geonames": "RU.04",
+    "geoname_id": "1511732"
+  },
+  {
+    "id": "RUS_arkhangelskaya",
+    "pais": "RUS",
+    "nome": "Arkhangelskaya",
+    "codigo_admin": "06",
+    "codigo_geonames": "RU.06",
+    "geoname_id": "581043"
+  },
+  {
+    "id": "RUS_astrakhan-oblast",
+    "pais": "RUS",
+    "nome": "Astrakhan Oblast",
+    "codigo_admin": "07",
+    "codigo_geonames": "RU.07",
+    "geoname_id": "580491"
+  },
+  {
+    "id": "RUS_bashkortostan-republic",
+    "pais": "RUS",
+    "nome": "Bashkortostan Republic",
+    "codigo_admin": "08",
+    "codigo_geonames": "RU.08",
+    "geoname_id": "578853"
+  },
+  {
+    "id": "RUS_belgorod-oblast",
+    "pais": "RUS",
+    "nome": "Belgorod Oblast",
+    "codigo_admin": "09",
+    "codigo_geonames": "RU.09",
+    "geoname_id": "578071"
+  },
+  {
+    "id": "RUS_bryansk-oblast",
+    "pais": "RUS",
+    "nome": "Bryansk Oblast",
+    "codigo_admin": "10",
+    "codigo_geonames": "RU.10",
+    "geoname_id": "571473"
+  },
+  {
+    "id": "RUS_buryatiya-republic",
+    "pais": "RUS",
+    "nome": "Buryatiya Republic",
+    "codigo_admin": "11",
+    "codigo_geonames": "RU.11",
+    "geoname_id": "2050915"
+  },
+  {
+    "id": "RUS_chelyabinsk",
+    "pais": "RUS",
+    "nome": "Chelyabinsk",
+    "codigo_admin": "13",
+    "codigo_geonames": "RU.13",
+    "geoname_id": "1508290"
+  },
+  {
+    "id": "RUS_chuvash-republic",
+    "pais": "RUS",
+    "nome": "Chuvash Republic",
+    "codigo_admin": "16",
+    "codigo_geonames": "RU.16",
+    "geoname_id": "567395"
+  },
+  {
+    "id": "RUS_dagestan",
+    "pais": "RUS",
+    "nome": "Dagestan",
+    "codigo_admin": "17",
+    "codigo_geonames": "RU.17",
+    "geoname_id": "567293"
+  },
+  {
+    "id": "RUS_irkutsk-oblast",
+    "pais": "RUS",
+    "nome": "Irkutsk Oblast",
+    "codigo_admin": "20",
+    "codigo_geonames": "RU.20",
+    "geoname_id": "2023468"
+  },
+  {
+    "id": "RUS_ivanovo-oblast",
+    "pais": "RUS",
+    "nome": "Ivanovo Oblast",
+    "codigo_admin": "21",
+    "codigo_geonames": "RU.21",
+    "geoname_id": "555235"
+  },
+  {
+    "id": "RUS_kaliningrad-oblast",
+    "pais": "RUS",
+    "nome": "Kaliningrad Oblast",
+    "codigo_admin": "23",
+    "codigo_geonames": "RU.23",
+    "geoname_id": "554230"
+  },
+  {
+    "id": "RUS_kaluga-oblast",
+    "pais": "RUS",
+    "nome": "Kaluga Oblast",
+    "codigo_admin": "25",
+    "codigo_geonames": "RU.25",
+    "geoname_id": "553899"
+  },
+  {
+    "id": "RUS_khabarovsk",
+    "pais": "RUS",
+    "nome": "Khabarovsk",
+    "codigo_admin": "30",
+    "codigo_geonames": "RU.30",
+    "geoname_id": "2022888"
+  },
+  {
+    "id": "RUS_kirov-oblast",
+    "pais": "RUS",
+    "nome": "Kirov Oblast",
+    "codigo_admin": "33",
+    "codigo_geonames": "RU.33",
+    "geoname_id": "548389"
+  },
+  {
+    "id": "RUS_krasnodar-krai",
+    "pais": "RUS",
+    "nome": "Krasnodar Krai",
+    "codigo_admin": "38",
+    "codigo_geonames": "RU.38",
+    "geoname_id": "542415"
+  },
+  {
+    "id": "RUS_krasnoyarsk-krai",
+    "pais": "RUS",
+    "nome": "Krasnoyarsk Krai",
+    "codigo_admin": "91",
+    "codigo_geonames": "RU.91",
+    "geoname_id": "1502020"
+  },
+  {
+    "id": "RUS_kursk-oblast",
+    "pais": "RUS",
+    "nome": "Kursk Oblast",
+    "codigo_admin": "41",
+    "codigo_geonames": "RU.41",
+    "geoname_id": "538555"
+  },
+  {
+    "id": "RUS_kuzbass",
+    "pais": "RUS",
+    "nome": "Kuzbass",
+    "codigo_admin": "29",
+    "codigo_geonames": "RU.29",
+    "geoname_id": "1503900"
+  },
+  {
+    "id": "RUS_lipetsk-oblast",
+    "pais": "RUS",
+    "nome": "Lipetsk Oblast",
+    "codigo_admin": "43",
+    "codigo_geonames": "RU.43",
+    "geoname_id": "535120"
+  },
+  {
+    "id": "RUS_moscow",
+    "pais": "RUS",
+    "nome": "Moscow",
+    "codigo_admin": "48",
+    "codigo_geonames": "RU.48",
+    "geoname_id": "524894"
+  },
+  {
+    "id": "RUS_nizhny-novgorod-oblast",
+    "pais": "RUS",
+    "nome": "Nizhny Novgorod Oblast",
+    "codigo_admin": "51",
+    "codigo_geonames": "RU.51",
+    "geoname_id": "559838"
+  },
+  {
+    "id": "RUS_novosibirsk-oblast",
+    "pais": "RUS",
+    "nome": "Novosibirsk Oblast",
+    "codigo_admin": "53",
+    "codigo_geonames": "RU.53",
+    "geoname_id": "1496745"
+  },
+  {
+    "id": "RUS_omsk-oblast",
+    "pais": "RUS",
+    "nome": "Omsk Oblast",
+    "codigo_admin": "54",
+    "codigo_geonames": "RU.54",
+    "geoname_id": "1496152"
+  },
+  {
+    "id": "RUS_orenburg-oblast",
+    "pais": "RUS",
+    "nome": "Orenburg Oblast",
+    "codigo_admin": "55",
+    "codigo_geonames": "RU.55",
+    "geoname_id": "515001"
+  },
+  {
+    "id": "RUS_penza-oblast",
+    "pais": "RUS",
+    "nome": "Penza Oblast",
+    "codigo_admin": "57",
+    "codigo_geonames": "RU.57",
+    "geoname_id": "511555"
+  },
+  {
+    "id": "RUS_perm-krai",
+    "pais": "RUS",
+    "nome": "Perm Krai",
+    "codigo_admin": "90",
+    "codigo_geonames": "RU.90",
+    "geoname_id": "511180"
+  },
+  {
+    "id": "RUS_primorye",
+    "pais": "RUS",
+    "nome": "Primorye",
+    "codigo_admin": "59",
+    "codigo_geonames": "RU.59",
+    "geoname_id": "2017623"
+  },
+  {
+    "id": "RUS_rostov",
+    "pais": "RUS",
+    "nome": "Rostov",
+    "codigo_admin": "61",
+    "codigo_geonames": "RU.61",
+    "geoname_id": "501165"
+  },
+  {
+    "id": "RUS_ryazan-oblast",
+    "pais": "RUS",
+    "nome": "Ryazan Oblast",
+    "codigo_admin": "62",
+    "codigo_geonames": "RU.62",
+    "geoname_id": "500059"
+  },
+  {
+    "id": "RUS_samara-oblast",
+    "pais": "RUS",
+    "nome": "Samara Oblast",
+    "codigo_admin": "65",
+    "codigo_geonames": "RU.65",
+    "geoname_id": "499068"
+  },
+  {
+    "id": "RUS_saratov-oblast",
+    "pais": "RUS",
+    "nome": "Saratov Oblast",
+    "codigo_admin": "67",
+    "codigo_geonames": "RU.67",
+    "geoname_id": "498671"
+  },
+  {
+    "id": "RUS_st-petersburg",
+    "pais": "RUS",
+    "nome": "St. Petersburg",
+    "codigo_admin": "66",
+    "codigo_geonames": "RU.66",
+    "geoname_id": "536203"
+  },
+  {
+    "id": "RUS_stavropol-kray",
+    "pais": "RUS",
+    "nome": "Stavropol Kray",
+    "codigo_admin": "70",
+    "codigo_geonames": "RU.70",
+    "geoname_id": "487839"
+  },
+  {
+    "id": "RUS_sverdlovsk-oblast",
+    "pais": "RUS",
+    "nome": "Sverdlovsk Oblast",
+    "codigo_admin": "71",
+    "codigo_geonames": "RU.71",
+    "geoname_id": "1490542"
+  },
+  {
+    "id": "RUS_tatarstan-republic",
+    "pais": "RUS",
+    "nome": "Tatarstan Republic",
+    "codigo_admin": "73",
+    "codigo_geonames": "RU.73",
+    "geoname_id": "484048"
+  },
+  {
+    "id": "RUS_tomsk-oblast",
+    "pais": "RUS",
+    "nome": "Tomsk Oblast",
+    "codigo_admin": "75",
+    "codigo_geonames": "RU.75",
+    "geoname_id": "1489421"
+  },
+  {
+    "id": "RUS_tula-oblast",
+    "pais": "RUS",
+    "nome": "Tula Oblast",
+    "codigo_admin": "76",
+    "codigo_geonames": "RU.76",
+    "geoname_id": "480508"
+  },
+  {
+    "id": "RUS_tver-oblast",
+    "pais": "RUS",
+    "nome": "Tver Oblast",
+    "codigo_admin": "77",
+    "codigo_geonames": "RU.77",
+    "geoname_id": "480041"
+  },
+  {
+    "id": "RUS_tyumen-oblast",
+    "pais": "RUS",
+    "nome": "Tyumen Oblast",
+    "codigo_admin": "78",
+    "codigo_geonames": "RU.78",
+    "geoname_id": "1488747"
+  },
+  {
+    "id": "RUS_udmurtiya-republic",
+    "pais": "RUS",
+    "nome": "Udmurtiya Republic",
+    "codigo_admin": "80",
+    "codigo_geonames": "RU.80",
+    "geoname_id": "479613"
+  },
+  {
+    "id": "RUS_ulyanovsk",
+    "pais": "RUS",
+    "nome": "Ulyanovsk",
+    "codigo_admin": "81",
+    "codigo_geonames": "RU.81",
+    "geoname_id": "479119"
+  },
+  {
+    "id": "RUS_vladimir-oblast",
+    "pais": "RUS",
+    "nome": "Vladimir Oblast",
+    "codigo_admin": "83",
+    "codigo_geonames": "RU.83",
+    "geoname_id": "826294"
+  },
+  {
+    "id": "RUS_volgograd-oblast",
+    "pais": "RUS",
+    "nome": "Volgograd Oblast",
+    "codigo_admin": "84",
+    "codigo_geonames": "RU.84",
+    "geoname_id": "472755"
+  },
+  {
+    "id": "RUS_voronezh-oblast",
+    "pais": "RUS",
+    "nome": "Voronezh Oblast",
+    "codigo_admin": "86",
+    "codigo_geonames": "RU.86",
+    "geoname_id": "472039"
+  },
+  {
+    "id": "RUS_yaroslavl-oblast",
+    "pais": "RUS",
+    "nome": "Yaroslavl Oblast",
+    "codigo_admin": "88",
+    "codigo_geonames": "RU.88",
+    "geoname_id": "468898"
+  },
+  {
+    "id": "RUS_zabaykalskiy-transbaikal-kray",
+    "pais": "RUS",
+    "nome": "Zabaykalskiy (Transbaikal) Kray",
+    "codigo_admin": "93",
+    "codigo_geonames": "RU.93",
+    "geoname_id": "7779061"
+  },
+  {
+    "id": "SUI_basel-city",
+    "pais": "SUI",
+    "nome": "Basel-City",
+    "codigo_admin": "BS",
+    "codigo_geonames": "CH.BS",
+    "geoname_id": "2661602"
+  },
+  {
+    "id": "SUI_bern",
+    "pais": "SUI",
+    "nome": "Bern",
+    "codigo_admin": "BE",
+    "codigo_geonames": "CH.BE",
+    "geoname_id": "2661551"
+  },
+  {
+    "id": "SUI_fribourg",
+    "pais": "SUI",
+    "nome": "Fribourg",
+    "codigo_admin": "FR",
+    "codigo_geonames": "CH.FR",
+    "geoname_id": "2660717"
+  },
+  {
+    "id": "SUI_geneva",
+    "pais": "SUI",
+    "nome": "Geneva",
+    "codigo_admin": "GE",
+    "codigo_geonames": "CH.GE",
+    "geoname_id": "2660645"
+  },
+  {
+    "id": "SUI_grisons",
+    "pais": "SUI",
+    "nome": "Grisons",
+    "codigo_admin": "GR",
+    "codigo_geonames": "CH.GR",
+    "geoname_id": "2660522"
+  },
+  {
+    "id": "SUI_lucerne",
+    "pais": "SUI",
+    "nome": "Lucerne",
+    "codigo_admin": "LU",
+    "codigo_geonames": "CH.LU",
+    "geoname_id": "2659810"
+  },
+  {
+    "id": "SUI_neuchatel",
+    "pais": "SUI",
+    "nome": "Neuchâtel",
+    "codigo_admin": "NE",
+    "codigo_geonames": "CH.NE",
+    "geoname_id": "2659495"
+  },
+  {
+    "id": "SUI_saint-gallen",
+    "pais": "SUI",
+    "nome": "Saint Gallen",
+    "codigo_admin": "SG",
+    "codigo_geonames": "CH.SG",
+    "geoname_id": "2658821"
+  },
+  {
+    "id": "SUI_schaffhausen",
+    "pais": "SUI",
+    "nome": "Schaffhausen",
+    "codigo_admin": "SH",
+    "codigo_geonames": "CH.SH",
+    "geoname_id": "2658760"
+  },
+  {
+    "id": "SUI_thurgau",
+    "pais": "SUI",
+    "nome": "Thurgau",
+    "codigo_admin": "TG",
+    "codigo_geonames": "CH.TG",
+    "geoname_id": "2658372"
+  },
+  {
+    "id": "SUI_ticino",
+    "pais": "SUI",
+    "nome": "Ticino",
+    "codigo_admin": "TI",
+    "codigo_geonames": "CH.TI",
+    "geoname_id": "2658370"
+  },
+  {
+    "id": "SUI_valais",
+    "pais": "SUI",
+    "nome": "Valais",
+    "codigo_admin": "VS",
+    "codigo_geonames": "CH.VS",
+    "geoname_id": "2658205"
+  },
+  {
+    "id": "SUI_vaud",
+    "pais": "SUI",
+    "nome": "Vaud",
+    "codigo_admin": "VD",
+    "codigo_geonames": "CH.VD",
+    "geoname_id": "2658182"
+  },
+  {
+    "id": "SUI_zug",
+    "pais": "SUI",
+    "nome": "Zug",
+    "codigo_admin": "ZG",
+    "codigo_geonames": "CH.ZG",
+    "geoname_id": "2657907"
+  },
+  {
+    "id": "SUI_zurich",
+    "pais": "SUI",
+    "nome": "Zurich",
+    "codigo_admin": "ZH",
+    "codigo_geonames": "CH.ZH",
+    "geoname_id": "2657895"
+  },
+  {
+    "id": "UKR_cherkasy",
+    "pais": "UKR",
+    "nome": "Cherkasy",
+    "codigo_admin": "01",
+    "codigo_geonames": "UA.01",
+    "geoname_id": "710802"
+  },
+  {
+    "id": "UKR_chernihiv-oblast",
+    "pais": "UKR",
+    "nome": "Chernihiv Oblast",
+    "codigo_admin": "02",
+    "codigo_geonames": "UA.02",
+    "geoname_id": "710734"
+  },
+  {
+    "id": "UKR_chernivtsi",
+    "pais": "UKR",
+    "nome": "Chernivtsi",
+    "codigo_admin": "03",
+    "codigo_geonames": "UA.03",
+    "geoname_id": "710720"
+  },
+  {
+    "id": "UKR_crimea",
+    "pais": "UKR",
+    "nome": "Crimea",
+    "codigo_admin": "11",
+    "codigo_geonames": "UA.11",
+    "geoname_id": "703883"
+  },
+  {
+    "id": "UKR_dnipropetrovsk",
+    "pais": "UKR",
+    "nome": "Dnipropetrovsk",
+    "codigo_admin": "04",
+    "codigo_geonames": "UA.04",
+    "geoname_id": "709929"
+  },
+  {
+    "id": "UKR_donetsk",
+    "pais": "UKR",
+    "nome": "Donetsk",
+    "codigo_admin": "05",
+    "codigo_geonames": "UA.05",
+    "geoname_id": "709716"
+  },
+  {
+    "id": "UKR_ivano-frankivsk",
+    "pais": "UKR",
+    "nome": "Ivano-Frankivsk",
+    "codigo_admin": "06",
+    "codigo_geonames": "UA.06",
+    "geoname_id": "707470"
+  },
+  {
+    "id": "UKR_kharkiv",
+    "pais": "UKR",
+    "nome": "Kharkiv",
+    "codigo_admin": "07",
+    "codigo_geonames": "UA.07",
+    "geoname_id": "706482"
+  },
+  {
+    "id": "UKR_khmelnytskyi",
+    "pais": "UKR",
+    "nome": "Khmelnytskyi",
+    "codigo_admin": "09",
+    "codigo_geonames": "UA.09",
+    "geoname_id": "706370"
+  },
+  {
+    "id": "UKR_kirovohrad",
+    "pais": "UKR",
+    "nome": "Kirovohrad",
+    "codigo_admin": "10",
+    "codigo_geonames": "UA.10",
+    "geoname_id": "705811"
+  },
+  {
+    "id": "UKR_kyiv-city",
+    "pais": "UKR",
+    "nome": "Kyiv City",
+    "codigo_admin": "12",
+    "codigo_geonames": "UA.12",
+    "geoname_id": "703447"
+  },
+  {
+    "id": "UKR_kyiv-oblast",
+    "pais": "UKR",
+    "nome": "Kyiv Oblast",
+    "codigo_admin": "13",
+    "codigo_geonames": "UA.13",
+    "geoname_id": "703446"
+  },
+  {
+    "id": "UKR_luhansk",
+    "pais": "UKR",
+    "nome": "Luhansk",
+    "codigo_admin": "14",
+    "codigo_geonames": "UA.14",
+    "geoname_id": "702657"
+  },
+  {
+    "id": "UKR_lviv",
+    "pais": "UKR",
+    "nome": "Lviv",
+    "codigo_admin": "15",
+    "codigo_geonames": "UA.15",
+    "geoname_id": "702549"
+  },
+  {
+    "id": "UKR_mykolaiv",
+    "pais": "UKR",
+    "nome": "Mykolaiv",
+    "codigo_admin": "16",
+    "codigo_geonames": "UA.16",
+    "geoname_id": "700567"
+  },
+  {
+    "id": "UKR_odesa",
+    "pais": "UKR",
+    "nome": "Odesa",
+    "codigo_admin": "17",
+    "codigo_geonames": "UA.17",
+    "geoname_id": "698738"
+  },
+  {
+    "id": "UKR_poltava",
+    "pais": "UKR",
+    "nome": "Poltava",
+    "codigo_admin": "18",
+    "codigo_geonames": "UA.18",
+    "geoname_id": "696634"
+  },
+  {
+    "id": "UKR_rivne-oblast",
+    "pais": "UKR",
+    "nome": "Rivne Oblast",
+    "codigo_admin": "19",
+    "codigo_geonames": "UA.19",
+    "geoname_id": "695592"
+  },
+  {
+    "id": "UKR_sevastopol-city",
+    "pais": "UKR",
+    "nome": "Sevastopol City",
+    "codigo_admin": "20",
+    "codigo_geonames": "UA.20",
+    "geoname_id": "694422"
+  },
+  {
+    "id": "UKR_sumy",
+    "pais": "UKR",
+    "nome": "Sumy",
+    "codigo_admin": "21",
+    "codigo_geonames": "UA.21",
+    "geoname_id": "692196"
+  },
+  {
+    "id": "UKR_ternopil",
+    "pais": "UKR",
+    "nome": "Ternopil",
+    "codigo_admin": "22",
+    "codigo_geonames": "UA.22",
+    "geoname_id": "691649"
+  },
+  {
+    "id": "UKR_vinnytsia",
+    "pais": "UKR",
+    "nome": "Vinnytsia",
+    "codigo_admin": "23",
+    "codigo_geonames": "UA.23",
+    "geoname_id": "689559"
+  },
+  {
+    "id": "UKR_volyn",
+    "pais": "UKR",
+    "nome": "Volyn",
+    "codigo_admin": "24",
+    "codigo_geonames": "UA.24",
+    "geoname_id": "689064"
+  },
+  {
+    "id": "UKR_zakarpattia",
+    "pais": "UKR",
+    "nome": "Zakarpattia",
+    "codigo_admin": "25",
+    "codigo_geonames": "UA.25",
+    "geoname_id": "687869"
+  },
+  {
+    "id": "UKR_zaporizhzhia",
+    "pais": "UKR",
+    "nome": "Zaporizhzhia",
+    "codigo_admin": "26",
+    "codigo_geonames": "UA.26",
+    "geoname_id": "687699"
+  },
+  {
+    "id": "UKR_zhytomyr-oblast",
+    "pais": "UKR",
+    "nome": "Zhytomyr Oblast",
+    "codigo_admin": "27",
+    "codigo_geonames": "UA.27",
+    "geoname_id": "686966"
+  },
+  {
+    "id": "USA_arizona",
+    "pais": "USA",
+    "nome": "Arizona",
+    "codigo_admin": "AZ",
+    "codigo_geonames": "US.AZ",
+    "geoname_id": "5551752"
+  },
+  {
+    "id": "USA_california",
+    "pais": "USA",
+    "nome": "California",
+    "codigo_admin": "CA",
+    "codigo_geonames": "US.CA",
+    "geoname_id": "5332921"
+  },
+  {
+    "id": "USA_colorado",
+    "pais": "USA",
+    "nome": "Colorado",
+    "codigo_admin": "CO",
+    "codigo_geonames": "US.CO",
+    "geoname_id": "5417618"
+  },
+  {
+    "id": "USA_district-of-columbia",
+    "pais": "USA",
+    "nome": "District of Columbia",
+    "codigo_admin": "DC",
+    "codigo_geonames": "US.DC",
+    "geoname_id": "4138106"
+  },
+  {
+    "id": "USA_florida",
+    "pais": "USA",
+    "nome": "Florida",
+    "codigo_admin": "FL",
+    "codigo_geonames": "US.FL",
+    "geoname_id": "4155751"
+  },
+  {
+    "id": "USA_georgia",
+    "pais": "USA",
+    "nome": "Georgia",
+    "codigo_admin": "GA",
+    "codigo_geonames": "US.GA",
+    "geoname_id": "4197000"
+  },
+  {
+    "id": "USA_hawaii",
+    "pais": "USA",
+    "nome": "Hawaii",
+    "codigo_admin": "HI",
+    "codigo_geonames": "US.HI",
+    "geoname_id": "5855797"
+  },
+  {
+    "id": "USA_illinois",
+    "pais": "USA",
+    "nome": "Illinois",
+    "codigo_admin": "IL",
+    "codigo_geonames": "US.IL",
+    "geoname_id": "4896861"
+  },
+  {
+    "id": "USA_indiana",
+    "pais": "USA",
+    "nome": "Indiana",
+    "codigo_admin": "IN",
+    "codigo_geonames": "US.IN",
+    "geoname_id": "4921868"
+  },
+  {
+    "id": "USA_kansas",
+    "pais": "USA",
+    "nome": "Kansas",
+    "codigo_admin": "KS",
+    "codigo_geonames": "US.KS",
+    "geoname_id": "4273857"
+  },
+  {
+    "id": "USA_kentucky",
+    "pais": "USA",
+    "nome": "Kentucky",
+    "codigo_admin": "KY",
+    "codigo_geonames": "US.KY",
+    "geoname_id": "6254925"
+  },
+  {
+    "id": "USA_louisiana",
+    "pais": "USA",
+    "nome": "Louisiana",
+    "codigo_admin": "LA",
+    "codigo_geonames": "US.LA",
+    "geoname_id": "4331987"
+  },
+  {
+    "id": "USA_maryland",
+    "pais": "USA",
+    "nome": "Maryland",
+    "codigo_admin": "MD",
+    "codigo_geonames": "US.MD",
+    "geoname_id": "4361885"
+  },
+  {
+    "id": "USA_massachusetts",
+    "pais": "USA",
+    "nome": "Massachusetts",
+    "codigo_admin": "MA",
+    "codigo_geonames": "US.MA",
+    "geoname_id": "6254926"
+  },
+  {
+    "id": "USA_michigan",
+    "pais": "USA",
+    "nome": "Michigan",
+    "codigo_admin": "MI",
+    "codigo_geonames": "US.MI",
+    "geoname_id": "5001836"
+  },
+  {
+    "id": "USA_minnesota",
+    "pais": "USA",
+    "nome": "Minnesota",
+    "codigo_admin": "MN",
+    "codigo_geonames": "US.MN",
+    "geoname_id": "5037779"
+  },
+  {
+    "id": "USA_missouri",
+    "pais": "USA",
+    "nome": "Missouri",
+    "codigo_admin": "MO",
+    "codigo_geonames": "US.MO",
+    "geoname_id": "4398678"
+  },
+  {
+    "id": "USA_nebraska",
+    "pais": "USA",
+    "nome": "Nebraska",
+    "codigo_admin": "NE",
+    "codigo_geonames": "US.NE",
+    "geoname_id": "5073708"
+  },
+  {
+    "id": "USA_nevada",
+    "pais": "USA",
+    "nome": "Nevada",
+    "codigo_admin": "NV",
+    "codigo_geonames": "US.NV",
+    "geoname_id": "5509151"
+  },
+  {
+    "id": "USA_new-mexico",
+    "pais": "USA",
+    "nome": "New Mexico",
+    "codigo_admin": "NM",
+    "codigo_geonames": "US.NM",
+    "geoname_id": "5481136"
+  },
+  {
+    "id": "USA_new-york",
+    "pais": "USA",
+    "nome": "New York",
+    "codigo_admin": "NY",
+    "codigo_geonames": "US.NY",
+    "geoname_id": "5128638"
+  },
+  {
+    "id": "USA_north-carolina",
+    "pais": "USA",
+    "nome": "North Carolina",
+    "codigo_admin": "NC",
+    "codigo_geonames": "US.NC",
+    "geoname_id": "4482348"
+  },
+  {
+    "id": "USA_ohio",
+    "pais": "USA",
+    "nome": "Ohio",
+    "codigo_admin": "OH",
+    "codigo_geonames": "US.OH",
+    "geoname_id": "5165418"
+  },
+  {
+    "id": "USA_oklahoma",
+    "pais": "USA",
+    "nome": "Oklahoma",
+    "codigo_admin": "OK",
+    "codigo_geonames": "US.OK",
+    "geoname_id": "4544379"
+  },
+  {
+    "id": "USA_oregon",
+    "pais": "USA",
+    "nome": "Oregon",
+    "codigo_admin": "OR",
+    "codigo_geonames": "US.OR",
+    "geoname_id": "5744337"
+  },
+  {
+    "id": "USA_pennsylvania",
+    "pais": "USA",
+    "nome": "Pennsylvania",
+    "codigo_admin": "PA",
+    "codigo_geonames": "US.PA",
+    "geoname_id": "6254927"
+  },
+  {
+    "id": "USA_tennessee",
+    "pais": "USA",
+    "nome": "Tennessee",
+    "codigo_admin": "TN",
+    "codigo_geonames": "US.TN",
+    "geoname_id": "4662168"
+  },
+  {
+    "id": "USA_texas",
+    "pais": "USA",
+    "nome": "Texas",
+    "codigo_admin": "TX",
+    "codigo_geonames": "US.TX",
+    "geoname_id": "4736286"
+  },
+  {
+    "id": "USA_virginia",
+    "pais": "USA",
+    "nome": "Virginia",
+    "codigo_admin": "VA",
+    "codigo_geonames": "US.VA",
+    "geoname_id": "6254928"
+  },
+  {
+    "id": "USA_washington",
+    "pais": "USA",
+    "nome": "Washington",
+    "codigo_admin": "WA",
+    "codigo_geonames": "US.WA",
+    "geoname_id": "5815135"
+  },
+  {
+    "id": "USA_wisconsin",
+    "pais": "USA",
+    "nome": "Wisconsin",
+    "codigo_admin": "WI",
+    "codigo_geonames": "US.WI",
+    "geoname_id": "5279468"
+  },
+  {
+    "id": "VEN_anzoategui",
+    "pais": "VEN",
+    "nome": "Anzoátegui",
+    "codigo_admin": "02",
+    "codigo_geonames": "VE.02",
+    "geoname_id": "3649198"
+  },
+  {
+    "id": "VEN_apure",
+    "pais": "VEN",
+    "nome": "Apure",
+    "codigo_admin": "03",
+    "codigo_geonames": "VE.03",
+    "geoname_id": "3649151"
+  },
+  {
+    "id": "VEN_aragua",
+    "pais": "VEN",
+    "nome": "Aragua",
+    "codigo_admin": "04",
+    "codigo_geonames": "VE.04",
+    "geoname_id": "3649110"
+  },
+  {
+    "id": "VEN_barinas",
+    "pais": "VEN",
+    "nome": "Barinas",
+    "codigo_admin": "05",
+    "codigo_geonames": "VE.05",
+    "geoname_id": "3648544"
+  },
+  {
+    "id": "VEN_bolivar",
+    "pais": "VEN",
+    "nome": "Bolívar",
+    "codigo_admin": "06",
+    "codigo_geonames": "VE.06",
+    "geoname_id": "3648106"
+  },
+  {
+    "id": "VEN_carabobo",
+    "pais": "VEN",
+    "nome": "Carabobo",
+    "codigo_admin": "07",
+    "codigo_geonames": "VE.07",
+    "geoname_id": "3646751"
+  },
+  {
+    "id": "VEN_distrito-federal",
+    "pais": "VEN",
+    "nome": "Distrito Federal",
+    "codigo_admin": "25",
+    "codigo_geonames": "VE.25",
+    "geoname_id": "3640847"
+  },
+  {
+    "id": "VEN_falcon",
+    "pais": "VEN",
+    "nome": "Falcón",
+    "codigo_admin": "11",
+    "codigo_geonames": "VE.11",
+    "geoname_id": "3640873"
+  },
+  {
+    "id": "VEN_lara",
+    "pais": "VEN",
+    "nome": "Lara",
+    "codigo_admin": "13",
+    "codigo_geonames": "VE.13",
+    "geoname_id": "3636539"
+  },
+  {
+    "id": "VEN_miranda",
+    "pais": "VEN",
+    "nome": "Miranda",
+    "codigo_admin": "15",
+    "codigo_geonames": "VE.15",
+    "geoname_id": "3632191"
+  },
+  {
+    "id": "VEN_monagas",
+    "pais": "VEN",
+    "nome": "Monagas",
+    "codigo_admin": "16",
+    "codigo_geonames": "VE.16",
+    "geoname_id": "3632100"
+  },
+  {
+    "id": "VEN_merida",
+    "pais": "VEN",
+    "nome": "Mérida",
+    "codigo_admin": "14",
+    "codigo_geonames": "VE.14",
+    "geoname_id": "3632306"
+  },
+  {
+    "id": "VEN_nueva-esparta",
+    "pais": "VEN",
+    "nome": "Nueva Esparta",
+    "codigo_admin": "17",
+    "codigo_geonames": "VE.17",
+    "geoname_id": "3631462"
+  },
+  {
+    "id": "VEN_sucre",
+    "pais": "VEN",
+    "nome": "Sucre",
+    "codigo_admin": "19",
+    "codigo_geonames": "VE.19",
+    "geoname_id": "3626655"
+  },
+  {
+    "id": "VEN_trujillo",
+    "pais": "VEN",
+    "nome": "Trujillo",
+    "codigo_admin": "21",
+    "codigo_geonames": "VE.21",
+    "geoname_id": "3625974"
+  },
+  {
+    "id": "VEN_tachira",
+    "pais": "VEN",
+    "nome": "Táchira",
+    "codigo_admin": "20",
+    "codigo_geonames": "VE.20",
+    "geoname_id": "3626553"
+  },
+  {
+    "id": "VEN_yaracuy",
+    "pais": "VEN",
+    "nome": "Yaracuy",
+    "codigo_admin": "22",
+    "codigo_geonames": "VE.22",
+    "geoname_id": "3625210"
+  },
+  {
+    "id": "VEN_zulia",
+    "pais": "VEN",
+    "nome": "Zulia",
+    "codigo_admin": "23",
+    "codigo_geonames": "VE.23",
+    "geoname_id": "3625035"
+  }
+]

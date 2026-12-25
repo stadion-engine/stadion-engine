@@ -71,7 +71,7 @@ export const AFRICA_COUNTRIES: readonly CountryPackDef[] = [
     cupEndMonth: 5,
     div1: {
       id: "mar_div_1",
-      name: "Al-Botola al-Maghribiyah",
+      name: "Primeira Divisão de Marrocos",
       shortName: "Morocco Div. 1",
       code: "MA1",
     },
@@ -110,7 +110,7 @@ export const AFRICA_COUNTRIES: readonly CountryPackDef[] = [
     cupEndMonth: 5,
     div1: {
       id: "nga_div_1",
-      name: "Nigeria Premier League",
+      name: "Nigeria First Division",
       shortName: "Nigeria Div. 1",
       code: "NG1",
     },
@@ -149,7 +149,7 @@ export const AFRICA_COUNTRIES: readonly CountryPackDef[] = [
     cupEndMonth: 5,
     div1: {
       id: "rsa_div_1",
-      name: "South Africa Premier Division",
+      name: "South Africa First Division",
       shortName: "S. Africa Div. 1",
       code: "ZA1",
     },
@@ -191,7 +191,12 @@ export const AFRICA_COUNTRIES: readonly CountryPackDef[] = [
     endMonth: 6,
     cupStartMonth: 11,
     cupEndMonth: 6,
-    div1: { id: "sen_div_1", name: "Ligue 1 du Sénégal", shortName: "Sénégal Div. 1", code: "SN1" },
+    div1: {
+      id: "sen_div_1",
+      name: "Première Division du Sénégal",
+      shortName: "Sénégal Div. 1",
+      code: "SN1",
+    },
     cup: { id: "sen_cup", name: "Coupe du Sénégal", shortName: "Coupe Sénégal", code: "CSN" },
     continentalSlots: 1,
     clubs: buildClubs("sen", [
@@ -299,7 +304,7 @@ export const AFRICA_COUNTRIES: readonly CountryPackDef[] = [
     cupEndMonth: 5,
     div1: {
       id: "civ_div_1",
-      name: "Ligue 1 de Côte d'Ivoire",
+      name: "Première Division de Côte d'Ivoire",
       shortName: "Côte d'Ivoire D1",
       code: "CI1",
     },

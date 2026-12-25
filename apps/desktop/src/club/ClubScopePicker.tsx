@@ -2,7 +2,8 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { flagSrcForCode } from "@stadion-engine/default-world";
-import { useLocale } from "../i18n/LocaleProvider";
+import { currentFlagSrc } from "../components/flagSrc";
+import { useLocale } from "../i18n/useLocale";
 import {
   clubHomeScope,
   clubScopeCatalog,
@@ -59,7 +60,14 @@ function CountryFlag({ code }: { code: string }) {
   }
   return (
     <span className="miller-flag" aria-hidden="true">
-      <img className="miller-flag-img" src={src} alt="" draggable={false} />
+      <img
+        className="miller-flag-img"
+        src={currentFlagSrc(src)}
+        alt=""
+        draggable={false}
+        loading="lazy"
+        decoding="async"
+      />
     </span>
   );
 }
@@ -80,9 +88,13 @@ export function ClubScopePicker({
   const panelRef = useRef<HTMLDivElement | null>(null);
   const panelId = useId();
   const [coords, setCoords] = useState<{ top: number; left: number; width: number } | null>(null);
-  const divisionCount = catalog.countries.reduce(
-    (total, country) => total + divisionsForCountry(season, country.code).length,
-    0,
+  const divisionCount = useMemo(
+    () =>
+      catalog.countries.reduce(
+        (total, country) => total + divisionsForCountry(season, country.code).length,
+        0,
+      ),
+    [catalog.countries, season],
   );
   const showPicker = catalog.countries.length > 1 || divisionCount > 1;
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useEffect, useMemo, useState } from "react";
 import { InboxKindIcon } from "../components/InboxKindIcon";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { deriveInbox, type InboxItem } from "../news/deriveInbox";
 import type { SeasonView } from "../worker/messages";
 

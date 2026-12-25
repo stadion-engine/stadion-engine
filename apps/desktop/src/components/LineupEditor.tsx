@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { FOOTBALL_STARTING_SHAPE } from "@stadion-engine/football";
 import { useEffect, useState } from "react";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import type { LineupSlotView, SquadPlayerView } from "../worker/messages";
 import { Select } from "./Select";
 

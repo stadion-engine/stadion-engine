@@ -34,17 +34,17 @@ describe("territoryDisplayName", () => {
     ).toBe("Brasil");
   });
 
-  it("keeps geographic short labels like Norte/Sul instead of expanding to Gaúcho *", () => {
+  it("keeps geographic short labels like Norte/Sul instead of expanding to Regional *", () => {
     expect(
       territoryDisplayName({
-        name: "Gaúcho Norte",
+        name: "Regional Norte",
         shortName: "Norte",
         code: "NORTH",
       }),
     ).toBe("Norte");
     expect(
       territoryDisplayName({
-        name: "Gaúcho Sul",
+        name: "Regional Sul",
         shortName: "Sul",
         code: "SOUTH",
       }),
@@ -86,11 +86,11 @@ describe("buildCampaignHierarchy", () => {
 
   it("uses pack countries (fullName, shortName, code, flag) and competition countryId", () => {
     const clubs = makeClubs([
-      "Flamengo",
-      "Botafogo",
-      "Guarani",
-      "Arsenal",
-      "Chelsea",
+      "Clube Norte",
+      "Clube Leste",
+      "Clube Sul",
+      "Clube Oeste",
+      "Clube Centro",
       "Free Agent FC",
     ]);
 
@@ -134,12 +134,12 @@ describe("buildCampaignHierarchy", () => {
       competitions: [
         {
           id: "copa-br",
-          name: "Copa do Brasil",
+          name: "Copa Nacional do Brasil",
           format: "pure_knockout",
           legs: 2,
           isCup: true,
           countryId: "bra",
-          teamIds: ["flamengo", "botafogo", "guarani"],
+          teamIds: ["clube-norte", "clube-leste", "clube-sul"],
           tieBreakers: ["points"],
         },
         {
@@ -149,28 +149,28 @@ describe("buildCampaignHierarchy", () => {
           legs: 2,
           tier: 2,
           countryId: "bra",
-          teamIds: ["guarani"],
+          teamIds: ["clube-sul"],
           tieBreakers: ["points"],
         },
         {
           id: "serie-a",
-          name: "Campeonato Brasileiro Série A",
+          name: "Divisão 1 do Brasil",
           shortName: "Série A",
           code: "BRA1",
           format: "league_round_robin",
           legs: 2,
           tier: 1,
-          teamIds: ["flamengo", "botafogo"],
+          teamIds: ["clube-norte", "clube-leste"],
           tieBreakers: ["points"],
         },
         {
           id: "premier",
-          name: "Premier League",
+          name: "First Division",
           format: "league_round_robin",
           legs: 2,
           tier: 1,
           countryId: "eng",
-          teamIds: ["chelsea", "arsenal"],
+          teamIds: ["clube-centro", "clube-oeste"],
           tieBreakers: ["points"],
         },
       ],
@@ -194,18 +194,21 @@ describe("buildCampaignHierarchy", () => {
       flag: { kind: "svg", markup: "<svg />" },
     });
     expect(tree[0]?.divisions.map((d) => d.name)).toEqual([
-      "Campeonato Brasileiro Série A",
+      "Divisão 1 do Brasil",
       "Série B",
       "Outros clubes",
     ]);
     expect(tree[0]?.divisions[0]?.shortName).toBe("Série A");
     expect(tree[0]?.divisions[0]?.code).toBe("BRA1");
     expect(tree[0]?.divisions[0]?.clubs[0]?.shortName).toBeDefined();
-    expect(tree[0]?.divisions[0]?.clubs[0]?.code).toBe("BOT");
-    expect(tree[0]?.divisions[0]?.clubs.map((c) => c.name)).toEqual(["Botafogo", "Flamengo"]);
+    expect(tree[0]?.divisions[0]?.clubs[0]?.code).toBe("CLU");
+    expect(tree[0]?.divisions[0]?.clubs.map((c) => c.name)).toEqual(["Clube Leste", "Clube Norte"]);
     expect(tree[0]?.divisions[2]?.clubs.map((c) => c.name)).toEqual(["Free Agent FC"]);
-    expect(tree[1]?.divisions.map((d) => d.name)).toEqual(["Premier League"]);
-    expect(tree[1]?.divisions[0]?.clubs.map((c) => c.name)).toEqual(["Arsenal", "Chelsea"]);
+    expect(tree[1]?.divisions.map((d) => d.name)).toEqual(["First Division"]);
+    expect(tree[1]?.divisions[0]?.clubs.map((c) => c.name)).toEqual([
+      "Clube Centro",
+      "Clube Oeste",
+    ]);
   });
 
   it("falls back to fallbackCountryLabel instead of manifest.name when no country is configured", () => {
@@ -374,7 +377,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
         },
         {
           id: "br_cup",
-          name: "Copa do Brasil",
+          name: "Copa Nacional do Brasil",
           format: "pure_knockout",
           legs: 1,
           isCup: true,
@@ -385,7 +388,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
         },
         {
           id: "sp_a1",
-          name: "Campeonato Paulista Série A1",
+          name: "Campeonato Regional de São Paulo A1",
           format: "state_championship",
           legs: 1,
           tier: 1,
@@ -397,7 +400,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
         },
         {
           id: "sp_a2",
-          name: "Campeonato Paulista Série A2",
+          name: "Campeonato Regional de São Paulo A2",
           format: "state_championship",
           legs: 1,
           tier: 2,
@@ -453,8 +456,8 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
     const sp = brasil.children[0]!;
     expect(sp.id).toBe("BR-SP");
     expect(sp.divisions.map((d) => d.name)).toEqual([
-      "Campeonato Paulista Série A1",
-      "Campeonato Paulista Série A2",
+      "Campeonato Regional de São Paulo A1",
+      "Campeonato Regional de São Paulo A2",
     ]);
     expect(sp.children).toHaveLength(1);
 
@@ -465,7 +468,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
   });
 
   it("keeps a lone region nested under its country instead of promoting it to the root", () => {
-    const clubs = makeClubs(["Boca", "River", "Quilmes"]);
+    const clubs = makeClubs(["Clube Norte", "Clube Sul", "Clube Oeste"]);
     const pack = {
       manifest: {
         schemaVersion: 2,
@@ -501,7 +504,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
           pyramidId: "country:ARG",
           countryId: "ARG",
           territoryId: "ARG",
-          teamIds: ["boca", "river"],
+          teamIds: ["clube-norte", "clube-sul"],
           tieBreakers: ["points"],
         },
         {
@@ -514,7 +517,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
           countryId: "ARG",
           regionId: "ARG-BA",
           territoryId: "ARG-BA",
-          teamIds: ["quilmes"],
+          teamIds: ["clube-oeste"],
           tieBreakers: ["points"],
         },
       ],
@@ -583,7 +586,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
       competitions: [
         {
           id: "bra_a",
-          name: "Brasileirão",
+          name: "Primeira Divisão",
           format: "league_round_robin",
           legs: 2,
           tier: 1,
@@ -595,7 +598,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
         },
         {
           id: "bra-rs_a",
-          name: "Campeonato Gaúcho Série A",
+          name: "Campeonato Regional Série A",
           format: "league_round_robin",
           legs: 2,
           tier: 1,
@@ -647,7 +650,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
     const bra = tree[0]!;
     expect(bra.children.map((c) => c.id)).toEqual(["BRA-RS"]);
     const rs = bra.children[0]!;
-    expect(rs.divisions.map((d) => d.name)).toEqual(["Campeonato Gaúcho Série A"]);
+    expect(rs.divisions.map((d) => d.name)).toEqual(["Campeonato Regional Série A"]);
     // Same as country: statewide divisions on top, local feeders as direct children.
     expect(rs.children.map((c) => c.id)).toEqual(["BRA-RS-RF1", "BRA-RS-RF3"]);
     expect(rs.children[0]?.divisions.map((d) => d.name)).toEqual(["Liga Metropolitana"]);
@@ -657,7 +660,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
     expect(rs.divisions.some((d) => d.id === "other-clubs")).toBe(false);
   });
 
-  it("lists Gaúcho Norte/Sul as children under the state beside statewide divisions", () => {
+  it("lists Regional Norte/Sul as children under the state beside statewide divisions", () => {
     const clubs = makeClubs(["Passo Fundo", "Pelotas", "Porto Alegre"]);
     clubs[0]!.id = "bra_rs_passo_fundo";
     clubs[1]!.id = "bra_rs_pelotas";
@@ -691,7 +694,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
           id: "BRA-RS-NORTH",
           parentId: "BRA-RS",
           kind: "local",
-          name: "Gaúcho Norte",
+          name: "Regional Norte",
           shortName: "Norte",
           code: "NORTH",
         },
@@ -699,7 +702,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
           id: "BRA-RS-SOUTH",
           parentId: "BRA-RS",
           kind: "local",
-          name: "Gaúcho Sul",
+          name: "Regional Sul",
           shortName: "Sul",
           code: "SOUTH",
         },
@@ -707,8 +710,8 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
       competitions: [
         {
           id: "bra-rs_a",
-          name: "Campeonato Gaúcho Série A",
-          shortName: "Gaúcho A",
+          name: "Campeonato Regional Série A",
+          shortName: "Regional A",
           format: "league_round_robin",
           legs: 2,
           tier: 1,
@@ -721,7 +724,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
         },
         {
           id: "bra-rs-north_div1",
-          name: "Gaúcho Norte",
+          name: "Regional Norte",
           shortName: "Norte",
           format: "league_round_robin",
           legs: 2,
@@ -735,7 +738,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
         },
         {
           id: "bra-rs-south_div1",
-          name: "Gaúcho Sul",
+          name: "Regional Sul",
           shortName: "Sul",
           format: "league_round_robin",
           legs: 2,
@@ -759,7 +762,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
     });
 
     const rs = tree[0]!.children[0]!;
-    expect(rs.divisions.map((d) => d.shortName ?? d.name)).toEqual(["Gaúcho A"]);
+    expect(rs.divisions.map((d) => d.shortName ?? d.name)).toEqual(["Regional A"]);
     expect(rs.children.map((c) => territoryDisplayName(c))).toEqual(["Norte", "Sul"]);
     expect(rs.children.every(isSingleDivisionLeaf)).toBe(true);
   });
@@ -808,7 +811,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
           id: "BRA-RS-NORTH",
           parentId: "BRA-RS",
           kind: "local",
-          name: "Gaúcho Norte",
+          name: "Regional Norte",
           shortName: "Norte",
           code: "NORTH",
         },
@@ -816,7 +819,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
           id: "BRA-RS-SOUTH",
           parentId: "BRA-RS",
           kind: "local",
-          name: "Gaúcho Sul",
+          name: "Regional Sul",
           shortName: "Sul",
           code: "SOUTH",
         },
@@ -824,7 +827,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
           id: "BRA-RS-NORTH-EAST",
           parentId: "BRA-RS-NORTH",
           kind: "local",
-          name: "Gaúcho Norte Leste",
+          name: "Regional Norte Leste",
           shortName: "Norte Leste",
           code: "NORTH-EAST",
         },
@@ -832,7 +835,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
           id: "BRA-RS-NORTH-WEST",
           parentId: "BRA-RS-NORTH",
           kind: "local",
-          name: "Gaúcho Norte Oeste",
+          name: "Regional Norte Oeste",
           shortName: "Norte Oeste",
           code: "NORTH-WEST",
         },
@@ -840,7 +843,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
           id: "BRA-RS-SOUTH-EAST",
           parentId: "BRA-RS-SOUTH",
           kind: "local",
-          name: "Gaúcho Sul Leste",
+          name: "Regional Sul Leste",
           shortName: "Sul Leste",
           code: "SOUTH-EAST",
         },
@@ -848,7 +851,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
           id: "BRA-RS-SOUTH-WEST",
           parentId: "BRA-RS-SOUTH",
           kind: "local",
-          name: "Gaúcho Sul Oeste",
+          name: "Regional Sul Oeste",
           shortName: "Sul Oeste",
           code: "SOUTH-WEST",
         },
@@ -856,8 +859,8 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
       competitions: [
         {
           id: "bra-rs_a",
-          name: "Campeonato Gaúcho Série A",
-          shortName: "Gaúcho A",
+          name: "Campeonato Regional Série A",
+          shortName: "Regional A",
           format: "league_round_robin",
           legs: 2,
           tier: 1,
@@ -870,7 +873,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
         },
         {
           id: "bra-rs-north_div1",
-          name: "Gaúcho Norte",
+          name: "Regional Norte",
           shortName: "Norte",
           format: "league_round_robin",
           legs: 2,
@@ -884,7 +887,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
         },
         {
           id: "bra-rs-south_div1",
-          name: "Gaúcho Sul",
+          name: "Regional Sul",
           shortName: "Sul",
           format: "league_round_robin",
           legs: 2,
@@ -898,7 +901,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
         },
         {
           id: "bra-rs-north-east_div1",
-          name: "Gaúcho Norte Leste",
+          name: "Regional Norte Leste",
           shortName: "Norte Leste",
           format: "league_round_robin",
           legs: 2,
@@ -912,7 +915,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
         },
         {
           id: "bra-rs-north-west_div1",
-          name: "Gaúcho Norte Oeste",
+          name: "Regional Norte Oeste",
           shortName: "Norte Oeste",
           format: "league_round_robin",
           legs: 2,
@@ -926,7 +929,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
         },
         {
           id: "bra-rs-south-east_div1",
-          name: "Gaúcho Sul Leste",
+          name: "Regional Sul Leste",
           shortName: "Sul Leste",
           format: "league_round_robin",
           legs: 2,
@@ -940,7 +943,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
         },
         {
           id: "bra-rs-south-west_div1",
-          name: "Gaúcho Sul Oeste",
+          name: "Regional Sul Oeste",
           shortName: "Sul Oeste",
           format: "league_round_robin",
           legs: 2,
@@ -974,7 +977,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
   });
 
   it("reparents an orphan region root under its country when parent link was missing", () => {
-    const clubs = makeClubs(["Lanus"]);
+    const clubs = makeClubs(["Clube Austral"]);
     const pack = {
       manifest: {
         schemaVersion: 2,
@@ -1009,7 +1012,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
           pyramidId: "country:ARG",
           countryId: "ARG",
           territoryId: "ARG",
-          teamIds: ["lanus"],
+          teamIds: ["clube-austral"],
           tieBreakers: ["points"],
         },
         {
@@ -1022,7 +1025,7 @@ describe("buildAdaptiveCampaignHierarchy (v0.9 variable-depth wizard)", () => {
           countryId: "ARG",
           regionId: "ARG-BA",
           territoryId: "ARG-BA",
-          teamIds: ["lanus"],
+          teamIds: ["clube-austral"],
           tieBreakers: ["points"],
         },
       ],

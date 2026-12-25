@@ -72,7 +72,7 @@ describe("hydrateRustSeasonView", () => {
 });
 
 describe("slimPackForRust", () => {
-  it("keeps only domestic playable-nation teams and drops continental cups", () => {
+  it("keeps view-only nations and continental cups while slimming athlete details", () => {
     const slim = slimPackForRust(
       {
         manifest: { sport: "football", scope: { countryCode: "BRA" } },
@@ -123,16 +123,16 @@ describe("slimPackForRust", () => {
     };
 
     expect(slim.graphics).toBeUndefined();
-    expect(slim.teams.map((t) => t.id)).toEqual(["bra-a"]);
+    expect(slim.teams.map((t) => t.id)).toEqual(["bra-a", "arg-a", "uru-a"]);
     expect(slim.teams[0]?.crest).toBeUndefined();
-    expect(slim.athletes.map((a) => a.teamId)).toEqual(["bra-a"]);
+    expect(slim.athletes.map((a) => a.teamId)).toEqual(["bra-a", "arg-a", "uru-a"]);
     expect(slim.athletes[0]?.extra).toBeUndefined();
     expect(slim.athletes[0]?.attributes?.finishing).toBe(14);
-    expect(slim.competitions.map((c) => c.id)).toEqual(["bra-league"]);
-    expect(slim.competitions[0]?.calendar).toBeUndefined();
+    expect(slim.competitions.map((c) => c.id)).toEqual(["bra-league", "arg-league", "copa"]);
+    expect(slim.competitions[2]?.teamIds).toEqual(["bra-a", "arg-a", "uru-a"]);
   });
 
-  it("keeps multiple selected nations without pulling outsiders via cups", () => {
+  it("keeps nations outside the playable selection", () => {
     const slim = slimPackForRust(
       {
         manifest: { sport: "football" },
@@ -158,8 +158,8 @@ describe("slimPackForRust", () => {
       competitions: { id: string }[];
     };
 
-    expect(slim.teams.map((t) => t.id).sort()).toEqual(["arg-a", "bra-a"]);
-    expect(slim.competitions.map((c) => c.id).sort()).toEqual(["arg-league", "bra-league"]);
+    expect(slim.teams.map((t) => t.id).sort()).toEqual(["arg-a", "bra-a", "uru-a"]);
+    expect(slim.competitions.map((c) => c.id).sort()).toEqual(["arg-league", "bra-league", "copa"]);
   });
 });
 

@@ -230,7 +230,7 @@ export const NORTH_AMERICA_COUNTRIES: readonly CountryPackDef[] = [
     cupEndMonth: 4,
     div1: {
       id: "jam_div_1",
-      name: "Jamaica Premier Division",
+      name: "Jamaica First Division",
       shortName: "Jamaica Div. 1",
       code: "JM1",
     },

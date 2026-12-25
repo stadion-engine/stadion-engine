@@ -6,7 +6,7 @@ import {
   type CalendarDay,
 } from "../fixtures/calendarDays";
 import { dateLocaleTag } from "../i18n/dateLocaleTag";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import { formatFixtureDate } from "../state/types";
 
 interface MatchDateRailProps {

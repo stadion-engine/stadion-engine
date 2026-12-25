@@ -46,7 +46,7 @@ export const COUNTRY_POPULATION: Readonly<Record<string, number>> = {
 const SA_CODES = new Set(Object.keys(COUNTRY_POPULATION));
 
 /**
- * Minimum national pyramid for CONMEBOL / SA peers:
+ * Minimum national pyramid for South American peers:
  * at least two divisions of 16 city-clubs each (32 total).
  */
 export const SA_MIN_NATIONAL_DIVISIONS = 2;

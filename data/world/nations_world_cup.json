@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "competitionId": "world_nations_world_cup",
+  "label": "Copa do Mundo de Seleções (48 Seleções)",
+  "calendarWindowId": "WORLD_NATIONS_WORLD_CUP",
+  "cadence": {
+    "type": "quadrennial",
+    "yearMod4": 2,
+    "exampleYears": [2026, 2030, 2034],
+    "windowDates": {
+      "start": "06-11",
+      "end": "07-19"
+    },
+    "absorbsJuneInternationalWindow": true,
+    "crossRolloverDate": "07-01"
+  },
+  "format": {
+    "fieldSize": 48,
+    "groups": 12,
+    "teamsPerGroup": 4,
+    "groupMatchesPerTeam": 3,
+    "advanceDirectPerGroup": 2,
+    "bestThirdsAdvance": 8,
+    "knockoutEntrants": 32,
+    "knockoutRounds": ["r32", "r16", "qf", "sf", "third_place", "final"],
+    "singleLegKnockout": true,
+    "thirdPlaceMatch": true,
+    "totalMatches": 104,
+    "maxMatchesForFinalists": 8,
+    "groupAssignmentMode": "fixed_with_fallback_draw",
+    "preserveDatapackGroupIdsAndOrder": true
+  },
+  "groupTieBreakers": [
+    "head_to_head_points",
+    "head_to_head_goal_diff",
+    "head_to_head_goals_for",
+    "overall_goal_diff",
+    "overall_goals_for",
+    "disciplinary_points",
+    "world_nations_ranking"
+  ],
+  "bestThirdsTieBreakers": [
+    "points",
+    "goal_diff",
+    "goals_for",
+    "disciplinary_points",
+    "world_nations_ranking"
+  ],
+  "allocationCycles": {
+    "cycle_2026": {
+      "playoffFormatId": "playoff_6",
+      "directSlots": {
+        "EU": 16,
+        "AF": 9,
+        "SA": 6,
+        "NA": 6,
+        "AS": 8,
+        "OC": 1
+      },
+      "playoffSlots": {
+        "EU": 0,
+        "AF": 1,
+        "SA": 1,
+        "NA": 2,
+        "AS": 1,
+        "OC": 1
+      },
+      "directTotal": 46,
+      "playoffEntrantsTotal": 6,
+      "playoffQualifiers": 2,
+      "finalTotal": 48
+    },
+    "cycle_2030_plus": {
+      "playoffFormatId": "playoff_8",
+      "directSlots": {
+        "EU": 16,
+        "AF": 9,
+        "SA": 6,
+        "NA": 6,
+        "AS": 8,
+        "OC": 1
+      },
+      "playoffSlots": {
+        "EU": 1,
+        "AF": 2,
+        "SA": 2,
+        "NA": 1,
+        "AS": 1,
+        "OC": 1
+      },
+      "directTotal": 46,
+      "playoffEntrantsTotal": 8,
+      "playoffQualifiers": 2,
+      "finalTotal": 48,
+      "note": "Inclui as seleções-sede dentro da cota direta do próprio continente."
+    }
+  }
+}

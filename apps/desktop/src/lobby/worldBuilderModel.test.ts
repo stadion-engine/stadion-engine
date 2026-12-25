@@ -87,13 +87,13 @@ describe("worldBuilderModel", () => {
       manifestError: "missing_pack_type",
     });
     const continental = makeEntry({
-      id: "conmebol",
+      id: "sa",
       name: "Sul-América",
       type: "continental",
-      scope: { code: "CONMEBOL" },
+      scope: { code: "SA" },
       links: [
         {
-          competitionId: "lib",
+          competitionId: "sa_cup",
           targetType: "country",
           targetScope: "BRA",
           slots: 4,
@@ -105,7 +105,7 @@ describe("worldBuilderModel", () => {
       id: "bra",
       name: "Brasil",
       type: "country",
-      scope: { code: "BRA", parentScope: "CONMEBOL" },
+      scope: { code: "BRA", parentScope: "SA" },
     });
     const region = makeEntry({
       id: "br-sp",
@@ -124,7 +124,7 @@ describe("worldBuilderModel", () => {
     expect(tree.atlas.map((a) => a.id)).toEqual(["atlas-global"]);
     expect(tree.incompatible.map((i) => i.id)).toEqual(["old-pack"]);
     expect(tree.playableRoots).toHaveLength(1);
-    expect(tree.playableRoots[0]?.entry.id).toBe("conmebol");
+    expect(tree.playableRoots[0]?.entry.id).toBe("sa");
     expect(tree.playableRoots[0]?.children[0]?.entry.id).toBe("bra");
     expect(tree.playableRoots[0]?.children[0]?.children[0]?.entry.id).toBe("br-sp");
     expect(tree.playableRoots[0]?.children[0]?.children[0]?.children[0]?.entry.id).toBe(
@@ -133,7 +133,7 @@ describe("worldBuilderModel", () => {
 
     const root = tree.playableRoots[0]!;
     expect(collectSubtreePaths(root)).toEqual([
-      "/packs/conmebol",
+      "/packs/sa",
       "/packs/bra",
       "/packs/br-sp",
       "/packs/br-sp-cps",

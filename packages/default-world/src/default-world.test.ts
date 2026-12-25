@@ -56,36 +56,41 @@ describe("default-world builders", () => {
     }
 
     const sa = buildContinentalPack("SA", 42);
-    expect(sa.teams).toHaveLength(16);
+    expect(sa.teams).toHaveLength(32);
     expect(sa.teams.every((t) => !/copa am[eé]rica/i.test(t.name))).toBe(true);
     expect(sa.teams.map((t) => t.name)).toEqual(
       expect.arrayContaining(["São Paulo", "Buenos Aires", "Bogotá"]),
     );
   });
 
-  it("builds clean national BRA with Série A–F ranked by population (20×4 + 24×2 = 128)", () => {
+  it("builds clean national BRA with divisions 1–6 ranked by population (20×4 + 24×2 = 128)", () => {
     const country = buildCountryPack("BRA", 7);
     expect(validateDataPack(country).ok).toBe(true);
     expect(country.manifest.links ?? []).toEqual([]);
     expect(country.manifest.fallbackTeams).toBeUndefined();
     expect(country.teams).toHaveLength(128);
 
-    const series = ["Série A", "Série B", "Série C", "Série D", "Série E", "Série F"].map((name) =>
-      country.competitions.find((c) => c.shortName === name),
-    );
+    const series = [
+      "Divisão 1",
+      "Divisão 2",
+      "Divisão 3",
+      "Divisão 4",
+      "Divisão 5",
+      "Divisão 6",
+    ].map((name) => country.competitions.find((c) => c.shortName === name));
     expect(series.every(Boolean)).toBe(true);
     expect(series.slice(0, 4).every((c) => c?.teamIds.length === 20)).toBe(true);
     expect(series.slice(4).every((c) => c?.teamIds.length === 24)).toBe(true);
 
     const cup = country.competitions.find((c) => c.id === "bra_copa");
-    expect(cup?.name).toBe("Taça Brasil");
+    expect(cup?.name).toBe("Copa Nacional · Brasil");
     expect(cup?.teamIds).toHaveLength(128);
     expect(cup?.legs).toBe(2);
     expect(cup?.calendar?.endWeek).toBe("last");
     expect(cup?.calendar?.endWeekday).toBe("sunday");
     expect(cup?.calendar?.roundMonths).toEqual([2, 4, 6, 8, 9, 10, 11]);
     const supercopa = country.competitions.find((c) => c.id === "bra_supercopa");
-    expect(supercopa?.name).toBe("Supercopa do Brasil");
+    expect(supercopa?.name).toBe("Supercopa Nacional · Brasil");
     expect(supercopa?.format).toBe("super_cup");
     expect(supercopa?.teamIds).toHaveLength(2);
     expect(supercopa?.calendar?.startDate).toBe("01-15");
@@ -112,12 +117,12 @@ describe("default-world builders", () => {
     expect(cup?.cupDraw?.avoidSameRegionUntilTeams).toBe(32);
     expect(cup?.cupDraw?.drawDelayDays).toBe(3);
 
-    // Population ranking: largest cities open Série A.
+    // Population ranking: largest cities open division 1.
     const serieA = series[0]!;
     expect(serieA!.teamIds.slice(0, 3)).toEqual([
       "bra_sao_paulo",
       "bra_rio_de_janeiro",
-      "bra_brasilia",
+      "bra_belo_horizonte",
     ]);
     expect(serieA!.teamIds).toContain("bra_manaus");
     expect(serieA!.teamIds).not.toContain("bra_hortolandia");
@@ -127,7 +132,7 @@ describe("default-world builders", () => {
     expect(saoPaulo?.regionId).toBe("BRA-SP");
     expect(country.teams.every((t) => Boolean(t.code) && /^[A-Z]{2}$/.test(t.code!))).toBe(true);
     const spCrest = country.graphics?.find((g) => g.teamId === saoPaulo?.id)?.crest;
-    expect(spCrest).toEqual({ kind: "image", src: "/flags/states/br-sp.svg" });
+    expect(spCrest).toEqual({ kind: "image", src: "/flags/regions/BRA/BRA_sao-paulo.webp" });
 
     // Reputation follows population rank (A clubs stronger than F).
     const byId = new Map(country.teams.map((t) => [t.id, t]));
@@ -154,12 +159,12 @@ describe("default-world builders", () => {
     expect(rs.manifest.shortName).toBe("RS");
     expect(rs.teams).toHaveLength(497);
 
-    const gauchoA = rs.competitions.find((c) => c.shortName === "Gaúcho A");
-    const gauchoB = rs.competitions.find((c) => c.shortName === "Gaúcho B");
-    const gauchoC = rs.competitions.find((c) => c.shortName === "Gaúcho C");
-    const gauchoD = rs.competitions.find((c) => c.shortName === "Gaúcho D");
-    const copa = rs.competitions.find((c) => c.name === "Copa Gaúcha");
-    expect(gauchoA?.name).toBe("Campeonato Gaúcho Série A");
+    const gauchoA = rs.competitions.find((c) => c.shortName === "Regional 1 · RS");
+    const gauchoB = rs.competitions.find((c) => c.shortName === "Regional 2 · RS");
+    const gauchoC = rs.competitions.find((c) => c.shortName === "Regional 3 · RS");
+    const gauchoD = rs.competitions.find((c) => c.shortName === "Regional 4 · RS");
+    const copa = rs.competitions.find((c) => c.name === "Copa Regional · Rio Grande do Sul");
+    expect(gauchoA?.name).toBe("Divisão Regional 1 · Rio Grande do Sul");
     expect(gauchoA?.teamIds).toHaveLength(16);
     expect(gauchoB?.teamIds).toHaveLength(16);
     expect(gauchoC?.teamIds).toHaveLength(16);
@@ -170,28 +175,28 @@ describe("default-world builders", () => {
     expect(rs.teams.some((t) => t.name === "Porto Alegre")).toBe(true);
     expect(gauchoA?.teamIds).not.toContain("bra_rs_porto_alegre");
 
-    const north = rs.competitions.find((c) => c.name === "Gaúcho Norte");
-    const south = rs.competitions.find((c) => c.name === "Gaúcho Sul");
+    const north = rs.competitions.find((c) => c.name === "Divisão Regional · Norte");
+    const south = rs.competitions.find((c) => c.name === "Divisão Regional · Sul");
     expect(north?.teamIds).toHaveLength(16);
     expect(south?.teamIds).toHaveLength(16);
     expect(north?.code).toBe("RS-N");
 
     const wings = [
-      "Gaúcho Norte Leste",
-      "Gaúcho Norte Oeste",
-      "Gaúcho Sul Leste",
-      "Gaúcho Sul Oeste",
+      "Divisão Regional · Norte Leste",
+      "Divisão Regional · Norte Oeste",
+      "Divisão Regional · Sul Leste",
+      "Divisão Regional · Sul Oeste",
     ].map((name) => rs.competitions.find((c) => c.name === name));
     expect(wings.every((w) => w?.teamIds.length === 14)).toBe(true);
 
     const leaves = rs.competitions.filter((c) =>
-      /^Gaúcho (Norte|Sul) (Leste|Oeste) (Norte|Sul)$/.test(c.name),
+      /^Divisão Regional · (Norte|Sul) (Leste|Oeste) (Norte|Sul)$/.test(c.name),
     );
     expect(leaves).toHaveLength(8);
     expect(leaves.every((c) => c.teamIds.length >= 8)).toBe(true);
 
     const step5 = rs.competitions.filter((c) =>
-      /^Gaúcho (Norte|Sul) (Leste|Oeste) (Norte|Sul) (Leste|Oeste)$/.test(c.name),
+      /^Divisão Regional · (Norte|Sul) (Leste|Oeste) (Norte|Sul) (Leste|Oeste)$/.test(c.name),
     );
     expect(step5).toHaveLength(16);
     expect(step5.every((c) => c.teamIds.length >= 6)).toBe(true);
@@ -269,7 +274,7 @@ describe("default-world resolve smoke", () => {
     expect(resolved.ok).toBe(true);
     expect(resolved.mergedPack?.teams.length ?? 0).toBeGreaterThan(20);
     const saCup = resolved.mergedPack?.competitions.find((c) => c.id === "sa_continental_cup");
-    expect(saCup?.teamIds).toHaveLength(16);
+    expect(saCup?.teamIds).toHaveLength(32);
   });
 
   it("resolves the default world selection with exact group-stage field sizes", () => {
@@ -282,8 +287,11 @@ describe("default-world resolve smoke", () => {
     expect(resolved.errors).toEqual([]);
     const sized = (resolved.mergedPack?.competitions ?? [])
       .map((comp) => {
-        const gs = comp.calendar?.phases.find((p) => p.groupStage)?.groupStage;
-        if (!gs) return null;
+        const phase = comp.calendar?.phases.find((p) => p.groupStage);
+        const gs = phase?.groupStage;
+        if (!gs || !phase) return null;
+        // A later group phase can contain only the clubs that qualified from the previous phase.
+        if (phase.order > 1 && gs.groupCount * gs.teamsPerGroup <= comp.teamIds.length) return null;
         return {
           id: comp.id,
           teams: comp.teamIds.length,

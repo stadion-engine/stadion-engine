@@ -10,11 +10,13 @@ import {
   type SquadRoleEditTarget,
 } from "../components/SquadRoleDialog";
 import { PlayerStatChips } from "../components/PlayerStatChips";
+import { PlayerPortrait } from "../components/PlayerPortrait";
+import { PlayerProfileModal } from "../components/PlayerProfileModal";
 import { ClubFinancesPanel } from "../components/ClubFinancesPanel";
 import { ScreenHelp } from "../components/ScreenHelp";
 import { TacticsBoard } from "../components/TacticsBoard";
 import { ClubScopePicker } from "../club/ClubScopePicker";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/useLocale";
 import {
   clubHomeScope,
   clubsForDivision,
@@ -83,6 +85,7 @@ export function ClubScreen({
 }: ClubScreenProps) {
   const { t } = useLocale();
   const [roleEdit, setRoleEdit] = useState<SquadRoleEditTarget | null>(null);
+  const [profilePlayer, setProfilePlayer] = useState<SquadPlayerView | null>(null);
   const [clubScope, setClubScope] = useState<ClubScopeSelection | null>(() =>
     focusedClubId ? clubHomeScope(season, focusedClubId) : null,
   );
@@ -465,7 +468,28 @@ export function ClubScreen({
                     <span className="pos">
                       {(player.slotPosition ?? player.position).toUpperCase()}
                     </span>
-                    <span>{player.name}</span>
+                    <button
+                      type="button"
+                      className="lineup-player-trigger"
+                      onClick={() => setProfilePlayer(player)}
+                    >
+                      <PlayerPortrait
+                        athleteId={player.athleteId}
+                        name={player.name}
+                        age={player.age}
+                        nationId={focusedClub.nationId}
+                        clubId={focusedClub.id}
+                        clubName={focusedClub.name}
+                        kitColors={{
+                          primary: focusedClub.graphics.primary,
+                          secondary: focusedClub.graphics.secondary,
+                          accent: focusedClub.graphics.accent,
+                        }}
+                        mode="bust"
+                        size={34}
+                      />
+                      <span className="lineup-player-name">{player.name}</span>
+                    </button>
                     <PlayerStatChips
                       age={player.age}
                       currentAbility={player.currentAbility}
@@ -516,6 +540,11 @@ export function ClubScreen({
         fillXiCandidates={fillXiCandidates}
         onClose={() => setRoleEdit(null)}
         onApply={applyRoleChange}
+      />
+      <PlayerProfileModal
+        player={profilePlayer}
+        club={focusedClub}
+        onClose={() => setProfilePlayer(null)}
       />
     </div>
   );

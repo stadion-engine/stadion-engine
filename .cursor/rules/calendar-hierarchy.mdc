@@ -1,0 +1,31 @@
+---
+description: Rules for Stadion Engine top-down calendar hierarchy (World -> Continental -> National)
+globs: ["**/calendar/**", "**/datapacks/**", "**/*.rs", "**/*.ts"]
+alwaysApply: false
+---
+
+# Stadion Engine — Regras Obrigatórias de Calendarização
+
+Sempre siga a hierarquia estrita **de cima para baixo** (`Layer 0 -> Layer 1 -> Layer 2`). Nunca resolva ligas nacionais antes de montar as máscaras mundiais e continentais.
+
+## Ordem de Precedência Imutável
+1. **Camada 0 (`data/world_calendar.json`):** `world_mask` (Datas Internacionais + buffers, Intercontinental, Copa do Mundo `year % 4 == 2`, Mundial de Clubes `year % 4 == 1`).
+2. **Camada 1 (`data/continental_calendars.json`):** `continent_mask` (6 continentes). Regra: `world_mask & continent_mask == 0` para janelas de clubes.
+3. **Camada 2A (`data/national_overrides.json`):** 60 países principais obrigatórios com `rolloverDate`, `seasonWindow` e `blackoutWindows` fixos.
+4. **Camada 2B (`data/national_fallback_ranges.json`):** países restantes até 199, atribuídos via `fnv1a_32(countryCode)` com teto rígido `maxCountriesPerRolloverDay = 5`.
+
+## Nomenclatura Geográfica
+- O motor agrupa os países por **continente geográfico**, nunca por entidade esportiva. Os identificadores são `SA` (América do Sul), `EU` (Europa), `NA` (América do Norte, Central e Caribe), `AS` (Ásia), `AF` (África) e `OC` (Oceania).
+- **Não use nomes com direitos de marca** (entidades, torneios ou ligas reais) em dados, documentação ou código. Use descrições genéricas: "janela internacional", "Copa do Mundo de Seleções", "Mundial de Clubes", "Copa Continental (nível 1)", "Copa de Seleções da Europa", "primeira divisão".
+- Um país pertence ao continente onde está: `GUY` e `SUR` em `SA`, `AUS` em `OC`, `KAZ` em `AS`.
+
+## Invariantes Que Não Podem Quebrar
+- **`01-01` é apenas tick gregoriano** (cria buffers do ano seguinte). **NÃO** reinicie ligas nem contratos em `01-01`.
+- **`07-01` é apenas rollover mundial** (rankings, ciclos de 4 anos, referência contratual). **NÃO** dispare rollover de clubes de todos os países em `07-01`.
+- **Viradas continentais são todas distintas:** `SA 01-05`, `OC 01-10`, `NA 06-16`, `EU 06-20`, `AS 06-25`, `AF 06-28`.
+- **Manter 2 anos ativos simultaneamente** (`currYear` e `nextYear`) em bitset `[u64; 6]` (384 bits, bit 0 = 01-01).
+- **Ligas com 38–46 rodadas:** clubes que *não* disputam competições continentais podem jogar rodadas domésticas em meio de semana continental (`allowDomesticOnContinentalMidweekForNonParticipants: true`) para evitar deadlock.
+- **Toda rodada continental tem janela:** grupos, fase de liga e mata-mata ficam dentro das janelas reservadas do continente (mapa em `docs/calendar/02_CONTINENTAL_CALENDARS.md`, seção 4). Ao criar ou mudar uma competição continental, atualize `competition_windows` e o teste que percorre 20 edições.
+- **Final continental só puxa o calendário nacional quando está perto** (até 45 dias do fim natural): liga termina na semana anterior, final da copa no domingo seguinte. País com temporada em outra parte do ano mantém o calendário próprio.
+- **TypeScript estrito:** proibido `any`; usar sempre `import type` ao importar de `types/calendar_schema.ts`.
+- **Sempre rode a validação** após alterar qualquer JSON: `python3 scripts/validate_calendar_stack.py`.
