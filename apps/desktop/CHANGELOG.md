@@ -1,5 +1,21 @@
 # @stadion-engine/desktop
 
+## 0.12.0
+
+### Minor Changes
+
+- [#81](https://github.com/stadion-engine/stadion-engine/pull/81) [`2d24779`](https://github.com/stadion-engine/stadion-engine/commit/2d24779f9050023c6a567762c4cd498e506d08cae07f979106c8a7db04f7d081) Thanks [@adrianoanschau](https://github.com/adrianoanschau)! - Load countries by depth with continental calendars, preliminaries, and revised Asia, Africa, North America, and Oceania cups. The league screen lists competition phases, and Mundo shows world club competitions plus the four-year ranking. The Club World Cup and Intercontinental Club Cup run in the campaign. Saves use schema 19, so earlier campaigns need to be started again.
+
+### Patch Changes
+
+- Updated dependencies [[`9f8b972`](https://github.com/stadion-engine/stadion-engine/commit/9f8b972ca87b0c19ebb4d1388320c7396808a6ebf6b22e6b03308f4cf066ea91)]:
+  - @stadion-engine/i18n@0.12.0
+  - @stadion-engine/data@0.12.0
+  - @stadion-engine/default-world@0.12.0
+  - @stadion-engine/kernel@0.12.0
+  - @stadion-engine/pack-resolver@0.12.0
+  - @stadion-engine/football@0.12.0
+
 ## 0.11.0
 
 ### Minor Changes
